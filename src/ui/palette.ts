@@ -3,7 +3,7 @@
  * Arrow keys move, Enter runs, Escape or a click outside closes, focus goes back where it was.
  * The app gives the items for what was typed; rank() helps order them.
  *
- * Classes for lean.css: .pal (the dimmed backdrop), .pal-box, .pal-list, .pal-group, .pal-item, .pal-name.
+ * Classes for shapes/palette.css: .pal (the dimmed backdrop), .pal-box, .pal-list, .pal-group, .pal-item, .pal-name.
  */
 import { esc } from "../html";
 import { stepKey } from "./dom";

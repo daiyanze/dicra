@@ -1,0 +1,83 @@
+# Themes
+
+Three layers, each in its own files:
+
+- **Behaviour** (`src/headless/`): keys, focus, ARIA. No looks.
+- **Shape** (`src/shapes/`): one CSS file per component. Every colour and size in it is a variable.
+- **Theme** (`src/themes/`): values for the variables, nothing else.
+
+```html
+<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or base.css and the ones the page uses -->
+<link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the look when no theme is named -->
+<link rel="stylesheet" href="dicra/themes/ticket.css">
+<html data-ui="ticket" data-theme="dark" data-density="compact">
+```
+
+All three attributes go on `<html>` or on any element, which then differs from the page around it (give it `class="ui-page"` too, for the
+background and the text). Without `data-theme` the system's light or dark is followed. `bun run dev examples/themes` shows them side by side.
+
+## A new theme
+
+One rule that sets variables. Colours are `light-dark(light, dark)`, so there is no second block for dark:
+
+```css
+[data-ui=moss] {
+  --ui-bg: light-dark(#f4f6ee, #12160d);
+  --ui-fg: light-dark(#1d2612, #e9efdc);
+  --ui-field: light-dark(#e3e9d3, #283020);
+  --ui-r-md: 16px;
+}
+```
+
+- What a theme leaves out comes from the theme around it: on `<html>`, that is quiet. A theme in `src/themes/` sets every variable in the first
+  table; `bun test` checks it, and the contrast of its text in light and dark.
+- To change one component only, set its own variable (second table) in the theme, on a part of the page, or on one element:
+  `<div class="sel" style="--sel-w:100%">`.
+- Write `0px`, not `0`: shapes add to these values, and `calc()` refuses a bare 0.
+- No selectors in a theme but its name. If a look needs one, the shape is missing a variable: add it there, with the global one as its default.
+- A component's variable gets its default where it is used, `var(--sel-r, var(--ui-r-md))`, never in `:root`: set there, it would hold the page's
+  value and a theme on a part of the page could not change it.
+
+light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
+
+## For everything
+
+| Variable | What it is |
+| --- | --- |
+| `--ui-bg` | the page |
+| `--ui-surface` | a card, a side panel |
+| `--ui-raised` | what lies over the page: menus, dialogs |
+| `--ui-veil` | what dims the page behind a dialog |
+| `--ui-field` `--ui-field-hover` | a control, and one under the pointer or open |
+| `--ui-fg` `--ui-muted` | text, secondary text |
+| `--ui-line` | the colour of thin lines |
+| `--ui-edge` | the border round a control or a box, as a whole: `2px solid black` |
+| `--ui-rule` | the line between rows, as a whole: `1px solid var(--ui-line)` |
+| `--ui-stroke` | how thick arrows and ticks are drawn |
+| `--ui-accent` `--ui-on-accent` | the main button, and the text on it |
+| `--ui-focus` | the ring round what has the focus |
+| `--ui-hover` `--ui-selected` | a row under the pointer or the keys, a row that is picked |
+| `--ui-good` `--ui-good-bg` | text that says it went well, and what it stands on |
+| `--ui-warn` `--ui-warn-bg` | the same for a warning |
+| `--ui-bad` `--ui-bad-bg` | the same for an error |
+| `--ui-font` `--ui-mono` | typefaces |
+| `--ui-text-sm` `--ui-text-md` `--ui-text-lg` `--ui-text-xl` | sizes; md is the page's text |
+| `--ui-leading` `--ui-weight` `--ui-strong` | line height, weight of text, weight of what stands out |
+| `--ui-space-1` `--ui-space-2` `--ui-space-3` `--ui-space-4` `--ui-space-5` `--ui-space-6` | gaps and padding, small to large |
+| `--ui-r-sm` `--ui-r-md` `--ui-r-lg` | corners: a row, a control, a box |
+| `--ui-shadow-field` `--ui-shadow-over` | the shadow of a control, of what lies over the page |
+| `--ui-fast` `--ui-slow` `--ui-ease` | how long movement takes, and its curve |
+| `--ui-control-h` `--ui-row-h` `--ui-cell-x` | height of a control, of a row, padding at the sides of a table cell |
+
+`--ui-density` multiplies the heights. `data-density` sets it, a theme does not.
+
+## For one component
+
+| Component | Variables | Class |
+| --- | --- | --- |
+| select (createSelect) | `--sel-arrow` `--sel-bg` `--sel-bg-on` `--sel-border` `--sel-h` `--sel-label-case` `--sel-label-gap` `--sel-label-track` `--sel-label-weight` `--sel-list-bg` `--sel-list-h` `--sel-list-pad` `--sel-list-r` `--sel-list-shadow` `--sel-open-from` `--sel-pad` `--sel-press` `--sel-r` `--sel-row-chosen` `--sel-row-chosen-weight` `--sel-row-h` `--sel-row-line` `--sel-row-on` `--sel-row-on-fg` `--sel-row-pad` `--sel-row-r` `--sel-shadow` `--sel-shadow-on` `--sel-tick-push` `--sel-tick-side` `--sel-w` | .sel |
+| a `<select>` as a menu (startSelectMenus) | `--menu-bg` `--menu-bg-on` `--menu-h` `--menu-list-r` `--menu-r` | made by it |
+| command palette | `--pal-bg` `--pal-blur` `--pal-r` | made by it |
+| tooltip | `--tip-bg` `--tip-fg` `--tip-r` | made by it |
+| toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
+| the busy line | `--busy-color` | .busy, set by the router |

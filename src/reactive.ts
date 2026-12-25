@@ -369,9 +369,9 @@ export function onCleanup(fn: () => void) {
   owner?.add(fn);
 }
 
-/** Redraw el from render() whenever a signal it read changes. render returns HTML (a string or html``). */
+/** Redraw el from render() whenever a signal it read changes. render returns HTML: a string, html``, or a list of them. */
 export function mount(el: Element, render: () => unknown) {
-  return effect(() => { el.innerHTML = String(render()); });
+  return effect(() => { const out = render(); el.innerHTML = Array.isArray(out) ? out.join("") : String(out); });
 }
 
 /**

@@ -4,7 +4,7 @@ A few hundred lines of TypeScript that make a folder of static JSON and one `ind
 pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard
 works. No dependencies, no build step of its own (any bundler that reads TypeScript; Bun here), no virtual DOM.
 
-It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)); some class names, CSS variables and `lean.css` still carry that name.
+It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
 Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, the short list of what to write and the
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
@@ -19,7 +19,7 @@ Poor fit: real-time collaboration, large editors, apps where most of the screen 
 Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.5 KB. A bundler only keeps the parts a
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.6 KB. A bundler only keeps the parts a
 project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts
@@ -50,11 +50,11 @@ The files are in `src/`.
 | `url.ts` | `setQuery(params, path?)`, `setParam(name, value)`, `rewrite(href)`: a change of view on the same page written into the address, with no new history entry and the entry's scroll kept |
 | `ui/popover.ts` | `popover({ button, panel })`: opens and closes by the button, closes on a press outside and on Escape, `flip` or `fixed` placing, listens to the document only while open; `dropdown()` adds a menu's keys (arrows, Home/End, letters, Tab) |
 | `ui/select.ts` | `startSelectMenus()`: every `<select>` under a root becomes the app's own menu; the select stays the source of truth |
-| `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. `headless/select.css` is one shape made of variables, `headless/themes/*.css` are sets of values for them; `bun src/headless/demo.html` shows them. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
+| `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. Its shape is `shapes/select.css`; `bun run dev examples/themes` shows it in every theme. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |
-| `lean.css` | looks for all of the above, driven by five `--lean-*` colours |
+| `shapes/*.css`, `themes/*.css` | how all of the above look: one shape per component, all of it variables, and the themes that give them values ([THEMES.md](THEMES.md)) |
 
 ## A page
 
