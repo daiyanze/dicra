@@ -11,6 +11,8 @@
 .fld-btn:hover,.fld-btn[data-state=open]{background:var(--fld-bg-on,var(--ui-field-hover))}
 .fld :is(input,button,select,textarea):focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
 .fld :is(input,select,textarea)[aria-invalid=true]{outline:2px solid var(--ui-bad);outline-offset:-1px}
+.fld :disabled{opacity:.5;cursor:not-allowed}
+.fld :is([type=range],[type=color]){accent-color:var(--ui-accent)}
 .fld textarea{padding:var(--ui-space-2);line-height:var(--ui-leading);resize:vertical}
 .fld-pair{display:flex;gap:var(--ui-space-1)}.fld .fld-pair input{flex:1 1 var(--fld-w,7em);width:var(--fld-w,7em);min-width:0}
 @media (pointer:coarse){.fld :is(input,select,textarea),.fld-btn{min-height:44px;font-size:16px}}

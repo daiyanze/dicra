@@ -60,6 +60,7 @@ The files are in `src/`.
 | `components/button.tsx`, `tabs.tsx`, `dialog.tsx`, `tip.tsx`, `card.tsx`, `shell.tsx` | `<Button>`, `<Tabs>`, `<Dialog>` and `ask()`, `<Tip>`, `<Card>`, `<StatCard>`, `<Skeleton>`, and `<Shell>`, the frame of an app with its links at the side. `bun run dev examples/parts` shows them |
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
+| `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |
 | `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |

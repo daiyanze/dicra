@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery</title>
+<link rel="stylesheet" href="../../src/shapes/all.css">
+<link rel="stylesheet" href="../../src/themes/quiet.css">
+<link rel="stylesheet" href="../../src/themes/ticket.css">
+<style>
+/* a third look, made of variables alone */
+[data-ui=moss]{--ui-bg:light-dark(#f4f6ee,#12160d);--ui-surface:light-dark(#eaeedd,#1a2013);--ui-raised:light-dark(#fbfcf7,#20271a);--ui-fg:light-dark(#1d2612,#e9efdc);--ui-muted:light-dark(#566046,#a9b494);--ui-field:light-dark(#dfe6cd,#283020);--ui-field-hover:light-dark(#d3dcbc,#323c28);--ui-hover:light-dark(#e3e9d3,#2a3322);--ui-selected:light-dark(#cfe0ab,#35471f);--ui-accent:light-dark(#3c5a14,#b9d98a);--ui-on-accent:light-dark(#ffffff,#141a0c);--ui-r-sm:10px;--ui-r-md:16px;--ui-r-lg:20px}
+/* the gallery's own layout: a state and its name */
+body{margin:0}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--ui-space-5) var(--ui-space-4);align-items:start}
+.state{min-width:0;margin:0}
+.state[data-wide]{grid-column:1/-1}
+.state>figcaption{margin-bottom:var(--ui-space-2);color:var(--ui-muted);font-size:var(--ui-text-sm)}
+.part{margin-bottom:calc(var(--ui-space-6)*1.5)}
+.part>h2{margin:0 0 var(--ui-space-4);font-size:var(--ui-text-lg)}
+.tune{display:grid;gap:var(--ui-space-3)}
+.tune .fld{display:flex}
+.tune input:is([type=range],[type=color]){padding:0 4px;--fld-w:0}
+</style>
+</head>
+<body class="ui-page"><script type="module" src="./app.tsx"></script></body>
+</html>

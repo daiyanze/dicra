@@ -313,6 +313,7 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 - A picked row or date that changes what a page shows: `const sales = liveData<Sales>(load, () => `/api/sales?from=${day.value.from ?? ""}`, first)`, then
   `data={() => sales.data.value!.days}` and `busy={() => sales.busy.value}` on the charts and cards. Do not write an effect with a fetch in it.
 - A component's body runs once and follows nothing. What changes is a function where it is drawn: `<Facts>` of a signal is `{() => <Facts items={[["State", now.value.state]]} />}`.
+- Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
 - A whole app to copy from: `examples/shop` (overview, list, detail, form).
 
 ## Where the app runs
