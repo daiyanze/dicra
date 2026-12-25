@@ -17,10 +17,14 @@
  *   from their own root ("/terms"), and the router puts the base in front of every link, form and address it or
  *   the page writes to the address bar. ctx.path and here() are the address inside the app.
  *
- * The server must answer every unknown address with index.html (Cloudflare assets:
+ * - Where the address lives is the platform's (platform.ts): the browser's address bar, unless an app says otherwise.
+ *
+ * On the web the server must answer every unknown address with index.html (Cloudflare assets:
  * "not_found_handling": "single-page-application"), so a reload or a shared link lands on the right page.
  */
-import { isAppLink, stripBase, watchBase, withBase } from "./links";
+import { oops } from "./dev";
+import { isAppLink, watchHrefs } from "./links";
+import { address, appUrl, setPlatform, webAddress } from "./platform";
 import { matchRoute, type Params, type Route } from "./routes";
 import { openScope } from "./reactive";
 import { routeDef, type RouteDef, type RouteEntry } from "./feature";
@@ -103,21 +107,16 @@ export function startRouter(o: RouterOptions): Router {
     if (o.onError) o.onError(e, ctx);
     else outlet.textContent = `Could not load this page: ${e instanceof Error ? e.message : e}`;
   };
-  const base = o.base ?? "";
-  /** The real address for one written inside the app. */
-  const real = (href: string) => withBase(href, base, o.serverPaths);
-  const here = () => stripBase(location.pathname, base) + location.search;
-  if (base) {
-    watchBase(base, o.serverPaths);
-    // a page that writes its own address (a filter kept in the query) writes it from the app's root too
-    for (const k of ["pushState", "replaceState"] as const) {
-      const was = history[k].bind(history);
-      history[k] = (state, unused, url) => was(state, unused, typeof url === "string" ? real(url) : url);
-    }
+  if (o.base) {
+    if (!address.anchors) throw oops("startRouter({ base }) is for an app under a folder of a web site, and setPlatform() gave another kind of address. Leave base out.");
+    setPlatform({ address: webAddress(o.base, o.serverPaths) });
   }
+  const pathOf = (u: URL) => u.pathname + u.search, here = () => pathOf(appUrl());
+  // links are written from the app's root: where that is not what the browser needs, they are put right as they are drawn
+  if (address.href("/x") !== "/x") watchHrefs(address.href);
   /** Puts the part named by the address's #hash in view; false when there is none on the page. */
   const toHash = () => {
-    let id = location.hash.slice(1);
+    let id = appUrl().hash.slice(1);
     try { id = decodeURIComponent(id); } catch { /* used as written */ }
     const t = id ? document.getElementById(id) : null;
     t?.scrollIntoView();
@@ -137,14 +136,14 @@ export function startRouter(o: RouterOptions): Router {
     // the page still drawing, if any, is cancelled: this one replaces it
     nav?.abort();
     const ctl = (nav = new AbortController()), left = () => ctl.signal.aborted;
-    const ctx: PageCtx = { params: {}, query: new URLSearchParams(location.search), path: here(), signal: ctl.signal };
+    const ctx: PageCtx = { params: {}, query: appUrl().searchParams, path: here(), signal: ctl.signal };
     let route: RouteDef | undefined;
     try {
       o.before?.(ctx);
       // before() may have rewritten the address
-      ctx.query = new URLSearchParams(location.search);
+      ctx.query = appUrl().searchParams;
       ctx.path = here();
-      const m = matchRoute(routes, stripBase(location.pathname, base));
+      const m = matchRoute(routes, appUrl().pathname);
       route = m?.page ?? (o.notFound ? { page: o.notFound } : undefined);
       ctx.params = m?.params ?? {};
       const instead = await o.guard?.(ctx);
@@ -193,12 +192,12 @@ export function startRouter(o: RouterOptions): Router {
     panel.classList.remove(busyClass);
     // a page that fills in steps (a long table) is put at its place once it is whole
     if (y && scrollPos() !== y) scrollBoth(y);
-    else if (!y && location.hash) toHash();
+    else if (!y) toHash();
   }
 
   function go(href: string) {
     scrolls.set(here(), scrollPos());
-    history.pushState(null, "", real(href));
+    address.push(href);
     current = here();
     show(0);
   }
@@ -208,21 +207,27 @@ export function startRouter(o: RouterOptions): Router {
 
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented) return;
-    const a = linkAt(e.target);
-    // a link written before the base was put on it (drawn this instant) still counts as the app's
-    if (a) a.pathname = new URL(real(a.pathname), location.origin).pathname;
-    if (a && base && a.pathname !== base && !a.pathname.startsWith(base + "/")) return;
-    if (!a || !isAppLink({ ...a, modified: e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 }, location, o.serverPaths)) return;
+    const a = linkAt(e.target), to = a && address.inside(a.url);
+    if (to === null) return;
+    const { origin, pathname, search, hash } = appUrl(to), now = appUrl(), plain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+    if (!isAppLink({ origin, pathname, search, hash, target: a!.target, download: a!.download, modified: !plain }, now, o.serverPaths)) {
+      // a part of this page, where the browser cannot follow it: its # holds the app's address
+      if (address.anchors || !plain || a!.target || !hash || pathOf(now) !== pathname + search) return;
+      e.preventDefault();
+      address.push(to);
+      toHash();
+      return;
+    }
     // the link is a real address: the browser follows it by itself
     if (o.whole?.()) return;
     e.preventDefault();
-    go(a.pathname + a.search + a.hash);
+    go(to);
   });
 
   document.addEventListener("pointerover", (e) => {
-    const a = e.pointerType !== "touch" && linkAt(e.target);
-    if (!a || a.origin !== location.origin || a.target) return;
-    const url = new URL(stripBase(a.pathname, base) + a.search, location.origin);
+    const a = e.pointerType !== "touch" ? linkAt(e.target) : null, to = a && !a.target ? address.inside(a.url) : null;
+    if (to === null) return;
+    const url = appUrl(to);
     const read = (files: Iterable<string> | undefined) => { for (const f of files ?? []) o.load?.(f).catch(() => { /* the page reports it when opened */ }); };
     // a lazy page's code, then the files its reads() names; and the files the app's prefetch names
     const m = matchRoute(routes, url.pathname), def = m?.page;
@@ -234,7 +239,7 @@ export function startRouter(o: RouterOptions): Router {
   });
 
   // Back and Forward: the page left is remembered, the page returned to is put where it was
-  addEventListener("popstate", () => {
+  address.onChange(() => {
     // only the #hash changed (a link to a part of this page, or Back over one): the page stays, the part comes into view
     if (here() === current) { toHash(); return; }
     scrolls.set(current, scrollPos());
@@ -253,8 +258,7 @@ function linkAt(t: EventTarget | null) {
   // an <a> inside an <svg> (told by its namespace, which works where SVGAElement is missing) keeps its address in href.baseVal
   const svg = a.namespaceURI === "http://www.w3.org/2000/svg" ? (a as SVGAElement) : null;
   try {
-    const { origin, pathname, search, hash } = new URL(svg ? svg.href.baseVal : (a as HTMLAnchorElement).href, location.href);
-    return { origin, pathname, search, hash, target: svg ? svg.target.baseVal : (a as HTMLAnchorElement).target, download: a.hasAttribute("download") };
+    return { url: new URL(svg ? svg.href.baseVal : (a as HTMLAnchorElement).href, location.href), target: svg ? svg.target.baseVal : (a as HTMLAnchorElement).target, download: a.hasAttribute("download") };
   } catch {
     return null;
   }

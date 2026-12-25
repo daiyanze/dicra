@@ -19,11 +19,8 @@ export function single(id: string, role: string) {
   return el;
 }
 
-/** localStorage that never throws (private mode): get returns null, set and remove do nothing. */
-export const kept = {
-  get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* lasts for this visit */ } },
-};
+/** The platform's store under its older name. */
+export { store as kept } from "../platform";
 
 /** A new element with attributes (class, role, aria-*, hidden ...) and text or children. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string | boolean> = {}, ...kids: (Node | string)[]) {

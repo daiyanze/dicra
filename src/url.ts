@@ -9,21 +9,23 @@
  *
  * Empty values (null, undefined, "") are left out, and an empty query leaves no "?".
  */
+import { address, appUrl } from "./platform";
+
 export type Query = URLSearchParams | Record<string, string | number | null | undefined>;
 
 export function rewrite(href: string | URL): void {
-  history.replaceState(history.state, "", href);
+  address.replace(typeof href === "string" ? href : address.inside(href) ?? href.href);
 }
 
-export function setQuery(q: Query, path = location.pathname): void {
+export function setQuery(q: Query, path = appUrl().pathname): void {
   const p = q instanceof URLSearchParams ? q : new URLSearchParams();
   if (!(q instanceof URLSearchParams)) for (const [k, v] of Object.entries(q)) if (v != null && v !== "") p.set(k, String(v));
   const s = p.toString();
-  rewrite(path + (s ? `?${s}` : "") + location.hash);
+  rewrite(path + (s ? `?${s}` : "") + appUrl().hash);
 }
 
 export function setParam(name: string, value: string | number | null | undefined): void {
-  const p = new URLSearchParams(location.search);
+  const p = appUrl().searchParams;
   if (value == null || value === "") p.delete(name); else p.set(name, String(value));
   setQuery(p);
 }
