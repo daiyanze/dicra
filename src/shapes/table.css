@@ -1,0 +1,83 @@
+/* The shape of <DataTable> (components/table.tsx), or of your own markup on createTable() with these classes: .tbl > .tbl-tools, .tbl-error,
+   .tbl-box[data-scroll] > table, .tbl-bar. The table scrolls in its own box, so that the header and the first column can both stay in view. */
+:where([data-ui]){--tbl-bg:initial;--tbl-border:initial;--tbl-cell-x:initial;--tbl-field-bg:initial;--tbl-field-border:initial;--tbl-first-weight:initial;--tbl-head-bg:initial;--tbl-head-case:initial;--tbl-head-fg:initial;--tbl-head-on:initial;--tbl-head-weight:initial;--tbl-max-h:initial;--tbl-r:initial;--tbl-row-h:initial;--tbl-row-on:initial;--tbl-row-picked:initial;--tbl-rule:initial;--tbl-shadow:initial}
+.tbl{width:100%;display:flex;flex-direction:column;gap:var(--ui-space-2);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);color:var(--ui-fg)}
+/* the box measures how narrow it is; .tbl may not: a container is what position:fixed holds on to, and the Columns menu is in it */
+.tbl-box{container-type:inline-size;position:relative;overflow:auto;max-height:var(--tbl-max-h,80vh);max-height:var(--tbl-max-h,80dvh);border:var(--tbl-border,var(--ui-edge));border-radius:var(--tbl-r,var(--ui-r-lg));box-shadow:var(--tbl-shadow,none);background:var(--tbl-bg,var(--ui-bg));overscroll-behavior-x:contain}
+.tbl table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{box-sizing:border-box;height:calc(var(--tbl-row-h,var(--ui-row-h))*var(--ui-density,1));padding:calc(var(--ui-space-1)*var(--ui-density,1)) var(--tbl-cell-x,var(--ui-cell-x));border-bottom:var(--tbl-rule,var(--ui-rule));text-align:left;font-weight:inherit;background:var(--tbl-bg,var(--ui-bg))}
+.tbl [data-align=end]{text-align:right}
+.tbl tbody th{font-weight:var(--tbl-first-weight,var(--ui-weight))}
+
+/* the header: over the rows, and the first column over both */
+.tbl thead{position:sticky;top:0;z-index:2}
+.tbl thead th,.tbl thead td{background:var(--tbl-head-bg,var(--ui-surface));white-space:nowrap}
+.tbl thead th{font-size:var(--ui-text-sm);font-weight:var(--tbl-head-weight,var(--ui-strong));color:var(--tbl-head-fg,var(--ui-muted));text-transform:var(--tbl-head-case,none)}
+.tbl thead tr:not(:last-child)>*{border-bottom:0}
+.tbl[data-pin] tr>:first-child{position:sticky;left:0;z-index:1}
+.tbl-pick{width:36px;min-width:36px}.tbl .tbl-pick input{display:block;margin:auto}
+.tbl[data-pin] table[data-select] tr:not([data-gap],.tbl-wait)>:nth-child(2){position:sticky;left:36px;z-index:1}
+.tbl[data-pin] tr>:last-child:first-child{position:static}
+@container (max-width:40rem){.tbl[data-pin] tbody th{max-width:45cqw;overflow:hidden;text-overflow:ellipsis}}
+
+.tbl tbody tr:hover>*,.tbl tbody tr.kcur>*{background:var(--tbl-row-on,var(--ui-hover))}
+.tbl tbody tr[data-selected]>*{background:var(--tbl-row-picked,var(--ui-selected))}
+.tbl tbody tr:is([data-gap],.tbl-wait)>*{background:none}
+.tbl tr[data-gap]>*{height:auto;padding:0;border:0}
+/* the old rows stay while others are on their way; a quick answer shows no change */
+.tbl tbody{transition:opacity var(--ui-fast) var(--ui-ease)}
+.tbl[data-status=refreshing] tbody{opacity:.5;transition-delay:.15s}
+.tbl-wait span{display:block;height:.8em;width:70%;border-radius:var(--ui-r-sm);background:var(--ui-field);animation:tbl-wait 1.2s ease-in-out infinite alternate}
+@keyframes tbl-wait{to{opacity:.4}}
+
+/* every row the same height (virtualRows) */
+.tbl table[data-virtual] tbody tr:not([data-gap])>*{height:var(--tbl-row-px);padding-block:0;white-space:nowrap}
+.tbl-box:has(>table[data-virtual]){overflow-anchor:none}
+
+.tbl button,.tbl select,.tbl input:not([type=checkbox]){box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
+.tbl input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--ui-accent)}
+.tbl button,.tbl select,.tbl input[type=checkbox]{cursor:pointer}
+.tbl button:hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
+.tbl button[aria-disabled=true]{opacity:.45;cursor:default}
+.tbl :is(button,select,input):focus-visible,.tbl-box:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
+.tbl-box:focus-visible{outline-offset:-2px}
+
+/* a sort button is the header's own text; the arrow stands where it will be, so nothing moves */
+.tbl thead th button{display:inline-flex;align-items:center;gap:var(--ui-space-1);min-height:0;padding:0;border:0;border-radius:var(--ui-r-sm);background:none;color:inherit;text-transform:inherit}
+.tbl thead th[data-align=end] button{flex-direction:row-reverse}
+.tbl thead th button:hover{background:none;color:var(--tbl-head-on,var(--ui-fg))}
+.tbl thead th button::after{content:"";width:0;height:0;border:4px solid transparent;border-top-color:currentColor;border-bottom:0;opacity:0}
+.tbl thead th button:hover::after{opacity:.5}
+.tbl thead th button[data-state=asc]::after{transform:rotate(180deg)}
+.tbl thead th button:is([data-state=asc],[data-state=desc]){color:var(--tbl-head-on,var(--ui-fg))}
+.tbl thead th button:is([data-state=asc],[data-state=desc])::after{opacity:1}
+
+.tbl .tbl-filters :is(input,select){width:100%;min-width:7em;font-size:var(--ui-text-sm);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.75)}
+.tbl .tbl-filters input:not([type=checkbox]){background:var(--tbl-field-bg,var(--ui-bg));border:var(--tbl-field-border,1px solid var(--ui-line))}
+.tbl .tbl-filters select{background:var(--tbl-field-bg,var(--ui-bg));border:var(--tbl-field-border,1px solid var(--ui-line))}
+.tbl-range{display:flex;gap:var(--ui-space-1)}.tbl .tbl-range input{min-width:5.5em}
+
+.tbl-tools,.tbl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2) var(--ui-space-3)}
+.tbl-bar{color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.tbl-turn{display:inline-flex;align-items:center;gap:var(--ui-space-1);margin-left:auto}.tbl-turn[hidden]{display:none}.tbl-turn span{padding:0 var(--ui-space-1)}
+.tbl-cols{position:fixed;z-index:30;display:flex;flex-direction:column;max-height:60vh;overflow-y:auto;padding:var(--ui-space-1);border:var(--ui-edge);border-radius:var(--ui-r-lg);background:var(--ui-raised);box-shadow:var(--ui-shadow-over)}
+.tbl-cols[hidden]{display:none}
+.tbl-cols label{display:flex;align-items:center;gap:var(--ui-space-2);min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border-radius:var(--ui-r-sm);cursor:pointer}
+.tbl-cols label:hover{background:var(--ui-hover)}
+.tbl-none{position:sticky;left:0;padding:var(--ui-space-5) var(--ui-space-3);text-align:center;color:var(--ui-muted)}
+.tbl-error{display:flex;align-items:center;justify-content:space-between;gap:var(--ui-space-3);padding:var(--ui-space-2) var(--ui-space-3);border-radius:var(--ui-r-md);background:var(--ui-bad-bg);color:var(--ui-bad)}
+
+/* data-narrow=cards: each row a card, each cell after its column's name; the sort buttons and filters stand over them */
+@container (max-width:40rem){
+ .tbl[data-narrow=cards] :is(table,tbody,thead){display:block}
+ .tbl[data-narrow=cards] thead{position:static;background:var(--tbl-head-bg,var(--ui-surface));border-bottom:var(--tbl-rule,var(--ui-rule))}
+ .tbl[data-narrow=cards] thead tr{display:flex;flex-wrap:wrap}
+ .tbl[data-narrow=cards] thead tr>*{width:auto!important;min-width:0!important;height:auto;border:0;position:static}
+ .tbl[data-narrow=cards] tbody tr{display:block;padding:var(--ui-space-2) 0;border-bottom:var(--tbl-rule,var(--ui-rule))}
+ .tbl[data-narrow=cards] tbody tr>*{display:flex;justify-content:space-between;gap:var(--ui-space-3);width:auto;max-width:none;height:auto;border:0;position:static;text-align:right;white-space:normal}
+ .tbl[data-narrow=cards] tbody th{font-weight:var(--ui-strong);text-align:left}
+ .tbl[data-narrow=cards] tbody td[data-label]::before{content:attr(data-label);color:var(--ui-muted)}
+}
+@media (pointer:coarse){.tbl button,.tbl select,.tbl input:not([type=checkbox]),.tbl-cols label{min-height:44px}.tbl input[type=checkbox]{width:22px;height:22px}}
+@media (prefers-reduced-motion:reduce){.tbl tbody{transition:none}.tbl-wait span{animation:none}}
+@media (forced-colors:active){.tbl tbody tr[data-selected]>*{outline:1px solid Highlight;outline-offset:-1px}}

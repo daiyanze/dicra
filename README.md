@@ -51,6 +51,9 @@ The files are in `src/`.
 | `ui/popover.ts` | `popover({ button, panel })`: opens and closes by the button, closes on a press outside and on Escape, `flip` or `fixed` placing, listens to the document only while open; `dropdown()` adds a menu's keys (arrows, Home/End, letters, Tab) |
 | `ui/select.ts` | `startSelectMenus()`: every `<select>` under a root becomes the app's own menu; the select stays the source of truth |
 | `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. Its shape is `shapes/select.css`; `bun run dev examples/themes` shows it in every theme. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
+| `data/view.ts` | the rules of a data table, with no DOM, for the page and a Worker: `localSource()` (rows at hand, sorted orders remembered), `remoteSource()` (a server that pages), `answerPage()` (that server's answer), the view in an address |
+| `headless/table.ts` | `createTable()`: order, pages, filters, chosen columns, picked rows, loading and errors, with no looks |
+| `components/table.tsx`, `headless/virtual.tsx` | `<DataTable>`: the table drawn, with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |

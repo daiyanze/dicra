@@ -80,8 +80,9 @@ export function popover(o: PopoverOptions): Popover {
     o.onOpen?.();
   }
   button.addEventListener("click", () => (isOpen() ? end(false, false) : open()));
-  panel.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+  // the focus may still be on the button that opened it
+  for (const at of [button, panel]) at.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !isOpen()) return;
     e.preventDefault();
     e.stopPropagation();
     end(true, true);

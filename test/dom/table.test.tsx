@@ -1,0 +1,144 @@
+/** createTable and <DataTable>: what they say about themselves and what they do. In happy-dom by bun test, in Chrome by test/chrome.ts. */
+import { afterAll, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+GlobalRegistrator.register({ url: "http://localhost/" });
+const { createTable, DataTable, localSource, render, setQuery, signal } = await import("../../src/index");
+type Column<T> = import("../../src/index").Column<T>;
+type Options<T> = import("../../src/index").TableOptions<T>;
+type Page = import("../../src/index").RowsPage<R>;
+afterAll(async () => { await GlobalRegistrator.unregister(); });
+
+interface R { id: number; name: string; n: number; kind: string }
+const ROWS: R[] = Array.from({ length: 25 }, (_, i) => ({ id: i, name: `row ${i}`, n: 100 - i, kind: i % 2 ? "odd" : "even" }));
+const COLS: Column<R>[] = [
+  { key: "name", label: "Name", filter: "text" }, { key: "n", label: "Number", align: "end", filter: "number" },
+  { key: "kind", label: "Kind", filter: "choice" }, { key: "go", label: "", sort: false, cell: (r) => <a href={`/r/${r.id}`}>Open</a> },
+];
+const wait = (ms = 5) => new Promise((ok) => setTimeout(ok, ms));
+async function make(o: Partial<Options<R>> = {}, q = "") {
+  setQuery(new URLSearchParams(q), "/list");
+  const el = document.createElement("div");
+  document.body.replaceChildren(el);
+  let table!: ReturnType<typeof createTable<R>>;
+  const stop = render(el, () => {
+    table = createTable<R>({ columns: COLS, key: (r) => r.id, source: localSource(ROWS, COLS), size: 10, pause: 0, ...o });
+    return <DataTable table={table} label="Rows" chooser />;
+  });
+  await wait();
+  const all = <E extends HTMLElement = HTMLElement>(s: string) => [...el.querySelectorAll<E>(s)];
+  return {
+    el, stop, all, table,
+    names: () => all("tbody th").map((x) => x.textContent),
+    button: (text: string) => all<HTMLButtonElement>("button").find((x) => x.textContent === text || x.getAttribute("aria-label") === text)!,
+    type: (label: string, v: string) => { const f = all<HTMLInputElement>("input").find((x) => x.getAttribute("aria-label") === label)!; f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); },
+    says: () => el.querySelector("[role=status]")!.textContent,
+  };
+}
+
+test("a real table: the first cell heads its row, the order is said on the header, the pages below", async () => {
+  const { all, names, says, button, stop } = await make({ sort: { key: "name", dir: "asc" } });
+  expect(names().slice(0, 3)).toEqual(["row 0", "row 1", "row 10"]);
+  expect(all("thead th").map((x) => x.getAttribute("aria-sort"))).toEqual(["ascending", "none", "none", null]);
+  expect(all("tbody tr:first-child td").map((x) => x.textContent)).toEqual(["100", "even", "Open"]);
+  expect(says()).toBe("1–10 of 25");
+  button("Next").click(); button("Next").click();
+  expect([says(), names().length, button("Next").getAttribute("aria-disabled"), location.search]).toEqual(["21–25 of 25", 5, "true", ""]);
+  button("Next").click();
+  expect(says()).toBe("21–25 of 25");
+  stop();
+});
+
+test("sorting: numbers start with the most, a second press turns it, and it starts again at page 1", async () => {
+  const { table, names, button, stop } = await make({ url: true, sort: { key: "name", dir: "asc" } }, "tab=2&page=2");
+  expect(table.view.value.page).toBe(2);
+  button("Number").click();
+  expect([names()[0], location.search]).toEqual(["row 0", "?tab=2&order=n&dir=desc"]);
+  button("Number").click();
+  expect([names()[0], button("Number").dataset.state]).toEqual(["row 24", "asc"]);
+  stop();
+});
+
+test("filters: typed, chosen, cleared; none match is not the same as nothing there", async () => {
+  const { el, all, table, type, names, says, button, stop } = await make({ url: true });
+  type("Filter Name", "row 2"); type("Filter Number, max", "79");
+  await wait();
+  expect([names(), location.search]).toEqual([["row 21", "row 22", "row 23", "row 24"], "?f.name=row+2&f.n=..79"]);
+  const kind = all<HTMLSelectElement>("thead select")[0];
+  expect([...kind.options].map((x) => x.textContent)).toEqual(["All", "even (13)", "odd (12)"]);
+  kind.value = "odd"; kind.dispatchEvent(new Event("change", { bubbles: true }));
+  expect(names()).toEqual(["row 21", "row 23"]);
+  type("Filter Name", "zzz");
+  await wait();
+  expect([table.status.value, says(), el.querySelector(".tbl-none")!.textContent]).toEqual(["empty", "0 rows", "No rows match the filters. Clear filters"]);
+  button("Clear filters").click();
+  expect([names().length, location.search, all<HTMLInputElement>("thead input").map((x) => x.value), kind.value]).toEqual([10, "", ["", "", ""], ""]);
+  stop();
+});
+
+test("the address opens the table as it was, fields filled in", async () => {
+  const { all, names, stop } = await make({ url: true }, "f.name=2&f.kind=even&order=n&dir=asc");
+  expect([names(), all<HTMLInputElement>("thead input")[0].value, all<HTMLSelectElement>("thead select")[0].value]).toEqual([["row 24", "row 22", "row 20", "row 12", "row 2"], "2", "even"]);
+  stop();
+});
+
+test("picking: a row, the page, and picks that stay on another page", async () => {
+  const { all, table, button, says, stop } = await make({ select: true });
+  const box = (i: number) => all<HTMLInputElement>("input[type=checkbox]")[i + (all(".tbl-cols input").length)];
+  box(1).click();
+  expect([box(0).checked, box(0).indeterminate, all("tr[data-selected]").length, says()]).toEqual([false, true, 1, "1–10 of 25 · 1 selected"]);
+  box(0).click();
+  button("Next").click();
+  expect([table.selected.value.size, box(0).checked, all("tr[data-selected]").length]).toEqual([10, false, 0]);
+  expect([...table.selected.value.values()].map((r) => r.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  table.clearSelected();
+  expect(says()).toBe("11–20 of 25");
+  stop();
+});
+
+test("columns: chosen from the menu, and the last one stays", async () => {
+  const { all, table, stop } = await make({ columns: COLS.map((c) => (c.key === "kind" ? { ...c, hidden: true } : c)) });
+  expect(all("thead tr:first-child th").map((x) => x.textContent)).toEqual(["Name", "Number", ""]);
+  all<HTMLInputElement>(".tbl-cols input")[2].click();
+  expect(all("tbody tr:first-child > *").length).toBe(4);
+  for (const k of ["n", "kind", "go", "name"]) table.showColumn(k, false);
+  expect(all("thead tr:first-child th").map((x) => x.textContent)).toEqual(["Name"]);
+  stop();
+});
+
+test("a slow source: skeleton, old rows while refreshing, the late answer dropped, an error with the rows kept", async () => {
+  const asked: { page: number; ok: (p: Page) => void; no: (e: Error) => void; signal: AbortSignal }[] = [];
+  const page = (p: number): Page => ({ rows: ROWS.slice(p * 10 - 10, p * 10), matched: 25, page: p });
+  const { el, all, table, names, stop } = await make({ source: (v, signal) => new Promise<Page>((ok, no) => asked.push({ page: v.page, ok, no, signal })) });
+  expect([table.status.value, all(".tbl-wait").length, el.querySelector("table")!.getAttribute("aria-busy")]).toEqual(["loading", 8, "true"]);
+  asked[0].ok(page(1)); await wait();
+  expect([table.status.value, names().length, all(".tbl-wait").length]).toEqual(["ready", 10, 0]);
+  table.goTo(2); table.goTo(3);
+  expect([table.status.value, names()[0], asked.map((x) => x.page), asked[1].signal.aborted]).toEqual(["refreshing", "row 0", [1, 2, 3], true]);
+  asked[2].ok(page(3)); await wait();
+  asked[1].ok(page(2)); await wait();
+  expect(names()[0]).toBe("row 20");
+  table.reload(); asked[3].no(new Error("Away.")); await wait();
+  expect([table.status.value, names().length, el.querySelector("[role=alert] span")!.textContent]).toEqual(["error", 5, "Could not load the rows. Away."]);
+  table.retry(); asked[4].ok(page(3)); await wait();
+  expect([table.status.value, el.querySelector("[role=alert]")]).toEqual(["ready", null]);
+  table.reload(); stop();
+  expect(asked[5].signal.aborted).toBe(true);
+});
+
+test("a signal the source reads asks again, and rows that stay keep their elements", async () => {
+  const list = signal(ROWS.slice(0, 3));
+  const { all, table, names, stop } = await make({ source: localSource(() => list.value, COLS) });
+  const second = all("tbody tr")[1];
+  list.value = [ROWS[9], { ...ROWS[1], name: "new" }];
+  expect([names(), all("tbody tr")[1] === second, table.matched.value]).toEqual([["row 9", "new"], true, 2]);
+  stop();
+});
+
+test("mistakes say the fix", () => {
+  const base = { columns: COLS, key: (r: R) => r.id, source: localSource(ROWS, COLS) };
+  expect(() => createTable({ ...base, source: ROWS as never })).toThrow("dicra: createTable({ source }) takes a function");
+  expect(() => createTable({ ...base, columns: [COLS[0], COLS[0]] })).toThrow('two columns with the key "name"');
+  expect(() => createTable({ ...base, sort: { key: "nam", dir: "asc" } })).toThrow('there is no column "nam". The keys are name, n, kind, go.');
+  expect(() => createTable(base).setFilter("go", { text: "x" })).toThrow('the column "go" has no filter');
+});
