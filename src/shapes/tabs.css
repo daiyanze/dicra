@@ -1,0 +1,14 @@
+/* The shape of <Tabs> (components/tabs.tsx): .tabs > .tabs-list > button, .tabs-panel. */
+:where([data-ui]){--tabs-bg-on:initial;--tabs-fg-on:initial;--tabs-gap:initial;--tabs-line:initial}
+.tabs{min-width:0;color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+.tabs-list{display:flex;gap:var(--tabs-gap,var(--ui-space-1));overflow-x:auto;scrollbar-width:none;border-bottom:var(--ui-rule)}
+.tabs-list button{flex:none;min-height:calc(var(--ui-control-h)*var(--ui-density,1));padding:0 var(--ui-space-3);border:0;border-bottom:2px solid transparent;border-radius:var(--ui-r-sm) var(--ui-r-sm) 0 0;background:none;color:var(--ui-muted);font:inherit;cursor:pointer}
+.tabs-list button:hover:not(:disabled){background:var(--ui-hover);color:var(--ui-fg)}
+.tabs-list button[aria-selected=true]{border-bottom-color:var(--tabs-line,var(--ui-accent));background:var(--tabs-bg-on,none);color:var(--tabs-fg-on,var(--ui-fg));font-weight:var(--ui-strong)}
+.tabs-list button:disabled{opacity:.5;cursor:default}
+.tabs :is(button,.tabs-panel):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+.tabs-panel{padding-top:var(--ui-space-4)}
+.tabs-panel>:first-child{margin-top:0}
+.tabs-panel[hidden]{display:none}
+@media (pointer:coarse){.tabs-list button{min-height:44px}}
+@media (forced-colors:active){.tabs-list button[aria-selected=true]{border-bottom-color:Highlight}}

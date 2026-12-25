@@ -89,3 +89,8 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
 | the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<FilterChips>`) |
 | charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |
+| button | `--btn-bg` `--btn-bg-on` `--btn-border` `--btn-fg` `--btn-h` `--btn-lift` `--btn-main-bg` `--btn-main-fg` `--btn-pad` `--btn-press` `--btn-r` `--btn-shadow` `--btn-weight` | .btn (`<Button>`) |
+| tabs | `--tabs-bg-on` `--tabs-fg-on` `--tabs-gap` `--tabs-line` | .tabs (`<Tabs>`) |
+| dialog | `--dlg-bg` `--dlg-max-h` `--dlg-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
+| cards, a number, what waits | `--card-bg` `--card-border` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
+| the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |

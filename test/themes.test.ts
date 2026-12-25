@@ -11,7 +11,7 @@ const doc = (await Bun.file(join(src, "../THEMES.md")).text()).split("## For eve
 const names = (s: string) => [...new Set(s.match(/`--[a-z0-9-]+`/g)?.map((x) => x.slice(1, -1)))].sort();
 const globals = names(doc[0]).filter((v) => v !== "--ui-density"), parts = names(doc[1]);
 const used = (css: string) => [...new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))].sort();
-const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c"]; // measured by the component, or set beside it from data-c
+const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c", "--dlg-from"]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
   const out: Record<string, string> = {};

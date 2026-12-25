@@ -241,6 +241,52 @@ const days = [{ day: "2026-12-01", orders: 340, returns: 12 }, { day: "2026-12-0
 - Many thousand rows: add them up on the server first. A line of more points than the screen has px says no more.
 - Another kind of chart: `plot()` gives the axes and places as numbers, `createChart()` the pointer and the keys.
 
+## Buttons, dialogs, tabs, cards, the frame
+
+```tsx
+import { ask, Button, Card, Dialog, Shell, signal, Skeleton, StatCard, Tabs, Tip, toast } from "dicra";
+
+<Button kind="main" busy={() => rename.busy.value} onClick={save}>Save</Button>      // kind: main, danger, quiet, or none
+<Button label="Close" icon={<X />} />                                                // only an icon: label says what it does
+<Button href="/orders/new">New order</Button>                                        // a link that looks like a button
+<Tip text="Refreshed every hour"><Button label="Refresh" icon={<Turn />} /></Tip>
+
+const open = signal(false);
+<Dialog open={open} title="Rename" actions={<Button kind="main" type="submit" form="rename">Save</Button>}>{() => <form id="rename">...</form>}</Dialog>
+<Dialog open={details} title="Order 1042" side="right">{() => <Order />}</Dialog>    // a panel along the edge
+
+if (await ask({ title: "Delete 3 orders?", text: "They cannot be brought back.", yes: "Delete", danger: true })) await remove.run(ids);
+
+const tab = signal("sales");
+<Tabs label="Reports" value={tab} items={[{ value: "sales", label: "Sales", panel: () => <Sales /> }, { value: "users", label: "Users", panel: () => <Users /> }]} />
+
+<div class="cards">
+  <StatCard label="Revenue" value="$12.4K" change={0.12} note="than last month" trend={[3, 5, 4, 8]} />
+  <StatCard label="Refunds" value={() => fmt(refunds.value)} change={0.04} good="down" loading={() => busy.value} />
+</div>
+<Card title="Orders" actions={<Button size="small">Export</Button>}><LineChart ... /></Card>
+<Wait for={load("/api/day")} fallback={<Skeleton lines={3} label="Loading" />}>{(day) => <Day day={day} />}</Wait>
+```
+
+The frame, once for the whole app; the router draws the pages in it:
+
+```tsx
+const path = signal("/");
+let outlet!: HTMLElement;
+render(document.body, () => <Shell name="Shop admin" path={() => path.value} outlet={(el) => { outlet = el; }}
+  links={[{ href: "/", label: "Overview" }, { title: "Sales", links: [{ href: "/orders", label: "Orders", badge: "12" }] }]} />);
+startRouter({ outlet, before: (ctx) => { path.value = ctx.path; }, routes });
+```
+
+- `Button` is `type="button"`. In a form the one that sends is `type="submit"`; outside its form it names it, `form="rename"`.
+- One `main` button in a view. `danger` takes something away, and asks first with `ask()`. Never `window.confirm` or `alert`.
+- The child of `<Dialog>` and each `panel` of `<Tabs>` is a **function**. A dialog is made anew each time it opens; a tab's panel is made once and kept.
+- Open and close a dialog by its signal. `mayClose={() => !changed.value}` keeps one with changes open. Do not write a `<Portal>` for a dialog.
+- `change` is a part of 1: `0.12` is 12%. `good="down"` where less is better, `"none"` where neither is.
+- A tab with an address of its own is a link, not `<Tabs>`. To keep the tab in the address, `effect(() => setParam("tab", tab.value))`.
+- What a reader must know stands on the page, not in a `<Tip>`: a finger cannot point.
+- `<Shell>` marks the link by `path`: give it `ctx.path`. Do not set `aria-current` yourself.
+
 ## Where the app runs
 
 The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:

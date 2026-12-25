@@ -57,6 +57,7 @@ The files are in `src/`.
 | `components/filters.tsx` | the fields a list is filtered with: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`; `<TableFilter>` is the one that suits a table's column, `<FilterChips>` shows those that are on. `bun run dev examples/filters` shows them |
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |
+| `components/button.tsx`, `tabs.tsx`, `dialog.tsx`, `tip.tsx`, `card.tsx`, `shell.tsx` | `<Button>`, `<Tabs>`, `<Dialog>` and `ask()`, `<Tip>`, `<Card>`, `<StatCard>`, `<Skeleton>`, and `<Shell>`, the frame of an app with its links at the side. `bun run dev examples/parts` shows them |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |
 | `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
