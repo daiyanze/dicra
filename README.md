@@ -269,6 +269,7 @@ in about 100 lines.
 `bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicra:` messages.
 
 `bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
+`bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
 
 A listener a page puts on `document` or `window` goes through `listen(target, type, fn)` (ui/dom.ts): it is taken off when the page is left.
 `bun run typecheck` checks the framework, its tests and the examples.

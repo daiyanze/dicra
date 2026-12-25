@@ -39,12 +39,16 @@ export function expect(got: unknown) {
 }
 
 export async function start() {
-  let bad = 0;
+  let bad = 0, out = 0;
   for (const t of tests) {
     document.body.replaceChildren();
-    try { await t.fn(); } catch (e) { bad++; tell(JSON.stringify({ say: `(fail) ${t.file}: ${t.name}\n  ${(e as Error).stack ?? e}` })); }
+    try { await t.fn(); } catch (e) {
+      // no input method can be driven there: said, not passed over
+      if (String(e).includes("not in WebDriver")) { out++; tell(JSON.stringify({ say: `(left out) ${t.file}: ${t.name}\n  ${(e as Error).message}` })); continue; }
+      bad++; tell(JSON.stringify({ say: `(fail) ${t.file}: ${t.name}\n  ${e}\n  ${(e as Error).stack ?? ""}` }));
+    }
   }
   for (const f of after) await f();
-  tell(JSON.stringify({ say: `${navigator.userAgent.match(/Chrome\/\d+/)?.[0]}: ${tests.length - bad} pass, ${bad} fail` }));
+  tell(JSON.stringify({ say: `${navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/)?.[0].replace("Version", "Safari")}: ${tests.length - bad - out} pass, ${bad} fail${out ? `, ${out} left out` : ""}` }));
   tell(JSON.stringify({ end: bad }));
 }

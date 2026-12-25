@@ -3,39 +3,15 @@
  * and its own HTML parser, so what dicra says about those is checked here: every test in test/dom (which bun test
  * runs too) and those in test/chrome (only here).
  *
- * The files are bundled with bun:test and happy-dom replaced by the few lines of shim.ts, opened in headless
- * Chrome, and driven over its DevTools protocol. CHROME names the browser when it is not google-chrome.
+ * The page is pages.ts; here it is opened in headless Chrome and driven over its DevTools protocol. CHROME names the browser when it is not
+ * google-chrome. webdriver.ts runs the same tests in Firefox and Safari.
  */
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { serveTests } from "./pages";
 
-const here = import.meta.dir, tmp = await mkdtemp(join(tmpdir(), "dom-chrome-"));
-const files = [...new Bun.Glob("{dom,chrome}/*.tsx").scanSync(here)].sort();
-const entry = join(tmp, "all.ts");
-await Bun.write(entry, `import { file, start } from ${JSON.stringify(join(here, "chrome/shim.ts"))};\n${files.map((f) => `file(${JSON.stringify(f)}); await import(${JSON.stringify(join(here, f))});`).join("\n")}\nawait start();`);
-const out = await Bun.build({
-  entrypoints: [entry], target: "browser", format: "esm",
-  tsconfig: join(here, "../tsconfig.json"),
-  plugins: [{ name: "shim", setup(b) {
-    b.onResolve({ filter: /^(bun:test|@happy-dom\/global-registrator)$/ }, () => ({ path: join(here, "chrome/shim.ts") }));
-  } }],
-});
-if (!out.success) { for (const l of out.logs) console.error(l); process.exit(1); }
-const code = await out.outputs[0].text();
-// two of the examples, for test/chrome/shop.tsx and gallery.tsx: a frame gets a page at every address, where the tests' own page is too
-const apps = new Map<string, Blob>(), appFiles = new Map<string, Blob>();
-for (const name of ["shop", "gallery"]) {
-  const app = await Bun.build({ entrypoints: [join(here, `../examples/${name}/index.html`)], publicPath: "/" });
-  if (!app.success) { for (const l of app.logs) console.error(l); process.exit(1); }
-  for (const f of app.outputs) if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f);
-}
-const server = Bun.serve({ port: 0, fetch: (r) => {
-  const url = new URL(r.url), path = url.pathname, f = r.headers.get("sec-fetch-dest") === "iframe" ? apps.get(url.searchParams.get("app") ?? "") : appFiles.get(path);
-  if (f) return new Response(f, { headers: { "content-type": f.type } });
-  return path === "/all.js" ? new Response(code, { headers: { "content-type": "text/javascript" } }) : new Response('<!doctype html><meta charset="utf-8"><body></body>', { headers: { "content-type": "text/html" } });
-} });
-
+const tmp = await mkdtemp(join(tmpdir(), "dom-chrome-")), server = await serveTests(tmp);
 const chrome = Bun.spawn([process.env.CHROME ?? "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(tmp, "profile")}`, "--remote-debugging-port=0", "about:blank"], { stdout: "ignore", stderr: "pipe" });
 let failed = 1;
 try {

@@ -30,6 +30,8 @@ test("the row being typed in keeps focus and caret when it is the one that moves
   const [a, b, c, d] = rows.value;
   rows.value = [b, c, d, a];
   expect([field(3) === f, document.activeElement === f, f.selectionStart]).toEqual([true, true, 1]);
+  // Firefox 162 drops a key pressed in the same instant as moveBefore() when the caret was read in between; a frame later it does not
+  await frame();
   await type("x");
   expect(rows.value[3].name).toBe("nx1");
 });

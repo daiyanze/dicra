@@ -75,7 +75,7 @@ test("a toast shows over a dialog that is open", async () => {
     toast("Saved");
     await wait(300);
     const t = document.getElementById("toast")!, r = t.getBoundingClientRect(), d = $("dialog").getBoundingClientRect();
-    expect([t.matches(":popover-open"), innerWidth - r.right, innerHeight - r.bottom, r.left >= d.left, d.height]).toEqual([true, 20, 20, true, innerHeight]);
+    expect([t.matches(":popover-open"), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), r.left >= d.left, d.height]).toEqual([true, 20, 20, true, innerHeight]);
   } finally { end(); }
 });
 
