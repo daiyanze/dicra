@@ -9,6 +9,7 @@
  --ui-good:light-dark(#1c6b34,#8fd694);--ui-good-bg:light-dark(#d8f0d0,#1d3a1f);
  --ui-warn:light-dark(#8a4b00,#ffb95e);--ui-warn-bg:light-dark(#ffe9c7,#40290a);
  --ui-bad:light-dark(#a82a10,#ff9b80);--ui-bad-bg:light-dark(#ffdfd4,#48190d);
+ --ui-chart-1:light-dark(#b71c0e,#f35c49);--ui-chart-2:light-dark(#4f8ac6,#347ec4);--ui-chart-3:light-dark(#aa7e00,#866300);--ui-chart-4:light-dark(#006d45,#4faa7e);--ui-chart-5:light-dark(#b26b9b,#b43694);--ui-chart-6:light-dark(#543d9e,#967ff5);--ui-grid:light-dark(#e8dcb8,#3a3222);
  --ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
  --ui-text-sm:13px;--ui-text-md:15px;--ui-text-lg:18px;--ui-text-xl:28px;--ui-leading:1.4;--ui-weight:500;--ui-strong:700;
  --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:16px;--ui-space-4:20px;--ui-space-5:28px;--ui-space-6:40px;

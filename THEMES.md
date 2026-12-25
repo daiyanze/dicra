@@ -60,6 +60,8 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | `--ui-good` `--ui-good-bg` | text that says it went well, and what it stands on |
 | `--ui-warn` `--ui-warn-bg` | the same for a warning |
 | `--ui-bad` `--ui-bad-bg` | the same for an error |
+| `--ui-chart-1` `--ui-chart-2` `--ui-chart-3` `--ui-chart-4` `--ui-chart-5` `--ui-chart-6` | the series of a chart, in this order; any two of the first four, and any two side by side, can be told apart by a colour-blind reader |
+| `--ui-grid` | the lines behind a chart |
 | `--ui-font` `--ui-mono` | typefaces |
 | `--ui-text-sm` `--ui-text-md` `--ui-text-lg` `--ui-text-xl` | sizes; md is the page's text |
 | `--ui-leading` `--ui-weight` `--ui-strong` | line height, weight of text, weight of what stands out |
@@ -86,3 +88,4 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
 | the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<FilterChips>`) |
+| charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |

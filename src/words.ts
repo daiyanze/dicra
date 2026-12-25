@@ -21,3 +21,20 @@ export const FILTER_WORDS: FilterWords = {
   spans: [["Last 7 days", 7], ["Last 30 days", 30], ["Last 90 days", 90], ["Last 365 days", 365]],
   remove: (what) => `Remove ${what}`, clearAll: "Clear all", locale: "en-US", weekStart: 1,
 };
+
+/** The words of the charts. */
+export interface ChartWords {
+  /** opens the numbers as a table */
+  numbers: string;
+  /** no rows; a point with no number */
+  nothing: string; none: string;
+  /** the sum of stacked series */
+  total: string;
+  /** what a sparkline says to a screen reader */
+  spark: (first: string, last: string, low: string, high: string) => string;
+  locale: string;
+}
+export const CHART_WORDS: ChartWords = {
+  numbers: "Show the numbers", nothing: "Nothing to show", none: "–", total: "Total",
+  spark: (first, last, low, high) => `from ${first} to ${last}, lowest ${low}, highest ${high}`, locale: "en-US",
+};

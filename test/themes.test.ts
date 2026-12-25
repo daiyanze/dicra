@@ -11,7 +11,7 @@ const doc = (await Bun.file(join(src, "../THEMES.md")).text()).split("## For eve
 const names = (s: string) => [...new Set(s.match(/`--[a-z0-9-]+`/g)?.map((x) => x.slice(1, -1)))].sort();
 const globals = names(doc[0]).filter((v) => v !== "--ui-density"), parts = names(doc[1]);
 const used = (css: string) => [...new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))].sort();
-const JS_SET = ["--trigger-width", "--tbl-row-px"]; // measured by the component
+const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c"]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
   const out: Record<string, string> = {};
@@ -51,11 +51,34 @@ const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)]
 const PAIRS: [string, string[], number][] = [
   ["--ui-fg", ["bg", "surface", "raised", "field", "field-hover", "hover", "selected"], 4.5], ["--ui-muted", ["bg", "surface", "raised", "field", "field-hover", "hover", "selected"], 4.5],
   ["--ui-on-accent", ["accent"], 4.5], ["--ui-good", ["bg", "surface", "good-bg"], 4.5], ["--ui-warn", ["bg", "surface", "warn-bg"], 4.5], ["--ui-bad", ["bg", "surface", "raised", "bad-bg"], 4.5],
-  ["--ui-focus", ["bg", "surface", "raised"], 3],
+  ["--ui-focus", ["bg", "surface", "raised"], 3], ...[1, 2, 3, 4, 5, 6].map((n): [string, string[], number] => [`--ui-chart-${n}`, ["bg", "surface", "raised"], 3]),
 ];
 test.each(Object.keys(themes).flatMap((t) => [[t, 0], [t, 1]] as const))("%s: text can be read (0 light, 1 dark: %d)", (name, at) => {
   const set = values(themes[name]), low: string[] = [];
   const color = (v: string) => { const m = /^light-dark\((#[0-9a-f]{6}),(#[0-9a-f]{6})\)$/.exec(set[v]); if (!m) throw new Error(`${v} is not light-dark(#rrggbb,#rrggbb): ${set[v]}`); return m[at + 1]; };
   for (const [fg, on, least] of PAIRS) for (const b of on) { const c = contrast(color(fg), color(`--ui-${b}`)); if (c < least) low.push(`${fg} on ${b}: ${c.toFixed(2)}`); }
   expect(low).toEqual([]);
+});
+
+// Two colours as a reader sees them, and how far apart they are (OKLab, times 100). Colour-blind readers after Machado, Oliveira and Fernandes 2009, in full.
+type V = [number, number, number];
+const EYES: Record<string, V[]> = {
+  normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+};
+const times = (m: V[], v: V) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) as V;
+const seen = (hex: string, eye: string) => {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)) as V;
+  const lms = times([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], times(EYES[eye], rgb).map((x) => Math.max(0, Math.min(1, x))) as V).map(Math.cbrt) as V;
+  return times([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]], lms);
+};
+test.each(Object.keys(themes).flatMap((t) => [[t, 0], [t, 1]] as const))("%s: the series of a chart can be told apart, by colour-blind readers too (0 light, 1 dark: %d)", (name, at) => {
+  const set = values(themes[name]), colors = [1, 2, 3, 4, 5, 6].map((n) => /#[0-9a-f]{6}/g[Symbol.match](set[`--ui-chart-${n}`])![at]), near: string[] = [];
+  for (const eye of Object.keys(EYES)) for (let j = 1; j < 6; j++) for (let i = 0; i < j; i++) {
+    if (j > 3 && j - i > 1) continue; // of the first four any two, then each and the one before it
+    const [a, b] = [seen(colors[i], eye), seen(colors[j], eye)], far = 100 * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    if (far < (eye === "normal" ? 15 : 7.9)) near.push(`${i + 1} and ${j + 1}, ${eye}: ${far.toFixed(1)}`);
+  }
+  expect(near).toEqual([]);
 });
