@@ -14,6 +14,7 @@
  *
  * An answer that is not 2xx rejects with an HttpError (send.ts), whose status tells a 401 from a 404.
  */
+import { net } from "./platform";
 import { answerOf } from "./send";
 
 export interface Loader {
@@ -47,7 +48,7 @@ export interface LoaderOptions {
 }
 
 export function createLoader(opts: LoaderOptions = {}): Loader {
-  const get = opts.fetch ?? ((url: string) => fetch(url));
+  const get = opts.fetch ?? ((url: string) => net.fetch(url));
   const now = opts.now ?? Date.now, maxAge = opts.maxAge ?? Infinity;
   /** each answer with the time its read began */
   const cache = new Map<string, { p: Promise<unknown>; at: number }>();

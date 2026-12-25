@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./*.css": "./src/*.css",
+    "./*.js": "./src/*.js",
     "./*": "./src/*.ts"
   },
   "scripts": {

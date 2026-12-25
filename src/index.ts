@@ -5,7 +5,8 @@
 export { esc, html, raw, Raw } from "./html";
 export { createLoader, type Loader, type LoaderOptions } from "./data";
 export { compile, matchRoute, type Params, type Route, type Match } from "./routes";
-export { isAppLink, isExternal, markBase, markExternal, stripBase, watchBase, watchExternal, withBase, type LinkClick } from "./links";
+export { isAppLink, isExternal, markBase, markExternal, stripBase, watchBase, watchExternal, watchHrefs, withBase, type LinkClick } from "./links";
+export { address, appUrl, external, net, openExternal, setPlatform, store, webAddress, type Address, type External, type Net, type Platform, type Store } from "./platform";
 export { rewrite, setParam, setQuery, type Query } from "./url";
 export { isAbort, pageSignal, startRouter, type Page, type PageCtx, type Router, type RouterOptions } from "./router";
 export { bindTips, hideTip } from "./ui/tips";

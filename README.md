@@ -19,7 +19,7 @@ Poor fit: real-time collaboration, large editors, apps where most of the screen 
 Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.1 KB. A bundler only keeps the parts a
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.5 KB. A bundler only keeps the parts a
 project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts
@@ -46,13 +46,14 @@ The files are in `src/`.
 | `html.ts` | `esc()`, and `html\`...\`` which escapes every value unless it is `raw()` or another `html` result |
 | `ui/palette.ts` | `createPalette()`: Cmd/Ctrl+K box; you give `items(query)`; `rank()` / `filterRanked()` order matches |
 | `ui/keys.ts` | `startKeys()`: Cmd/Ctrl+key, single keys (ignored while typing), `g` then a letter; `rowWalker()` for j/k over table rows |
+| `platform.ts` | `setPlatform({ address, store, net, external })`: where the app's address lives, where small values are kept, how it reads the network, how another site opens. The web is written and is the default; an extension's page or a webview hands in its own. Every other file goes through it |
 | `url.ts` | `setQuery(params, path?)`, `setParam(name, value)`, `rewrite(href)`: a change of view on the same page written into the address, with no new history entry and the entry's scroll kept |
 | `ui/popover.ts` | `popover({ button, panel })`: opens and closes by the button, closes on a press outside and on Escape, `flip` or `fixed` placing, listens to the document only while open; `dropdown()` adds a menu's keys (arrows, Home/End, letters, Tab) |
 | `ui/select.ts` | `startSelectMenus()`: every `<select>` under a root becomes the app's own menu; the select stays the source of truth |
 | `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. `headless/select.css` is one shape made of variables, `headless/themes/*.css` are sets of values for them; `bun src/headless/demo.html` shows them. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
-| `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right |
+| `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |
 | `lean.css` | looks for all of the above, driven by five `--lean-*` colours |
 
 ## A page

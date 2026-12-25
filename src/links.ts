@@ -2,6 +2,7 @@
  * Which links the router takes, and how links that leave the site are marked. The decision is a pure
  * function so it can be tested without a browser.
  */
+import { external, origin } from "./platform";
 
 /** What the router needs to know about one click on a link. */
 export interface LinkClick {
@@ -49,21 +50,29 @@ export function withBase(href: string, base = "", serverPaths?: RegExp): string 
  * whole document, now and for everything added or changed later.
  */
 export function markBase(root: Element | Document, base: string, serverPaths?: RegExp) {
+  mark(root, (href) => withBase(href, base, serverPaths));
+}
+export function watchBase(base: string, serverPaths?: RegExp) {
+  watchHrefs((href) => withBase(href, base, serverPaths));
+}
+
+function mark(root: Element | Document, to: (href: string) => string) {
   const els = [...root.querySelectorAll("a[href],form[action]")];
   if (root instanceof Element && root.matches("a[href],form[action]")) els.push(root);
   for (const el of els) {
     const attr = el.localName === "form" ? "action" : "href", was = el.getAttribute(attr);
     if (was === null) continue;
-    const now = withBase(was, base, serverPaths);
+    const now = to(was);
     if (now !== was) el.setAttribute(attr, now);
   }
 }
-export function watchBase(base: string, serverPaths?: RegExp) {
-  markBase(document, base, serverPaths);
+/** The same for any way of writing an app address as an href (platform.ts Address.href), which gives back what it has already written. */
+export function watchHrefs(to: (href: string) => string) {
+  mark(document, to);
   new MutationObserver((list) => {
     for (const m of list) {
-      if (m.type === "attributes") { if (m.target instanceof Element) markBase(m.target, base, serverPaths); }
-      else m.addedNodes.forEach((n) => { if (n instanceof Element) markBase(n, base, serverPaths); });
+      if (m.type === "attributes") { if (m.target instanceof Element) mark(m.target, to); }
+      else m.addedNodes.forEach((n) => { if (n instanceof Element) mark(n, to); });
     }
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "action"] });
 }
@@ -86,7 +95,7 @@ export function markExternal(root: Element | Document, rel = "nofollow noopener"
   const links = [...root.querySelectorAll("a[href]")];
   if (root instanceof Element && root.matches("a[href]")) links.push(root);
   for (const a of links) {
-    if (!(a instanceof HTMLAnchorElement) || !isExternal(a.href, location.origin)) continue;
+    if (!(a instanceof HTMLAnchorElement) || !isExternal(a.href, origin())) continue;
     a.target = "_blank";
     const set = new Set(a.rel.split(/\s+/).filter(Boolean));
     rel.split(" ").forEach((r) => set.add(r));
@@ -94,8 +103,14 @@ export function markExternal(root: Element | Document, rel = "nofollow noopener"
   }
 }
 
-/** markExternal on the whole document now, and on everything added to it later. */
+/** markExternal on the whole document now, and on everything added to it later. A platform with its own way to open a site (platform.ts) gets the clicks. */
 export function watchExternal(rel?: string) {
+  document.addEventListener("click", (e) => {
+    const a = external.open && !e.defaultPrevented && e.target instanceof Element ? e.target.closest("a") : null;
+    if (!a || !isExternal(a.href, origin())) return;
+    e.preventDefault();
+    external.open!(a.href);
+  });
   markExternal(document, rel);
   new MutationObserver((list) => {
     for (const m of list) m.addedNodes.forEach((n) => { if (n instanceof Element) markExternal(n, rel); });

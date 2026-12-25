@@ -149,6 +149,18 @@ n.peek();                                                       // read without 
 - `createLoader({ maxAge })` reads a file again once its answer is older than that; the site's `load()` uses ten minutes.
 - A page that finds its address names nothing calls `notFound()`.
 
+## Where the app runs
+
+The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:
+
+- The address: `appUrl()` gives the one on screen (`.pathname`, `.searchParams`, `.hash`), always written from the app's root. Not `location`.
+- Moving: links and `go()`; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
+- Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
+- The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
+- Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.
+- `setPlatform({ ... })` goes before `startRouter()`, and only where there is no web server behind the page. A web app does not call it.
+- No inline scripts, no `eval`: an extension's page refuses them. The theme's first script is also a file, ui/theme-boot.js.
+
 ## Sending and saving
 
 ```tsx

@@ -12,6 +12,7 @@
  * person can read and never thrown, so a handler needs no try. Leaving the page does not stop a save that was sent.
  */
 import type { Loader } from "./data";
+import { net, type Net } from "./platform";
 import { signal, type ReadSignal } from "./reactive";
 
 /** An answer that was not 2xx: `status` tells them apart, `body` is what came with it. The message is the answer's own { error } (or { message }), when it has one. */
@@ -40,9 +41,9 @@ export interface SendOptions {
 export type Send = <T = unknown>(url: string, body?: unknown, o?: SendOptions) => Promise<T>;
 
 /** Sends JSON and reads JSON. `loader` is the app's, for `clears`. */
-export function createSender(o: { loader?: Pick<Loader, "clear">; fetch?: typeof fetch } = {}): Send {
+export function createSender(o: { loader?: Pick<Loader, "clear">; fetch?: Net["fetch"] } = {}): Send {
   return async <T>(url: string, body: unknown = {}, { method = "POST", clears = [] }: SendOptions = {}) => {
-    const r = await (o.fetch ?? fetch)(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await (o.fetch ?? net.fetch)(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const out = await answerOf<T>(r, url);
     for (const c of clears) o.loader?.clear(c);
     return out;
