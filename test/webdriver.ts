@@ -29,9 +29,13 @@ const move = (p: { x: number; y: number }) => ({ type: "pointerMove", duration: 
 /** What the tests ask of Chrome, said to WebDriver. */
 const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
   "Input.dispatchKeyEvent": (p) => {
-    const key = { type: p.type, value: KEYS[p.key as string] ?? p.key }, alt = { type: p.type, value: "\uE00A" };
-    // Safari's Tab stops at fields only; with Option at buttons and links too, which is how its users reach them
-    return settle(act("key", name === "safari" && p.key === "Tab" ? (p.type === "keyDown" ? [alt, key] : [key, alt]) : [key]));
+    const value = KEYS[p.key as string] ?? p.key;
+    if (name !== "safari") return act("key", [{ type: p.type, value }]);
+    // safaridriver loses a key that goes down in one call and up in the next: both go with the first. Its Tab stops at fields only; with Option
+    // at buttons and links too, which is how Safari's users reach them
+    if (p.type === "keyUp") return Promise.resolve();
+    const both = [{ type: "keyDown", value }, { type: "keyUp", value }], alt = "\uE00A";
+    return settle(act("key", p.key === "Tab" ? [{ type: "keyDown", value: alt }, ...both, { type: "keyUp", value: alt }] : both));
   },
   "Input.insertText": (p) => settle(act("key", [...(p.text as string)].flatMap((value) => [{ type: "keyDown", value }, { type: "keyUp", value }]))),
   "Input.dispatchMouseEvent": (p) => settle(act("pointer", [move(p as { x: number; y: number }), ...(p.type === "mouseMoved" ? [] : [{ type: p.type === "mousePressed" ? "pointerDown" : "pointerUp", button: 0 }])], "mouse")),
