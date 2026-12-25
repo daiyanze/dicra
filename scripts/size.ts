@@ -12,6 +12,7 @@ const src = join(import.meta.dir, "../src"), kept = join(import.meta.dir, "../si
 const PARTS: Record<string, Record<string, string[]>> = {
   "signals, JSX, <For>, <Catch>": { reactive: ["signal", "computed", "effect"], "jsx-runtime": ["jsx", "Catch"], list: ["For"] },
   "router, loader": { router: ["startRouter"], data: ["createLoader"] },
+  "liveData": { live: ["liveData"] },
   "hydrate": { render: ["hydrate"] },
   "forms": { forms: ["handleSubmit", "syncQuery"] },
   "createSelect": { "headless/select": ["createSelect"] },
@@ -29,13 +30,15 @@ const PARTS: Record<string, Record<string, string[]>> = {
   "Dialog, ask": { "components/dialog": ["Dialog", "ask"] },
   "Card, StatCard, Skeleton": { "components/card": ["Card", "StatCard", "Skeleton"] },
   "Skeleton": { "components/card": ["Skeleton"] },
+  "Form, Field, Check": { "components/form": ["Form", "Field", "Check"] },
+  "PageHead, Facts, Badge": { "components/page": ["PageHead", "Facts", "Badge"] },
   "Shell": { "components/shell": ["Shell"] },
   "Sparkline": { "components/charts": ["Sparkline"] },
   "answerPage": { "data/view": ["answerPage"] },
   "palette": { "ui/palette": ["createPalette"] },
   "everything": { index: ["*"] },
 };
-const CSS = ["shapes/base.css", "shapes/button.css", "shapes/tabs.css", "shapes/dialog.css", "shapes/card.css", "shapes/shell.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chart.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
+const CSS = ["shapes/base.css", "shapes/button.css", "shapes/tabs.css", "shapes/dialog.css", "shapes/card.css", "shapes/shell.css", "shapes/page.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chart.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
 
 const gz = (s: string | Uint8Array<ArrayBuffer>) => Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
 const tmp = await mkdtemp(join(tmpdir(), "size-")), now: Record<string, number> = {};

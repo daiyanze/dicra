@@ -50,3 +50,7 @@ export const CARD_WORDS: CardWords = { up: "up", down: "down", same: "no change,
 /** The words of the frame of an app. */
 export interface ShellWords { nav: string; menu: string; skip: string }
 export const SHELL_WORDS: ShellWords = { nav: "Main", menu: "Menu", skip: "Skip to the page" };
+
+/** The words of a form. */
+export interface FormWords { save: string }
+export const FORM_WORDS: FormWords = { save: "Save" };

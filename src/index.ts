@@ -3,6 +3,7 @@
  * See README.md. Every part also works on its own: import from the file when you need only one.
  */
 export { esc, html, raw, Raw } from "./html";
+export { liveData, type LiveData } from "./live";
 export { createLoader, type Loader, type LoaderOptions } from "./data";
 export { compile, matchRoute, type Params, type Route, type Match } from "./routes";
 export { isAppLink, isExternal, markBase, markExternal, stripBase, watchBase, watchExternal, watchHrefs, withBase, type LinkClick } from "./links";
@@ -17,15 +18,17 @@ export { answerPage, localSource, pageOf, passes, remoteSource, viewFromUrl, vie
 export { cellOf, createTable, type Column, type Table, type TableOptions, type TableStatus, type TableWords } from "./headless/table";
 export { Autocomplete, DateRange, FilterChips, filterText, MultiSelect, NumberRange, TableFilter, TextFilter } from "./components/filters";
 export { createAutocomplete, createMultiSelect, type FindOptions } from "./headless/combobox";
-export { createDateRange, type DateRangeOptions } from "./headless/daterange";
+export { addDays, createDateRange, today, type DateRangeOptions } from "./headless/daterange";
 export { createNumberRange } from "./headless/numberrange";
+export { Check, Field, Form, type CheckProps, type FieldProps, type FormProps } from "./components/form";
+export { Badge, Facts, PageHead, type Tone } from "./components/page";
 export { Button, type ButtonProps } from "./components/button";
 export { Card, Skeleton, StatCard, type StatCardProps } from "./components/card";
 export { ask, Dialog, type AskOptions, type DialogProps } from "./components/dialog";
 export { Shell, type ShellGroup, type ShellLink, type ShellProps } from "./components/shell";
 export { Tabs, type TabItem } from "./components/tabs";
 export { Tip } from "./components/tip";
-export { CARD_WORDS, DIALOG_WORDS, SHELL_WORDS, type CardWords, type DialogWords, type ShellWords } from "./words";
+export { CARD_WORDS, DIALOG_WORDS, FORM_WORDS, SHELL_WORDS, type CardWords, type DialogWords, type FormWords, type ShellWords } from "./words";
 export { AreaChart, BarChart, LineChart, Sparkline, type ChartProps, type Series } from "./components/charts";
 export { createChart, type Chart, type ChartOptions } from "./headless/chart";
 export { nearest, plot, type Plot, type PlotInput } from "./charts/plot";

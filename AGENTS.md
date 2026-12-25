@@ -287,6 +287,34 @@ startRouter({ outlet, before: (ctx) => { path.value = ctx.path; }, routes });
 - What a reader must know stands on the page, not in a `<Tip>`: a finger cannot point.
 - `<Shell>` marks the link by `path`: give it `ctx.path`. Do not set `aria-current` yourself.
 
+## A page: head, facts, form
+
+```tsx
+import { action, Badge, Button, Card, Check, Facts, Field, Form, liveData, PageHead, toast, type Values } from "dicra";
+
+show(() => <div class="stack">                                                         // .stack: one under another; .cards: side by side
+  <PageHead title="Order 1042" back={{ href: "/orders", label: "Orders" }} actions={<Button>Refund</Button>} />
+  <Card title="Details"><Facts items={[["Customer", order.customer], ["State", <Badge tone="good">Paid</Badge>], ["Note", order.note]]} /></Card>
+</div>);
+
+const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] }), { done: () => toast("Saved") });
+<Form values={shop} action={save} rules={{ name: (v) => v === "x" && "That name is taken." }}>
+  <Field name="name" label="Name" required maxlength={60} hint="On every receipt" />
+  <div class="form-row"><Field name="tax" label="Tax" type="number" min={0} /><Field name="plan" label="Plan" options={[{ value: "a", label: "Small" }]} /></div>
+  <Field name="note" label="Note" type="textarea" />
+  <Check name="open" label="Open for orders" toggle />
+</Form>
+```
+
+- `<Form>` fills the fields from `values`, checks, sends, shows `action.error` and turns its button while it runs: write none of that yourself. Values come out as
+  text, `true`/`false` for a `<Check>`: `Number(v.tax)`.
+- In a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">`. `changed={signal}` is true while it is not saved.
+- `<Field>` is for a form that is sent; `<TextFilter>`, `<MultiSelect>` and the like are for a filter that works as you type.
+- A picked row or date that changes what a page shows: `const sales = liveData<Sales>(load, () => `/api/sales?from=${day.value.from ?? ""}`, first)`, then
+  `data={() => sales.data.value!.days}` and `busy={() => sales.busy.value}` on the charts and cards. Do not write an effect with a fetch in it.
+- A component's body runs once and follows nothing. What changes is a function where it is drawn: `<Facts>` of a signal is `{() => <Facts items={[["State", now.value.state]]} />}`.
+- A whole app to copy from: `examples/shop` (overview, list, detail, form).
+
 ## Where the app runs
 
 The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:

@@ -16,7 +16,7 @@
 .shell-icon svg{display:block;width:1.2em;height:1.2em}
 .shell-foot{padding:var(--ui-space-3) var(--ui-space-2) 0}
 .shell-page{display:flex;flex-direction:column;min-width:0;min-height:0}
-.shell-page>main{flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:var(--shell-pad,var(--ui-space-5))}
+.shell-page>main{position:relative;flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:var(--shell-pad,var(--ui-space-5))}
 .shell-bar{display:flex;align-items:center;gap:var(--ui-space-2);padding:var(--ui-space-2) var(--shell-pad,var(--ui-space-5));border-bottom:var(--ui-rule)}
 .shell-bar:not(:has(>:nth-child(2))),.shell-menu{display:none}
 .shell-skip{position:absolute;z-index:50;top:var(--ui-space-2);left:var(--ui-space-2)}

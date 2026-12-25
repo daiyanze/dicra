@@ -1,0 +1,21 @@
+/* The shapes of components/page.tsx: .stack (parts of a page under one another), .head (a page's title), .facts (names and what they are), .badge (a state in a word). */
+:where([data-ui]){--badge-bg:initial;--badge-border:initial;--badge-fg:initial;--badge-pad:initial;--badge-r:initial;--facts-min:initial;--head-gap:initial;--head-size:initial;--stack-gap:initial}
+/* the parts of a page, one under another */
+.stack{display:grid;gap:var(--stack-gap,var(--ui-space-4));grid-template-columns:minmax(0,1fr);align-content:start}
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:var(--ui-space-2) var(--ui-space-4);margin-bottom:var(--head-gap,var(--ui-space-5));color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+.head-text{flex:1 1 240px;min-width:0}
+.head h1{margin:0;font-size:var(--head-size,var(--ui-text-xl));font-weight:var(--ui-strong);line-height:1.25;overflow-wrap:anywhere}
+.head p{margin:var(--ui-space-1) 0 0;color:var(--ui-muted)}
+.head-back{display:inline-block;margin-bottom:var(--ui-space-1);color:var(--ui-muted);text-decoration:none}
+.head-back:hover{color:var(--ui-fg);text-decoration:underline}
+.head-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.head-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--facts-min,180px)),1fr));gap:var(--ui-space-3) var(--ui-space-4);margin:0;color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+.facts>div{min-width:0}
+.facts dt{color:var(--ui-muted);font-size:var(--ui-text-sm)}
+.facts dd{margin:2px 0 0;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:0 var(--badge-pad,var(--ui-space-2));border:var(--badge-border,0);border-radius:var(--badge-r,var(--ui-r-sm));background:var(--badge-bg,var(--ui-field));color:var(--badge-fg,var(--ui-fg));font:var(--ui-weight) var(--ui-text-sm)/1.7 var(--ui-font);white-space:nowrap}
+.badge[data-tone=good]{background:var(--ui-good-bg);color:var(--ui-good)}
+.badge[data-tone=warn]{background:var(--ui-warn-bg);color:var(--ui-warn)}
+.badge[data-tone=bad]{background:var(--ui-bad-bg);color:var(--ui-bad)}
+@media (forced-colors:active){.badge{border:1px solid CanvasText}}

@@ -35,10 +35,10 @@
 .tbl-box>table[data-virtual]>tbody>tr:not([data-gap])>*{height:var(--tbl-row-px);padding-block:0;white-space:nowrap}
 .tbl-box:has(>table[data-virtual]){overflow-anchor:none}
 
-.tbl-turn button,.tbl-tools button,.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
+.tbl-turn button,.tbl-tools button:not(.btn),.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
 .tbl input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--ui-accent)}
-.tbl-turn button,.tbl-tools button,.tbl-error button,.tbl-none button,.tbl-bar select,.tbl input[type=checkbox]{cursor:pointer}
-.tbl :is(.tbl-turn,.tbl-tools,.tbl-error,.tbl-none) button:hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
+.tbl-turn button,.tbl-tools button:not(.btn),.tbl-error button,.tbl-none button,.tbl-bar select,.tbl input[type=checkbox]{cursor:pointer}
+.tbl :is(.tbl-turn,.tbl-tools,.tbl-error,.tbl-none) button:not(.btn):hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
 .tbl button[aria-disabled=true]{opacity:.45;cursor:default}
 .tbl :is(button,select,input):focus-visible,.tbl-box:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
 .tbl-box:focus-visible{outline-offset:-2px}
@@ -57,6 +57,7 @@
 .tbl-filters .fld{--fld-bg:var(--tbl-field-bg,var(--ui-bg));--fld-border:var(--tbl-field-border,1px solid var(--ui-line));--fld-h:calc(var(--ui-control-h)*.75);--fld-text:var(--ui-text-sm);--fld-shadow:none;--fld-w:7em;width:100%}
 .tbl-filters .fld-pair{--fld-w:4.5em}
 
+.tbl-tools>div{display:flex;flex-wrap:wrap;gap:var(--ui-space-2)}
 .tbl-tools,.tbl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2) var(--ui-space-3)}
 .tbl-bar{color:var(--ui-muted);font-variant-numeric:tabular-nums}
 .tbl-turn{display:inline-flex;align-items:center;gap:var(--ui-space-1);margin-left:auto}.tbl-turn[hidden]{display:none}.tbl-turn span{padding:0 var(--ui-space-1)}
@@ -81,3 +82,5 @@
 @media (pointer:coarse){.tbl button,.tbl select,.tbl-cols label{min-height:44px}.tbl input[type=checkbox]{width:22px;height:22px}}
 @media (prefers-reduced-motion:reduce){.tbl-box>table>tbody{transition:none}.tbl-wait span{animation:none}}
 @media (forced-colors:active){.tbl-box>table>tbody>tr[data-selected]>*{outline:1px solid Highlight;outline-offset:-1px}}
+/* cards on a phone scroll with the page, not in a box in it */
+@media (max-width:640px){.tbl[data-narrow=cards]>.tbl-box{max-height:var(--tbl-max-h,none)}}

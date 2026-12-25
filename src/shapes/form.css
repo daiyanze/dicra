@@ -1,3 +1,23 @@
-/* a form field that failed its check (forms.ts) */
+/* The shape of <Form>, <Field> and <Check> (components/form.tsx; the control itself is shapes/field.css), and of a field that failed its check (forms.ts). */
+:where([data-ui]){--check-bg:initial;--check-knob:initial;--check-r:initial;--form-gap:initial;--form-w:initial}
 .ui-error{display:block;margin-top:2px;color:var(--ui-bad);font-size:var(--ui-text-sm)}.ui-error:empty{display:none}
 [aria-invalid]:not([aria-invalid=false]){outline:1px solid var(--ui-bad);outline-offset:1px}
+.form{display:grid;gap:var(--form-gap,var(--ui-space-4));max-width:var(--form-w,560px);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+.form>.fld,.form .form-row>.fld{display:flex}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:var(--form-gap,var(--ui-space-4))}
+.form-hint{color:var(--ui-muted);font-size:var(--ui-text-sm)}
+.form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-2)}
+.form-error{padding:var(--ui-space-2) var(--ui-space-3);border-radius:var(--ui-r-md);background:var(--ui-bad-bg);color:var(--ui-bad)}
+.form-must{color:var(--ui-bad)}
+.check{display:grid;grid-template-columns:auto 1fr;gap:0 var(--ui-space-2);align-items:center;color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+.check input{width:1.2em;height:1.2em;margin:0;accent-color:var(--ui-accent);cursor:pointer}
+.check input:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.check label{cursor:pointer}
+.check :is(.form-hint,.ui-error){grid-column:2}
+.check input[role=switch]{appearance:none;box-sizing:border-box;position:relative;width:2.6em;height:1.5em;border:var(--ui-edge);border-radius:var(--check-r,min(1em,var(--ui-r-lg)));background:var(--check-bg,var(--ui-muted));transition:background var(--ui-fast) var(--ui-ease)}
+.check input[role=switch]::before{content:"";position:absolute;inset:.15em auto .15em .15em;aspect-ratio:1;border-radius:inherit;background:var(--check-knob,var(--ui-bg));transition:translate var(--ui-fast) var(--ui-ease)}
+.check input[role=switch]:checked{background:var(--ui-accent)}
+.check input[role=switch]:checked::before{translate:1.1em 0;background:var(--ui-on-accent)}
+@media (prefers-reduced-motion:reduce){.check input,.check input::before{transition:none!important}}
+@media (pointer:coarse){.check{min-height:44px}}
+@media (forced-colors:active){.check input[role=switch]{appearance:auto}.check input[role=switch]::before{content:none}}
