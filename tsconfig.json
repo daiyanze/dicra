@@ -11,6 +11,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "dicra"
   },
-  "include": ["src", "test", "bench", "examples", "scripts"],
+  "include": ["src", "test", "bench", "examples", "scripts", "site"],
   "exclude": ["bench/agents/out"]
 }

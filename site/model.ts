@@ -1,0 +1,47 @@
+/** What the build writes in data.json and the site reads. */
+export interface Member { type: string; optional?: true; /** What it is when left out. */ first?: string; doc?: string }
+export interface Export {
+  kind: "component" | "function" | "type" | "value";
+  /** In src/, without its ending: "components/button" */
+  file: string;
+  doc?: string;
+  /** A function's or a value's type, a type's own text. For one with members only its name. */
+  sig: string;
+  members?: Record<string, Member>;
+  /** It takes the attributes of its HTML element too. */
+  html?: true;
+}
+export type Api = Record<string, Export>;
+
+export interface Line { what: "added" | "removed" | "changed"; name: string; was?: string; now?: string; /** Code written for the version before may have to change. */ care?: true }
+export interface ApiChange { name: string; what: Line["what"]; kind: Export["kind"]; file: string; care?: true; lines: Line[]; /** CHANGES.md says its name. */ told: boolean }
+export interface SizeChange { name: string; was: number | null; now: number | null }
+
+/** One version next to the one before it. */
+export interface Change {
+  /** "0.1.0", or "next" for what is not released. */
+  version: string; from: string; day: string;
+  /** Its part of CHANGES.md. */
+  notes: string;
+  api: ApiChange[]; vars: Line[]; sizes: SizeChange[];
+  pulls: { number: number; title: string }[];
+}
+/** A state's own code, and the helpers of examples/gallery/parts.tsx it uses. */
+export interface Code { code: string; uses: string }
+export interface SiteData {
+  version: string; day: string; repo: string;
+  api: Api;
+  /** By part, then by the state's name. */
+  code: Record<string, Record<string, Code>>;
+  /** The comment at the top of each file under src/. */
+  heads: Record<string, string>;
+  /** By shape: the variables of its own. */
+  vars: Record<string, string[]>;
+  /** size.json: bytes of each part bundled alone, gzipped. */
+  sizes: Record<string, number>;
+  docs: { agents: string; themes: string; changes: string };
+  /** The newest first. */
+  changes: Change[];
+  /** The versions with a frame to look at: v/<version>/index.html */
+  frames: string[];
+}

@@ -7,6 +7,8 @@ const mouse = (type: string, x: number, y: number) => chrome("Input.dispatchMous
 const click = async (x: number, y: number) => { await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
 /** A finger down and up; the browser makes the click from it a moment later. */
 const tap = async (x: number, y: number) => {
+  // Firefox finds what a finger is on in the last frame it painted, so the palette has to have been on screen, as it has been for a person
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   await chrome("Emulation.setTouchEmulationEnabled", { enabled: true });
   await chrome("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await chrome("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -22,10 +24,10 @@ function make() {
   under.onclick = () => { seen.page++; };
   document.body.append(under);
   const p = createPalette({ items: () => [{ group: "Pages", label: "Today", run: () => { seen.ran++; } }] });
+  p.open();
   const root = document.querySelector<HTMLElement>(".pal")!, box = root.querySelector<HTMLElement>(".pal-box")!;
   root.style.cssText = "position:fixed;inset:0;z-index:50";
   box.style.cssText = "width:200px";
-  p.open();
   const mid = (sel: string) => { const r = root.querySelector(sel)!.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; };
   return { seen, p, mid };
 }
@@ -52,4 +54,13 @@ test("a press that starts in the field and ends beside the box (selecting text) 
   await mouse("mouseMoved", 400, 300);
   await mouse("mouseReleased", 400, 300);
   expect([p.isOpen(), seen.page]).toEqual([true, 0]);
+});
+
+test("a palette is in the page only while it is open, so two of them do not share ids", () => {
+  const [a, b] = ["One", "Two"].map((label) => createPalette({ items: () => [{ group: "Pages", label, run: () => {} }] }));
+  a.open(); a.close(); b.open();
+  expect([...document.querySelectorAll("#pal-list")].length).toBe(1);
+  expect(document.getElementById("pal-0")!.textContent).toBe("Two");
+  b.close();
+  expect(document.querySelector(".pal")).toBe(null);
 });

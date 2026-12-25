@@ -450,6 +450,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - `bun run test:chrome` runs test/dom again in a real Chrome, plus test/chrome/: focus, carets, input
   methods. Run it after changing jsx-runtime, list, render or server.
 - Keep logic that needs testing in plain `.ts` files that touch no DOM: they are tested without a browser and run in a Worker too.
+- A change of a component, a function or a type gets a line in CHANGES.md under "未发布", with its name as the code has it. `bun run site` lists the names left out.
 - After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS
@@ -462,5 +463,6 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
   `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.
 
+- Designing or restyling a page (site/, examples/, a theme): follow `.claude/skills/design-pages/SKILL.md`, from references to the review. The look of the documentation is in `site/DESIGN.md`.
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.

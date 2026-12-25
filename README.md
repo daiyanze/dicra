@@ -265,6 +265,19 @@ cp -r examples/starter ../new-app      # then: bun add <path to this repository>
 JSON data, nav highlighting, palette, `g` keys, j/k rows, select menus, toast, tooltips and the theme switch,
 in about 100 lines.
 
+## Documentation and releases
+
+`bun run site --serve` builds the documentation and shows it at http://localhost:4000: every component live with its code, props and variables, and for
+each version what changed since the one before. `bun run site` only writes it to `dist/site`, plain files for any web host. Props, types, variables and sizes are read from the source,
+so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, the design in `site/DESIGN.md`.
+
+The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
+those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
+
+A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge, then `git tag v0.1.0 && git push origin v0.1.0`.
+
+The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
+
 ## Tests
 
 `bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicra:` messages.

@@ -3,6 +3,7 @@
  * browser), bundled with bun:test and happy-dom replaced by the few lines of chrome/shim.ts. chrome.ts and webdriver.ts drive it.
  */
 import { join } from "node:path";
+import { buildSite } from "../site/build";
 
 const here = import.meta.dir;
 
@@ -24,11 +25,15 @@ export async function serveTests(tmp: string, hear?: { say: (line: string) => vo
   for (const name of ["shop", "gallery", "extensions"]) for (const f of await build({ entrypoints: [join(here, `../examples/${name}/index.html`)], publicPath: "/" })) {
     if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f);
   }
+  // the documentation, for chrome/site.tsx
+  const site = join(tmp, "site");
+  await buildSite(site);
   const tell = hear ? `<script>globalThis.tell = (m) => { fetch("/tell", { method: "POST", body: m }).then((r) => r.json()).then((a) => { if (a.call) answer(a.call, a.error); }); };
     addEventListener("load", () => import("/all.js").catch((e) => tell(JSON.stringify({ say: String(e.stack || e), end: 1 }))));</script>` : "";
   return Bun.serve({ port: 0, idleTimeout: 60, async fetch(r) {
     const url = new URL(r.url), f = r.headers.get("sec-fetch-dest") === "iframe" ? apps.get(url.searchParams.get("app") ?? "") : appFiles.get(url.pathname);
     if (f) return new Response(f, { headers: { "content-type": f.type } });
+    if (url.pathname.startsWith("/site/") && !url.pathname.includes("..")) return new Response(Bun.file(join(site, url.pathname.slice(6))));
     if (url.pathname === "/all.js") return new Response(code, { headers: { "content-type": "text/javascript" } });
     if (url.pathname === "/tell" && hear) {
       const m = (await r.json()) as { say?: string; end?: number; call?: number; method: string; params: Record<string, unknown> };
