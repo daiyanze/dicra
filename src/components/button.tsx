@@ -32,5 +32,9 @@ export function Button({ kind, size, icon, label, busy, href, disabled, onClick,
   const look = { class: "btn", "data-kind": kind, "data-size": size, "data-bare": bare, "aria-label": label }, inner = <>{icon && <span class="btn-icon" aria-hidden="true">{icon}</span>}{children}</>;
   if (href !== undefined) return <a {...look} href={href}>{inner}</a>;
   return <button type="button" {...rest} {...look} disabled={disabled} aria-busy={busy} aria-disabled={busy}
-    onClick={(e) => { if (busy?.()) { e.preventDefault(); e.stopImmediatePropagation(); } else onClick?.(e); }}>{inner}</button>;
+    onClick={(e) => {
+      // Safari leaves the focus where it was when a button is pressed: a dialog it opens could not give it back
+      if (e.detail) e.currentTarget.focus({ preventScroll: true });
+      if (busy?.()) { e.preventDefault(); e.stopImmediatePropagation(); } else onClick?.(e);
+    }}>{inner}</button>;
 }

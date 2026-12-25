@@ -91,7 +91,8 @@ export function popover(o: PopoverOptions): Popover {
     if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (panel.contains(e.target as Node)) return; if (o.manual) place(); else end(true, false); }, true));
     o.onOpen?.();
   }
-  if (!o.manual) button.addEventListener("click", () => (isOpen() ? end(false, false) : open()));
+  // Safari leaves the focus where it was when a button is pressed: the keys would go nowhere
+  if (!o.manual) button.addEventListener("click", (e) => { if (e.detail) button.focus({ preventScroll: true }); if (isOpen()) end(false, false); else open(); });
   // the focus may still be on the button that opened it
   for (const at of [button, panel]) at.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !isOpen()) return;

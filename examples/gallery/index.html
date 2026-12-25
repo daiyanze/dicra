@@ -18,9 +18,9 @@ body{margin:0}
 .state>figcaption{margin-bottom:var(--ui-space-2);color:var(--ui-muted);font-size:var(--ui-text-sm)}
 .part{margin-bottom:calc(var(--ui-space-6)*1.5)}
 .part>h2{margin:0 0 var(--ui-space-4);font-size:var(--ui-text-lg)}
-.tune{display:grid;gap:var(--ui-space-3)}
+.tune{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-3);--fld-w:0}
 .tune .fld{display:flex}
-.tune input:is([type=range],[type=color]){padding:0 4px;--fld-w:0}
+.tune input:is([type=range],[type=color]){padding:0 4px}
 </style>
 </head>
 <body class="ui-page"><script type="module" src="./app.tsx"></script></body>

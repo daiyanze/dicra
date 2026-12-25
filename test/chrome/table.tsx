@@ -12,7 +12,8 @@ import { chrome } from "./shim";
 interface R { id: number; name: string; n: number }
 const COLS: Column<R>[] = [{ key: "name", label: "Name", filter: "text", width: "200px" }, { key: "n", label: "Number", filter: "number", width: "400px", align: "end" }, { key: "id", label: "Id", width: "400px" }];
 const rowsOf = (n: number): R[] => Array.from({ length: n }, (_, i) => ({ id: i, name: `row ${i}`, n: i }));
-const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
+/** So long, and then until the browser has drawn: scroll events come with a drawing, which may be late. */
+const wait = async (ms = 60) => { await new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 2; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
 async function make(n: number, o: Partial<TableOptions<R>> = {}, p: Partial<DataTableProps<R>> = {}, width = 600) {
   const style = document.createElement("style"), el = document.createElement("div");
   style.textContent = [base, field, combo, date, shape, quiet].join("\n");

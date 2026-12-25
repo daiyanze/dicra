@@ -23,12 +23,18 @@ async function wd(path: string, body?: object, method = body ? "POST" : "GET") {
 
 const KEYS: Record<string, string> = { Enter: "\uE007", Tab: "\uE004", Escape: "\uE00C", Backspace: "\uE003", ArrowLeft: "\uE012", ArrowUp: "\uE013", ArrowRight: "\uE014", ArrowDown: "\uE015", Home: "\uE011", End: "\uE010", PageUp: "\uE00E", PageDown: "\uE00F" };
 const act = (type: "key" | "pointer", actions: object[], pointerType?: string) => wd("/actions", { actions: [{ type, id: pointerType ?? type, ...(pointerType && { parameters: { pointerType } }), actions }] });
+/** Safari goes on before the page has had the key or the press. */
+const settle = async (v: Promise<unknown>) => { await v; if (name === "safari") await Bun.sleep(80); };
 const move = (p: { x: number; y: number }) => ({ type: "pointerMove", duration: 0, x: Math.round(p.x), y: Math.round(p.y) });
 /** What the tests ask of Chrome, said to WebDriver. */
 const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
-  "Input.dispatchKeyEvent": (p) => act("key", [{ type: p.type, value: KEYS[p.key as string] ?? p.key }]),
-  "Input.insertText": (p) => act("key", [...(p.text as string)].flatMap((value) => [{ type: "keyDown", value }, { type: "keyUp", value }])),
-  "Input.dispatchMouseEvent": (p) => act("pointer", [move(p as { x: number; y: number }), ...(p.type === "mouseMoved" ? [] : [{ type: p.type === "mousePressed" ? "pointerDown" : "pointerUp", button: 0 }])], "mouse"),
+  "Input.dispatchKeyEvent": (p) => {
+    const key = { type: p.type, value: KEYS[p.key as string] ?? p.key }, alt = { type: p.type, value: "\uE00A" };
+    // Safari's Tab stops at fields only; with Option at buttons and links too, which is how its users reach them
+    return settle(act("key", name === "safari" && p.key === "Tab" ? (p.type === "keyDown" ? [alt, key] : [key, alt]) : [key]));
+  },
+  "Input.insertText": (p) => settle(act("key", [...(p.text as string)].flatMap((value) => [{ type: "keyDown", value }, { type: "keyUp", value }]))),
+  "Input.dispatchMouseEvent": (p) => settle(act("pointer", [move(p as { x: number; y: number }), ...(p.type === "mouseMoved" ? [] : [{ type: p.type === "mousePressed" ? "pointerDown" : "pointerUp", button: 0 }])], "mouse")),
   "Input.dispatchTouchEvent": (p) => act("pointer", p.type === "touchStart" ? [move((p.touchPoints as { x: number; y: number }[])[0]), { type: "pointerDown", button: 0 }] : [{ type: "pointerUp", button: 0 }], "touch"),
   "Emulation.setTouchEmulationEnabled": async () => {},
   // the size asked for is the page's, the one set is the window's
