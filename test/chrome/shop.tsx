@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 test("examples/shop: filter, refund, open, ship, back, another span, save, another theme", async () => {
   const frame = document.createElement("iframe");
   frame.style.cssText = "width:1240px;height:900px";
-  frame.src = "/orders?n=3000";
+  frame.src = "/orders?app=shop&n=3000";
   document.body.replaceChildren(frame);
   const doc = () => frame.contentDocument!, $ = <E extends HTMLElement = HTMLElement>(s: string) => doc().querySelector<E>(s)!;
   /** Waits until it is so: the app answers in its own time. */

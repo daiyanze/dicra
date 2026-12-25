@@ -14,7 +14,8 @@ Three layers, each in its own files:
 ```
 
 All three attributes go on `<html>` or on any element, which then differs from the page around it (give it `class="ui-page"` too, for the
-background and the text). Without `data-theme` the system's light or dark is followed. `bun run dev examples/themes` shows them side by side.
+background and the text). Without `data-theme` the system's light or dark is followed. `bun run dev examples/themes` shows them side by side;
+`bun run dev examples/gallery` shows every component, changes the variables while you look and copies them as a theme.
 
 ## A new theme
 

@@ -13,6 +13,7 @@
 .check input{width:1.2em;height:1.2em;margin:0;accent-color:var(--ui-accent);cursor:pointer}
 .check input:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 .check label{cursor:pointer}
+.check input:disabled,.check input:disabled~label{opacity:.5;cursor:not-allowed}
 .check :is(.form-hint,.ui-error){grid-column:2}
 .check input[role=switch]{appearance:none;box-sizing:border-box;position:relative;width:2.6em;height:1.5em;border:var(--ui-edge);border-radius:var(--check-r,min(1em,var(--ui-r-lg)));background:var(--check-bg,var(--ui-muted));transition:background var(--ui-fast) var(--ui-ease)}
 .check input[role=switch]::before{content:"";position:absolute;inset:.15em auto .15em .15em;aspect-ratio:1;border-radius:inherit;background:var(--check-knob,var(--ui-bg));transition:translate var(--ui-fast) var(--ui-ease)}

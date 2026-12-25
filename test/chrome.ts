@@ -23,12 +23,15 @@ const out = await Bun.build({
 });
 if (!out.success) { for (const l of out.logs) console.error(l); process.exit(1); }
 const code = await out.outputs[0].text();
-// the sample app, for test/chrome/shop.tsx: a frame gets its page at every address, the tests' own page is at the same ones
-const app = await Bun.build({ entrypoints: [join(here, "../examples/shop/index.html")], publicPath: "/" });
-if (!app.success) { for (const l of app.logs) console.error(l); process.exit(1); }
-const appFiles = new Map(app.outputs.map((f) => [`/${f.path.replace(/^\.\//, "")}`, f])), shop = app.outputs.find((f) => f.path.endsWith(".html"))!;
+// two of the examples, for test/chrome/shop.tsx and gallery.tsx: a frame gets a page at every address, where the tests' own page is too
+const apps = new Map<string, Blob>(), appFiles = new Map<string, Blob>();
+for (const name of ["shop", "gallery"]) {
+  const app = await Bun.build({ entrypoints: [join(here, `../examples/${name}/index.html`)], publicPath: "/" });
+  if (!app.success) { for (const l of app.logs) console.error(l); process.exit(1); }
+  for (const f of app.outputs) if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f);
+}
 const server = Bun.serve({ port: 0, fetch: (r) => {
-  const path = new URL(r.url).pathname, f = r.headers.get("sec-fetch-dest") === "iframe" ? shop : appFiles.get(path);
+  const url = new URL(r.url), path = url.pathname, f = r.headers.get("sec-fetch-dest") === "iframe" ? apps.get(url.searchParams.get("app") ?? "") : appFiles.get(path);
   if (f) return new Response(f, { headers: { "content-type": f.type } });
   return path === "/all.js" ? new Response(code, { headers: { "content-type": "text/javascript" } }) : new Response('<!doctype html><meta charset="utf-8"><body></body>', { headers: { "content-type": "text/html" } });
 } });
