@@ -7,6 +7,8 @@ const mouse = (type: string, x: number, y: number) => chrome("Input.dispatchMous
 const click = async (x: number, y: number) => { await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
 /** A finger down and up; the browser makes the click from it a moment later. */
 const tap = async (x: number, y: number) => {
+  // Firefox finds what a finger is on in the last frame it painted, so the palette has to have been on screen, as it has been for a person
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   await chrome("Emulation.setTouchEmulationEnabled", { enabled: true });
   await chrome("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await chrome("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
