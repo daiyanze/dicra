@@ -54,6 +54,9 @@ The files are in `src/`.
 | `data/view.ts` | the rules of a data table, with no DOM, for the page and a Worker: `localSource()` (rows at hand, sorted orders remembered), `remoteSource()` (a server that pages), `answerPage()` (that server's answer), the view in an address |
 | `headless/table.ts` | `createTable()`: order, pages, filters, chosen columns, picked rows, loading and errors, with no looks |
 | `components/table.tsx`, `headless/virtual.tsx` | `<DataTable>`: the table drawn, with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
+| `components/filters.tsx` | the fields a list is filtered with: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`; `<TableFilter>` is the one that suits a table's column, `<FilterChips>` shows those that are on. `bun run dev examples/filters` shows them |
+| `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
+| `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |

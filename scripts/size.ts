@@ -19,11 +19,14 @@ const PARTS: Record<string, Record<string, string[]>> = {
   "createTable, localSource": { "headless/table": ["createTable"], "data/view": ["localSource"] },
   "<DataTable>, remoteSource": { "headless/table": ["createTable"], "data/view": ["remoteSource"], "components/table": ["DataTable"] },
   "virtualRows": { "headless/virtual": ["virtualRows"] },
+  "MultiSelect, NumberRange, TextFilter": { "components/filters": ["MultiSelect", "NumberRange", "TextFilter"] },
+  "DateRange": { "components/filters": ["DateRange"] },
+  "Autocomplete": { "components/filters": ["Autocomplete"] },
   "answerPage": { "data/view": ["answerPage"] },
   "palette": { "ui/palette": ["createPalette"] },
   "everything": { index: ["*"] },
 };
-const CSS = ["shapes/base.css", "shapes/select.css", "shapes/table.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
+const CSS = ["shapes/base.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
 
 const gz = (s: string | Uint8Array<ArrayBuffer>) => Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
 const tmp = await mkdtemp(join(tmpdir(), "size-")), now: Record<string, number> = {};

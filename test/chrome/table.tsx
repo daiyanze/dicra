@@ -2,6 +2,9 @@
 import { expect, test } from "bun:test";
 import { createTable, DataTable, localSource, render, virtualRows, type Column, type DataTableProps, type TableOptions } from "../../src/index";
 import base from "../../src/shapes/base.css" with { type: "text" };
+import field from "../../src/shapes/field.css" with { type: "text" };
+import combo from "../../src/shapes/combo.css" with { type: "text" };
+import date from "../../src/shapes/date.css" with { type: "text" };
 import shape from "../../src/shapes/table.css" with { type: "text" };
 import quiet from "../../src/themes/quiet.css" with { type: "text" };
 import { chrome } from "./shim";
@@ -12,7 +15,7 @@ const rowsOf = (n: number): R[] => Array.from({ length: n }, (_, i) => ({ id: i,
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 async function make(n: number, o: Partial<TableOptions<R>> = {}, p: Partial<DataTableProps<R>> = {}, width = 600) {
   const style = document.createElement("style"), el = document.createElement("div");
-  style.textContent = [base, shape, quiet].join("\n");
+  style.textContent = [base, field, combo, date, shape, quiet].join("\n");
   el.style.cssText = `width:${width}px;--tbl-max-h:300px`;
   document.body.append(style, el);
   let table!: ReturnType<typeof createTable<R>>;
@@ -52,7 +55,7 @@ test("with keys: sort from the header, type half a number without losing it, scr
     el.querySelector<HTMLElement>("thead button")!.focus();
     await key(" ", 32);
     expect(table.view.value.sort).toEqual({ key: "name", dir: "asc" });
-    const min = el.querySelector<HTMLInputElement>("[type=number]")!;
+    const min = el.querySelector<HTMLInputElement>("[inputmode=decimal]")!;
     min.focus();
     for (const text of ["4", ".", "5"]) { await chrome("Input.insertText", { text }); await wait(20); }
     expect([min.value, table.matched.value, document.activeElement === min]).toEqual(["4.5", 45, true]);
@@ -105,10 +108,35 @@ test("the Columns menu opens at its button and Escape gives the focus back", asy
   } finally { end(); }
 });
 
-test("narrow: cards show every cell with its column's name and nothing to scroll sideways, and stay a table in roles", async () => {
-  const { el, box, end } = await make(5, {}, { narrow: "cards" }, 380);
+test("a filter's list is not cut off by the box, even with one row in it", async () => {
+  const columns: Column<R>[] = [...COLS, { key: "k", label: "Kind", filter: "choice", value: (r) => (r.n % 2 ? "odd" : "even") }];
+  const { el, box, at, end } = await make(1, { columns, source: localSource(rowsOf(1), columns) });
+  el.scrollIntoView({ block: "start" });
   try {
-    const td = el.querySelector("tbody td")!;
-    expect([box.scrollWidth <= box.clientWidth, getComputedStyle(td, "::before").content, td.getAttribute("role"), el.querySelector("tbody th")!.getAttribute("role"), el.querySelector("table")!.getAttribute("role")]).toEqual([true, '"Number"', "cell", "rowheader", "table"]);
+    box.scrollLeft = 900;
+    await wait();
+    el.querySelector<HTMLElement>("thead .fld-btn")!.click();
+    await wait();
+    const o = at("[role=option]"), hit = document.elementFromPoint(o.left + 20, o.top + 5);
+    expect([!!hit?.closest("[role=option]"), document.activeElement === el.querySelector(".cmb input")]).toEqual([true, true]);
+  } finally { end(); }
+});
+
+test("the calendar in the header keeps its own looks: the table's rules stop at its own rows", async () => {
+  const columns: Column<R>[] = [{ key: "d", label: "Day", filter: "date", value: () => "2026-12-01" }];
+  const { el, end } = await make(2, { columns, source: localSource(rowsOf(2), columns) }, { narrow: "cards" }, 380);
+  try {
+    el.querySelector<HTMLElement>("thead .fld-btn")!.click();
+    await wait();
+    const head = el.querySelector(".date thead")!, td = el.querySelector(".date td")!;
+    expect([getComputedStyle(head).position, getComputedStyle(td).display, getComputedStyle(td).paddingLeft, td.getBoundingClientRect().height]).toEqual(["static", "table-cell", "0px", 34]);
+  } finally { end(); }
+});
+
+test("narrow: cards show every cell with its column's name and nothing to scroll sideways, and stay a table in roles", async () => {
+  const { el, box, end } = await make(5, { select: true }, { narrow: "cards" }, 380);
+  try {
+    const td = el.querySelector("tbody td[data-label]")!;
+    expect([el.querySelector("tbody th")!.getBoundingClientRect().left === box.getBoundingClientRect().left, box.scrollWidth <= box.clientWidth, getComputedStyle(td, "::before").content, td.getAttribute("role"), el.querySelector("tbody th")!.getAttribute("role"), el.querySelector("table")!.getAttribute("role")]).toEqual([true, true, '"Number"', "cell", "rowheader", "table"]);
   } finally { end(); }
 });

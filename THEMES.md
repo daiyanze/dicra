@@ -82,3 +82,7 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
 | the busy line | `--busy-color` | .busy, set by the router |
 | data table | `--tbl-bg` `--tbl-border` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
+| a field with its label | `--fld-bg` `--fld-bg-on` `--fld-border` `--fld-h` `--fld-r` `--fld-shadow` `--fld-text` `--fld-w` | .fld (components/filters.tsx) |
+| the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
+| the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
+| the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<FilterChips>`) |

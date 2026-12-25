@@ -1,0 +1,19 @@
+/* The shape of the list under <MultiSelect> and <Autocomplete>: .cmb > input, [role=listbox] > [role=option], .cmb-says, .cmb-clear. */
+:where([data-ui]){--cmb-bg:initial;--cmb-h:initial;--cmb-r:initial;--cmb-row-on:initial;--cmb-w:initial}
+.cmb{display:flex;flex-direction:column;gap:var(--ui-space-1);box-sizing:border-box;min-width:var(--cmb-w,16em);max-width:calc(100vw - 32px);padding:var(--ui-space-1);border:var(--ui-edge);border-radius:var(--cmb-r,var(--ui-r-lg));background:var(--cmb-bg,var(--ui-raised));box-shadow:var(--ui-shadow-over);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);text-align:left}
+.cmb[hidden]{display:none}
+.cmb input{flex:none;min-width:0}
+.cmb [role=listbox]{max-height:min(var(--cmb-h,280px),50vh);overflow-y:auto;overscroll-behavior:contain}
+.cmb [role=option]{display:flex;align-items:center;gap:var(--ui-space-2);min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border-radius:var(--ui-r-sm);cursor:pointer;user-select:none;-webkit-user-select:none}
+.cmb [role=option] small{margin-left:auto;color:var(--ui-muted);font-size:var(--ui-text-sm);font-variant-numeric:tabular-nums}
+.cmb [role=option][data-active]{background:var(--cmb-row-on,var(--ui-hover))}
+.cmb [role=option][data-disabled]{opacity:.4;cursor:not-allowed}
+/* the box before an option of many; one of one is only heavier */
+.cmb [aria-multiselectable] [role=option]::before{content:"";flex:none;box-sizing:border-box;width:16px;height:16px;border:1px solid var(--ui-muted);border-radius:min(4px,var(--ui-r-sm))}
+.cmb [aria-multiselectable] [role=option][data-state=checked]::before{border-color:var(--ui-accent);background:linear-gradient(45deg,transparent 30%,var(--ui-on-accent) 30% 42%,transparent 42%) 3px 4px/6px 6px no-repeat,linear-gradient(-45deg,transparent 44%,var(--ui-on-accent) 44% 56%,transparent 56%) 4px 2px/9px 9px no-repeat,var(--ui-accent)}
+.cmb [role=option][data-state=checked]{font-weight:var(--ui-strong)}
+.cmb-says{padding:var(--ui-space-1) var(--ui-space-2);color:var(--ui-muted);font-size:var(--ui-text-sm)}.cmb-says:empty{display:none}
+.cmb-clear{padding:var(--ui-space-1) var(--ui-space-2);border:0;border-top:var(--ui-rule);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.cmb-clear[hidden]{display:none}
+.cmb-clear:hover{background:var(--ui-hover)}
+@media (pointer:coarse){.cmb [role=option],.cmb-clear{min-height:44px}}
+@media (forced-colors:active){.cmb [role=option][data-active]{outline:2px solid Highlight;outline-offset:-2px}.cmb [role=option][data-state=checked]::before{background:Highlight;forced-color-adjust:none}}

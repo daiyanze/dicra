@@ -4,19 +4,20 @@
  *
  *   const table = createTable({ columns, key: (r) => r.id, source: localSource(rows, columns), url: true });
  *   <th {...table.head(c)}><button {...table.sortButton(c)}>{c.label}</button></th>
- *   <input {...table.pick(row)} />   <button {...table.turn("next")}>Next</button>
+ *   <TableFilter table={table} column="status" />   <input {...table.pick(row)} />   <button {...table.turn("next")}>Next</button>
  *
  * Call it in a component's or a page's body: it ends with them. The source runs in an effect, so a signal it reads before
  * its first await (a day picked elsewhere) asks for the rows again by itself.
  *
  * Styles hang on: head and cell data-align, sort button data-state="asc|desc|none", row data-selected, turn button aria-disabled.
  */
-import { type DataColumn, type FilterKind, isFilter, pageOf, valueOf, viewFromUrl, viewToUrl, type Filter, type Page, type Sort, type Source, type View } from "../data/view";
+import { type DataColumn, isFilter, pageOf, valueOf, viewFromUrl, viewToUrl, type Filter, type Page, type Sort, type Source, type View } from "../data/view";
 import { oops, peekAt, warn } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 import { appUrl } from "../platform";
-import { computed, effect, onCleanup, signal, untrack, type ReadSignal } from "../reactive";
+import { computed, effect, onCleanup, signal, untrack, type ReadSignal, type Signal } from "../reactive";
 import { setQuery } from "../url";
+import { FILTER_WORDS, type FilterWords } from "../words";
 
 export interface Column<R> extends DataColumn<R> {
   label: string;
@@ -32,22 +33,22 @@ export interface Column<R> extends DataColumn<R> {
   choice?: (value: string) => string;
 }
 
-export interface TableWords {
+export interface TableWords extends FilterWords {
   /** which rows of how many are on screen */
   rows: (from: number, to: number, of: number) => string;
   page: (page: number, of: number) => string;
   selected: (n: number) => string;
-  filter: (label: string) => string;
-  loading: string; empty: string; none: string; clear: string; failed: string; retry: string;
+  empty: string; none: string; clearFilters: string; failed: string; retry: string;
   first: string; previous: string; next: string; last: string; size: string;
-  columns: string; all: string; min: string; max: string; from: string; to: string; pick: string; pickAll: string;
+  columns: string; pick: string; pickAll: string;
 }
 const n = (x: number) => x.toLocaleString("en-US");
 const WORDS: TableWords = {
-  rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"), page: (p, of) => `${n(p)} / ${n(of)}`, selected: (x) => `${n(x)} selected`, filter: (label) => `Filter ${label}`,
-  loading: "Loading", empty: "Nothing here yet.", none: "No rows match the filters.", clear: "Clear filters", failed: "Could not load the rows.", retry: "Try again",
+  ...FILTER_WORDS,
+  rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"), page: (p, of) => `${n(p)} / ${n(of)}`, selected: (x) => `${n(x)} selected`,
+  empty: "Nothing here yet.", none: "No rows match the filters.", clearFilters: "Clear filters", failed: "Could not load the rows.", retry: "Try again",
   first: "First page", previous: "Previous", next: "Next", last: "Last page", size: "Rows per page",
-  columns: "Columns", all: "All", min: "min", max: "max", from: "from", to: "to", pick: "Select row", pickAll: "Select all rows on this page",
+  columns: "Columns", pick: "Select row", pickAll: "Select all rows on this page",
 };
 
 export interface TableOptions<R> {
@@ -94,6 +95,8 @@ export interface Table<R> {
   choices(key: string): [value: string, count: number][];
 
   sortBy(key: string, dir?: "asc" | "desc"): void;
+  /** The filter of a column as a signal, for the fields of components/filters.tsx or bindings of your own. {} is none. */
+  filter(key: string): Signal<Filter>;
   /** null takes the filter off. wait: somebody is typing, so rest first. */
   setFilter(key: string, filter: Filter | null, wait?: boolean): void;
   clearFilters(): void;
@@ -112,10 +115,6 @@ export interface Table<R> {
   /** The checkbox of a row, and the one that picks the page. */
   pick(r: R): Tag<"input">;
   pickPage: Tag<"input">;
-  /** The field of a filter. Which part of it: text; min, max; from, to. */
-  field(c: Column<R>, part: "text" | "min" | "max" | "from" | "to"): Tag<"input">;
-  /** The <select> of a choice column. Its options: value "" for all, then choices(key). */
-  choiceField(c: Column<R>): Tag<"select">;
   turn(to: "first" | "previous" | "next" | "last"): Tag<"button">;
 
   readonly all: readonly Column<R>[];
@@ -130,6 +129,7 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
   const twice = all.find((c, i) => all.findIndex((x) => x.key === c.key) !== i);
   if (twice) throw oops(`createTable got two columns with the key "${twice.key}". A key names one column in the address and in filters: give each its own.`);
   const need = (k: string, what: string) => { const c = col(k); if (!c) throw oops(`${what}: there is no column "${k}". The keys are ${all.map((x) => x.key).join(", ")}.`); return c; };
+  const noFilter = (k: string) => oops(`the column "${k}" has no filter. Give it one: filter: "text", "number", "date" or "choice".`);
   if (o.sort) need(o.sort.key, "createTable({ sort })");
 
   const defaults = { sort: o.sort ?? null, size: o.size ?? 50, maxSize: Math.max(0, ...(o.sizes ?? [])), prefix: typeof o.url === "string" ? o.url : "" };
@@ -192,7 +192,7 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
     if (JSON.stringify(next) !== JSON.stringify(view.peek())) asked.value = next;
   }
   const setFilter = (k: string, f: Filter | null, wait?: boolean) => {
-    if (!need(k, "setFilter").filter) throw oops(`setFilter: the column "${k}" has no filter. Give it one: filter: "text", "number", "date" or "choice".`);
+    if (!need(k, "setFilter").filter) throw noFilter(k);
     typed[k] = f;
     clearTimeout(timer);
     if (wait) timer = setTimeout(change, o.pause ?? 250, {}); else change({});
@@ -215,12 +215,22 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
 
   const dirOf = (c: Column<R>) => (view.value.sort?.key === c.key ? view.value.sort.dir : null);
   const target = { first: () => 1, previous: () => view.value.page - 1, next: () => view.value.page + 1, last: () => pages.value };
-  const KIND: Record<string, FilterKind> = { text: "text", min: "number", max: "number", from: "date", to: "date" };
   const pickedHere = () => rows.value.filter((r) => selected.value.has(key(r))).length;
 
   return {
     status, error, view, rows, matched, pages, filtered, columns, selected, all, options: o, words,
     choices: (k) => got.value?.page.choices?.[k] ?? [],
+    filter(k) {
+      const c = need(k, "table.filter"), now = computed(() => view.value.filter[k] ?? {});
+      if (!c.filter) throw noFilter(k);
+      return {
+        get value() { return now.value; },
+        // words and numbers are typed: the rows wait for a rest
+        set value(f) { setFilter(k, f, c.filter === "text" || c.filter === "number"); },
+        peek: () => typed[k] ?? now.peek(),
+        subscribe: now.subscribe.bind(now),
+      };
+    },
     sortBy, setFilter, goTo, reload, retry: reload,
     clearFilters: () => { typed = {}; change({ filter: {} }); },
     setSize: (size) => change({ size }),
@@ -249,24 +259,6 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
       indeterminate: () => { const k = pickedHere(); return k > 0 && k < rows.value.length; },
       onChange: (e) => pickAll(rows.peek(), e.currentTarget.checked),
     },
-    field(c, part) {
-      if (c.filter !== KIND[part]) throw oops(`field(column, "${part}") needs a column with filter: "${KIND[part]}", and "${c.key}" has ${c.filter ? `"${c.filter}"` : "none"}.`);
-      const read = (s: string) => (part === "min" || part === "max" ? (s.trim() && Number.isFinite(Number(s)) ? Number(s) : undefined) : s || undefined);
-      const label = words.filter(c.label || c.key);
-      return {
-        type: part === "text" ? "search" : KIND[part], autocomplete: "off", "aria-label": part === "text" ? label : `${label}, ${words[part]}`,
-        placeholder: part === "text" ? undefined : words[part], step: KIND[part] === "number" ? "any" : undefined,
-        ref: (el) => {
-          // the filter was changed elsewhere (cleared, a link): the field follows. Half a number ("1.") is left alone.
-          effect(() => { const v = view.value.filter[c.key]?.[part]; if (read(el.value) !== v) el.value = String(v ?? ""); });
-        },
-        onInput: (e) => setFilter(c.key, { ...(typed[c.key] ?? asked.peek().filter[c.key]), [part]: read(e.currentTarget.value) }, true),
-      };
-    },
-    choiceField: (c) => ({
-      "aria-label": words.filter(c.label || c.key),
-      onChange: (e) => setFilter(c.key, e.currentTarget.value ? { in: [e.currentTarget.value] } : null),
-    }),
     // aria-disabled, not disabled: a button that goes dead under the keyboard would drop the focus
     turn: (to) => {
       const off = () => (to === "first" || to === "previous" ? view.value.page <= 1 : view.value.page >= pages.value);

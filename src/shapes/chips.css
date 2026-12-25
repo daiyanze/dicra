@@ -1,0 +1,11 @@
+/* The shape of <FilterChips>: .chips > .chip (words and a button), .chips-all. */
+:where([data-ui]){--chip-bg:initial;--chip-border:initial;--chip-r:initial}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-1) var(--ui-space-2);font:var(--ui-weight) var(--ui-text-sm)/var(--ui-leading) var(--ui-font);color:var(--ui-fg)}
+.chips[hidden]{display:none}.chips:focus{outline:none}
+.chip{display:inline-flex;align-items:center;max-width:100%;border:var(--chip-border,1px solid var(--ui-line));border-radius:var(--chip-r,var(--ui-r-md));background:var(--chip-bg,var(--ui-selected))}
+.chip>span{overflow:hidden;padding:var(--ui-space-1) 0 var(--ui-space-1) var(--ui-space-2);text-overflow:ellipsis;white-space:nowrap}
+.chips button{min-width:26px;min-height:26px;padding:0 var(--ui-space-2);border:0;border-radius:var(--chip-r,var(--ui-r-md));background:none;color:inherit;font:inherit;cursor:pointer}
+.chips button:hover{background:var(--ui-hover)}
+.chips button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-1px}
+.chips-all{text-decoration:underline}
+@media (pointer:coarse){.chips button{min-width:44px;min-height:44px}}

@@ -22,8 +22,13 @@ export interface PopoverOptions {
   inside?: Node;
   /** Keep the panel inside the window by classes up (above the button) and end (right edges in line). */
   flip?: boolean;
-  /** Place the panel on the page (position: fixed) at the button, and close it when anything else scrolls. */
+  /**
+   * Place the panel over the page at the button, out of every box that scrolls or clips (the browser's top layer), and close it when anything
+   * else scrolls. The browser gives such a panel its own text colour: set color in its style.
+   */
   fixed?: boolean;
+  /** button is a text field: a click on it does not close the panel and the code opens it. With fixed, scrolling moves the panel along. */
+  manual?: boolean;
   onOpen?: () => void;
   /** dismissed: closed by a press outside, Escape or a scroll; false when the code closed it (a choice made). */
   onClose?: (dismissed: boolean) => void;
@@ -46,6 +51,9 @@ export function popover(o: PopoverOptions): Popover {
   const isOpen = () => !panel.hidden;
   button.setAttribute("aria-expanded", "false");
   panel.hidden = true;
+  // in the top layer, where no parent can cut it off; a browser without it still has position: fixed
+  const top = o.fixed && typeof panel.showPopover === "function";
+  if (top) panel.popover = "manual";
 
   function place() {
     if (!isOpen()) return;
@@ -53,6 +61,8 @@ export function popover(o: PopoverOptions): Popover {
     if (o.fixed) {
       const w = panel.offsetWidth, h = panel.offsetHeight;
       panel.style.position = "fixed";
+      panel.style.margin = "0";
+      panel.style.right = panel.style.bottom = "auto";
       panel.style.left = `${Math.max(16, Math.min(b.left, innerWidth - w - 16))}px`;
       panel.style.top = `${b.bottom + 6 + h > innerHeight - 8 && b.top - 6 - h > 8 ? b.top - 6 - h : b.bottom + 6}px`;
     } else if (o.flip) {
@@ -64,6 +74,7 @@ export function popover(o: PopoverOptions): Popover {
   }
   function end(dismissed: boolean, refocus: boolean) {
     if (!isOpen()) return;
+    if (top && panel.isConnected) panel.hidePopover();
     panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
     offs.splice(0).forEach((off) => off());
@@ -73,13 +84,14 @@ export function popover(o: PopoverOptions): Popover {
   function open() {
     if (isOpen()) return;
     panel.hidden = false;
+    if (top) panel.showPopover();
     button.setAttribute("aria-expanded", "true");
     place();
     offs.push(listen(document, "pointerdown", (e) => { if (!inside(e.target)) end(true, false); }));
-    if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (!panel.contains(e.target as Node)) end(true, false); }, true));
+    if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (panel.contains(e.target as Node)) return; if (o.manual) place(); else end(true, false); }, true));
     o.onOpen?.();
   }
-  button.addEventListener("click", () => (isOpen() ? end(false, false) : open()));
+  if (!o.manual) button.addEventListener("click", () => (isOpen() ? end(false, false) : open()));
   // the focus may still be on the button that opened it
   for (const at of [button, panel]) at.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !isOpen()) return;

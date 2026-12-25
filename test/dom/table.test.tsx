@@ -31,8 +31,8 @@ async function make(o: Partial<Options<R>> = {}, q = "") {
     el, stop, all, table,
     names: () => all("tbody th").map((x) => x.textContent),
     button: (text: string) => all<HTMLButtonElement>("button").find((x) => x.textContent === text || x.getAttribute("aria-label") === text)!,
-    type: (label: string, v: string) => { const f = all<HTMLInputElement>("input").find((x) => x.getAttribute("aria-label") === label)!; f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); },
-    says: () => el.querySelector("[role=status]")!.textContent,
+    type: (label: string, v: string) => { const f = all<HTMLInputElement>("input").find((x) => (x.getAttribute("aria-label") ?? el.querySelector(`label[for="${x.id}"]`)?.textContent) === label)!; f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); },
+    says: () => el.querySelector(".tbl-bar [role=status]")!.textContent,
   };
 }
 
@@ -64,21 +64,22 @@ test("filters: typed, chosen, cleared; none match is not the same as nothing the
   type("Filter Name", "row 2"); type("Filter Number, max", "79");
   await wait();
   expect([names(), location.search]).toEqual([["row 21", "row 22", "row 23", "row 24"], "?f.name=row+2&f.n=..79"]);
-  const kind = all<HTMLSelectElement>("thead select")[0];
-  expect([...kind.options].map((x) => x.textContent)).toEqual(["All", "even (13)", "odd (12)"]);
-  kind.value = "odd"; kind.dispatchEvent(new Event("change", { bubbles: true }));
+  const kind = all("thead .fld-btn")[0];
+  expect(all("[role=option]").map((x) => x.textContent)).toEqual(["even13", "odd12"]);
+  all("[role=option]")[1].click();
+  expect([kind.textContent, location.search]).toEqual(["odd", "?f.name=row+2&f.n=..79&f.kind=odd"]);
   expect(names()).toEqual(["row 21", "row 23"]);
   type("Filter Name", "zzz");
   await wait();
   expect([table.status.value, says(), el.querySelector(".tbl-none")!.textContent]).toEqual(["empty", "0 rows", "No rows match the filters. Clear filters"]);
   button("Clear filters").click();
-  expect([names().length, location.search, all<HTMLInputElement>("thead input").map((x) => x.value), kind.value]).toEqual([10, "", ["", "", ""], ""]);
+  expect([names().length, location.search, all<HTMLInputElement>("thead input").map((x) => x.value), kind.textContent]).toEqual([10, "", ["", "", "", ""], "All"]);
   stop();
 });
 
 test("the address opens the table as it was, fields filled in", async () => {
   const { all, names, stop } = await make({ url: true }, "f.name=2&f.kind=even&order=n&dir=asc");
-  expect([names(), all<HTMLInputElement>("thead input")[0].value, all<HTMLSelectElement>("thead select")[0].value]).toEqual([["row 24", "row 22", "row 20", "row 12", "row 2"], "2", "even"]);
+  expect([names(), all<HTMLInputElement>("thead input")[0].value, all("thead .fld-btn")[0].textContent]).toEqual([["row 24", "row 22", "row 20", "row 12", "row 2"], "2", "even"]);
   stop();
 });
 
