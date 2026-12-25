@@ -22,11 +22,13 @@ const PARTS: Record<string, Record<string, string[]>> = {
   "MultiSelect, NumberRange, TextFilter": { "components/filters": ["MultiSelect", "NumberRange", "TextFilter"] },
   "DateRange": { "components/filters": ["DateRange"] },
   "Autocomplete": { "components/filters": ["Autocomplete"] },
+  "LineChart, AreaChart, BarChart": { "components/charts": ["LineChart", "AreaChart", "BarChart"] },
+  "Sparkline": { "components/charts": ["Sparkline"] },
   "answerPage": { "data/view": ["answerPage"] },
   "palette": { "ui/palette": ["createPalette"] },
   "everything": { index: ["*"] },
 };
-const CSS = ["shapes/base.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
+const CSS = ["shapes/base.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chart.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/quiet.css", "themes/ticket.css"];
 
 const gz = (s: string | Uint8Array<ArrayBuffer>) => Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
 const tmp = await mkdtemp(join(tmpdir(), "size-")), now: Record<string, number> = {};

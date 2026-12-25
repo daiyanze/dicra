@@ -9,6 +9,7 @@
  --ui-good:light-dark(#0a6b27,#4ade80);--ui-good-bg:light-dark(#dcf5e3,#12351f);
  --ui-warn:light-dark(#8a4b00,#fbbf24);--ui-warn-bg:light-dark(#fdecc8,#3b2a0b);
  --ui-bad:light-dark(#b42318,#f87171);--ui-bad-bg:light-dark(#fee2e2,#4a1d1d);
+ --ui-chart-1:light-dark(#0d52a6,#2780f2);--ui-chart-2:light-dark(#d76300,#e56f17);--ui-chart-3:light-dark(#2f9e7f,#3fab8b);--ui-chart-4:light-dark(#9a0064,#bc3181);--ui-chart-5:light-dark(#9e7a23,#b48f3c);--ui-chart-6:light-dark(#946aee,#976ef1);--ui-grid:light-dark(#e6e6e6,#2b2b2b);
  --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
  --ui-text-sm:12px;--ui-text-md:13px;--ui-text-lg:16px;--ui-text-xl:22px;--ui-leading:1.45;--ui-weight:400;--ui-strong:600;
  --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-5:24px;--ui-space-6:32px;

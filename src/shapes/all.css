@@ -1,5 +1,6 @@
 /* every shape at once; a page that wants less names the ones it uses, base.css first */
 @import "./base.css";
+@import "./chart.css";
 @import "./chips.css";
 @import "./combo.css";
 @import "./date.css";

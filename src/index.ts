@@ -19,6 +19,10 @@ export { Autocomplete, DateRange, FilterChips, filterText, MultiSelect, NumberRa
 export { createAutocomplete, createMultiSelect, type FindOptions } from "./headless/combobox";
 export { createDateRange, type DateRangeOptions } from "./headless/daterange";
 export { createNumberRange } from "./headless/numberrange";
+export { AreaChart, BarChart, LineChart, Sparkline, type ChartProps, type Series } from "./components/charts";
+export { createChart, type Chart, type ChartOptions } from "./headless/chart";
+export { nearest, plot, type Plot, type PlotInput } from "./charts/plot";
+export { CHART_WORDS, type ChartWords } from "./words";
 export { FILTER_WORDS, type FilterWords } from "./words";
 export { virtualRows, type RowsPart } from "./headless/virtual";
 export { DataTable, type DataTableProps } from "./components/table";
