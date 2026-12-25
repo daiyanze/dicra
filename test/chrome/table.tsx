@@ -88,6 +88,7 @@ test("virtualRows: when the row with the focus is scrolled away the box has it",
   const { el, box, end } = await make(1000, { size: Infinity, select: true }, { rows: virtualRows({ rowHeight: 30 }) });
   try {
     el.querySelector<HTMLElement>("tbody input")!.focus();
+    await wait(); // Safari brings what took the focus into view a moment later
     box.scrollTop = 15_000;
     await wait();
     expect(document.activeElement === box).toBe(true);
