@@ -36,7 +36,7 @@ function Filtered() {
   const table = createTable({ columns, key: (r) => r.id, source: localSource(rows, columns), size: 5 });
   table.setFilter("status", { in: ["paid", "open"] });
   table.setFilter("total", { min: 100 });
-  return <><div style="display:flex;flex-wrap:wrap;gap:var(--ui-space-3);margin-bottom:var(--ui-space-3)"><TableFilter table={table} column="customer" /><TableFilter table={table} column="status" /></div><FilterChips table={table} /></>;
+  return <><div class="row" style="margin-bottom:var(--ui-space-3)"><TableFilter table={table} column="customer" /><TableFilter table={table} column="status" /></div><FilterChips table={table} /></>;
 }
 
 // charts
@@ -121,6 +121,7 @@ export const PARTS: Part[] = [
     { name: "the same as before", draw: () => <StatCard label="Shops" value="12" change={0} note="from last month" /> },
     { name: "on its way", draw: () => <StatCard label="Orders" value="0" change={0} loading={() => true} /> },
     { name: "a card with something to do", draw: () => <Card title="Reports" level={3} actions={<Button size="small">Export</Button>}><p>What the card holds.</p></Card> },
+    { name: "a card without a title", draw: () => <Card><p>What the card holds.</p></Card> },
     { name: "lines on their way", draw: () => <Skeleton lines={3} label="Loading" /> },
     { name: "a box on its way", draw: () => <Skeleton height="80px" /> },
   ] },
@@ -141,4 +142,4 @@ export const PARTS: Part[] = [
   ] },
 ];
 
-function Row({ children }: { children: Child }) { return <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-2)">{children}</div>; }
+function Row({ children }: { children: Child }) { return <div class="row">{children}</div>; }

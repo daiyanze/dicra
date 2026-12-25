@@ -96,4 +96,4 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | cards, a number, what waits | `--card-bg` `--card-border` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
 | the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |
 | a form, a checkbox, a switch | `--check-bg` `--check-knob` `--check-r` `--form-gap` `--form-w` | .form, .check (`<Form>`, `<Check>`) |
-| a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--stack-gap` | .stack, .head, .facts, .badge (components/page.tsx) |
+| a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

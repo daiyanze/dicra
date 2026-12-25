@@ -22,7 +22,7 @@ export interface Loader {
   load<T>(url: string, opts?: { signal?: AbortSignal | null }): Promise<T>;
   /** Start reading these now and ignore failures: the page reports them when it asks for real. */
   prefetch(urls: Iterable<string>): void;
-  /** Forget one address, or everything: the next load reads it again. */
+  /** Forget one address with all its queries (/api/orders and /api/orders?page=2, not /api/orders/5), or everything: the next load reads it again. */
   clear(url?: string): void;
 }
 
@@ -71,6 +71,6 @@ export function createLoader(opts: LoaderOptions = {}): Loader {
   return {
     load,
     prefetch(urls) { for (const u of urls) read(u).catch(() => { /* reported when the page itself asks */ }); },
-    clear(url) { if (url === undefined) cache.clear(); else cache.delete(url); },
+    clear(url) { for (const k of [...cache.keys()]) if (url === undefined || k === url || k.startsWith(`${url}?`)) cache.delete(k); },
   };
 }

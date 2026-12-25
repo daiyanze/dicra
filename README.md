@@ -271,5 +271,9 @@ in about 100 lines.
 `bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
 `bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
 
+`bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
+having read AGENTS.md alone and tried nothing, and `judge.ts` type checks, builds and uses the results in Chrome. After a change to AGENTS.md or to the way a component is
+used, do it again. On 2026-12-25, two agents (Claude Opus 5.6) a task: 8 of 12 right, then, with what they had to guess written down, 12 of 12.
+
 A listener a page puts on `document` or `window` goes through `listen(target, type, fn)` (ui/dom.ts): it is taken off when the page is left.
 `bun run typecheck` checks the framework, its tests and the examples.

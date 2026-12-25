@@ -65,3 +65,13 @@ test("maxAge: a failed read again does not throw out a newer answer", async () =
   expect(await l.load<number>("/e.json")).toBe(5);
   expect(n).toBe(2);
 });
+
+test("clear: an address goes with all its queries, not with what lies under it", async () => {
+  const asked: string[] = [], l = createLoader({ fetch: async (url: string) => { asked.push(url); return Response.json(1); } });
+  const urls = ["/api/orders", "/api/orders?page=2", "/api/orders/5", "/api/orders-old"];
+  for (const u of urls) await l.load(u);
+  l.clear("/api/orders");
+  asked.length = 0;
+  for (const u of urls) await l.load(u);
+  expect(asked).toEqual(["/api/orders", "/api/orders?page=2"]);
+});
