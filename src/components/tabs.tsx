@@ -5,7 +5,11 @@
  *   <Tabs label="Reports" value={tab} items={[{ value: "sales", label: "Sales", panel: () => <Sales /> }, { value: "users", label: "Users", panel: () => <Users /> }]} />
  *
  * A panel is made when it is first shown and then kept, with what was typed in it. One stop of the Tab key; the arrows, Home and End change
- * the tab. A value that no tab has (an old address) shows the first. Looks: shapes/tabs.css. Views with addresses of their own are links in a <nav>.
+ * the tab. A value that no tab has (an old address) shows the first. Looks: shapes/tabs.css.
+ *
+ * Views with addresses of their own are links, <LinkTabs>:
+ *
+ *   <LinkTabs label="Lists" now="new" items={[{ value: "all", label: "All", href: "/items" }, { value: "new", label: "New", href: "/items?b=new" }]} />
  */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
@@ -40,4 +44,11 @@ export function Tabs({ label, value, items, id = `tabs-${++made}` }: { label: st
       return <div class="tabs-panel" role="tabpanel" id={`${id}-${t.value}-panel`} aria-labelledby={`${id}-${t.value}`} tabindex="0" hidden={() => now.value !== t.value}>{() => seen.value && t.panel()}</div>;
     })}
   </div>;
+}
+
+export interface LinkTab { value: string; label: Child; /** a function when it changes: one that takes the filters along */ href: string | (() => string) }
+/** Links that look like tabs: views of one thing, each with its address. The page draws only the one that is open. */
+export function LinkTabs({ label, now, items, kind }: { label: string; /** The value of the one on screen. */ now: string | (() => string); items: readonly LinkTab[]; /** "group": a row of small buttons, for a choice within a tab */ kind?: "group" }) {
+  const on = typeof now === "function" ? now : () => now;
+  return <nav class="tabs" aria-label={label}><div class="tabs-list" data-kind={kind}>{items.map((t) => <a href={t.href} aria-current={() => (on() === t.value ? "page" : undefined)}>{t.label}</a>)}</div></nav>;
 }

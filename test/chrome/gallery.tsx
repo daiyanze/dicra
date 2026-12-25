@@ -44,7 +44,7 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
   all("button").find((b) => b.textContent === "Back to the theme")!.click();
   await until("the theme's own again", () => css().borderTopLeftRadius !== "3px" && !root.getAttribute("style"));
 
-  for (const a of all<HTMLAnchorElement>("nav a")) {
+  for (const a of all<HTMLAnchorElement>(".shell-side nav a")) {
     a.click();
     await until(a.textContent!, () => a.getAttribute("aria-current") === "page" && all(".state").length > 0 && (a.textContent === "All of them" || doc().querySelector("h1")!.textContent === a.textContent));
   }
