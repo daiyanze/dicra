@@ -7,6 +7,7 @@
  *
  * The header and the first column stay in view while the box scrolls (--tbl-max-h sets its height).
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { cellOf, type Column, type Table } from "../headless/table";
 import { popover } from "../ui/popover";
 import { FilterChips, TableFilter } from "./filters";

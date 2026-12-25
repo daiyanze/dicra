@@ -2,7 +2,7 @@
 
 A few hundred lines of TypeScript that make a folder of static JSON and one `index.html` feel like a native app:
 pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard
-works. No dependencies, no build step of its own (any bundler that reads TypeScript; Bun here), no virtual DOM.
+works. No dependencies, no build step of its own (any bundler that reads TypeScript, such as Vite or Bun), no virtual DOM.
 
 It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
@@ -211,7 +211,7 @@ export default async function dayPage({ params }: PageCtx) {
 }
 ```
 
-`bun src/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
+`bun node_modules/dicra/src/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
 stale), and the app starts with `startRouter({ outlet, routes, notFound, load })`. Fixed names win over `[param]`,
 and `[param]` over `[...rest]`, whatever the files sort to. A good layout around it: `pages/` (addresses),
 `components/` (parts drawn on pages), `lib/` (no drawing), `shell/` (around the pages).
@@ -257,8 +257,31 @@ that page only; its message says to reload.
 ## Starting a new project
 
 ```sh
+npm install dicra                      # or: bun add dicra
+```
+
+In tsconfig.json, `"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`. In the app's script:
+
+```tsx
+import "dicra/shapes/all.css";
+import "dicra/themes/quiet.css";
+import { Button, signal } from "dicra";
+
+const n = signal(0);
+document.getElementById("app")!.replaceChildren(<Button onClick={() => n.value++}>{() => `Pressed ${n.value} times`}</Button>);
+```
+
+and `data-ui="quiet"` on `<html>`. Outside Vite, TypeScript also wants `declare module "*.css";` in one `.d.ts` file of the app.
+
+The package is the TypeScript source, so the app's own type check reads it too. It passes with `strict` and with the settings of Vite's templates;
+with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` or `noPropertyAccessFromIndexSignature` on, errors are reported inside dicra. Node does not
+run TypeScript from `node_modules`: a server that draws pages with `dicra/server` runs in Bun, or is bundled first.
+
+Or from a copy of this repository:
+
+```sh
 bun run dev                            # the starter, from this repository: http://localhost:3000
-cp -r examples/starter ../new-app      # then: bun add <path to this repository>, and import from "dicra"
+cp -r examples/starter ../new-app      # then: bun add dicra, and import from "dicra"
 ```
 
 `examples/starter/` is a whole small app: a filter kept in the address bar and drawn from signals, a form with checks,
@@ -274,7 +297,8 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge, then `git tag v0.1.0 && git push origin v0.1.0`.
+A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge. Then, on main, `npm publish`, and `git tag v0.1.0 && git push origin v0.1.0`:
+the tag last, as a tag can be moved and a version on npm cannot be used twice.
 
 The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
 

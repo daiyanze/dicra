@@ -8,6 +8,7 @@
  * value={table.filter("status")}, or shorter <TableFilter table={table} column="status" />. Autocomplete holds a string.
  * Looks: shapes/field.css, combo.css, date.css, chips.css.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import type { Filter } from "../data/view";
 import { createAutocomplete, createMultiSelect, type FindOptions, type FindState } from "../headless/combobox";
 import { createDateRange, spanText } from "../headless/daterange";

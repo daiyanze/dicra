@@ -451,6 +451,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
   methods. Run it after changing jsx-runtime, list, render or server.
 - Keep logic that needs testing in plain `.ts` files that touch no DOM: they are tested without a browser and run in a Worker too.
 - A change of a component, a function or a type gets a line in CHANGES.md under "未发布", with its name as the code has it. `bun run site` lists the names left out.
+- A new `.tsx` in src/ has `/** @jsxRuntime automatic @jsxImportSource dicra */` under its first comment (`bun test` checks): in an installed package a bundler reads no tsconfig.json.
 - After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS

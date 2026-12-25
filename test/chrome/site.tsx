@@ -33,7 +33,10 @@ test("the documentation: components, exports, and a version next to the one befo
   await go("/api/createTable", "createTable");
   await go("/api/nothing", "没有这一页");
 
-  await go("/changes/next", "还没发布的更改");
+  // the newest version: what is not released, or the release itself when nothing changed since
+  await go("/changes", "更改");
+  all("main tbody a")[0].click();
+  await until("the newest version", () => /更改$/.test(h1() ?? "") && h1() !== "更改");
   await until("the two versions compared", () => all(".compared").length);
   expect(all("main [role=alert]").length).toBe(0);
 
