@@ -4,7 +4,7 @@
  * its "change" exactly as before, so pages are written with plain selects. Where the pointer is a finger the
  * system's own picker is the better tool, so nothing is replaced there.
  *
- * Classes for lean.css: .selwrap, .selbtn, .ddmenu (.up and .end when it flips to stay in the window), .sel-native.
+ * Classes for shapes/menu.css: .selwrap, .selbtn, .ddmenu (.up and .end when it flips to stay in the window), .sel-native.
  */
 import { el } from "./dom";
 import { dropdown } from "./popover";

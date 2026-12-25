@@ -4,7 +4,7 @@
  * - A click on a link inside the site is taken (links.ts says which): the address changes with
  *   history.pushState and the page for it is drawn into the outlet. Back and Forward redraw from popstate.
  * - The page on screen stays until the new one has drawn itself, so there is no blank moment. When that takes
- *   longer than busyDelay (150 ms), the busy class goes on the panel: lean.css draws a thin line along its top.
+ *   longer than busyDelay (150 ms), the busy class goes on the panel: shapes/base.css draws a thin line along its top.
  * - Each address remembers where it was scrolled to when it was left; Back puts it there again.
  * - Pointing at a link starts reading the files that page needs (prefetch), so they are usually in by the click.
  * - Focus moves to the outlet, so the arrow keys and Space scroll the new page without a click first.

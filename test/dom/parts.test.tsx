@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { Catch, context, For, hydrate, onMount, Portal, render, signal, Wait } = await import("../../src/index");
+const { Catch, context, For, html, hydrate, mount, onMount, Portal, render, signal, Wait } = await import("../../src/index");
 const { renderToStream, renderToString } = await import("../../src/server");
 afterAll(async () => { await GlobalRegistrator.unregister(); });
 
@@ -106,4 +106,13 @@ test("a promise that fails in a stream leaves the fallback", async () => {
   const html = await new Response(renderToStream(() => <p><Wait for={Promise.reject<number>(new Error("no"))} fallback="none">{(n) => n}</Wait></p>)).text();
   console.error = was;
   expect(html.replace(/<!--.*?-->/g, "")).toBe("<p>none</p>");
+});
+
+test("mount draws a list of html`` as rows, with nothing between them", () => {
+  const el = box(), names = signal(["a", "<b>"]);
+  const stop = mount(el, () => names.value.map((n) => html`<i>${n}</i>`));
+  expect(el.innerHTML).toBe("<i>a</i><i>&lt;b&gt;</i>");
+  names.value = [];
+  expect(el.innerHTML).toBe("");
+  stop();
 });

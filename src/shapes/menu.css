@@ -1,0 +1,18 @@
+/* a <select> drawn as the app's own menu (ui/select.ts) */
+:where([data-ui]){--menu-bg:initial;--menu-bg-on:initial;--menu-h:initial;--menu-list-r:initial;--menu-r:initial}
+.selwrap{position:relative;display:inline-flex}
+.sel-native{position:absolute;inset:0;width:100%;opacity:0;pointer-events:none}
+.selbtn{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--ui-space-1);min-height:calc(var(--menu-h,var(--ui-control-h))*var(--ui-density,1));padding:0 var(--ui-space-2) 0 var(--ui-space-3);white-space:nowrap;
+ font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);color:var(--ui-fg);background:var(--menu-bg,var(--ui-field));border:var(--ui-edge);border-radius:var(--menu-r,var(--ui-r-md));box-shadow:var(--ui-shadow-field);cursor:pointer}
+.selbtn:hover,.selbtn[aria-expanded=true]{background:var(--menu-bg-on,var(--ui-field-hover))}
+.selbtn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.ddmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;max-height:320px;overflow-y:auto;padding:var(--ui-space-1);box-sizing:border-box;
+ display:flex;flex-direction:column;border:var(--ui-edge);border-radius:var(--menu-list-r,var(--ui-r-lg));background:var(--ui-raised);box-shadow:var(--ui-shadow-over)}
+.ddmenu[hidden]{display:none}
+.ddmenu.end{left:auto;right:0}.ddmenu.up{top:auto;bottom:calc(100% + 4px)}
+.ddmenu button{display:flex;align-items:center;justify-content:space-between;gap:var(--ui-space-2);width:100%;flex:none;min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border:0;border-radius:var(--ui-r-sm);
+ background:none;color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);text-align:left;white-space:nowrap;cursor:default}
+.ddmenu button:hover,.ddmenu button:focus-visible{background:var(--ui-hover);outline:none}
+.selwrap .ic,.ddmenu .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:var(--ui-stroke);stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){.selbtn,.ddmenu button{min-height:44px}}
+@media (forced-colors:active){.ddmenu button:focus-visible{outline:2px solid Highlight;outline-offset:-2px}}

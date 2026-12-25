@@ -1,0 +1,26 @@
+/* What every page needs: which of a theme's two colours counts, how tight things sit, the outlet, the busy line, the row under j and k.
+   :where([data-ui]) in each shape: a part of the page with a theme of its own starts without what the theme around it set for one component.
+   data-theme="light|dark" and data-density="compact|roomy" go on <html> or on any element; with neither, the system decides. */
+:where([data-ui]){--busy-color:initial}
+:root{color-scheme:light dark}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+[data-density=compact]{--ui-density:.8}
+[data-density=normal]{--ui-density:1}
+[data-density=roomy]{--ui-density:1.2}
+
+/* an area in the theme's own colours: the body, or a part of the page with a theme of its own */
+.ui-page{background:var(--ui-bg);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
+
+/* the scrolling element keeps room for its scrollbar, so a short page and a long one sit at the same place */
+.ui-outlet{scrollbar-gutter:stable}
+.ui-outlet:focus{outline:none}
+
+/* moving between pages: a thin line along the top of the panel when the next page takes longer than a blink */
+.busy{position:relative}
+.busy::after{content:"";position:absolute;z-index:5;top:0;left:0;height:2px;width:30%;background:var(--busy-color,var(--ui-fg));animation:ui-busy 1s ease-in-out infinite}
+@keyframes ui-busy{from{translate:-100% 0}to{translate:334% 0}}
+@media (prefers-reduced-motion:reduce){.busy::after{animation:none;width:100%;opacity:.4}}
+
+/* the row j and k are on (ui/keys.ts rowWalker) */
+tbody tr.kcur td{background:var(--ui-hover)}tbody tr.kcur td:first-child{box-shadow:inset 2px 0 var(--ui-fg)}

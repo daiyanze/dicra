@@ -144,8 +144,8 @@ n.peek();                                                       // read without 
   buttons (ui/popover.ts). Do not write the outside-press, Escape and focus code again.
 - A select in your own markup: `createSelect({ id, items, value })` (headless/select.ts), then spread its sets, `<button {...s.trigger}>`, `<div {...s.option(x)}>`.
   Call it in the component's body. A set brings its own `ref`, `onKeyDown` and `onClick`: one of yours on the same element replaces it and
-  breaks the select, so put yours on an element around it. Style by `data-state`, `data-active`, `data-side`; a new look is a new file of
-  variables in headless/themes/, not a rule in select.css. On touch the system's own `<select>` is often the better one.
+  breaks the select, so put yours on an element around it. Style by `data-state`, `data-active`, `data-side`; a new look is a new theme
+  (below), not a rule in shapes/select.css. On touch the system's own `<select>` is often the better one.
 - `createLoader({ maxAge })` reads a file again once its answer is older than that; the site's `load()` uses ten minutes.
 - A page that finds its address names nothing calls `notFound()`.
 
@@ -195,6 +195,14 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS
+
+- Colours, sizes, gaps and corners are variables: `var(--ui-fg)`, `var(--ui-space-3)`, `var(--ui-r-md)`. The whole list is in [THEMES.md](THEMES.md). Write no
+  colour of your own in a page or a shape: it would be wrong in the other themes and in dark.
+- One component looks different in one place: set its variable there, `style="--sel-w:100%"`. Everything looks different: a theme, one rule of `--ui-*` values with
+  `light-dark(light, dark)` colours. No `[data-theme=dark]` rules.
+- `data-ui` names the theme, `data-theme` light or dark, `data-density` compact, normal or roomy; on `<html>`, or on a part of the page with `class="ui-page"`.
+- A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
+  `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.
 
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.

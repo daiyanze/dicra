@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Themes</title>
+<!-- bun run dev examples/themes -->
+<link rel="stylesheet" href="../../src/shapes/all.css">
+<link rel="stylesheet" href="../../src/themes/quiet.css">
+<link rel="stylesheet" href="../../src/themes/ticket.css">
+<style>
+/* a theme of the page's own: a few global variables, nothing about a select */
+[data-ui=moss]{--ui-bg:light-dark(#f4f6ee,#12160d);--ui-raised:light-dark(#fbfcf7,#1a2013);--ui-field:light-dark(#e3e9d3,#283020);--ui-field-hover:light-dark(#d5ddbf,#343e29);
+ --ui-fg:light-dark(#1d2612,#e9efdc);--ui-muted:light-dark(#55603f,#a9b593);--ui-hover:light-dark(#e3e9d3,#283020);--ui-focus:light-dark(#4d6b16,#b5d66b);--ui-r-md:16px;--ui-r-lg:16px;--ui-r-sm:12px;--ui-control-h:38px}
+body{margin:0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+section{padding:28px;display:grid;gap:20px;justify-items:start;align-content:start}
+</style>
+</head>
+<body><main id="app"></main><script type="module" src="./app.tsx"></script></body>
+</html>

@@ -9,7 +9,7 @@
  *   syncQuery(form)                the fields live in the address bar: a reload or a shared link keeps them
  *
  * Messages go into an element with data-error-for="<field name>" if there is one, else into a
- * <small class="lean-error"> added after the field. The field gets aria-invalid and aria-describedby.
+ * <small class="ui-error"> added after the field. The field gets aria-invalid and aria-describedby.
  */
 import { el } from "./ui/dom";
 import { appUrl } from "./platform";
@@ -57,11 +57,11 @@ export function fillForm(form: HTMLFormElement, values: Partial<Values>) {
   }
 }
 
-/** Where a field's message goes: its data-error-for element, else a <small class="lean-error"> after it (made when make). */
+/** Where a field's message goes: its data-error-for element, else a <small class="ui-error"> after it (made when make). */
 function messageBox(form: HTMLFormElement, name: string, make: boolean) {
   const n = CSS.escape(name), last = [...form.querySelectorAll(`[name="${n}"]`)].pop()!;
-  let box = form.querySelector<HTMLElement>(`[data-error-for="${n}"]`) ?? (last.nextElementSibling?.matches("small.lean-error") ? last.nextElementSibling as HTMLElement : null);
-  if (!box && make) last.after((box = el("small", { class: "lean-error" })));
+  let box = form.querySelector<HTMLElement>(`[data-error-for="${n}"]`) ?? (last.nextElementSibling?.matches("small.ui-error") ? last.nextElementSibling as HTMLElement : null);
+  if (!box && make) last.after((box = el("small", { class: "ui-error" })));
   if (box) box.id ||= `err-${name}-${Math.random().toString(36).slice(2, 7)}`;
   return box;
 }

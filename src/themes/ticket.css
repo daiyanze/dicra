@@ -1,0 +1,21 @@
+/* ticket: a printed slip. Black rules, square corners, hard shadows, a yellow that means "press here". light-dark(a, b): a in light, b in dark. */
+[data-ui=ticket]{
+ --ui-bg:light-dark(#fffdf5,#14110b);--ui-surface:light-dark(#fff7dc,#1d1913);--ui-raised:light-dark(#fffdf5,#1d1913);--ui-veil:light-dark(#1a161366,#000000a6);
+ --ui-field:light-dark(#ffd84d,#3a2f10);--ui-field-hover:light-dark(#ffd84d,#4a3c14);
+ --ui-fg:light-dark(#1a1613,#fff4d6);--ui-muted:light-dark(#5d544c,#c9b98f);
+ --ui-line:light-dark(#1a161366,#ffd84d55);--ui-edge:2px solid light-dark(#1a1613,#ffd84d);--ui-rule:1px dashed var(--ui-line);--ui-stroke:2.5px;
+ --ui-accent:light-dark(#1a1613,#ffd84d);--ui-on-accent:light-dark(#ffd84d,#1a1613);--ui-focus:light-dark(#d6401f,#ff8a66);
+ --ui-hover:light-dark(#fff0b3,#3a2f10);--ui-selected:light-dark(#ffe483,#4a3c14);
+ --ui-good:light-dark(#1c6b34,#8fd694);--ui-good-bg:light-dark(#d8f0d0,#1d3a1f);
+ --ui-warn:light-dark(#8a4b00,#ffb95e);--ui-warn-bg:light-dark(#ffe9c7,#40290a);
+ --ui-bad:light-dark(#a82a10,#ff9b80);--ui-bad-bg:light-dark(#ffdfd4,#48190d);
+ --ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --ui-text-sm:13px;--ui-text-md:15px;--ui-text-lg:18px;--ui-text-xl:28px;--ui-leading:1.4;--ui-weight:500;--ui-strong:700;
+ --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:16px;--ui-space-4:20px;--ui-space-5:28px;--ui-space-6:40px;
+ --ui-r-sm:0px;--ui-r-md:0px;--ui-r-lg:0px;
+ --ui-shadow-field:4px 4px 0 light-dark(#1a1613,#ffd84d);--ui-shadow-over:6px 6px 0 light-dark(#1a1613,#00000080);
+ --ui-fast:.08s;--ui-slow:.16s;--ui-ease:ease-out;
+ --ui-control-h:44px;--ui-row-h:42px;--ui-cell-x:12px;
+ --sel-shadow-on:1px 1px 0 light-dark(#1a1613,#ffd84d);--sel-press:translate(3px,3px);--sel-arrow:currentColor;--sel-w:240px;
+ --sel-label-case:uppercase;--sel-label-track:.04em;--sel-label-weight:700;--sel-list-pad:0px;--sel-open-from:translateY(-6px);
+ --sel-row-line:var(--ui-rule);--sel-row-on:light-dark(#1a1613,#ffd84d);--sel-row-on-fg:light-dark(#ffd84d,#1a1613);--sel-row-chosen:var(--ui-selected);--sel-row-chosen-weight:700;--sel-tick-side:-1;--sel-tick-push:.15em}

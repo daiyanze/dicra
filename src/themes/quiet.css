@@ -1,0 +1,19 @@
+/* quiet: hairlines, soft corners, grey on grey. The look dicra has when a page names no theme. light-dark(a, b): a in light, b in dark. */
+:where(:root),[data-ui=quiet]{
+ --ui-bg:light-dark(#ffffff,#0c0c0c);--ui-surface:light-dark(#f7f7f7,#151515);--ui-raised:light-dark(#ffffff,#181818);--ui-veil:light-dark(#0000002e,#00000080);
+ --ui-field:light-dark(#f0f0f0,#202020);--ui-field-hover:light-dark(#e4e4e4,#2c2c2c);
+ --ui-fg:light-dark(#0b0b0b,#f3f3f3);--ui-muted:light-dark(#636363,#a3a3a3);
+ --ui-line:light-dark(#00000014,#ffffff17);--ui-edge:0 solid transparent;--ui-rule:1px solid var(--ui-line);--ui-stroke:1.4px;
+ --ui-accent:light-dark(#0b0b0b,#f3f3f3);--ui-on-accent:light-dark(#ffffff,#0c0c0c);--ui-focus:light-dark(#2f6db5,#6ea1dc);
+ --ui-hover:light-dark(#f0f0f0,#242424);--ui-selected:light-dark(#e3edf8,#1c2c44);
+ --ui-good:light-dark(#0a6b27,#4ade80);--ui-good-bg:light-dark(#dcf5e3,#12351f);
+ --ui-warn:light-dark(#8a4b00,#fbbf24);--ui-warn-bg:light-dark(#fdecc8,#3b2a0b);
+ --ui-bad:light-dark(#b42318,#f87171);--ui-bad-bg:light-dark(#fee2e2,#4a1d1d);
+ --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --ui-text-sm:12px;--ui-text-md:13px;--ui-text-lg:16px;--ui-text-xl:22px;--ui-leading:1.45;--ui-weight:400;--ui-strong:600;
+ --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-5:24px;--ui-space-6:32px;
+ --ui-r-sm:6px;--ui-r-md:8px;--ui-r-lg:10px;
+ --ui-shadow-field:none;--ui-shadow-over:0 0 0 1px light-dark(#0000000d,#ffffff14),0 8px 24px light-dark(#00000014,#00000080);
+ --ui-fast:.12s;--ui-slow:.24s;--ui-ease:ease-out;
+ --ui-control-h:32px;--ui-row-h:32px;--ui-cell-x:8px;
+ --pal-bg:color-mix(in srgb,var(--ui-raised) 86%,transparent);--pal-blur:blur(16px) saturate(1.14)}
