@@ -185,6 +185,14 @@ function Orders({ orders }: { orders: Order[] }) {
 - `url: true` keeps order, page and filters in the address. Two tables on one page: `url: "a"` and `url: "b"`.
 - `select: true` gives checkboxes; `table.selected.value` is a Map of key to row, read only; `table.clearSelected()` empties it, `reload()` does not. Buttons for them
   go in `tools={<Button disabled={() => !table.selected.value.size}>...</Button>}`.
+- At most so many: `select: { max: 5, label: (r) => `Compare ${r.name}` }`. Picks that outlive the table or are shared by several: `value`, a `signal<ReadonlyMap<string | number, Order>>(new Map())`
+  in a module. Show them with `<Chips label="To compare" items={() => [...picked.value].map(([value, r]) => ({ value, label: r.name }))} remove={...} clear={...} />` in `tools`.
+- More than rows from the server (a total before the filters, a date): `createTable<Order, Answer>({ source: remoteSource<Order, Answer>("/api/orders", load) })` with
+  `type Answer = RowsPage<Order> & { total: number }`, then `() => table.answer.value?.total`. It is null until the first answer. `empty={() => ...}` can read it too.
+- A server that answers in another shape: a source of your own, `async (view, signal) => ({ rows, matched, page, choices })`, pages from 1 (`examples/extensions/board.ts`).
+- A choice column of a server that takes one value: `one: true` beside `filter: "choice"`.
+- A link to one row of the list: `at: { key: id, index: rank - 1 }` opens the page it is on, marks it and brings it into view.
+- A row over the others that is none of them (a sponsor, sums): `<DataTable banner={...}>`. Text that must not break: `nowrap: true` on the column; days and numbers have it.
 - `chooser` adds the Columns menu, `hidden: true` starts a column left out. `narrow="cards"` turns rows into cards in a narrow place. `sizes: [25, 50, 100]` lets the reader choose.
 - Thousands of rows on one page: `size: Infinity` with `rows={virtualRows({ rowHeight: 36 })}`. Pages are the better default.
 - Words in another language: `words: { next: "下一页", ... }` in `createTable`; its filters take them from there.
@@ -287,7 +295,9 @@ startRouter({ outlet, before: (ctx) => { path.value = ctx.path; }, routes });
 - The child of `<Dialog>` and each `panel` of `<Tabs>` is a **function**. A dialog is made anew each time it opens; a tab's panel is made once and kept.
 - Open and close a dialog by its signal. `mayClose={() => !changed.value}` keeps one with changes open. Do not write a `<Portal>` for a dialog.
 - `change` is a part of 1: `0.12` is 12%. `good="down"` where less is better, `"none"` where neither is.
-- A tab with an address of its own is a link, not `<Tabs>`. To keep the tab in the address, `effect(() => setParam("tab", tab.value))`.
+- A tab with an address of its own is a link: `<LinkTabs label="Lists" now={kind} items={[{ value: "all", label: "All", href: "/items" }, { value: "new", label: "New", href: "/items?b=new" }]} />`. The
+  router draws the page again for each. `kind="group"` for a choice within a tab. An `href` that takes the table's filters along is a function:
+  `() => `/items?${viewToUrl({ ...table.view.value, page: 1 }, new URLSearchParams({ b: "new" }), { sort, size })}``, with the table's own `sort` and `size`. To keep the tab of `<Tabs>` in the address, `effect(() => setParam("tab", tab.value))`.
 - What a reader must know stands on the page, not in a `<Tip>`: a finger cannot point.
 - `<Shell>` marks the link by `path`: give it `ctx.path`. `/orders/5` marks `/orders`; `/` marks only a link to `/`. Do not set `aria-current` yourself.
 - `disabled` and `busy` of a `<Button>` take a function for what changes.
@@ -314,6 +324,7 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 - `<Form>` fills the fields from `values`, checks, sends, shows `action.error` and turns its button while it runs: write none of that yourself. Values come out as
   text, `true`/`false` for a `<Check>`: `Number(v.tax)`.
 - The form brings its button, "Save" or `submit="Send"`, and with it the errors: add no button of your own.
+- `<PageHead>` names the browser's tab too, "Order 1042 · Shop", from the page's `<title>`. `tabTitle` gives another name, `false` leaves it alone. Do not set `document.title`.
 - `<Badge>`: `tone` is "good", "warn", "bad", or left out. `<Field type>`: text, email, number, date, url, tel, password, textarea.
 - A `back` link goes to the address you give it; the browser's Back brings the list as it was left.
 - In a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">`. `changed={signal}` is true while it is not saved.

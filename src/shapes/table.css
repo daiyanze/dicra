@@ -7,6 +7,7 @@
 .tbl-box>table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .tbl-box>table>*>tr>*{box-sizing:border-box;height:calc(var(--tbl-row-h,var(--ui-row-h))*var(--ui-density,1));padding:calc(var(--ui-space-1)*var(--ui-density,1)) var(--tbl-cell-x,var(--ui-cell-x));border-bottom:var(--tbl-rule,var(--ui-rule));text-align:left;font-weight:inherit;background:var(--tbl-bg,var(--ui-bg))}
 .tbl-box>table>*>tr>[data-align=end]{text-align:right}
+.tbl-box>table>*>tr>[data-nowrap]{white-space:nowrap}
 .tbl-box>table>tbody>tr>th{font-weight:var(--tbl-first-weight,var(--ui-weight))}
 
 /* Selectors go down child by child: a calendar in the header is a table too, and none of this is for it. */
@@ -23,11 +24,15 @@
 
 .tbl-box>table>tbody>tr:hover>*,.tbl-box>table>tbody>tr.kcur>*{background:var(--tbl-row-on,var(--ui-hover))}
 .tbl-box>table>tbody>tr[data-selected]>*{background:var(--tbl-row-picked,var(--ui-selected))}
+/* the row a link came for */
+.tbl-box>table>tbody>tr[aria-current]>*{background:var(--tbl-row-picked,var(--ui-selected))}
+.tbl-box>table>tbody>tr[aria-current]>:first-child{box-shadow:inset 3px 0 var(--ui-accent)}
+.tbl-box>table>.tbl-banner>tr>*{background:var(--tbl-bg,var(--ui-bg))}
 .tbl-box>table>tbody>tr:is([data-gap],.tbl-wait)>*{background:none}
 .tbl-box>table>tbody>tr[data-gap]>*{height:auto;padding:0;border:0}
 /* the old rows stay while others are on their way; a quick answer shows no change */
 .tbl-box>table>tbody{transition:opacity var(--ui-fast) var(--ui-ease)}
-.tbl[data-status=refreshing]>.tbl-box>table>tbody{opacity:.5;transition-delay:.15s}
+.tbl[data-status=refreshing]>.tbl-box>table>tbody:not(.tbl-banner){opacity:.5;transition-delay:.15s}
 .tbl-wait span{display:block;height:.8em;width:70%;border-radius:var(--ui-r-sm);background:var(--ui-field);animation:tbl-wait 1.2s ease-in-out infinite alternate}
 @keyframes tbl-wait{to{opacity:.4}}
 
@@ -35,10 +40,10 @@
 .tbl-box>table[data-virtual]>tbody>tr:not([data-gap])>*{height:var(--tbl-row-px);padding-block:0;white-space:nowrap}
 .tbl-box:has(>table[data-virtual]){overflow-anchor:none}
 
-.tbl-turn button,.tbl-tools button:not(.btn),.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
+.tbl-turn button,.tbl-tools button:not(.btn,.chips *),.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
 .tbl input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--ui-accent)}
-.tbl-turn button,.tbl-tools button:not(.btn),.tbl-error button,.tbl-none button,.tbl-bar select,.tbl input[type=checkbox]{cursor:pointer}
-.tbl :is(.tbl-turn,.tbl-tools,.tbl-error,.tbl-none) button:not(.btn):hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
+.tbl-turn button,.tbl-tools button:not(.btn,.chips *),.tbl-error button,.tbl-none button,.tbl-bar select,.tbl input[type=checkbox]{cursor:pointer}
+.tbl :is(.tbl-turn,.tbl-tools,.tbl-error,.tbl-none) button:not(.btn,.chips *):hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
 .tbl button[aria-disabled=true]{opacity:.45;cursor:default}
 .tbl :is(button,select,input):focus-visible,.tbl-box:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
 .tbl-box:focus-visible{outline-offset:-2px}
@@ -76,11 +81,12 @@
  .tbl[data-narrow=cards]>.tbl-box>table>thead>tr>*{width:auto!important;min-width:0!important;height:auto;border:0;position:static!important}
  .tbl[data-narrow=cards]>.tbl-box>table>tbody>tr{display:block;padding:var(--ui-space-2) 0;border-bottom:var(--tbl-rule,var(--ui-rule))}
  .tbl[data-narrow=cards]>.tbl-box>table>tbody>tr>*{display:flex;justify-content:space-between;gap:var(--ui-space-3);width:auto;max-width:none;height:auto;border:0;position:static!important;text-align:right;white-space:normal}
+ .tbl[data-narrow=cards]>.tbl-box>table>.tbl-banner>tr>*{display:block;text-align:left}
  .tbl[data-narrow=cards]>.tbl-box>table>tbody>tr>th{font-weight:var(--ui-strong);text-align:left}
  .tbl[data-narrow=cards]>.tbl-box>table>tbody>tr>td[data-label]::before{content:attr(data-label);color:var(--ui-muted)}
 }
 @media (pointer:coarse){.tbl button,.tbl select,.tbl-cols label{min-height:44px}.tbl input[type=checkbox]{width:22px;height:22px}}
 @media (prefers-reduced-motion:reduce){.tbl-box>table>tbody{transition:none}.tbl-wait span{animation:none}}
-@media (forced-colors:active){.tbl-box>table>tbody>tr[data-selected]>*{outline:1px solid Highlight;outline-offset:-1px}}
+@media (forced-colors:active){.tbl-box>table>tbody>tr:is([data-selected],[aria-current])>*{outline:1px solid Highlight;outline-offset:-1px}}
 /* cards on a phone scroll with the page, not in a box in it */
 @media (max-width:640px){.tbl[data-narrow=cards]>.tbl-box{max-height:var(--tbl-max-h,none)}}

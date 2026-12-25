@@ -43,7 +43,7 @@ export interface Page<R> {
   choices?: Record<string, [value: string, count: number][]>;
 }
 /** The answer at once, or a promise of it. signal aborts when another view is asked for first. */
-export type Source<R> = (view: View, signal: AbortSignal) => Page<R> | Promise<Page<R>>;
+export type Source<R, A extends Page<R> = Page<R>> = (view: View, signal: AbortSignal) => A | Promise<A>;
 
 export type Value = string | number | boolean | null | undefined;
 /** What the rules need to know of a column (the table's own Column adds how it looks). */
@@ -54,6 +54,8 @@ export interface DataColumn<R> {
   filter?: FilterKind;
   /** false: cannot be sorted */
   sort?: false;
+  /** filter "choice": one value at a time, for a server that takes no more. */
+  one?: true;
 }
 
 export const valueOf = <R>(c: DataColumn<R>, r: R): Value => (c.value ? c.value(r) : (r as Record<string, Value>)[c.key]);
@@ -96,7 +98,7 @@ export function viewFromUrl<R>(p: URLSearchParams, columns: readonly DataColumn<
   for (const c of columns) {
     const all = p.getAll(`${at}f.${c.key}`);
     if (!c.filter || !all.length) continue;
-    const f = readFilter(c.filter, all);
+    const f = readFilter(c.filter, c.one ? all.slice(0, 1) : all);
     if (isFilter(f)) filter[c.key] = f;
   }
   return {
@@ -198,9 +200,10 @@ export function localSource<R>(rows: readonly R[] | (() => readonly R[]), column
 
 /**
  * Rows that a server gives a page at a time. load is the app's (createLoader), or anything that reads JSON. The answer
- * is a Page: { rows, matched, page, choices }; answerPage makes one.
+ * is a Page: { rows, matched, page, choices }; answerPage makes one. What else it says (a total, a date) is in table.answer:
+ * remoteSource<Order, RowsPage<Order> & { total: number }>(...).
  */
-export function remoteSource<R>(url: string, load: <T>(url: string, o: { signal: AbortSignal }) => Promise<T>): Source<R> {
+export function remoteSource<R, A extends Page<R> = Page<R>>(url: string, load: <T>(url: string, o: { signal: AbortSignal }) => Promise<T>): Source<R, A> {
   return async (v, signal) => {
     const p = new URLSearchParams();
     // all of it is said, so the server's own defaults do not have to be the same
@@ -208,7 +211,7 @@ export function remoteSource<R>(url: string, load: <T>(url: string, o: { signal:
     p.set("page", String(v.page));
     p.set("size", String(v.size));
     viewToUrl({ ...v, sort: null, page: 1, size: 50 }, new URLSearchParams()).forEach((x, k) => p.append(k, x));
-    const a = await load<Page<R>>(`${url}${url.includes("?") ? "&" : "?"}${p}`, { signal });
+    const a = await load<A>(`${url}${url.includes("?") ? "&" : "?"}${p}`, { signal });
     if (!Array.isArray(a?.rows) || typeof a.matched !== "number") throw oops(`remoteSource("${url}") needs { rows: [...], matched: 123, page: 1 } from the server and got ${peekAt(a)}. answerPage(rows, columns, params) makes that answer.`);
     return { ...a, page: a.page ?? v.page };
   };

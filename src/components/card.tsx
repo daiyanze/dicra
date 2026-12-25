@@ -13,9 +13,9 @@ import { Sparkline } from "./charts";
 
 let made = 0;
 /** A part of the page with its own heading. level: 2 unless the page is deeper in. */
-export function Card({ title, actions, level = 2, id = `card-${++made}`, children }: { title?: string; actions?: Child; level?: 2 | 3 | 4; /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string; children?: Child }) {
+export function Card({ title, actions, level = 2, id = `card-${++made}`, children }: { title?: Child; actions?: Child; level?: 2 | 3 | 4; /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string; children?: Child }) {
   const H = `h${level}` as "h2";
-  return <section class="card" aria-labelledby={title && id}>{(title || actions) && <div class="card-head">{title && <H id={id}>{title}</H>}{actions}</div>}{children}</section>;
+  return <section class="card" aria-labelledby={title ? id : undefined}>{(title || actions) && <div class="card-head">{title && <H id={id}>{title}</H>}{actions}</div>}{children}</section>;
 }
 
 export interface StatCardProps {
