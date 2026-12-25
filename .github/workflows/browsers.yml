@@ -1,0 +1,31 @@
+# The DOM tests in Safari and Firefox. A Mac's minutes cost ten times as much, so not on every push: when a pull request changes how the
+# browsers are driven, and by hand (Actions, browsers, Run workflow) before a release.
+name: browsers
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [test/webdriver.ts, .github/workflows/browsers.yml]
+permissions:
+  contents: read
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: sudo safaridriver --enable
+      - run: bun run test:safari
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # both are on the runner: https://github.com/actions/runner-images
+      - run: bun run test:firefox

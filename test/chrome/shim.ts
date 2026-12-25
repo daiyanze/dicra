@@ -38,13 +38,25 @@ export function expect(got: unknown) {
   };
 }
 
+/** What the page was last told, for a test that fails in a browser that is not at hand. */
+const seen: string[] = [];
+for (const type of ["keydown", "keyup", "pointerdown", "click", "focusin", "scroll", "blur"]) window.addEventListener(type, (e) => {
+  const t = e.target as Element, k = (e as KeyboardEvent).key;
+  seen.push(`${Math.round(e.timeStamp)} ${type}${k ? ` ${k === " " ? "Space" : k}` : ""} ${t.nodeName?.toLowerCase() ?? "window"}${t.id ? `#${t.id}` : ""}${e.defaultPrevented ? " (prevented)" : ""}`);
+}, true);
+
 export async function start() {
-  let bad = 0;
+  let bad = 0, out = 0;
   for (const t of tests) {
     document.body.replaceChildren();
-    try { await t.fn(); } catch (e) { bad++; tell(JSON.stringify({ say: `(fail) ${t.file}: ${t.name}\n  ${(e as Error).stack ?? e}` })); }
+    seen.length = 0;
+    try { await t.fn(); } catch (e) {
+      // no input method can be driven there: said, not passed over
+      if (String(e).includes("not in WebDriver")) { out++; tell(JSON.stringify({ say: `(left out) ${t.file}: ${t.name}\n  ${(e as Error).message}` })); continue; }
+      bad++; tell(JSON.stringify({ say: `(fail) ${t.file}: ${t.name}\n  ${e}\n  ${(e as Error).stack ?? ""}\n  at ${Math.round(performance.now())}, focus ${document.hasFocus()}, seen: ${seen.slice(-14).join("; ")}` }));
+    }
   }
   for (const f of after) await f();
-  tell(JSON.stringify({ say: `${navigator.userAgent.match(/Chrome\/\d+/)?.[0]}: ${tests.length - bad} pass, ${bad} fail` }));
+  tell(JSON.stringify({ say: `${navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/)?.[0].replace("Version", "Safari")}: ${tests.length - bad - out} pass, ${bad} fail${out ? `, ${out} left out` : ""}` }));
   tell(JSON.stringify({ end: bad }));
 }

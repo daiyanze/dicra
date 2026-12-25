@@ -75,7 +75,7 @@ test("a toast shows over a dialog that is open", async () => {
     toast("Saved");
     await wait(300);
     const t = document.getElementById("toast")!, r = t.getBoundingClientRect(), d = $("dialog").getBoundingClientRect();
-    expect([t.matches(":popover-open"), innerWidth - r.right, innerHeight - r.bottom, r.left >= d.left, d.height]).toEqual([true, 20, 20, true, innerHeight]);
+    expect([t.matches(":popover-open"), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), r.left >= d.left, Math.round(d.height)]).toEqual([true, 20, 20, true, innerHeight]);
   } finally { end(); }
 });
 
@@ -121,4 +121,15 @@ test("the side of the frame is a column when there is room and a panel behind a 
     menu.click(); await size(1000); await wait(100);
     expect([shown(side), side.hasAttribute("popover"), side.getBoundingClientRect().height]).toEqual([true, false, 600]);
   } finally { end(); await chrome("Emulation.clearDeviceMetricsOverride", {}); }
+});
+
+test("a pressed button has the focus in every browser, so Escape works and a dialog gives it back", async () => {
+  const open = signal(false), { $, end } = await make(() => <><Button id="b" onClick={() => { open.value = true; }}>Open</Button><Dialog open={open} title="T">{() => "x"}</Dialog></>);
+  try {
+    const r = $("#b").getBoundingClientRect();
+    await click(r.left + 5, r.top + 5);
+    expect([$("dialog").matches("[open]")]).toEqual([true]);
+    await key("Escape");
+    expect([$("dialog").matches("[open]"), document.activeElement?.id]).toEqual([false, "b"]);
+  } finally { end(); }
 });

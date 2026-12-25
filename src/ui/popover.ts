@@ -47,7 +47,7 @@ export interface Popover {
 export function popover(o: PopoverOptions): Popover {
   const { button, panel } = o;
   const inside = (t: EventTarget | null) => (o.inside ? o.inside.contains(t as Node) : button.contains(t as Node) || panel.contains(t as Node));
-  let offs: (() => void)[] = [];
+  let offs: (() => void)[] = [], since = 0;
   const isOpen = () => !panel.hidden;
   button.setAttribute("aria-expanded", "false");
   panel.hidden = true;
@@ -84,14 +84,19 @@ export function popover(o: PopoverOptions): Popover {
   function open() {
     if (isOpen()) return;
     panel.hidden = false;
+    since = performance.now();
     if (top) panel.showPopover();
     button.setAttribute("aria-expanded", "true");
     place();
     offs.push(listen(document, "pointerdown", (e) => { if (!inside(e.target)) end(true, false); }));
-    if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (panel.contains(e.target as Node)) return; if (o.manual) place(); else end(true, false); }, true));
+    if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (panel.contains(e.target as Node)) return; 
+      // a scroll right after opening is not the reader's: Safari brings a field that takes the focus into view, preventScroll or not
+      if (o.manual || performance.now() - since < 150) place(); else end(true, false);
+    }, true));
     o.onOpen?.();
   }
-  if (!o.manual) button.addEventListener("click", () => (isOpen() ? end(false, false) : open()));
+  // Safari leaves the focus where it was when a button is pressed: the keys would go nowhere
+  if (!o.manual) button.addEventListener("click", (e) => { if (e.detail) button.focus({ preventScroll: true }); if (isOpen()) end(false, false); else open(); });
   // the focus may still be on the button that opened it
   for (const at of [button, panel]) at.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !isOpen()) return;

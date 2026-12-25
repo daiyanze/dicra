@@ -21,6 +21,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:chrome": "bun test/chrome.ts",
+    "test:firefox": "bun test/webdriver.ts firefox",
+    "test:safari": "bun test/webdriver.ts safari",
     "size": "bun scripts/size.ts",
     "check": "bun run typecheck && bun run test && bun run test:chrome && bun run size --check"
   },
