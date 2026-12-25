@@ -7,6 +7,7 @@ import {
   NumberRange, onCleanup, onMount, PageHead, signal, Skeleton, Sparkline, StatCard, TableFilter, Tabs, TextFilter, Tip, toast, virtualRows, type Child, type Column, type Filter, type SelectItem, type Source, type TableOptions, type Values,
 } from "dicra";
 import { orders, type Order } from "../table/rows";
+import { address } from "dicra";
 
 export interface State { name: string; draw: () => Child; /** Takes the whole width. */ wide?: boolean }
 export interface Part { id: string; title: string; states: State[] }
@@ -60,7 +61,7 @@ function Dialogs({ side }: { side?: "right" | "left" }) {
   return <><Button onClick={() => { open.value = true; }}>{side ? `At the ${side}` : "In the middle"}</Button>
     <Dialog open={open} side={side} title="Order 1042" actions={<Button kind="main" onClick={() => { open.value = false; }}>Done</Button>}>{() => <Facts items={[["Customer", "Ada Lopez"], ["State", <Badge tone="good">Paid</Badge>]]} />}</Dialog></>;
 }
-const palette = createPalette({ placeholder: "Go to a part", items: (q) => PARTS.filter((p) => p.title.toLowerCase().includes(q.toLowerCase())).map((p) => ({ group: "Parts", label: p.title, run: () => { location.href = `/${p.id}`; } })) });
+const palette = createPalette({ placeholder: "Go to a part", items: (q) => PARTS.filter((p) => p.title.toLowerCase().includes(q.toLowerCase())).map((p) => ({ group: "Parts", label: p.title, run: () => { location.href = address.href(`/${p.id}`); } })) });
 
 export const PARTS: Part[] = [
   { id: "button", title: "Button", states: [

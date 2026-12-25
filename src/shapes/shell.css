@@ -3,16 +3,16 @@
 .shell{display:grid;grid-template-columns:var(--shell-w,220px) minmax(0,1fr);height:100dvh;background:var(--ui-bg);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
 .shell-side{display:flex;flex-direction:column;box-sizing:border-box;padding:var(--ui-space-3);border:0;border-right:var(--shell-border,var(--ui-rule));background:var(--shell-bg,var(--ui-surface));color:var(--ui-fg);overflow-y:auto}
 .shell-name{padding:var(--ui-space-1) var(--ui-space-2) var(--ui-space-4);font-size:var(--ui-text-lg);font-weight:var(--ui-strong)}
-.shell nav{flex:1}
-.shell nav ul{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:0;list-style:none}
+.shell-side nav{flex:1}
+.shell-side nav ul{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:0;list-style:none}
 .shell-title{display:block;padding:var(--ui-space-4) var(--ui-space-2) var(--ui-space-1);color:var(--ui-muted);font-size:var(--ui-text-sm)}
-.shell nav a{display:flex;align-items:center;gap:var(--ui-space-2);min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border-radius:var(--shell-r,var(--ui-r-sm));color:inherit;text-decoration:none}
-.shell nav a>span:not(.shell-icon){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.shell nav a:hover{background:var(--ui-hover)}
-.shell nav a[aria-current]{background:var(--shell-on,var(--ui-selected));color:var(--shell-on-fg,var(--ui-fg));font-weight:var(--ui-strong)}
-.shell nav a:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
-.shell nav small{color:var(--ui-muted);font-size:var(--ui-text-sm);font-variant-numeric:tabular-nums}
-.shell nav a[aria-current] small{color:inherit}
+.shell-side nav a{display:flex;align-items:center;gap:var(--ui-space-2);min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border-radius:var(--shell-r,var(--ui-r-sm));color:inherit;text-decoration:none}
+.shell-side nav a>span:not(.shell-icon){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell-side nav a:hover{background:var(--ui-hover)}
+.shell-side nav a[aria-current]{background:var(--shell-on,var(--ui-selected));color:var(--shell-on-fg,var(--ui-fg));font-weight:var(--ui-strong)}
+.shell-side nav a:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+.shell-side nav small{color:var(--ui-muted);font-size:var(--ui-text-sm);font-variant-numeric:tabular-nums}
+.shell-side nav a[aria-current] small{color:inherit}
 .shell-icon svg{display:block;width:1.2em;height:1.2em}
 .shell-foot{padding:var(--ui-space-3) var(--ui-space-2) 0}
 .shell-page{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -28,5 +28,5 @@
  .shell-side{position:fixed;inset:0 auto 0 0;width:min(280px,100vw - 48px);height:100dvh;max-height:none;margin:0;box-shadow:var(--ui-shadow-over)}
  .shell-side::backdrop{background:var(--ui-veil)}
 }
-@media (pointer:coarse){.shell nav a{min-height:44px}}
-@media (forced-colors:active){.shell nav a[aria-current]{outline:1px solid Highlight;outline-offset:-1px}}
+@media (pointer:coarse){.shell-side nav a{min-height:44px}}
+@media (forced-colors:active){.shell-side nav a[aria-current]{outline:1px solid Highlight;outline-offset:-1px}}

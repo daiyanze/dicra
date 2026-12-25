@@ -82,6 +82,8 @@ export function createPalette(o: PaletteOptions): Palette {
   function open() {
     if (!root.hidden) return;
     back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // made before the app was drawn in the body, which took it out
+    if (!root.isConnected) document.body.append(root);
     root.hidden = false;
     input.value = "";
     draw();

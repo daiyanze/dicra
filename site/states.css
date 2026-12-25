@@ -1,0 +1,5 @@
+/* A state of a component and its name, on a component's page and in the frames of the versions. */
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--ui-space-5) var(--ui-space-4);align-items:start}
+.state{min-width:0;margin:0}
+.state[data-wide]{grid-column:1/-1}
+.state>figcaption{margin-bottom:var(--ui-space-2);color:var(--ui-muted);font-size:var(--ui-text-sm)}

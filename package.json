@@ -7,7 +7,7 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "sideEffects": ["*.css", "./src/debug.ts"],
-  "files": ["src", "THEMES.md", "AGENTS.md", "COMPONENTS.md", "ORIGIN.md"],
+  "files": ["src", "THEMES.md", "AGENTS.md", "COMPONENTS.md", "CHANGES.md", "ORIGIN.md"],
   "exports": {
     ".": "./src/index.ts",
     "./*.css": "./src/*.css",
@@ -24,6 +24,7 @@
     "test:firefox": "bun test/webdriver.ts firefox",
     "test:safari": "bun test/webdriver.ts safari",
     "size": "bun scripts/size.ts",
+    "site": "bun scripts/site.ts",
     "check": "bun run typecheck && bun run test && bun run test:chrome && bun run size --check"
   },
   "devDependencies": {
