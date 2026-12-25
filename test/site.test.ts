@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { diffApi, diffVars, splitNotes } from "../site/diff";
 import type { Api, Export } from "../site/model";
 import { PART_PAGES } from "../site/parts";
-import { readCheckout } from "../site/read";
+import { filesOf, readCheckout } from "../site/read";
 
 const root = join(import.meta.dir, "..");
 
@@ -32,6 +32,11 @@ test("a checkout is read: props with their types, defaults and words, the code o
   // each export that a page names is there
   expect(PART_PAGES.flatMap((p) => p.also ?? []).filter((n) => !api[n])).toEqual([]);
   expect(PART_PAGES.flatMap((p) => p.shapes).filter((s) => !vars[s])).toEqual([]);
+});
+
+test("a file is known by its path in lower case too, as TypeScript has it on a Mac", () => {
+  const of = filesOf("/Users/ada/dicra/src", ["components/button.tsx", "ui/Big.ts"]);
+  expect([of("/users/ada/dicra/src/components/button.tsx"), of("/Users/ada/dicra/src/ui/Big.ts"), of("/users/ada/dicra/src/ui/big.ts"), of("/users/ada/other/x.ts")]).toEqual(["components/button.tsx", "ui/Big.ts", "ui/Big.ts", null]);
 });
 
 const component = (members: Export["members"]): Export => ({ kind: "component", file: "components/x", sig: "<X>", members });

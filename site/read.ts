@@ -17,6 +17,12 @@ const plain = (s: string) => s.replace(/^\/\*\*?|\*\/$/g, "").split("\n").map((l
 const text = async (path: string) => { const f = Bun.file(path); return (await f.exists()) ? f.text() : ""; };
 const kids = (n: Node) => { const out: Node[] = []; n.forEachChild((c) => { out.push(c); }); return out; };
 
+/** From a path as TypeScript keys it, all lower case on a Mac or Windows, to the file under src/ as it is written; null for one that is elsewhere. */
+export function filesOf(src: string, files: Iterable<string>) {
+  const known = new Map([...files].map((f) => [`${src}/${f}`.toLowerCase(), f]));
+  return (path: string) => known.get(path.toLowerCase()) ?? null;
+}
+
 /** What a component's first parameter falls back on: { id = "x", filters: where = "head" }. */
 function defaults(fn: Node | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -31,14 +37,14 @@ function defaults(fn: Node | undefined): Record<string, string> {
 }
 
 async function readApi(root: string, project: Project): Promise<Api> {
-  const c: Checker = project.checker, src = join(root, "src") + "/", api: Api = {};
-  const index = (await project.program.getSourceFile(src + "index.ts"))!;
+  const c: Checker = project.checker, src = join(root, "src"), fileOf = filesOf(src, new Bun.Glob("**/*.{ts,tsx}").scanSync(src)), api: Api = {};
+  const index = (await project.program.getSourceFile(join(src, "index.ts")))!;
   const members = async (props: readonly Sym[], first: Record<string, string>) => {
     const out: Record<string, Member> = {};
     let html = false;
     for (const p of props) {
-      const d = p.declarations[0], path = String(d?.path ?? "");
-      if (!d || !path.startsWith(src) || path.endsWith("/jsx-runtime.ts")) { html ||= path.endsWith("/jsx-runtime.ts"); continue; }
+      const d = p.declarations[0], file = d && fileOf(String(d.path));
+      if (!d || !file || file === "jsx-runtime.ts") { html ||= file === "jsx-runtime.ts"; continue; }
       const node = await d.resolve(project), written = node && /^(?:readonly\s+)?[\w$"'-]+\??\s*:\s*([\s\S]+?);?$/.exec(node.getText().trim());
       const doc = one(await p.getDocumentationComment(c));
       out[p.name] = { type: written ? one(written[1]) : node && /[;)}]$/.test(node.getText()) && node.kind === SyntaxKind.MethodSignature ? one(node.getText()).replace(/;$/, "") : one(await c.typeToString(await c.getTypeOfSymbol(p), undefined, FULL_TEXT)),
@@ -48,7 +54,7 @@ async function readApi(root: string, project: Project): Promise<Api> {
   };
   for (const e of await c.getExportsOfModule((await c.getSymbolAtLocation(index))!)) {
     const s = e.flags & ALIAS ? await c.getAliasedSymbol(e) : e, d = s.declarations[0], node = await d.resolve(project);
-    const doc = one(await s.getDocumentationComment(c)), base = { file: String(d.path).slice(src.length).replace(/\.tsx?$/, ""), ...(doc ? { doc } : {}) };
+    const doc = one(await s.getDocumentationComment(c)), base = { file: fileOf(String(d.path))!.replace(/\.tsx?$/, ""), ...(doc ? { doc } : {}) };
     let x: Export;
     if (s.flags & INTERFACE || s.flags & CLASS) {
       const m = await members(await c.getPropertiesOfType(await c.getDeclaredTypeOfSymbol(s)), {});
