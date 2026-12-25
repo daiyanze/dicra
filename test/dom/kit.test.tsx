@@ -109,3 +109,9 @@ test("drawn on a server, taken over in the browser", () => {
   el.querySelectorAll<HTMLElement>("[role=tab]")[1].click();
   expect([el.querySelector("main") === main, el.querySelectorAll("[role=tabpanel]")[1].textContent]).toEqual([true, "two"]);
 });
+
+test("Card: without a title it has no heading and claims none", () => {
+  const { $, stop } = make(() => <Card><p>x</p></Card>);
+  expect([$(".card").hasAttribute("aria-labelledby"), !!$(".card-head"), $(".card p").textContent]).toEqual([false, false, "x"]);
+  stop();
+});

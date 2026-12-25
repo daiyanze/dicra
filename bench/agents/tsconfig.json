@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.json", "include": ["out", "../../test/css.d.ts"], "exclude": [] }

@@ -147,7 +147,8 @@ n.peek();                                                       // read without 
   breaks the select, so put yours on an element around it. Style by `data-state`, `data-active`, `data-side`; a new look is a new theme
   (below), not a rule in shapes/select.css. On touch the system's own `<select>` is often the better one.
 - `createLoader({ maxAge })` reads a file again once its answer is older than that; the site's `load()` uses ten minutes.
-- A page that finds its address names nothing calls `notFound()`.
+- A page that finds its address names nothing calls `notFound()`: it throws, so `const x = list.find(...) ?? notFound()` is enough, async or not. The router's
+  `notFound` page is drawn.
 
 ## A list: tables
 
@@ -173,19 +174,22 @@ function Orders({ orders }: { orders: Order[] }) {
 }
 ```
 
+- Without `cell` the value is shown as it is, a day as "2026-12-05".
 - A column sorts and filters on the row's field named by `key`, or on `value: (r) => ...` when it is worked out. `cell` is only what it shows: a column with
   `cell` and no such field needs `value`, or `sort: false`.
 - `columns` stands outside the component, one constant for the table, the source and the server.
 - Rows on a server: `source: remoteSource<Order>("/api/orders", load)` with the app's `load`. The server answers `{ rows, matched, page, choices }`; when it holds the
   rows, `answerPage(rows, columns, url.searchParams)` is that answer. The rest of the page stays as it is. In SQL read the view with `viewFromUrl(params, columns)`.
-- `load` keeps its answers: after a change on the server clear them (`clear()` of the loader) and call `table.reload()`.
+- `load` keeps its answers: after a change on the server clear them (`clears` of `send`, or `clear()`) and call `table.reload()`.
 - Rows that change in the page: `localSource(() => rows.value, columns)`, and write a new array.
 - `url: true` keeps order, page and filters in the address. Two tables on one page: `url: "a"` and `url: "b"`.
-- `select: true` gives checkboxes; `table.selected.value` is a Map of key to row. Put buttons for them in `tools={...}`.
+- `select: true` gives checkboxes; `table.selected.value` is a Map of key to row, read only; `table.clearSelected()` empties it, `reload()` does not. Buttons for them
+  go in `tools={<Button disabled={() => !table.selected.value.size}>...</Button>}`.
 - `chooser` adds the Columns menu, `hidden: true` starts a column left out. `narrow="cards"` turns rows into cards in a narrow place. `sizes: [25, 50, 100]` lets the reader choose.
 - Thousands of rows on one page: `size: Infinity` with `rows={virtualRows({ rowHeight: 36 })}`. Pages are the better default.
 - Words in another language: `words: { next: "下一页", ... }` in `createTable`; its filters take them from there.
-- Filters stand under the column names by themselves. To put them elsewhere: `<DataTable filters="none">` and `<TableFilter table={table} column="status" />`.
+- Filters stand under the column names by themselves. To put them elsewhere: `<DataTable filters="none">` and
+  `<div class="row"><TableFilter table={table} column="status" />...</div>`; each brings its label.
   `chips` on `<DataTable>` (or `<FilterChips table={table} />`) shows the filters that are on.
 - Own markup: spread `table.head(c)`, `table.sortButton(c)`, `table.pick(row)`, `table.turn("next")` on your elements. From code: `table.sortBy`,
   `setFilter("status", { in: ["paid"] })`, `goTo`, `clearFilters`.
@@ -285,14 +289,15 @@ startRouter({ outlet, before: (ctx) => { path.value = ctx.path; }, routes });
 - `change` is a part of 1: `0.12` is 12%. `good="down"` where less is better, `"none"` where neither is.
 - A tab with an address of its own is a link, not `<Tabs>`. To keep the tab in the address, `effect(() => setParam("tab", tab.value))`.
 - What a reader must know stands on the page, not in a `<Tip>`: a finger cannot point.
-- `<Shell>` marks the link by `path`: give it `ctx.path`. Do not set `aria-current` yourself.
+- `<Shell>` marks the link by `path`: give it `ctx.path`. `/orders/5` marks `/orders`; `/` marks only a link to `/`. Do not set `aria-current` yourself.
+- `disabled` and `busy` of a `<Button>` take a function for what changes.
 
 ## A page: head, facts, form
 
 ```tsx
 import { action, Badge, Button, Card, Check, Facts, Field, Form, liveData, PageHead, toast, type Values } from "dicra";
 
-show(() => <div class="stack">                                                         // .stack: one under another; .cards: side by side
+show(() => <div class="stack">                                                         // .stack: one under another; .row: small things side by side; .cards: cards in columns
   <PageHead title="Order 1042" back={{ href: "/orders", label: "Orders" }} actions={<Button>Refund</Button>} />
   <Card title="Details"><Facts items={[["Customer", order.customer], ["State", <Badge tone="good">Paid</Badge>], ["Note", order.note]]} /></Card>
 </div>);
@@ -308,6 +313,9 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 
 - `<Form>` fills the fields from `values`, checks, sends, shows `action.error` and turns its button while it runs: write none of that yourself. Values come out as
   text, `true`/`false` for a `<Check>`: `Number(v.tax)`.
+- The form brings its button, "Save" or `submit="Send"`, and with it the errors: add no button of your own.
+- `<Badge>`: `tone` is "good", "warn", "bad", or left out. `<Field type>`: text, email, number, date, url, tel, password, textarea.
+- A `back` link goes to the address you give it; the browser's Back brings the list as it was left.
 - In a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">`. `changed={signal}` is true while it is not saved.
 - `<Field>` is for a form that is sent; `<TextFilter>`, `<MultiSelect>` and the like are for a filter that works as you type.
 - A picked row or date that changes what a page shows: `const sales = liveData<Sales>(load, () => `/api/sales?from=${day.value.from ?? ""}`, first)`, then
@@ -315,6 +323,73 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 - A component's body runs once and follows nothing. What changes is a function where it is drawn: `<Facts>` of a signal is `{() => <Facts items={[["State", now.value.state]]} />}`.
 - Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
 - A whole app to copy from: `examples/shop` (overview, list, detail, form).
+
+## A whole small app
+
+A list and a page for one of its rows. `index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books</title>
+  <style>body { margin: 0 }</style>
+</head>
+<body class="ui-page"><script type="module" src="./app.tsx"></script></body>
+</html>
+```
+
+`app.tsx` beside it:
+
+```tsx
+import "dicra/shapes/all.css";           // the shapes, then the theme
+import "dicra/themes/quiet.css";
+import { Card, createLoader, createTable, DataTable, Facts, HttpError, notFound, pageSignal, PageHead, remoteSource, render, Shell, signal, startRouter, type Child, type Column, type PageCtx } from "dicra";
+
+interface Book { id: number; title: string; genre: string; pages: number; day: string }
+
+const { load } = createLoader({ signal: pageSignal });                             // to send as well: see "Sending and saving"
+const path = signal("/");
+let outlet!: HTMLElement;
+/** Draws a page in the frame, in place of the one before. */
+const show = (page: () => Child) => { render(outlet, page); };
+
+const columns: Column<Book>[] = [
+  { key: "title", label: "Title", filter: "text", cell: (b) => <a href={`/books/${b.id}`}>{b.title}</a> },
+  { key: "genre", label: "Genre", filter: "choice" },
+  { key: "pages", label: "Pages", filter: "number", align: "end" },
+  { key: "day", label: "Bought", filter: "date" },
+];
+
+function books() {
+  show(() => {                                                                  // createTable goes in here, not outside show()
+    const table = createTable({ columns, key: (b) => b.id, source: remoteSource<Book>("/api/books", load), sort: { key: "day", dir: "desc" }, url: true });
+    return <><PageHead title="Books" /><DataTable table={table} label="Books" /></>;
+  });
+}
+
+async function book({ params }: PageCtx) {
+  const b = await load<Book>(`/api/books/${params.id}`).catch((e: unknown) => (e instanceof HttpError && e.status === 404 ? notFound() : Promise.reject(e)));
+  show(() => <div class="stack">
+    <PageHead title={b.title} back={{ href: "/books", label: "Books" }} />
+    <Card title="Details"><Facts items={[["Genre", b.genre], ["Pages", b.pages], ["Bought", b.day]]} /></Card>
+  </div>);
+}
+
+render(document.body, () => <Shell name="Library" path={() => path.value} outlet={(el) => { outlet = el; }} links={[{ href: "/books", label: "Books" }]} />);
+startRouter({
+  outlet,
+  before: (ctx) => { path.value = ctx.path; },
+  routes: [["/", books], ["/books", books], ["/books/:id", book]],
+  notFound: () => show(() => <PageHead title="Not found" back={{ href: "/books", label: "Books" }}>Nothing has this address.</PageHead>),
+});
+```
+
+- Routes are plain functions here. With many pages, one file each: `["/books", pageRoute(() => import("./pages/books"))]`, or a pages folder (above).
+- A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
+- TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 
 ## Where the app runs
 
@@ -325,12 +400,16 @@ The browser's own `location`, `history`, `localStorage`, `fetch` and `window.ope
 - Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
 - The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
 - Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.
-- `setPlatform({ ... })` goes before `startRouter()`, and only where there is no web server behind the page. A web app does not call it.
+- `setPlatform({ net })`, or any other of its parts, goes before `startRouter()`, and only where there is no web server behind the page. A web app does not call it.
 - No inline scripts, no `eval`: an extension's page refuses them. The theme's first script is also a file, ui/theme-boot.js.
 
 ## Sending and saving
 
 ```tsx
+const loader = createLoader({ signal: pageSignal });       // once for the app, in one file: what reads and what sends
+export const { load, clear } = loader;
+export const send = createSender({ loader });               // both are the app's own: dicra exports no load and no send
+
 const rename = action((name: string) => send("/api/account/name", { name }, { clears: ["/api/account"] }), { done: () => toast("Saved") });
 
 <form ref={(f) => handleSubmit(f, (v) => rename.run(String(v.name)))}>
@@ -342,7 +421,8 @@ const rename = action((name: string) => send("/api/account/name", { name }, { cl
 
 - Every change on the server is an `action()` (send.ts) around the app's `send()`: no `fetch` with a method, no hand-kept `busy`
   or error variable, no try around `run`. It never throws: a failure is in `error`, and `run()` gives undefined.
-- `clears` names the addresses whose kept answers the change made old. Then `load()` them again, or set the signal the page draws from.
+- `clears` names the addresses whose kept answers the change made old, each with all its queries: `/api/orders` takes `/api/orders?page=2` along, not
+  `/api/orders/5`. Then `load()` them again, call `table.reload()`, or set the signal the page draws from. `done` is given the server's answer.
 - A failed answer is an `HttpError` with `status` and `body`, from `load()` too: `e instanceof HttpError && e.status === 404`.
 - The server says what went wrong as `{ "error": "words a person can read" }`; that text is what `error` holds.
 - A form's own checks (required, type=email, rules) are handleSubmit's; what the server says goes in `error`.
