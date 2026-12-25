@@ -20,9 +20,9 @@ export async function serveTests(tmp: string, hear?: { say: (line: string) => vo
     entrypoints: [entry], target: "browser", format: "esm", tsconfig: join(here, "../tsconfig.json"),
     plugins: [{ name: "shim", setup(b) { b.onResolve({ filter: /^(bun:test|@happy-dom\/global-registrator)$/ }, () => ({ path: join(here, "chrome/shim.ts") })); } }],
   }))[0].text();
-  // two of the examples, for chrome/shop.tsx and gallery.tsx: a frame gets a page at every address, where the tests' own page is too
+  // three of the examples, for chrome/shop.tsx, gallery.tsx and extensions.tsx: a frame gets a page at every address, where the tests' own page is too
   const apps = new Map<string, Blob>(), appFiles = new Map<string, Blob>();
-  for (const name of ["shop", "gallery"]) for (const f of await build({ entrypoints: [join(here, `../examples/${name}/index.html`)], publicPath: "/" })) {
+  for (const name of ["shop", "gallery", "extensions"]) for (const f of await build({ entrypoints: [join(here, `../examples/${name}/index.html`)], publicPath: "/" })) {
     if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f);
   }
   // the documentation, for chrome/site.tsx

@@ -136,6 +136,60 @@ test("a signal the source reads asks again, and rows that stay keep their elemen
   stop();
 });
 
+test("no more than max can be picked, in a signal of the page's own that other tables share", async () => {
+  const value = signal<ReadonlyMap<string | number, R>>(new Map([[24, ROWS[24]]]));
+  const { all, table, says, stop } = await make({ select: { max: 2, value, label: (r) => `Compare ${r.name}` } });
+  const boxes = all<HTMLInputElement>("tbody input");
+  expect([all("thead .tbl-pick input").length, all("thead .tbl-pick")[0].textContent, boxes[0].getAttribute("aria-label"), boxes[1].disabled]).toEqual([0, "Select row", "Compare row 0", false]);
+  boxes[0].click();
+  expect([[...value.value.keys()], boxes[0].disabled, boxes[1].disabled, says()]).toEqual([[24, 0], false, true, "1–10 of 25 · 2 of at most 2 selected"]);
+  value.value = new Map();
+  expect([boxes[0].checked, boxes[1].disabled, table.selected.value.size]).toEqual([false, false, 0]);
+  stop();
+});
+
+test("a link to one row opens its page and marks it, unless the address asks for a view of its own", async () => {
+  const at = { key: 13, index: 13 };
+  const a = await make({ url: true, at });
+  expect([a.table.view.value.page, a.all("tr[aria-current=true] th").map((x) => x.textContent), location.search]).toEqual([2, ["row 13"], "?page=2"]);
+  a.stop();
+  const b = await make({ url: true, at }, "f.kind=odd");
+  expect([b.table.view.value.page, b.all("tr[aria-current]").length]).toEqual([1, 1]);
+  b.stop();
+});
+
+test("what else the answer says is in table.answer; a choice column that takes one value at a time", async () => {
+  type Answer = Page & { total: number };
+  const cols: Column<R>[] = COLS.map((c) => (c.key === "kind" ? { ...c, one: true as const } : c)), local = localSource(ROWS, cols);
+  let table!: import("../../src/index").Table<R, Answer>;
+  setQuery(new URLSearchParams("f.kind=odd&f.kind=even"), "/list");
+  const el = document.createElement("div");
+  document.body.replaceChildren(el);
+  const stop = render(el, () => {
+    table = createTable<R, Answer>({ columns: cols, key: (r) => r.id, url: true, source: async (v, signal) => ({ ...(await local(v, signal)), total: 25 }) });
+    return <><p>{() => table.answer.value?.total}</p><DataTable table={table} label="Rows" banner={() => table.answer.value && <b>Over all</b>} /></>;
+  });
+  expect([table.answer.value, el.querySelector(".tbl-banner tr")]).toEqual([null, null]);
+  await wait();
+  expect([el.querySelector("p")!.textContent, table.matched.value, table.rows.value.length]).toEqual(["25", 12, 12]);
+  const over = el.querySelector(".tbl-banner td")!;
+  expect([over.textContent, over.getAttribute("colspan")]).toEqual(["Over all", "4"]);
+  table.showColumn("n", false);
+  expect(el.querySelector(".tbl-banner td")!.getAttribute("colspan")).toBe("3");
+  const option = (text: string) => [...el.querySelectorAll<HTMLElement>("[role=option]")].find((x) => x.textContent!.startsWith(text))!;
+  option("even").click(); await wait();
+  expect([table.view.value.filter.kind, table.matched.value]).toEqual([{ in: ["even"] }, 13]);
+  option("even").click(); await wait();
+  expect(table.matched.value).toBe(25);
+  stop();
+});
+
+test("days and numbers stay on one line", async () => {
+  const { all, stop } = await make({ columns: [...COLS.slice(0, 2), { ...COLS[2], nowrap: true }] });
+  expect(all("tbody tr:first-child > *").map((x) => x.hasAttribute("data-nowrap"))).toEqual([false, true, true]);
+  stop();
+});
+
 test("mistakes say the fix", () => {
   const base = { columns: COLS, key: (r: R) => r.id, source: localSource(ROWS, COLS) };
   expect(() => createTable({ ...base, source: ROWS as never })).toThrow("dicra: createTable({ source }) takes a function");

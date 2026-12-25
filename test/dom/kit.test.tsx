@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { Button, Card, Dialog, hydrate, render, Shell, signal, Skeleton, StatCard, Tabs, Tip } = await import("../../src/index");
+const { Button, Card, Chips, Dialog, hydrate, LinkTabs, PageHead, render, Shell, signal, Skeleton, StatCard, Tabs, Tip } = await import("../../src/index");
 const { renderToString } = await import("../../src/server");
 type Child = import("../../src/index").Child;
 afterAll(async () => { await GlobalRegistrator.unregister(); });
@@ -15,6 +15,9 @@ function make(draw: () => Child) {
   const key = (at: Element, k: string) => { const e = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }); at.dispatchEvent(e); return e.defaultPrevented; };
   return { el, stop, key, $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!, all: (s: string) => [...el.querySelectorAll<HTMLElement>(s)] };
 }
+
+/** The same, once it is mounted. */
+const draw = async (d: () => Child) => { const m = make(d); await new Promise((ok) => setTimeout(ok, 5)); return m; };
 
 test("Button: no submit unless told, no press while busy, a link with href, words for an icon", () => {
   const busy = signal(true), seen: string[] = [];
@@ -114,4 +117,44 @@ test("Card: without a title it has no heading and claims none", () => {
   const { $, stop } = make(() => <Card><p>x</p></Card>);
   expect([$(".card").hasAttribute("aria-labelledby"), !!$(".card-head"), $(".card p").textContent]).toEqual([false, false, "x"]);
   stop();
+});
+
+test("<LinkTabs>: links in a nav, the one on screen marked, an address that follows a signal", async () => {
+  const q = signal("a"), now = signal("all");
+  const { el, stop } = await draw(() => <LinkTabs label="Lists" now={() => now.value} items={[{ value: "all", label: "All", href: "/items" }, { value: "new", label: "New", href: () => `/items?b=new&q=${q.value}` }]} />);
+  const says = () => [...el.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")]);
+  expect(el.querySelector("nav")!.getAttribute("aria-label")).toBe("Lists");
+  expect(says()).toEqual([["All", "/items", "page"], ["New", "/items?b=new&q=a", null]]);
+  q.value = "b"; now.value = "new";
+  expect(says()).toEqual([["All", "/items", null], ["New", "/items?b=new&q=b", "page"]]);
+  stop();
+});
+
+test("<Chips>: one taken out hands the focus to the next, and the group is gone with the last", async () => {
+  const list = signal(["a", "b", "c"]);
+  const { el, stop } = await draw(() => <Chips label="Picked" items={() => list.value.map((x) => ({ value: x, label: x.toUpperCase() }))} remove={(v) => { list.value = list.value.filter((x) => x !== v); }} clear={() => { list.value = []; }} />);
+  const buttons = () => [...el.querySelectorAll("button")], names = () => buttons().map((b) => b.getAttribute("aria-label") ?? b.textContent);
+  expect(names()).toEqual(["Remove A", "Remove B", "Remove C", "Clear all"]);
+  buttons()[1].click();
+  expect([names(), document.activeElement!.getAttribute("aria-label")]).toEqual([["Remove A", "Remove C", "Clear all"], "Remove C"]);
+  buttons()[2].click();
+  expect([names(), el.querySelector<HTMLElement>("[role=group]")!.hidden]).toEqual([[], true]);
+  stop();
+});
+
+test("<PageHead> names the browser's tab: with the site, live, not at all, and what it was once the page is left", async () => {
+  document.title = "Shop";
+  const n = signal(1);
+  const a = await draw(() => <PageHead title="Orders" />);
+  expect(document.title).toBe("Orders · Shop");
+  const b = await draw(() => <PageHead title="Order" tabTitle={() => `Order ${n.value}`} />);
+  a.stop();
+  expect(document.title).toBe("Order 1 · Shop");
+  n.value = 2;
+  expect(document.title).toBe("Order 2 · Shop");
+  const c = await draw(() => <PageHead title="A sample" tabTitle={false} />);
+  c.stop();
+  expect(document.title).toBe("Order 2 · Shop");
+  b.stop();
+  expect(document.title).toBe("Shop");
 });

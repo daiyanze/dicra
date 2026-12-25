@@ -3,7 +3,7 @@
  * What a pointer or a key does (hover, focus, open) is there to be tried; what the page can set is on show.
  */
 import {
-  action, AreaChart, ask, Autocomplete, Badge, BarChart, Button, Card, Check, createPalette, createSelect, createTable, DataTable, DateRange, Dialog, Facts, Field, FilterChips, Form, LineChart, localSource, MultiSelect,
+  action, AreaChart, ask, Autocomplete, Badge, BarChart, Button, Card, Check, Chips, createPalette, createSelect, createTable, DataTable, DateRange, Dialog, Facts, Field, FilterChips, Form, LineChart, LinkTabs, localSource, MultiSelect,
   NumberRange, onCleanup, onMount, PageHead, signal, Skeleton, Sparkline, StatCard, TableFilter, Tabs, TextFilter, Tip, toast, virtualRows, type Child, type Column, type Filter, type SelectItem, type Source, type TableOptions, type Values,
 } from "dicra";
 import { orders, type Order } from "../table/rows";
@@ -38,6 +38,11 @@ function Filtered() {
   table.setFilter("status", { in: ["paid", "open"] });
   table.setFilter("total", { min: 100 });
   return <><div class="row" style="margin-bottom:var(--ui-space-3)"><TableFilter table={table} column="customer" /><TableFilter table={table} column="status" /></div><FilterChips table={table} /></>;
+}
+
+function Picked() {
+  const list = signal(["Ada Lopez", "Bo Berg", "Chen Kim"]);
+  return <Chips label="Customers" items={() => list.value.map((x) => ({ value: x, label: x }))} remove={(v) => { list.value = list.value.filter((x) => x !== v); }} clear={() => { list.value = []; }} />;
 }
 
 // charts
@@ -94,10 +99,12 @@ export const PARTS: Part[] = [
     { name: "one of many", draw: () => <Autocomplete label="Customer" value={signal("")} items={[...new Set(rows.map((r) => r.customer))].sort().map((x) => ({ value: x, label: x }))} placeholder="Type a name" /> },
     { name: "days, any", draw: () => <DateRange label="Day" value={signal<Filter>({})} /> },
     { name: "days, chosen", draw: () => <DateRange label="Day" value={signal<Filter>({ from: "2026-12-08", to: "2026-12-17" })} /> },
+    { name: "chosen things to take out again", draw: () => <Picked /> },
     { name: "of a table, and the ones that are on", wide: true, draw: () => <Filtered /> },
   ] },
   { id: "table", title: "DataTable", states: [
     { name: "rows to pick, filters, chips, columns to choose", wide: true, draw: () => <Orders label="Orders" options={{ select: true, sizes: [5, 10, 25], sort: { key: "day", dir: "desc" } }} chooser chips /> },
+    { name: "two at most, a row over the others", wide: true, draw: () => <Orders label="Orders to compare" options={{ select: { max: 2, label: (r) => `Compare order ${r.id}` } }} filters="none" banner={<b>Prices without tax</b>} /> },
     { name: "waiting for the first rows", wide: true, draw: () => <Orders label="Orders, waiting" source={never} filters="none" /> },
     { name: "no rows", wide: true, draw: () => <Orders label="Orders, none" source={localSource([], columns)} filters="none" empty="No orders yet." /> },
     { name: "the server failed", wide: true, draw: () => <Orders label="Orders, failed" source={away} filters="none" /> },
@@ -127,11 +134,12 @@ export const PARTS: Part[] = [
     { name: "a box on its way", draw: () => <Skeleton height="80px" /> },
   ] },
   { id: "page", title: "PageHead, Facts, Badge", states: [
-    { name: "the head of a page", wide: true, draw: () => <PageHead title="Order 1042" back={{ href: "/page", label: "Orders" }} actions={<><Button kind="main">Ship</Button><Button kind="danger">Refund</Button></>}>Placed on 5 December</PageHead> },
+    { name: "the head of a page", wide: true, draw: () => <PageHead title="Order 1042" tabTitle={false} back={{ href: "/page", label: "Orders" }} actions={<><Button kind="main">Ship</Button><Button kind="danger">Refund</Button></>}>Placed on 5 December</PageHead> },
     { name: "the fields of one thing", wide: true, draw: () => <Facts items={[["Customer", "Ada Lopez"], ["State", <Badge tone="good">Paid</Badge>], ["Total", "$1,825.51"], ["Note", null]]} /> },
     { name: "states in a word", draw: () => <Row><Badge>Shipped</Badge><Badge tone="good">Paid</Badge><Badge tone="warn">Open</Badge><Badge tone="bad">Refunded</Badge></Row> },
   ] },
-  { id: "tabs", title: "Tabs", states: [
+  { id: "tabs", title: "Tabs, LinkTabs", states: [
+    { name: "links to views with addresses, and a choice within one", draw: () => <><LinkTabs label="Lists" now="tabs" items={[{ value: "tabs", label: "Tabs", href: "/tabs" }, { value: "table", label: "Table", href: "/table" }]} /><LinkTabs kind="group" label="Window" now="7" items={[{ value: "7", label: "7 days", href: "/tabs?d=7" }, { value: "30", label: "30 days", href: "/tabs?d=30" }]} /></> },
     { name: "one of them cannot be opened", draw: () => <Tabs label="Reports" value={signal("sales")} items={[{ value: "sales", label: "Sales", panel: () => <p>Sales go here.</p> }, { value: "users", label: "Users", panel: () => <p>Users go here.</p> }, { value: "none", label: "Nothing yet", disabled: true, panel: () => null }]} /> },
   ] },
   { id: "over", title: "Dialog, Tip, toast, palette", states: [

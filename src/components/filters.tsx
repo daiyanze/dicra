@@ -54,7 +54,7 @@ type Choices<T extends SelectItem> = Omit<FindOptions<T>, "id"> & {
   option?: (item: T) => Child;
 };
 
-export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<Filter>; placeholder?: string }) {
+export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<Filter>; placeholder?: string; /** one at a time */ one?: boolean }) {
   const words = { ...FILTER_WORDS, ...p.words }, now = computed(() => p.value.value.in ?? []);
   const set = (list: readonly string[]) => { p.value.value = list.length ? { in: list } : {}; };
   const value: Signal<readonly string[]> = { get value() { return now.value; }, set value(v) { set(v); }, peek: () => p.value.peek().in ?? [], subscribe: now.subscribe.bind(now) };
@@ -116,7 +116,7 @@ export function TableFilter<R>({ table, column, hideLabel, id, placeholder }: { 
     // one in the address may not be among them, or they are not there yet
     return [...list, ...now.filter((v) => !list.some(([x]) => x === v)).map((v) => [v, 0] as const)].map(([v, count]): Item => ({ value: v, label: name(v), count }));
   });
-  return <MultiSelect {...p} placeholder={placeholder} items={() => items.value} option={(i: Item) => <><span>{i.label}</span>{i.count ? <small>{i.count.toLocaleString(table.words.locale)}</small> : null}</>} />;
+  return <MultiSelect {...p} one={c.one} placeholder={placeholder} items={() => items.value} option={(i: Item) => <><span>{i.label}</span>{i.count ? <small>{i.count.toLocaleString(table.words.locale)}</small> : null}</>} />;
 }
 
 /** What a filter asks for, in a few words. */
@@ -127,19 +127,31 @@ export function filterText<R>(c: Column<R>, f: Filter): string {
   return f.min !== undefined && f.max !== undefined ? `${f.min} – ${f.max}` : f.min !== undefined ? `≥ ${f.min}` : `≤ ${f.max}`;
 }
 
-/** The filters that are on, each with a button that takes it off. */
-export function FilterChips<R>({ table }: { table: Table<R> }) {
-  const { words } = table, on = computed(() => table.all.filter((c) => table.view.value.filter[c.key]));
+/** Things somebody chose, each with a button that takes it out: picked rows, tags, the filters that are on. */
+export function Chips({ label, items, remove, clear, words: own }: {
+  /** What they are, for screen readers: "Extensions to compare" */
+  label?: string;
+  items: () => readonly { value: string | number; label: string }[];
+  remove: (value: string | number) => void;
+  /** Takes all of them out: a button, once there are two. */
+  clear?: () => void;
+  words?: Partial<FilterWords>;
+}) {
+  const words = { ...FILTER_WORDS, ...own }, on = computed(items);
   let box!: HTMLElement;
-  /** Takes one off and puts the focus on the one that takes its place. */
-  const off = (c: Column<R>) => {
-    const i = on.peek().indexOf(c);
-    table.setFilter(c.key, null);
+  /** Takes one out and puts the focus on the one that takes its place. */
+  const off = (value: string | number) => {
+    const i = on.peek().findIndex((x) => x.value === value);
+    remove(value);
     const left = box.querySelectorAll<HTMLElement>("button");
     (left[Math.min(i, left.length - 1)] ?? box).focus();
   };
-  return <div class="chips" role="group" tabindex="-1" hidden={() => !on.value.length} ref={(el) => { box = el; }}>
-    {() => { const list = on.value; return [...list.map((c) => { const text = () => `${c.label || c.key}: ${filterText(c, table.view.value.filter[c.key] ?? {})}`; return <span class="chip"><span>{text}</span><button type="button" aria-label={() => words.remove(text())} onClick={() => off(c)}>×</button></span>; }),
-      list.length > 1 ? <button type="button" class="chips-all" onClick={() => { table.clearFilters(); box.focus(); }}>{words.clearAll}</button> : null]; }}
+  return <div class="chips" role="group" aria-label={label} tabindex="-1" hidden={() => !on.value.length} ref={(el) => { box = el; }}>
+    {() => [...on.value.map((x) => <span class="chip"><span>{x.label}</span><button type="button" aria-label={words.remove(x.label)} onClick={() => off(x.value)}>×</button></span>),
+      clear && on.value.length > 1 ? <button type="button" class="chips-all" onClick={() => { clear(); box.focus(); }}>{words.clearAll}</button> : null]}
   </div>;
 }
+
+/** The filters that are on, each with a button that takes it off. */
+export const FilterChips = <R,>({ table }: { table: Table<R> }) => <Chips words={table.words} clear={table.clearFilters} remove={(k) => table.setFilter(String(k), null)}
+  items={() => { const { filter } = table.view.value; return table.all.filter((c) => filter[c.key]).map((c) => ({ value: c.key, label: `${c.label || c.key}: ${filterText(c, filter[c.key])}` })); }} />;

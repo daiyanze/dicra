@@ -110,12 +110,12 @@ export interface MultiSelect<T extends SelectItem> extends Found<T> {
   clear(): void;
 }
 
-export function createMultiSelect<T extends SelectItem>(o: FindOptions<T> & { value: Signal<readonly string[]> }): MultiSelect<T> {
+export function createMultiSelect<T extends SelectItem>(o: FindOptions<T> & { value: Signal<readonly string[]>; /** one at a time: another takes its place, and the list closes */ one?: boolean }): MultiSelect<T> {
   const open = signal(false), text = signal(""), chosen = computed(() => new Set(o.value.value));
   let button!: HTMLButtonElement, panel!: HTMLElement, field!: HTMLInputElement, box: Popover | undefined;
   const list = options(o, {
-    text, live: () => open.value, multiple: true, picked: (v) => chosen.value.has(v),
-    pick: (i) => { list.active.value = i.value; const now = o.value.peek(); o.value.value = now.includes(i.value) ? now.filter((v) => v !== i.value) : [...now, i.value]; },
+    text, live: () => open.value, multiple: !o.one, picked: (v) => chosen.value.has(v),
+    pick: (i) => { list.active.value = i.value; const now = o.value.peek(); o.value.value = now.includes(i.value) ? now.filter((v) => v !== i.value) : o.one ? [i.value] : [...now, i.value]; if (o.one) box?.close(true); },
   });
   // typing puts the keys on the first match, so that Enter takes it
   effect(() => { const shown = list.shown.value; if (open.value && text.value) untrack(() => { if (!shown.some((i) => i.value === list.active.peek())) list.move(list.usable()[0]); }); });

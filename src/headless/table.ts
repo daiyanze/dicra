@@ -9,7 +9,7 @@
  * Call it in a component's or a page's body: it ends with them. The source runs in an effect, so a signal it reads before
  * its first await (a day picked elsewhere) asks for the rows again by itself.
  *
- * Styles hang on: head and cell data-align, sort button data-state="asc|desc|none", row data-selected, turn button aria-disabled.
+ * Styles hang on: head and cell data-align, sort button data-state="asc|desc|none", row data-selected and aria-current, turn button aria-disabled.
  */
 import { type DataColumn, isFilter, pageOf, valueOf, viewFromUrl, viewToUrl, type Filter, type Page, type Sort, type Source, type View } from "../data/view";
 import { oops, peekAt, warn } from "../dev";
@@ -29,6 +29,8 @@ export interface Column<R> extends DataColumn<R> {
   hidden?: boolean;
   /** Any CSS width: "12rem" */
   width?: string;
+  /** The cells stay on one line. Days and numbers (filter "date", align "end") do so by themselves. */
+  nowrap?: true;
   /** The words for a value of a choice column, in its filter. */
   choice?: (value: string) => string;
 }
@@ -37,7 +39,8 @@ export interface TableWords extends FilterWords {
   /** which rows of how many are on screen */
   rows: (from: number, to: number, of: number) => string;
   page: (page: number, of: number) => string;
-  selected: (n: number) => string;
+  /** max: when no more than that can be picked */
+  selected: (n: number, max?: number) => string;
   empty: string; none: string; clearFilters: string; failed: string; retry: string;
   first: string; previous: string; next: string; last: string; size: string;
   columns: string; pick: string; pickAll: string;
@@ -45,18 +48,26 @@ export interface TableWords extends FilterWords {
 const n = (x: number) => x.toLocaleString("en-US");
 const WORDS: TableWords = {
   ...FILTER_WORDS,
-  rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"), page: (p, of) => `${n(p)} / ${n(of)}`, selected: (x) => `${n(x)} selected`,
+  rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"), page: (p, of) => `${n(p)} / ${n(of)}`, selected: (x, max) => (max ? `${n(x)} of at most ${n(max)} selected` : `${n(x)} selected`),
   empty: "Nothing here yet.", none: "No rows match the filters.", clearFilters: "Clear filters", failed: "Could not load the rows.", retry: "Try again",
   first: "First page", previous: "Previous", next: "Next", last: "Last page", size: "Rows per page",
   columns: "Columns", pick: "Select row", pickAll: "Select all rows on this page",
 };
 
-export interface TableOptions<R> {
+export interface PickOptions<R> {
+  /** No more than this many: the other checkboxes rest until one is taken out, and there is none for the whole page. */
+  max?: number;
+  /** The picked rows in a signal of yours: they outlive the table, are shared with another, or change from elsewhere. */
+  value?: Signal<ReadonlyMap<string | number, R>>;
+  /** What a row's checkbox is called: (r) => `Compare ${r.name}` */
+  label?: (row: R) => string;
+}
+export interface TableOptions<R, A extends Page<R> = Page<R>> {
   columns: readonly Column<R>[];
   /** What makes a row the same row in the next answer: its id. */
   key: (row: R) => string | number;
   /** localSource(rows, columns), remoteSource(address, load) or a function of your own. */
-  source: Source<R>;
+  source: Source<R, A>;
   /** The order when nobody has chosen one. */
   sort?: Sort;
   /** Rows on a page (50). Infinity: all of them, with virtualRows(). */
@@ -65,8 +76,13 @@ export interface TableOptions<R> {
   sizes?: readonly number[];
   /** Keep the view in the address, so that it can be shared and comes back on Back. A word instead of true goes before each name: for the second table on a page. */
   url?: boolean | string;
-  /** Rows can be picked. */
-  select?: boolean;
+  /** Rows can be picked: true, or how. */
+  select?: boolean | PickOptions<R>;
+  /**
+   * The row a link came for, by its key: it is marked, and brought into view when it is on the first page shown. index, its place in the whole
+   * list from 0, opens the table at its page, unless the address asks for a view of its own.
+   */
+  at?: { key: string | number; index?: number };
   /** How long typing in a filter rests before the rows are asked for, in ms (250). */
   pause?: number;
   /** Words in another language, or of your own. */
@@ -77,12 +93,14 @@ export interface TableOptions<R> {
 export type TableStatus = "loading" | "refreshing" | "ready" | "empty" | "error";
 type Tag<K extends keyof HTMLElementTagNameMap> = Omit<JSX.IntrinsicElements[K], "children">;
 
-export interface Table<R> {
+export interface Table<R, A extends Page<R> = Page<R>> {
   status: ReadSignal<TableStatus>;
   /** Why the last try failed. The rows from before it stay. */
   error: ReadSignal<Error | null>;
   view: ReadSignal<View>;
   rows: ReadSignal<readonly R[]>;
+  /** The source's last answer as it came, with what else it says: a total, a date. null before the first. */
+  answer: ReadSignal<A | null>;
   /** Rows that pass the filters, on all pages. */
   matched: ReadSignal<number>;
   pages: ReadSignal<number>;
@@ -118,11 +136,11 @@ export interface Table<R> {
   turn(to: "first" | "previous" | "next" | "last"): Tag<"button">;
 
   readonly all: readonly Column<R>[];
-  readonly options: TableOptions<R>;
+  readonly options: TableOptions<R, A>;
   readonly words: TableWords;
 }
 
-export function createTable<R>(o: TableOptions<R>): Table<R> {
+export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A>): Table<R, A> {
   const { columns: all, key } = o, words = { ...WORDS, ...o.words }, col = (k: string) => all.find((c) => c.key === k);
   if (typeof o.source !== "function") throw oops(`createTable({ source }) takes a function, not ${peekAt(o.source)}. Rows at hand: source: localSource(rows, columns). Rows on a server: source: remoteSource("/api/orders", load).`);
   if (typeof key !== "function") throw oops("createTable({ key }) is missing: a function that gives a row's id, key: (r) => r.id.");
@@ -133,10 +151,13 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
   if (o.sort) need(o.sort.key, "createTable({ sort })");
 
   const defaults = { sort: o.sort ?? null, size: o.size ?? 50, maxSize: Math.max(0, ...(o.sizes ?? [])), prefix: typeof o.url === "string" ? o.url : "" };
-  const asked = signal<View>(viewFromUrl(o.url && typeof location !== "undefined" ? appUrl().searchParams : new URLSearchParams(), all, defaults));
-  const got = signal<{ page: Page<R>; of: View } | null>(null), busy = signal(true), error = signal<Error | null>(null), again = signal(0);
+  const start = viewFromUrl(o.url && typeof location !== "undefined" ? appUrl().searchParams : new URLSearchParams(), all, defaults);
+  // a place in the list means the list as it is unasked
+  if (o.at?.index !== undefined && !viewToUrl(start, new URLSearchParams(), defaults).size) start.page = Math.floor(o.at.index / start.size) + 1;
+  const asked = signal<View>(start);
+  const got = signal<{ page: A; of: View } | null>(null), busy = signal(true), error = signal<Error | null>(null), again = signal(0);
   const shown = signal<ReadonlySet<string>>(new Set(all.filter((c) => !c.hidden).map((c) => c.key)));
-  const selected = signal<ReadonlyMap<string | number, R>>(new Map());
+  const { max = Infinity, value: selected = signal<ReadonlyMap<string | number, R>>(new Map()), label: pickName }: PickOptions<R> = typeof o.select === "object" ? o.select : {};
 
   // a page past the end came back as the last one: that is the one to show and to keep in the address
   const view = computed(() => { const v = asked.value, a = got.value; return a?.of === v && a.page.page !== v.page ? { ...v, page: a.page.page } : v; });
@@ -150,7 +171,7 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
     const v = asked.value, stop = new AbortController();
     void again.value;
     onCleanup(() => stop.abort());
-    const done = (page: Page<R>) => {
+    const done = (page: A) => {
       if (stop.signal.aborted) return;
       const first = page.rows[0];
       if (first) for (const c of all) if (!c.value && !c.cell && !(c.key in (first as object))) warn(`column "${c.key}" shows nothing: a row has no field of that name (${Object.keys(first as object).join(", ")}). Give the column value: (r) => ... or cell: (r) => ...`);
@@ -166,12 +187,12 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
       error.value = e instanceof Error ? e : new Error(String(e));
       busy.value = false;
     };
-    let answer: Page<R> | Promise<Page<R>>;
+    let answer: A | Promise<A>;
     try { answer = o.source(v, stop.signal); } catch (e) { untrack(() => failed(e)); return; }
     if (answer instanceof Promise) {
       untrack(() => { error.value = null; busy.value = true; });
       answer.then(done, failed);
-    } else untrack(() => done(answer as Page<R>));
+    } else untrack(() => done(answer as A));
   });
   if (o.url) effect(() => {
     const v = view.value, now = appUrl().searchParams, was = now.toString();
@@ -206,7 +227,7 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
   const goTo = (page: number) => change({ page: pageOf(matched.peek(), page, view.peek().size).page });
   const pickAll = (some: readonly R[], on: boolean) => {
     const next = new Map(selected.peek());
-    for (const r of some) if (on) next.set(key(r), r); else next.delete(key(r));
+    for (const r of some) if (!on) next.delete(key(r)); else if (next.size < max || next.has(key(r))) next.set(key(r), r);
     selected.value = next;
   };
   const reload = () => { again.value++; };
@@ -218,7 +239,7 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
   const pickedHere = () => rows.value.filter((r) => selected.value.has(key(r))).length;
 
   return {
-    status, error, view, rows, matched, pages, filtered, columns, selected, all, options: o, words,
+    status, error, view, rows, answer: computed(() => got.value?.page ?? null), matched, pages, filtered, columns, selected, all, options: o, words,
     choices: (k) => got.value?.page.choices?.[k] ?? [],
     filter(k) {
       const c = need(k, "table.filter"), now = computed(() => view.value.filter[k] ?? {});
@@ -247,11 +268,11 @@ export function createTable<R>(o: TableOptions<R>): Table<R> {
       "aria-sort": c.sort === false ? undefined : () => ({ asc: "ascending", desc: "descending", none: "none" })[dirOf(c) ?? "none"],
     }),
     sortButton: (c) => ({ type: "button", "data-state": () => dirOf(c) ?? "none", onClick: () => sortBy(c.key) }),
-    cell: (c) => ({ "data-align": c.align }),
-    row: (r) => { const k = key(r); return { "data-selected": () => selected.value.has(k) }; },
+    cell: (c) => ({ "data-align": c.align, "data-nowrap": !!(c.nowrap || c.align || c.filter === "date") }),
+    row: (r) => { const k = key(r); return { "data-selected": () => selected.value.has(k), "aria-current": k === o.at?.key ? "true" : undefined }; },
     pick: (r) => {
       const k = key(r);
-      return { type: "checkbox", "aria-label": words.pick, checked: () => selected.value.has(k), onChange: (e) => pickAll([rows.peek().find((x) => key(x) === k) ?? r], e.currentTarget.checked) };
+      return { type: "checkbox", "aria-label": pickName?.(r) ?? words.pick, checked: () => selected.value.has(k), disabled: () => selected.value.size >= max && !selected.value.has(k), onChange: (e) => pickAll([rows.peek().find((x) => key(x) === k) ?? r], e.currentTarget.checked) };
     },
     pickPage: {
       type: "checkbox", "aria-label": words.pickAll,

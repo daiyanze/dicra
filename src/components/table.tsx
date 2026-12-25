@@ -28,6 +28,8 @@ export interface DataTableProps<R> {
   chips?: boolean;
   /** "head": a field under each column's name. "none": the page has its own, <TableFilter>. */
   filters?: "head" | "none";
+  /** A row over the others that is none of them: a sponsor, a notice, the sums. Not sorted, filtered or counted; a function that gives null shows none. */
+  banner?: Child;
   /** What to say when there are no rows at all. */
   empty?: Child;
   /** The first column goes along when the box is scrolled sideways (true). */
@@ -40,8 +42,8 @@ export interface DataTableProps<R> {
 
 let made = 0;
 
-export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
-  const { status, columns, words, view, matched, options: { select, key, sizes } } = table, cards = narrow === "cards";
+export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", banner, empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
+  const { status, columns, words, view, matched, options: { select, key, sizes, at } } = table, cards = narrow === "cards", max = typeof select === "object" ? select.max : undefined;
   const filters = where === "head" && table.all.some((c) => c.filter);
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
@@ -49,6 +51,17 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
 
   let page = view.peek().page;
   onMount(() => { effect(() => { const to = view.value.page; if (to !== page) { page = to; box.scrollTop = 0; } }); });
+
+  // the row a link came for: once, with the first rows
+  if (at) onMount(() => {
+    let found = false;
+    effect(() => {
+      const i = table.rows.value.findIndex((r) => key(r) === at.key);
+      if (found || !table.answer.value) return;
+      found = true;
+      if (i >= 0) queueMicrotask(() => { if (rows) box.scrollTop = i * rows.rowHeight - box.clientHeight / 2; else box.querySelector("tr[aria-current]")?.scrollIntoView({ block: "center" }); });
+    });
+  });
 
   const Head = ({ c }: { c: Column<R> }) => <th {...table.head(c)} {...role("columnheader")}>{c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}</th>;
   const row = (r: ReadSignal<R>, place?: () => number) => (
@@ -77,7 +90,7 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
     if (status.value === "loading") return words.loading;
     if (status.value === "error" && !table.rows.value.length) return "";
     const p = pageOf(matched.value, view.value.page, view.value.size), k = table.selected.value.size;
-    return words.rows(p.from + 1, p.to, matched.value) + (k ? ` · ${words.selected(k)}` : "");
+    return words.rows(p.from + 1, p.to, matched.value) + (k ? ` · ${words.selected(k, max)}` : "");
   };
   return (
     <div class="tbl" data-status={status} data-narrow={narrow} data-pin={pinFirst}>
@@ -88,9 +101,10 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
         <table {...role("table")} aria-label={label} aria-busy={() => status.value === "loading" || status.value === "refreshing"} data-virtual={!!rows} data-select={!!select}
           aria-rowcount={rows && (() => matched.value + 1 + Number(filters))} style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}>
           <thead {...role("rowgroup")}>
-            <tr {...role("row")}>{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}><input {...table.pickPage} /></th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
+            <tr {...role("row")}>{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}>{max ? <span class="ui-sr">{words.pick}</span> : <input {...table.pickPage} />}</th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
             {filters ? <tr class="tbl-filters" {...role("row")}>{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <TableFilter table={table} column={c.key} hideLabel placeholder={cards ? c.label : undefined} /> : null}</td>)}</tr> : null}
           </thead>
+          {banner ? <tbody class="tbl-banner" {...role("rowgroup")}>{() => { const b = typeof banner === "function" ? banner() : banner; return b ? <tr {...role("row")}><td colspan={columns.value.length + Number(!!select)} {...role("cell")}>{b}</td></tr> : null; }}</tbody> : null}
           <tbody {...role("rowgroup")}>
             {() => (status.value === "loading" ? <Skeleton /> : null)}
             {rows ? rows.draw(table, row) : <For each={table.rows} key={key}>{(r) => row(r)}</For>}
