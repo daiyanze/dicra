@@ -1,0 +1,44 @@
+/**
+ * What each part adds to a page: bundled alone, minified, gzipped. bun run size compares with size.json and prints the
+ * change; --write keeps the new numbers (commit them: the pull request then shows the change); --check fails when size.json is out of
+ * date, which CI runs. The numbers belong to one version of Bun (package.json, packageManager): another minifies differently.
+ */
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const src = join(import.meta.dir, "../src"), kept = join(import.meta.dir, "../size.json");
+/** name: the exports a page would import, by file */
+const PARTS: Record<string, Record<string, string[]>> = {
+  "signals, JSX, <For>, <Catch>": { reactive: ["signal", "computed", "effect"], "jsx-runtime": ["jsx", "Catch"], list: ["For"] },
+  "router, loader": { router: ["startRouter"], data: ["createLoader"] },
+  "hydrate": { render: ["hydrate"] },
+  "forms": { forms: ["handleSubmit", "syncQuery"] },
+  "createSelect": { "headless/select": ["createSelect"] },
+  "createSelect, from index": { index: ["createSelect"] },
+  "palette": { "ui/palette": ["createPalette"] },
+  "everything": { index: ["*"] },
+};
+const CSS = ["lean.css", "headless/select.css", "headless/themes/quiet.css", "headless/themes/ticket.css"];
+
+const gz = (s: string | Uint8Array<ArrayBuffer>) => Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
+const tmp = await mkdtemp(join(tmpdir(), "size-")), now: Record<string, number> = {};
+try {
+  for (const [name, files] of Object.entries(PARTS)) {
+    const entry = join(tmp, "entry.ts"), all = Object.entries(files);
+    await Bun.write(entry, all.map(([f, names], i) => names[0] === "*" ? `import * as m${i} from ${JSON.stringify(join(src, f))}; console.log(m${i});`
+      : `import { ${names.join(", ")} } from ${JSON.stringify(join(src, f))}; console.log(${names.join(", ")});`).join("\n"));
+    const out = await Bun.build({ entrypoints: [entry], target: "browser", minify: true });
+    now[name] = gz(await out.outputs[0].text());
+  }
+  for (const f of CSS) now[f] = gz(await Bun.file(join(src, f)).bytes());
+} finally { await rm(tmp, { recursive: true, force: true }); }
+
+const was = (await Bun.file(kept).exists()) ? (await Bun.file(kept).json()) as Record<string, number> : {};
+console.log("| Part | gzip, bytes | change |\n| --- | ---: | ---: |");
+for (const k of new Set([...Object.keys(now), ...Object.keys(was)])) {
+  const a = was[k], b = now[k], d = (b ?? 0) - (a ?? 0);
+  console.log(`| ${k} | ${b ?? "gone"} | ${a === undefined ? "new" : d ? (d > 0 ? `+${d}` : d) : "0"} |`);
+}
+if (process.argv.includes("--write")) await Bun.write(kept, JSON.stringify(now, null, 2) + "\n");
+else if (process.argv.includes("--check") && JSON.stringify(was) !== JSON.stringify(now)) { console.error("size.json is out of date: run bun run size --write and commit it."); process.exit(1); }
