@@ -11,6 +11,7 @@
 import { smoothArea, smoothLine, straightLine, type Pt } from "../charts/path";
 import { nearest, plot, type Plot, type PlotInput } from "../charts/plot";
 import type { X } from "../charts/scale";
+import { oops } from "../dev";
 import { createChart } from "../headless/chart";
 import { computed, onCleanup, onMount, signal } from "../reactive";
 import { CHART_WORDS, type ChartWords } from "../words";
@@ -61,9 +62,9 @@ const Drawing = ({ p, color, o }: { p: Plot; color: (s: number) => number; o: Ki
 
 function Chart<R>({ p: o, kind }: { p: ChartProps<R>; kind: Kind }) {
   const { label, series, x } = o, words = { ...CHART_WORDS, ...o.words }, bar = kind.kind === "bar", across = !!kind.across;
-  if (!series.length || series.length > 6) throw new Error(`dicra: chart "${label}" has ${series.length} series. It takes one to six${series.length ? `: more cannot be told apart. Add the small ones up into one called "Other", or draw several charts` : ""}.`);
+  if (!series.length || series.length > 6) throw oops(`chart "${label}" has ${series.length} series. It takes one to six${series.length ? `: more cannot be told apart. Add the small ones up into one called "Other", or draw several charts` : ""}.`);
   const color = (s: number) => series[s].color ?? s + 1, twice = series.find((_, s) => series.some((_, t) => t < s && color(t) === color(s)));
-  if (twice) throw new Error(`dicra: chart "${label}": two series have the same color, one of them "${twice.label}". Give every series its own from 1 to 6, or none.`);
+  if (twice) throw oops(`chart "${label}": two series have the same color, one of them "${twice.label}". Give every series its own from 1 to 6, or none.`);
   const rows = computed(() => (typeof o.data === "function" ? o.data() : o.data)), width = signal(640), open = signal(false);
   const read = computed(() => ({ xs: rows.value.map((r) => (typeof x === "function" ? x(r) : r[x]) as X), values: series.map(({ key }) => rows.value.map((r) => (typeof key === "function" ? key(r) : r[key]) as number | null)) }));
   const height = computed(() => o.height ?? (across ? Math.max(1, rows.value.length) * (kind.stacked || series.length === 1 ? 28 : 8 + series.length * 18) + (series.length > 1 ? 22 : 0) : 240));

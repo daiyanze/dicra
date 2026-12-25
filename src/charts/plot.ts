@@ -1,4 +1,5 @@
 /** What a chart draws and where, worked out from numbers: no DOM in this file, so it can be tested and runs on a server. */
+import { oops } from "../dev";
 import { between, smoothArea, smoothLine, straightLine, type Pt } from "./path";
 import { along, axisText, cut, pick, ticks, wide, type Along, type X } from "./scale";
 
@@ -43,18 +44,18 @@ export interface Plot {
   dots: (number | null)[][];
 }
 
-const oops = (o: PlotInput, what: string) => new Error(`dicra: chart "${o.label}": ${what}`);
+const bad = (o: PlotInput, what: string) => oops(`chart "${o.label}": ${what}`);
 
 export function plot(o: PlotInput): Plot {
   const { kind, values, xs, width, height } = o, n = xs.length, bar = kind === "bar", across = bar && !!o.across, stacked = !!o.stacked && values.length > 1, a = along(xs, o.locale, o.xLabel);
   values.forEach((list, s) => list.forEach((v, i) => {
-    if (v !== null && !Number.isFinite(v)) throw oops(o, `series "${o.names[s]}" gives ${JSON.stringify(v) ?? "undefined"} in row ${i}. It must be a number, or null where there is none.`);
-    if (v !== null && v < 0 && stacked && !bar) throw oops(o, `series "${o.names[s]}" is ${v} in row ${i}, and a stacked area cannot go below 0. Leave stacked out, or use <LineChart>.`);
+    if (v !== null && !Number.isFinite(v)) throw bad(o, `series "${o.names[s]}" gives ${JSON.stringify(v) ?? "undefined"} in row ${i}. It must be a number, or null where there is none.`);
+    if (v !== null && v < 0 && stacked && !bar) throw bad(o, `series "${o.names[s]}" is ${v} in row ${i}, and a stacked area cannot go below 0. Leave stacked out, or use <LineChart>.`);
   }));
   const by = bar ? null : a.by;
   a.by?.forEach((v, i) => {
-    if (Number.isNaN(v)) throw oops(o, `row ${i} has no date in x: ${String(xs[i])}.`);
-    if (by && i && v <= by[i - 1]) throw oops(o, `the rows must run from the lowest x to the highest, each once: row ${i} (${a.full(i)}) comes after ${a.full(i - 1)}. Sort them first, or reverse a list that is newest first.`);
+    if (Number.isNaN(v)) throw bad(o, `row ${i} has no date in x: ${String(xs[i])}.`);
+    if (by && i && v <= by[i - 1]) throw bad(o, `the rows must run from the lowest x to the highest, each once: row ${i} (${a.full(i)}) comes after ${a.full(i - 1)}. Sort them first, or reverse a list that is newest first.`);
   });
 
   // from: where each piece begins, to: where it ends, in the chart's own numbers
