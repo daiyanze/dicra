@@ -268,7 +268,7 @@ in about 100 lines.
 
 `bun run site --serve` builds the documentation and shows it at http://localhost:4000: every component live with its code, props and variables, and for
 each version what changed since the one before. `bun run site` only writes it to `dist/site`, plain files for any web host. Props, types, variables and sizes are read from the source,
-so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`.
+so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, the design in `site/DESIGN.md`.
 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.

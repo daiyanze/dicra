@@ -2,8 +2,9 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { diffApi, diffVars, splitNotes } from "../site/diff";
+import { between as words } from "../site/words";
 import type { Api, Export } from "../site/model";
-import { PART_PAGES } from "../site/parts";
+import { FACES, PART_PAGES, stateName } from "../site/parts";
 import { filesOf, readCheckout } from "../site/read";
 
 const root = join(import.meta.dir, "..");
@@ -65,4 +66,18 @@ test("changes are matched with CHANGES.md by whole names, and props are told wit
   expect(diffApi(api, {}).every((c) => c.what === "removed" && c.care)).toBe(true);
   expect(splitNotes("# x\n\nwords\n\n## 未发布\n\nnew\n\n### more\n\n## 0.1.0 · 2027-01-05\n\nold\n")).toEqual({ next: "new\n\n### more", "0.1.0": "old" });
   expect(diffVars({ a: "1", b: "2" }, { a: "1", b: "3", c: "4" })).toEqual([{ what: "changed", name: "b", was: "2", now: "3" }, { what: "added", name: "c", now: "4" }]);
+});
+
+test("two texts are compared word by word, not from the first difference to the last", () => {
+  expect(words("Table<R>", "Table<R, A>")).toEqual([{ text: "Table<R", in: "both" }, { text: ", A", in: "now" }, { text: ">", in: "both" }]);
+  const was = "<R>(o: Options<R>) => Table<R>", now = "<R, A>(o: Options<R, A>) => Table<R, A>", bits = words(was, now), side = (s: string) => bits.filter((b) => b.in !== s).map((b) => b.text).join("");
+  expect([side("now"), side("was")]).toEqual([was, now]);
+  expect(bits.filter((b) => b.in === "now").map((b) => b.text)).toEqual([", A", ", A", ", A"]);
+});
+
+test("the first page shows states that are there, and every state has a name in Chinese", async () => {
+  const { code, sizes } = await readCheckout(root);
+  expect(FACES.flatMap((f) => f.states.filter((s) => !code[f.id]?.[s]))).toEqual([]);
+  expect(Object.values(code).flatMap((states) => Object.keys(states)).filter((s) => stateName(s) === s)).toEqual([]);
+  expect(PART_PAGES.filter((p) => !sizes[p.size]).map((p) => p.id)).toEqual([]);
 });

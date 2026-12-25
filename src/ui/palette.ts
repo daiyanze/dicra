@@ -58,7 +58,6 @@ export function createPalette(o: PaletteOptions): Palette {
   root.innerHTML = `<div class="pal-box" role="dialog" aria-modal="true" aria-label="Command palette">
 <input type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${ph}" aria-label="${ph}">
 <div class="pal-list" id="pal-list" role="listbox"></div></div>`;
-  document.body.append(root);
   const input = root.querySelector("input")!, list = root.querySelector<HTMLElement>(".pal-list")!;
   let shown: PaletteItem[] = [], at = 0, back: HTMLElement | null = null;
 
@@ -82,8 +81,8 @@ export function createPalette(o: PaletteOptions): Palette {
   function open() {
     if (!root.hidden) return;
     back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // made before the app was drawn in the body, which took it out
-    if (!root.isConnected) document.body.append(root);
+    // in the page only while open: the ids in it are the same for every palette
+    document.body.append(root);
     root.hidden = false;
     input.value = "";
     draw();
@@ -93,6 +92,7 @@ export function createPalette(o: PaletteOptions): Palette {
   function close(refocus = true) {
     if (root.hidden) return;
     root.hidden = true;
+    root.remove();
     if (refocus) (back?.isConnected ? back : o.home ?? document.body).focus({ preventScroll: true });
   }
   function run(i: number) {

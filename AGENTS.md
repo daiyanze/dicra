@@ -452,5 +452,6 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
   `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.
 
+- Designing or restyling a page (site/, examples/, a theme): follow `.claude/skills/design-pages/SKILL.md`, from references to the review. The look of the documentation is in `site/DESIGN.md`.
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.

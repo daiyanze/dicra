@@ -75,7 +75,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       });
     }
     const data: SiteData = {
-      version: seen.at(-1)!.version, day: need(await git("log", "-1", "--format=%cs"), "git log failed"), repo: REPO, api: now.api, code: now.code, heads: now.heads, vars: now.vars,
+      version: seen.at(-1)!.version, day: need(await git("log", "-1", "--format=%cs"), "git log failed"), repo: REPO, api: now.api, code: now.code, heads: now.heads, vars: now.vars, sizes: now.sizes,
       docs: { agents: await text("AGENTS.md"), themes: await text("THEMES.md"), changes: await text("CHANGES.md") }, changes, frames,
     };
     await Bun.write(join(out, "data.json"), JSON.stringify(data));

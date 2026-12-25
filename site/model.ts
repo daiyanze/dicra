@@ -37,6 +37,8 @@ export interface SiteData {
   heads: Record<string, string>;
   /** By shape: the variables of its own. */
   vars: Record<string, string[]>;
+  /** size.json: bytes of each part bundled alone, gzipped. */
+  sizes: Record<string, number>;
   docs: { agents: string; themes: string; changes: string };
   /** The newest first. */
   changes: Change[];
