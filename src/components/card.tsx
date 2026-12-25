@@ -38,7 +38,8 @@ export interface StatCardProps {
 }
 export function StatCard(p: StatCardProps) {
   const words = { ...CARD_WORDS, ...p.words }, good = p.good ?? "up";
-  const Change = () => {
+  // a function in the live part, not a component: it is worked out again when what it reads changes
+  const change = () => {
     const n = typeof p.change === "function" ? p.change() : p.change;
     if (n === undefined || n === null || !Number.isFinite(n)) return <>{p.note}</>;
     const part = Math.abs(n), text = part.toLocaleString(words.locale, { style: "percent", maximumFractionDigits: part < 0.1 ? 1 : 0 }), flat = !Number(text.replace(/\D/g, ""));
@@ -49,7 +50,7 @@ export function StatCard(p: StatCardProps) {
   return <div class="stat" aria-busy={wait}>
     <div class="stat-label">{p.href === undefined ? p.label : <a href={p.href}>{p.label}</a>}</div>
     <div class="stat-value">{() => (wait() ? <Skeleton width="5em" /> : p.value)}</div>
-    {(p.change !== undefined || p.note) && <div class="stat-change">{() => (wait() ? <Skeleton width="8em" /> : <Change />)}</div>}
+    {(p.change !== undefined || p.note) && <div class="stat-change">{() => (wait() ? <Skeleton width="8em" /> : change())}</div>}
     {p.trend && <Sparkline label={p.label} values={p.trend} area words={{ locale: words.locale }} />}
   </div>;
 }

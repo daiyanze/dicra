@@ -83,7 +83,10 @@ export function checkForm(form: HTMLFormElement, rules: Rules = {}, opts: { focu
     const bad = !f.validity.valid, box = messageBox(form, f.name, bad);
     if (box) box.textContent = bad ? f.validationMessage : "";
     if (bad) f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid");
-    if (bad) f.setAttribute("aria-describedby", box!.id);
+    // a hint the field had stays: the message is read before it, and only while there is one
+    const says = (f.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== box?.id);
+    if (bad) says.unshift(box!.id);
+    if (says.length) f.setAttribute("aria-describedby", says.join(" ")); else f.removeAttribute("aria-describedby");
     if (bad) first ??= f;
   }
   if (opts.focus !== false) first?.focus();

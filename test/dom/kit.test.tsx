@@ -60,6 +60,13 @@ test("StatCard: the change in words and in the right colour, grey shapes while i
   stop();
 });
 
+test("StatCard: a value and a change that are functions follow what they read", () => {
+  const n = signal(5), { $, stop } = make(() => <StatCard label="A" value={() => n.value} change={() => n.value / 10} />);
+  n.value = -2;
+  expect([$(".stat-value").textContent, $(".stat-change").textContent]).toEqual(["-2", "▼ down 20% "]);
+  stop();
+});
+
 test("Card is named by its heading; Skeleton is silent unless it has a label", () => {
   const { $, all, stop } = make(() => <Card title="Orders" level={3}><Skeleton lines={3} /><Skeleton height="80px" label="Loading" /></Card>);
   expect([$("h3").id === $("section").getAttribute("aria-labelledby"), all(".skel i").length, all("[role=status]").map((x) => x.textContent)]).toEqual([true, 4, ["Loading"]]);
