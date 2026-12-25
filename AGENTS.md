@@ -149,6 +149,46 @@ n.peek();                                                       // read without 
 - `createLoader({ maxAge })` reads a file again once its answer is older than that; the site's `load()` uses ten minutes.
 - A page that finds its address names nothing calls `notFound()`.
 
+## A list: tables
+
+A list page is `createTable()` and `<DataTable>`. Do not write paging, sorting, filters or a loading state by hand, and no `<table>` for rows that
+are sorted or filtered.
+
+```tsx
+import { createTable, DataTable, localSource, type Column } from "dicra";
+
+interface Order { id: number; customer: string; status: string; total: number; day: string }
+
+const columns: Column<Order>[] = [
+  { key: "customer", label: "Customer", filter: "text", cell: (r) => <a href={`/orders/${r.id}`}>{r.customer}</a> },
+  { key: "status", label: "Status", filter: "choice" },
+  { key: "total", label: "Total", filter: "number", align: "end", cell: (r) => `$${r.total.toFixed(2)}` },
+  { key: "day", label: "Day", filter: "date" },                       // days are "2026-12-05"
+  { key: "actions", label: "", sort: false, cell: (r) => <button onClick={() => archive(r)}>Archive</button> },
+];
+
+function Orders({ orders }: { orders: Order[] }) {
+  const table = createTable({ columns, key: (r) => r.id, source: localSource(orders, columns), sort: { key: "day", dir: "desc" }, url: true });
+  return <DataTable table={table} label="Orders" />;
+}
+```
+
+- A column sorts and filters on the row's field named by `key`, or on `value: (r) => ...` when it is worked out. `cell` is only what it shows: a column with
+  `cell` and no such field needs `value`, or `sort: false`.
+- `columns` stands outside the component, one constant for the table, the source and the server.
+- Rows on a server: `source: remoteSource<Order>("/api/orders", load)` with the app's `load`. The server answers `{ rows, matched, page, choices }`; when it holds the
+  rows, `answerPage(rows, columns, url.searchParams)` is that answer. The rest of the page stays as it is. In SQL read the view with `viewFromUrl(params, columns)`.
+- `load` keeps its answers: after a change on the server clear them (`clear()` of the loader) and call `table.reload()`.
+- Rows that change in the page: `localSource(() => rows.value, columns)`, and write a new array.
+- `url: true` keeps order, page and filters in the address. Two tables on one page: `url: "a"` and `url: "b"`.
+- `select: true` gives checkboxes; `table.selected.value` is a Map of key to row. Put buttons for them in `tools={...}`.
+- `chooser` adds the Columns menu, `hidden: true` starts a column left out. `narrow="cards"` turns rows into cards in a narrow place. `sizes: [25, 50, 100]` lets the reader choose.
+- Thousands of rows on one page: `size: Infinity` with `rows={virtualRows({ rowHeight: 36 })}`. Pages are the better default.
+- Words in another language: `words: { next: "下一页", ... }` in `createTable`.
+- Own markup: spread `table.head(c)`, `table.sortButton(c)`, `table.field(c, "min")`, `table.pick(row)`, `table.turn("next")` on your elements. From code: `table.sortBy`,
+  `setFilter("status", { in: ["paid"] })`, `goTo`, `clearFilters`.
+- `createTable` goes in the component's or the page's body, not in a handler: it ends with them.
+
 ## Where the app runs
 
 The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:

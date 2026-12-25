@@ -12,6 +12,8 @@
     ".": "./src/index.ts",
     "./*.css": "./src/*.css",
     "./*.js": "./src/*.js",
+    "./components/*": "./src/components/*.tsx",
+    "./headless/virtual": "./src/headless/virtual.tsx",
     "./*": "./src/*.ts"
   },
   "scripts": {

@@ -81,3 +81,4 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | tooltip | `--tip-bg` `--tip-fg` `--tip-r` | made by it |
 | toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
 | the busy line | `--busy-color` | .busy, set by the router |
+| data table | `--tbl-bg` `--tbl-border` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
