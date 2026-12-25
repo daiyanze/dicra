@@ -273,7 +273,9 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`.
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge, then `git tag v0.1.0 && git push origin v0.1.0` and build the site again.
+A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge, then `git tag v0.1.0 && git push origin v0.1.0`.
+
+The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
 
 ## Tests
 
