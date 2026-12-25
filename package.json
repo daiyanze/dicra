@@ -1,0 +1,28 @@
+{
+  "name": "dicra",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A front-end framework for data sites: signals, JSX straight to DOM, themeable components. No runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["*.css", "./src/debug.ts"],
+  "files": ["src", "AGENTS.md", "COMPONENTS.md", "ORIGIN.md"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:chrome": "bun test/chrome.ts",
+    "size": "bun scripts/size.ts",
+    "check": "bun run typecheck && bun run test && bun run test:chrome && bun run size --check"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "@types/bun": "1.4.5",
+    "typescript": "7.1.2"
+  }
+}
