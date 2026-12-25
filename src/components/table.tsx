@@ -9,6 +9,7 @@
  */
 import { cellOf, type Column, type Table } from "../headless/table";
 import { popover } from "../ui/popover";
+import { FilterChips, TableFilter } from "./filters";
 import type { RowsPart } from "../headless/virtual";
 import { For } from "../list";
 import type { Child } from "../jsx-runtime";
@@ -23,6 +24,10 @@ export interface DataTableProps<R> {
   tools?: Child;
   /** A menu to choose the columns from. */
   chooser?: boolean;
+  /** The filters that are on, over the table, each with a button that takes it off. */
+  chips?: boolean;
+  /** "head": a field under each column's name. "none": the page has its own, <TableFilter>. */
+  filters?: "head" | "none";
   /** What to say when there are no rows at all. */
   empty?: Child;
   /** The first column goes along when the box is scrolled sideways (true). */
@@ -35,9 +40,9 @@ export interface DataTableProps<R> {
 
 let made = 0;
 
-export function DataTable<R>({ table, label, tools, chooser, empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
+export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
   const { status, columns, words, view, matched, options: { select, key, sizes } } = table, cards = narrow === "cards";
-  const filters = table.all.some((c) => c.filter);
+  const filters = where === "head" && table.all.some((c) => c.filter);
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
   const role = (name: string) => (cards ? { role: name } : {});
@@ -46,18 +51,6 @@ export function DataTable<R>({ table, label, tools, chooser, empty, pinFirst = t
   onMount(() => { effect(() => { const to = view.value.page; if (to !== page) { page = to; box.scrollTop = 0; } }); });
 
   const Head = ({ c }: { c: Column<R> }) => <th {...table.head(c)} {...role("columnheader")}>{c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}</th>;
-  const Field = ({ c }: { c: Column<R> }) => {
-    if (c.filter === "text") return <input {...table.field(c, "text")} placeholder={cards ? c.label : undefined} />;
-    if (c.filter === "choice") return (
-      <select {...table.choiceField(c)}>{() => {
-        const now = view.value.filter[c.key]?.in?.[0] ?? "", list = table.choices(c.key), name = c.choice ?? ((v: string) => v);
-        // the one in the address is there before the list is
-        return [<option value="">{cards ? `${c.label}: ${words.all}` : words.all}</option>, ...(now && !list.some(([v]) => v === now) ? [[now, 0] as const, ...list] : list).map(([v, k]) => <option value={v} selected={v === now}>{name(v)}{k ? ` (${k.toLocaleString("en-US")})` : ""}</option>)];
-      }}</select>
-    );
-    const [a, b] = c.filter === "number" ? (["min", "max"] as const) : (["from", "to"] as const);
-    return <span class="tbl-range"><input {...table.field(c, a)} /><input {...table.field(c, b)} /></span>;
-  };
   const row = (r: ReadSignal<R>, place?: () => number) => (
     <tr {...table.row(r.value)} {...role("row")} aria-rowindex={place && (() => place() + 2 + Number(filters))}>
       {select ? <td class="tbl-pick" {...role("cell")}><input {...table.pick(r.value)} /></td> : null}
@@ -89,20 +82,21 @@ export function DataTable<R>({ table, label, tools, chooser, empty, pinFirst = t
   return (
     <div class="tbl" data-status={status} data-narrow={narrow} data-pin={pinFirst}>
       {tools || chooser ? <div class="tbl-tools"><div>{tools}</div>{chooser ? <Chooser /> : null}</div> : null}
+      {chips ? <FilterChips table={table} /> : null}
       {() => table.error.value && <div class="tbl-error" role="alert"><span>{words.failed} {table.error.value.message}</span><button type="button" onClick={table.retry}>{words.retry}</button></div>}
       <div class="tbl-box" data-scroll role="region" aria-label={label} tabindex="0" ref={(el) => { box = el; }}>
         <table {...role("table")} aria-label={label} aria-busy={() => status.value === "loading" || status.value === "refreshing"} data-virtual={!!rows} data-select={!!select}
           aria-rowcount={rows && (() => matched.value + 1 + Number(filters))} style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}>
           <thead {...role("rowgroup")}>
             <tr {...role("row")}>{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}><input {...table.pickPage} /></th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
-            {filters ? <tr class="tbl-filters" {...role("row")}>{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <Field c={c} /> : null}</td>)}</tr> : null}
+            {filters ? <tr class="tbl-filters" {...role("row")}>{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <TableFilter table={table} column={c.key} hideLabel placeholder={cards ? c.label : undefined} /> : null}</td>)}</tr> : null}
           </thead>
           <tbody {...role("rowgroup")}>
             {() => (status.value === "loading" ? <Skeleton /> : null)}
             {rows ? rows.draw(table, row) : <For each={table.rows} key={key}>{(r) => row(r)}</For>}
           </tbody>
         </table>
-        {() => status.value === "empty" && <div class="tbl-none">{table.filtered.value ? <>{words.none} <button type="button" onClick={table.clearFilters}>{words.clear}</button></> : empty ?? words.empty}</div>}
+        {() => status.value === "empty" && <div class="tbl-none">{table.filtered.value ? <>{words.none} <button type="button" onClick={table.clearFilters}>{words.clearFilters}</button></> : empty ?? words.empty}</div>}
       </div>
       <div class="tbl-bar">
         <span role="status">{says}</span>

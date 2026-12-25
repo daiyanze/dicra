@@ -379,7 +379,7 @@ interface Attrs {
   min?: Live<AttrValue>; max?: Live<AttrValue>; step?: Live<AttrValue>; pattern?: Live<AttrValue>; for?: Live<AttrValue>; form?: Live<AttrValue>;
   action?: Live<AttrValue>; accept?: Live<AttrValue>; list?: Live<AttrValue>; autofocus?: Live<boolean | undefined>; enterkeyhint?: Live<AttrValue>; formaction?: Live<AttrValue>; novalidate?: Live<boolean | undefined>;
   srcdoc?: Live<AttrValue>; allow?: Live<AttrValue>; sandbox?: Live<AttrValue>; controls?: Live<boolean | undefined>; autoplay?: Live<boolean | undefined>; muted?: Live<boolean | undefined>; loop?: Live<boolean | undefined>; poster?: Live<AttrValue>; fetchpriority?: Live<AttrValue>; method?: Live<AttrValue>; rows?: Live<AttrValue>; cols?: Live<AttrValue>; open?: Live<boolean | undefined>;
-  colspan?: Live<AttrValue>; rowspan?: Live<AttrValue>; scope?: Live<AttrValue>; datetime?: Live<AttrValue>; label?: Live<AttrValue>;
+  colspan?: Live<AttrValue>; rowspan?: Live<AttrValue>; scope?: Live<AttrValue>; abbr?: Live<AttrValue>; datetime?: Live<AttrValue>; label?: Live<AttrValue>;
   [aria: `aria-${string}`]: Live<AttrValue>;
   [data: `data-${string}`]: Live<AttrValue>;
 }

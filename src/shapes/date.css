@@ -1,0 +1,27 @@
+/* The shape of the calendar of <DateRange>: .date > .date-side (shortcuts) and the month: two fields, .date-head, a table of days. */
+:where([data-ui]){--date-bg:initial;--date-day:initial;--date-r:initial}
+.date{display:flex;gap:var(--ui-space-3);box-sizing:border-box;max-width:calc(100vw - 32px);padding:var(--ui-space-3);border:var(--ui-edge);border-radius:var(--date-r,var(--ui-r-lg));background:var(--date-bg,var(--ui-raised));box-shadow:var(--ui-shadow-over);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);text-align:left}
+.date[hidden]{display:none}
+.date button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:var(--ui-r-sm)}
+.date button:hover:not([aria-disabled=true],[data-mark]){background:var(--ui-hover)}
+.date button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
+.date-side{display:flex;flex-direction:column;gap:2px;padding-right:var(--ui-space-3);border-right:var(--ui-rule)}
+.date-side button{min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);text-align:left;white-space:nowrap}
+.date-head{display:flex;align-items:center;margin:var(--ui-space-2) 0}
+.date-head b{flex:1;text-align:center;font-weight:var(--ui-strong)}
+.date-head button{width:var(--date-day,34px);height:calc(var(--date-day,34px) - 4px);padding:0}
+.date table{width:100%;border-spacing:0 2px;border-collapse:separate}
+.date th{padding:0;font-size:var(--ui-text-sm);font-weight:var(--ui-weight);color:var(--ui-muted);text-align:center}
+.date td{padding:0}
+.date td button{display:block;width:100%;min-width:var(--date-day,34px);height:var(--date-day,34px);padding:0;font-variant-numeric:tabular-nums}
+.date td button[data-out]{color:var(--ui-muted)}
+.date td button[aria-current=date]{font-weight:var(--ui-strong);text-decoration:underline;text-underline-offset:3px}
+.date td button[aria-disabled=true]{opacity:.35;cursor:default}
+.date td button[data-mark]{background:var(--ui-selected);border-radius:0}
+.date td button:is([data-mark=only],[data-mark=start],[data-mark=end]){background:var(--ui-accent);color:var(--ui-on-accent)}
+.date td button[data-mark=only]{border-radius:var(--ui-r-sm)}
+.date td button[data-mark=start]{border-radius:var(--ui-r-sm) 0 0 var(--ui-r-sm)}
+.date td button[data-mark=end]{border-radius:0 var(--ui-r-sm) var(--ui-r-sm) 0}
+@media (max-width:480px){.date{flex-direction:column}.date-side{flex-flow:row wrap;padding:0 0 var(--ui-space-2);border:0;border-bottom:var(--ui-rule)}}
+@media (pointer:coarse){.date{--date-day:40px}}
+@media (forced-colors:active){.date td button[data-mark]{outline:1px solid Highlight;outline-offset:-1px}}

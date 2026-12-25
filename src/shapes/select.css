@@ -12,7 +12,7 @@
 .sel button[data-empty]{color:var(--ui-muted)}
 .sel button:disabled{opacity:.45;cursor:not-allowed}
 
-.sel [role=listbox]{z-index:40;box-sizing:border-box;min-width:var(--trigger-width);max-width:calc(100vw - 32px);max-height:min(var(--sel-list-h,320px),calc(100vh - 32px));overflow-y:auto;overscroll-behavior:contain;
+.sel [role=listbox]{z-index:40;color:var(--ui-fg);box-sizing:border-box;min-width:var(--trigger-width);max-width:calc(100vw - 32px);max-height:min(var(--sel-list-h,320px),calc(100vh - 32px));overflow-y:auto;overscroll-behavior:contain;
  padding:var(--sel-list-pad,var(--ui-space-1));border:var(--sel-border,var(--ui-edge));border-radius:var(--sel-list-r,var(--ui-r-lg));background:var(--sel-list-bg,var(--ui-raised));box-shadow:var(--sel-list-shadow,var(--ui-shadow-over));
  transform-origin:top;transition:opacity var(--ui-fast) var(--ui-ease),transform var(--ui-fast) var(--ui-ease)}
 .sel [role=listbox][data-side=top]{transform-origin:bottom}
