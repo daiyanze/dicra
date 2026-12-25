@@ -1,0 +1,21 @@
+/* The shape of a button (components/button.tsx): .btn, data-kind="main|danger|quiet", data-size="small", data-bare (only an icon). */
+:where([data-ui]){--btn-bg:initial;--btn-bg-on:initial;--btn-border:initial;--btn-fg:initial;--btn-h:initial;--btn-lift:initial;--btn-main-bg:initial;--btn-main-fg:initial;--btn-pad:initial;--btn-press:initial;--btn-r:initial;--btn-shadow:initial;--btn-weight:initial}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-2);box-sizing:border-box;min-height:calc(var(--btn-h,var(--ui-control-h))*var(--ui-density,1));padding:0 var(--btn-pad,var(--ui-space-3));border:var(--btn-border,var(--ui-edge));border-radius:var(--btn-r,var(--ui-r-md));background:var(--btn-bg,var(--ui-field));color:var(--btn-fg,var(--ui-fg));box-shadow:var(--btn-shadow,none);font:var(--btn-weight,var(--ui-weight)) var(--ui-text-md)/var(--ui-leading) var(--ui-font);text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--btn-bg-on,var(--ui-field-hover))}
+.btn[data-kind=main]{background:var(--btn-main-bg,var(--ui-accent));color:var(--btn-main-fg,var(--ui-on-accent))}
+.btn[data-kind=danger]{background:var(--ui-bad-bg);color:var(--ui-bad)}
+.btn:is([data-kind=main],[data-kind=danger]):hover{filter:var(--btn-lift,brightness(.94))}
+.btn[data-kind=quiet]{border-color:transparent;background:none;box-shadow:none}
+.btn[data-kind=quiet]:hover{background:var(--ui-hover)}
+.btn:active{transform:var(--btn-press,none)}
+.btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.btn[data-size=small]{min-height:calc(var(--btn-h,var(--ui-control-h))*var(--ui-density,1)*.8);padding:0 var(--ui-space-2);font-size:var(--ui-text-sm)}
+.btn[data-bare]{aspect-ratio:1;padding:0}
+.btn:is(:disabled,[aria-disabled=true]){opacity:.5;cursor:default;filter:none;transform:none}
+.btn-icon{display:inline-flex}
+.btn-icon svg{width:1.2em;height:1.2em}
+.btn[aria-busy=true]::before{content:"";width:.8em;height:.8em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:btn-turn .8s linear infinite}
+@keyframes btn-turn{to{rotate:1turn}}
+@media (prefers-reduced-motion:reduce){.btn[aria-busy=true]::before{animation-duration:4s}}
+@media (pointer:coarse){.btn{min-height:44px}.btn[data-size=small]{min-height:36px}}
+@media (forced-colors:active){.btn{border:1px solid ButtonBorder}}

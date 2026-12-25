@@ -1,5 +1,10 @@
-/* tooltip (ui/tips.ts) */
+/* tooltips: #tip of marks in a drawing (ui/tips.ts), .tip of a control (components/tip.tsx) */
 :where([data-ui]){--tip-bg:initial;--tip-fg:initial;--tip-r:initial}
 #tip{position:fixed;z-index:70;display:none;pointer-events:none;max-width:280px;padding:var(--ui-space-1) var(--ui-space-2);border-radius:var(--tip-r,var(--ui-r-sm));
  background:var(--tip-bg,var(--ui-fg));color:var(--tip-fg,var(--ui-bg));font:var(--ui-weight) var(--ui-text-sm)/var(--ui-leading) var(--ui-font)}
 #tip b{display:block;font-size:var(--ui-text-md)}
+
+.tip-at{display:inline-flex}
+.tip{position:fixed;z-index:70;inset:auto;box-sizing:border-box;width:max-content;max-width:min(280px,100vw - 16px);margin:0;padding:var(--ui-space-1) var(--ui-space-2);border:0;border-radius:var(--tip-r,var(--ui-r-sm));background:var(--tip-bg,var(--ui-fg));color:var(--tip-fg,var(--ui-bg));font:var(--ui-weight) var(--ui-text-sm)/var(--ui-leading) var(--ui-font);text-align:left;white-space:normal;overflow-wrap:anywhere}
+.tip[hidden]{display:none}
+@media (forced-colors:active){.tip,#tip{border:1px solid CanvasText}}

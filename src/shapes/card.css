@@ -1,0 +1,24 @@
+/* The shapes of components/card.tsx: .cards (a row of them), .card > .card-head, .stat (a number), .skel (what waits). */
+:where([data-ui]){--card-bg:initial;--card-border:initial;--card-min:initial;--card-pad:initial;--card-r:initial;--card-shadow:initial;--skel-bg:initial;--stat-line-h:initial;--stat-size:initial}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--card-min,200px)),1fr));gap:var(--ui-space-4)}
+.card,.stat{box-sizing:border-box;min-width:0;padding:var(--card-pad,var(--ui-space-4));border:var(--card-border,var(--ui-edge));border-radius:var(--card-r,var(--ui-r-lg));background:var(--card-bg,var(--ui-surface));box-shadow:var(--card-shadow,none);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);--cht-bg:var(--card-bg,var(--ui-surface))}
+.card-head{display:flex;align-items:center;gap:var(--ui-space-2);margin-bottom:var(--ui-space-3)}
+.card-head>:first-child{flex:1;min-width:0;margin:0;font-size:var(--ui-text-lg);font-weight:var(--ui-strong)}
+.stat{position:relative;display:flex;flex-direction:column;gap:var(--ui-space-1)}
+.stat-label{color:var(--ui-muted)}
+.stat-label a{color:inherit;text-decoration:none}
+.stat-label a::after{content:"";position:absolute;inset:0;border-radius:var(--card-r,var(--ui-r-lg))}
+.stat:has(a:hover){background:var(--ui-hover)}
+.stat-label a:focus-visible{outline:none}
+.stat-label a:focus-visible::after{outline:2px solid var(--ui-focus);outline-offset:2px}
+.stat-value{font-size:var(--stat-size,var(--ui-text-xl));font-weight:var(--ui-strong);line-height:1.25;overflow-wrap:anywhere}
+.stat-change{color:var(--ui-muted);font-size:var(--ui-text-sm)}
+.stat-change b{font-weight:var(--ui-strong)}
+.stat-change [data-tone=good]{color:var(--ui-good)}
+.stat-change [data-tone=bad]{color:var(--ui-bad)}
+.stat .spark{width:100%;height:var(--stat-line-h,32px);margin-top:var(--ui-space-1)}
+.skel{display:inline-flex;flex-direction:column;gap:.6em;width:100%;vertical-align:middle}
+.skel i{display:block;max-width:100%;height:.8em;border-radius:var(--ui-r-sm);background:var(--skel-bg,var(--ui-field-hover));animation:skel 1.4s ease-in-out infinite alternate}
+@keyframes skel{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.skel i{animation:none}}
+@media (forced-colors:active){.card,.stat{border:1px solid CanvasText}.skel i{background:GrayText}}

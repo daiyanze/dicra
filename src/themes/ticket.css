@@ -18,6 +18,7 @@
  --ui-fast:.08s;--ui-slow:.16s;--ui-ease:ease-out;
  --ui-control-h:44px;--ui-row-h:42px;--ui-cell-x:12px;
  --tbl-shadow:var(--ui-shadow-over);--tbl-head-bg:var(--ui-fg);--tbl-head-fg:var(--ui-bg);--tbl-head-on:light-dark(#ffd84d,#7a2a10);--tbl-head-case:uppercase;--tbl-field-border:2px solid var(--ui-fg);
+ --btn-shadow:3px 3px 0 light-dark(#1a1613,#00000080);--btn-press:translate(2px,2px);--btn-weight:700;--btn-lift:none;--card-shadow:var(--ui-shadow-over);--shell-on:var(--ui-fg);--shell-on-fg:var(--ui-bg);--shell-border:var(--ui-edge);--tabs-bg-on:var(--ui-selected);
  --sel-shadow-on:1px 1px 0 light-dark(#1a1613,#ffd84d);--sel-press:translate(3px,3px);--sel-arrow:currentColor;--sel-w:240px;
  --sel-label-case:uppercase;--sel-label-track:.04em;--sel-label-weight:700;--sel-list-pad:0px;--sel-open-from:translateY(-6px);
  --sel-row-line:var(--ui-rule);--sel-row-on:light-dark(#1a1613,#ffd84d);--sel-row-on-fg:light-dark(#ffd84d,#1a1613);--sel-row-chosen:var(--ui-selected);--sel-row-chosen-weight:700;--sel-tick-side:-1;--sel-tick-push:.15em}

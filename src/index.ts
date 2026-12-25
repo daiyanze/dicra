@@ -19,6 +19,13 @@ export { Autocomplete, DateRange, FilterChips, filterText, MultiSelect, NumberRa
 export { createAutocomplete, createMultiSelect, type FindOptions } from "./headless/combobox";
 export { createDateRange, type DateRangeOptions } from "./headless/daterange";
 export { createNumberRange } from "./headless/numberrange";
+export { Button, type ButtonProps } from "./components/button";
+export { Card, Skeleton, StatCard, type StatCardProps } from "./components/card";
+export { ask, Dialog, type AskOptions, type DialogProps } from "./components/dialog";
+export { Shell, type ShellGroup, type ShellLink, type ShellProps } from "./components/shell";
+export { Tabs, type TabItem } from "./components/tabs";
+export { Tip } from "./components/tip";
+export { CARD_WORDS, DIALOG_WORDS, SHELL_WORDS, type CardWords, type DialogWords, type ShellWords } from "./words";
 export { AreaChart, BarChart, LineChart, Sparkline, type ChartProps, type Series } from "./components/charts";
 export { createChart, type Chart, type ChartOptions } from "./headless/chart";
 export { nearest, plot, type Plot, type PlotInput } from "./charts/plot";

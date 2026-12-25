@@ -1,6 +1,6 @@
 /* toast (ui/toast.ts) */
 :where([data-ui]){--toast-bg:initial;--toast-fg:initial;--toast-r:initial}
-#toast{position:fixed;z-index:60;right:20px;bottom:20px;padding:var(--ui-space-2) var(--ui-space-3);border-radius:var(--toast-r,var(--ui-r-md));
+#toast{position:fixed;z-index:60;inset:auto 20px 20px auto;margin:0;border:0;padding:var(--ui-space-2) var(--ui-space-3);border-radius:var(--toast-r,var(--ui-r-md));
  background:var(--toast-bg,var(--ui-fg));color:var(--toast-fg,var(--ui-bg));font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);box-shadow:var(--ui-shadow-over);
  opacity:0;translate:0 6px;pointer-events:none;transition:opacity var(--ui-fast) var(--ui-ease),translate var(--ui-fast) var(--ui-ease)}
 #toast.on{opacity:1;translate:0 0}

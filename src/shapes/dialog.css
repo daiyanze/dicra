@@ -1,0 +1,16 @@
+/* The shape of <Dialog> (components/dialog.tsx): .dlg > .dlg-head, .dlg-body, .dlg-foot; data-side="right|left" for a panel along the edge. */
+:where([data-ui]){--dlg-bg:initial;--dlg-max-h:initial;--dlg-r:initial;--dlg-side-w:initial;--dlg-w:initial}
+.dlg{box-sizing:border-box;width:min(var(--dlg-w,440px),100vw - 32px);max-width:none;max-height:min(100dvh - 32px,var(--dlg-max-h,640px));padding:0;border:var(--ui-edge);border-radius:var(--dlg-r,var(--ui-r-lg));background:var(--dlg-bg,var(--ui-raised));box-shadow:var(--ui-shadow-over);color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);overflow:hidden}
+.dlg[open]{display:flex;flex-direction:column;animation:dlg-in var(--ui-slow) var(--ui-ease)}
+.dlg::backdrop{background:var(--ui-veil)}
+.dlg-head{display:flex;align-items:center;gap:var(--ui-space-3);padding:var(--ui-space-3) var(--ui-space-3) var(--ui-space-3) var(--ui-space-4)}
+.dlg-head h2{flex:1;min-width:0;margin:0;font-size:var(--ui-text-lg);font-weight:var(--ui-strong);overflow-wrap:anywhere}
+.dlg-head .btn{font-size:var(--ui-text-lg)}
+.dlg-body{flex:1;min-height:0;overflow:auto;padding:0 var(--ui-space-4) var(--ui-space-4)}
+.dlg-body>:first-child{margin-top:0}
+.dlg-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--ui-space-2);padding:var(--ui-space-3) var(--ui-space-4);border-top:var(--ui-rule)}
+.dlg[data-side]{--dlg-from:32px 0;width:min(var(--dlg-side-w,480px),100vw - 32px);height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:0}
+.dlg[data-side=left]{--dlg-from:-32px 0;margin:0 auto 0 0}
+@keyframes dlg-in{from{opacity:0;translate:var(--dlg-from,0 8px)}}
+@media (prefers-reduced-motion:reduce){.dlg[open]{animation:none}}
+@media (forced-colors:active){.dlg{border:1px solid CanvasText}}
