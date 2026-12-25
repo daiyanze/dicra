@@ -7,6 +7,7 @@
  *
  * It is type="button" unless told: in a form, type="submit". Looks: shapes/button.css, on any <button class="btn" data-kind="main"> too.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { oops } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 

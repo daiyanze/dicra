@@ -11,6 +11,7 @@
  * Fields are plain ones the browser keeps, read when the form is sent (forms.ts); a field that filters as you type is <TextFilter> and its
  * like. Looks: shapes/form.css and field.css.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { oops } from "../dev";
 import { fillForm, handleSubmit, readForm, type Rules, type Values } from "../forms";
 import type { Child, JSX } from "../jsx-runtime";

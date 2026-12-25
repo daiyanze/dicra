@@ -6,6 +6,7 @@
  * The child is one thing that takes the focus: a button, a link, a field. A finger cannot point, so nothing a reader must know goes in a tip. It
  * stays while the pointer is on it, and Escape puts it away. Looks: shapes/tip.css. The tips of marks in a drawing are ui/tips.ts.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { warn } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount } from "../reactive";

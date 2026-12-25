@@ -17,8 +17,12 @@ import { signal, type ReadSignal } from "./reactive";
 
 /** An answer that was not 2xx: `status` tells them apart, `body` is what came with it. The message is the answer's own { error } (or { message }), when it has one. */
 export class HttpError extends Error {
-  constructor(public status: number, message: string, public body: unknown = null) {
+  status: number;
+  body: unknown;
+  constructor(status: number, message: string, body: unknown = null) {
     super(message);
+    this.status = status;
+    this.body = body;
     this.name = "HttpError";
   }
 }

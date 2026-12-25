@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { routeOf, routesModule, sortRoutes } from "../src/fsroutes";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildRoutes, routeOf, routesModule, sortRoutes } from "../src/fsroutes";
 import { matchRoute, type Route } from "../src/routes";
 
 test("a file's path is its address", () => {
@@ -29,4 +32,15 @@ test("the module lists every page once, and two files for one address fail", () 
   expect(src).toContain(`["/day/:day", pageRoute(() => import("./pages/day/[day]"))]`);
   expect(src).not.toContain("_x");
   expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicra")).toThrow(/both \/docs/);
+});
+
+test("an installed dicra is imported by its name, a copy beside the app by its path", async () => {
+  const app = await mkdtemp(join(tmpdir(), "routes-")), kit = join(app, "node_modules/kit");
+  try {
+    await Bun.write(join(app, "pages/index.ts"), "");
+    await Bun.write(join(kit, "package.json"), `{ "name": "kit" }`);
+    const from = async (lib: string) => /from "(.*)\/hot"/.exec(await buildRoutes(join(app, "pages"), join(app, "routes.gen.ts"), lib))![1];
+    expect(await from(join(kit, "src"))).toBe("kit");
+    expect(await from(join(app, "dicra/src"))).toBe("./dicra/src");
+  } finally { await rm(app, { recursive: true, force: true }); }
 });

@@ -11,6 +11,7 @@
  *
  *   <LinkTabs label="Lists" now="new" items={[{ value: "all", label: "All", href: "/items" }, { value: "new", label: "New", href: "/items?b=new" }]} />
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { computed, effect, signal, untrack, type Signal } from "../reactive";

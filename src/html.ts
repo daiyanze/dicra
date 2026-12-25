@@ -11,7 +11,8 @@ export const esc = (s: unknown) =>
 
 /** Markup that is already safe. Made by raw() and by html``. */
 export class Raw {
-  constructor(readonly value: string) {}
+  readonly value: string;
+  constructor(value: string) { this.value = value; }
   toString() { return this.value; }
 }
 export const raw = (markup: string) => new Raw(markup);

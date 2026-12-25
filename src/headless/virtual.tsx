@@ -7,6 +7,7 @@
  * Every row is exactly rowHeight px high and its cells stay on one line. The browser's own search on the page finds only what is
  * drawn: give the table a text filter. Pages are the better choice where rows are read one by one.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
 import { For } from "../list";
 import { computed, onCleanup, onMount, signal, type ReadSignal } from "../reactive";

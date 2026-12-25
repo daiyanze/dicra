@@ -5,6 +5,19 @@
 
 ## 未发布
 
+## 0.1.0 · 2026-12-25
+
+第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框，以及
+quiet 和 ticket 两套主题。
+
+- 包里是 TypeScript 源码，要用能读 TypeScript 的打包工具（用 Vite 和 Bun 试过），不能直接在 Node 里 `import`。
+- 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
+
+以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
+
+- 修好在 Vite 里打包：组件文件自己写明 JSX 用 dicra 的，不再去找 React。
+- 项目开着 `erasableSyntaxOnly`（Vite 的模板默认开）时，类型检查不再在 dicra 的文件里报错。
+- 修好 `writeRoutes` 和 `buildRoutes`：装成包之后，生成的路由文件用 `dicra` 这个名字引用，Vite 开发时不会载入两份。
 - 新增文档站点：`bun run site --serve`。
 - 要核对：用了 `PageHead` 的页面会改浏览器标签页的标题。不想要就写 `tabTitle={false}`，想换个名字就把名字写给 `tabTitle`。
 - 要核对：`DataTable` 里的日期列和数字列不再折行，窄的地方表格会更宽。其他列要这样，在 `Column`（`DataColumn` 也一样）上写 `nowrap`。

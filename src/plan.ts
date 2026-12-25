@@ -3,7 +3,9 @@ import { type Child, Fragment, isLive, noChild, type Node_, plan, type Props } f
 import { Raw } from "./html";
 
 export class Plan {
-  constructor(readonly type: string | ((p: never) => Node_), readonly props: Props) {}
+  readonly type: string | ((p: never) => Node_);
+  readonly props: Props;
+  constructor(type: string | ((p: never) => Node_), props: Props) { this.type = type; this.props = props; }
 }
 /** A child in place: text (text next to text is one), an element, <For> or <Catch>, trusted HTML, a live part. */
 export type Item = string | Plan | Raw | { live: (() => unknown) | { value: unknown } };

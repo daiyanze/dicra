@@ -91,9 +91,10 @@ export async function patterns(pagesDir: string): Promise<string[]> {
   return sortRoutes((await walk(pagesDir)).flatMap((f) => { const route = routeOf(f); return route === null ? [] : [{ route }]; })).map((r) => r.route);
 }
 
-/** The module text for pagesDir as it is now, for outFile. libDir: where this folder is. */
+/** The module text for pagesDir as it is now, for outFile. libDir: where this folder is. Installed, it is imported by its name: by its path, Vite would load a second dicra beside the app's. */
 export async function buildRoutes(pagesDir: string, outFile: string, libDir = join(dirname(new URL(import.meta.url).pathname))) {
-  return routesModule(await walk(pagesDir), rel(dirname(outFile), pagesDir), rel(dirname(outFile), libDir));
+  const name = /[\\/]node_modules[\\/]/.test(libDir) && (JSON.parse(await readFile(join(libDir, "../package.json"), "utf8")) as { name: string }).name;
+  return routesModule(await walk(pagesDir), rel(dirname(outFile), pagesDir), name || rel(dirname(outFile), libDir));
 }
 
 /** Writes outFile when it changed; true when it did. */

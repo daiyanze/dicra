@@ -8,6 +8,7 @@
  * data is a list, or a function that reads a signal. Every chart shows its numbers under the pointer, at the arrow keys, and as a table
  * under it. Looks: shapes/chart.css. Without looks: headless/chart.ts and charts/plot.ts.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { smoothArea, smoothLine, straightLine, type Pt } from "../charts/path";
 import { nearest, plot, type Plot, type PlotInput } from "../charts/plot";
 import type { X } from "../charts/scale";

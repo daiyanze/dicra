@@ -11,6 +11,7 @@
  * The child is a function: it is made each time the dialog opens and gone when it closes. side="right" makes it a panel along the edge, for
  * the details of a row. Looks: shapes/dialog.css.
  */
+/** @jsxRuntime automatic @jsxImportSource dicra */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { effect, onCleanup, onMount, signal, type Signal } from "../reactive";

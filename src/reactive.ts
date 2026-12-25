@@ -99,7 +99,9 @@ function stale(r: Reader): boolean {
 }
 
 class Sig<T> extends Source implements Signal<T> {
-  constructor(private v: T, private equals: (a: T, b: T) => boolean) { super(); }
+  private v: T;
+  private equals: (a: T, b: T) => boolean;
+  constructor(v: T, equals: (a: T, b: T) => boolean) { super(); this.v = v; this.equals = equals; }
   get value() { track(this); return this.v; }
   set value(next: T) {
     if (this.equals(this.v, next)) return;
@@ -123,7 +125,8 @@ class Computed<T> extends Source implements Reader, ReadSignal<T> {
   private marked = true;
   private running = false;
   private seen = -1;
-  constructor(private fn: () => T) { super(); }
+  private fn: () => T;
+  constructor(fn: () => T) { super(); this.fn = fn; }
   notify() {
     if (this.marked) return;
     this.marked = true;
@@ -179,7 +182,8 @@ export class Owner {
   fails: ((e: unknown) => void) | undefined;
   /** Set by a context (parts.ts): its value for everything below. */
   gives: Map<unknown, unknown> | undefined;
-  constructor(public up: Owner | null) {}
+  up: Owner | null;
+  constructor(up: Owner | null) { this.up = up; }
   add(k: Owner | (() => void)) { (this.kids ??= []).push(k); }
   stop() {
     const kids = this.kids;
@@ -203,7 +207,8 @@ class Fx extends Owner implements Reader {
   id = ++made;
   queued = false;
   stopped = false;
-  constructor(private fn: () => void, up: Owner | null) { super(up); }
+  private fn: () => void;
+  constructor(fn: () => void, up: Owner | null) { super(up); this.fn = fn; }
   notify() {
     if (this.queued || this.stopped) return;
     this.queued = true;
@@ -316,7 +321,9 @@ export function batch(fn: () => void) {
 }
 
 class Pick<T> extends Sig<boolean> {
-  constructor(on: boolean, private keys: Map<T, Pick<T>>, private key: T) { super(on, Object.is); }
+  private keys: Map<T, Pick<T>>;
+  private key: T;
+  constructor(on: boolean, keys: Map<T, Pick<T>>, key: T) { super(on, Object.is); this.keys = keys; this.key = key; }
   // a row that is gone leaves no entry behind
   override unwatch(r: Reader) {
     super.unwatch(r);
