@@ -27,7 +27,8 @@ test("the documentation: components, exports, and a version next to the one befo
   // the palette was made before the app was drawn
   await go("/over", "对话框和提示");
   all("button").find((b) => b.textContent === "Go to…")!.click();
-  all(".pal-item")[0].click();
+  // from a script of the frame: Safari works out "#/button" from the page whose script pressed, which would be this one
+  (frame.contentWindow as unknown as { setTimeout: (code: string) => void }).setTimeout(`document.querySelector(".pal-item").click()`);
   await until("the palette leads to a page", () => h1() === "按钮");
   await go("/api/createTable", "createTable");
   await go("/api/nothing", "没有这一页");
