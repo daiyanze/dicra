@@ -16,7 +16,7 @@ const fields = () => [...document.querySelectorAll<Field>("input, textarea, sele
 const isBox = (f: Field): f is HTMLInputElement => f instanceof HTMLInputElement && /^(checkbox|radio)$/.test(f.type);
 
 export async function hot(data: Record<string, unknown>, now: Routes) {
-  (globalThis as { leanTrace?: unknown }).leanTrace = trace;
+  (globalThis as { uiTrace?: unknown }).uiTrace = trace;
   const was = (data.routes ??= now) as Routes;
   if (was === now) return;
   // a page was added, renamed or removed

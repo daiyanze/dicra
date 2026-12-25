@@ -1,4 +1,4 @@
-/** createSelect: what it says about itself and what its keys do. In happy-dom by bun test, in Chrome by lean/test/chrome.ts. */
+/** createSelect: what it says about itself and what its keys do. In happy-dom by bun test, in Chrome by test/chrome.ts. */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 

@@ -1,4 +1,4 @@
-/** The corners of JSX: SVG, form fields, <Catch>, onMount, cleaning up. In happy-dom and in Chrome (lean/test/chrome.ts). */
+/** The corners of JSX: SVG, form fields, <Catch>, onMount, cleaning up. In happy-dom and in Chrome (test/chrome.ts). */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
@@ -136,7 +136,7 @@ test("<Catch> in <Catch>: the nearest one takes it, a failing fallback goes to t
 });
 
 test("<Catch> with a child that is not a function says what to write", () => {
-  expect(() => <Catch fallback={() => "x"}>{(<p />) as never}</Catch>).toThrow("lean: <Catch> needs a function");
+  expect(() => <Catch fallback={() => "x"}>{(<p />) as never}</Catch>).toThrow("dicra: <Catch> needs a function");
 });
 
 test("onMount runs once the part is in the document, not when it left before", async () => {

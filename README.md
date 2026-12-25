@@ -1,14 +1,14 @@
-# lean
+# dicra
 
 A few hundred lines of TypeScript that make a folder of static JSON and one `index.html` feel like a native app:
 pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard
 works. No dependencies, no build step of its own (any bundler that reads TypeScript; Bun here), no virtual DOM.
 
-Nichedawn runs on it. It is meant to be copied into the next project as it is.
+It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)); some class names, CSS variables and `lean.css` still carry that name.
 
 Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, the short list of what to write and the
-mistakes that look right from React. A mistake in use comes back as a message starting with `lean:` that names the fix
-([dev.ts](dev.ts)).
+mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
+([src/dev.ts](src/dev.ts)).
 
 ## When to use it
 
@@ -16,13 +16,15 @@ Good fit: dashboards, data browsers, docs, internal tools. Few forms, state that
 data that can be computed ahead of time and served as files.
 
 Poor fit: real-time collaboration, large editors, apps where most of the screen is shared state. Use React,
-Svelte or similar there. lean has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
+Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): router and loader 1.7 KB; signals, JSX, `<For>` and `<Catch>` 6.5 KB, `hydrate` 1.3 KB more.
-A bundler only keeps the parts a project imports.
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.1 KB. A bundler only keeps the parts a
+project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts
+
+The files are in `src/`.
 
 | File | What it does |
 | --- | --- |
@@ -38,7 +40,7 @@ A bundler only keeps the parts a project imports.
 | `list.ts` | `<For each key>`: only rows that are new, gone or out of order are touched, the rest keep elements, focus and text being typed |
 | `server.ts`, `render.ts` | `renderToString()` writes the same components as HTML in a Worker or a build; `hydrate()` takes that HTML over in the browser, with what was typed meanwhile; `render()` draws from scratch; `dataTag()` / `readData()` carry the data |
 | `parts.ts` | `context()` (a value for every component below), `<Portal>` (drawn in the body: dialogs, menus), `<Wait for={promise}>` (a fallback until it is there); `renderToStream()` in `server.ts` sends the page up to a `<Wait>` and goes on when its data is in |
-| `hot.ts`, `debug.ts` | while developing only, dropped from the built site: a saved page is drawn again without a reload (address, scroll, data and typed text stay; the page's signals start over), and `leanTrace()` in the console says which write made which parts run |
+| `hot.ts`, `debug.ts` | while developing only, dropped from the built site: a saved page is drawn again without a reload (address, scroll, data and typed text stay; the page's signals start over), and `uiTrace()` in the console says which write made which parts run |
 | `pages.ts`, `fsroutes.ts` | pages by file: `pages/day/[day].tsx` is `/day/:day`; `fsroutes.ts` writes the routes module from the folder at build time, `pageRoute()` loads each file when first opened, a page file can export `reads`, `loading`, `error`; `notFound()` from a page draws the app's notFound page |
 | `feature.ts` | `lazy(() => import("./page"), "pageFn")` (a page's code is downloaded when first opened or pointed at), `defineFeature({ name, routes, prefetch, palette, go })` and `combine()` (each block of the app registers itself; a route or key claimed twice fails at start-up), per-route `{ page, loading, error }`, `ChunkError` |
 | `html.ts` | `esc()`, and `html\`...\`` which escapes every value unless it is `raw()` or another `html` result |
@@ -47,16 +49,16 @@ A bundler only keeps the parts a project imports.
 | `url.ts` | `setQuery(params, path?)`, `setParam(name, value)`, `rewrite(href)`: a change of view on the same page written into the address, with no new history entry and the entry's scroll kept |
 | `ui/popover.ts` | `popover({ button, panel })`: opens and closes by the button, closes on a press outside and on Escape, `flip` or `fixed` placing, listens to the document only while open; `dropdown()` adds a menu's keys (arrows, Home/End, letters, Tab) |
 | `ui/select.ts` | `startSelectMenus()`: every `<select>` under a root becomes the app's own menu; the select stays the source of truth |
-| `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. `headless/select.css` is one shape made of variables, `headless/themes/*.css` are sets of values for them; `bun lean/headless/demo.html` shows them. 2.4 KB with `popover.ts`, minified and gzipped |
+| `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. `headless/select.css` is one shape made of variables, `headless/themes/*.css` are sets of values for them; `bun src/headless/demo.html` shows them. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right |
-| `lean.css` | looks for all of the above, driven by five `--lean-*` colours (Nichedawn uses its own `web/app.css` instead) |
+| `lean.css` | looks for all of the above, driven by five `--lean-*` colours |
 
 ## A page
 
 ```ts
-import { createLoader, html, startRouter } from "./lean";
+import { createLoader, html, startRouter } from "dicra";
 
 const app = document.getElementById("app")!;
 const data = createLoader();
@@ -126,9 +128,8 @@ host.replaceChildren(
 Each tag is made once. A component is a plain function called once. Where something changes, give a function
 or a signal (`{() => rows.value...}`, `hidden={() => n.value > 0}`): only that attribute or that child is drawn
 again when the signal changes, so a field being typed in keeps its focus. Set up once in tsconfig.json:
-`"jsx": "react-jsx"`, `"jsxImportSource": "lean"`, and `"paths"` for `lean/jsx-runtime` and `lean/jsx-dev-runtime`
-pointing at the two files here; Bun bundles with the same settings. `` html`` `` stays for small strings and SVG charts;
-both mix (`<Html html={cell} />`, `toHtml(<Chip />)` for a string). `web/components/datatable.tsx` is the worked example.
+`"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`; Bun bundles with the same settings. `` html`` `` stays for small strings and SVG charts;
+both mix (`<Html html={cell} />`, `toHtml(<Chip />)` for a string).
 
 Two things differ from React. Text next to text is one text node (`{n} users on {day}` is the single text
 "3 users on 2026-12-21", as it would be in HTML), so code that reads a page by its text nodes, such as a phrase
@@ -142,7 +143,7 @@ js-framework-benchmark, 2026-12-22, Preact 11.0, headless Chrome 159 with that b
 4-core cloud machine. Milliseconds from click to paint, and in brackets the JavaScript part of them. The machine is noisy:
 differences under about 15% in the first number say nothing. How to run it: [bench/README.md](bench/README.md).
 
-| | lean | Preact, classes tuned by hand | Preact, hooks | Preact, signals |
+| | dicra | Preact, classes tuned by hand | Preact, hooks | Preact, signals |
 | --- | --- | --- | --- | --- |
 | create 1,000 rows | 91 (22) | 97 (24) | 87 (22) | 97 (30) |
 | replace 1,000 rows | 91 (24) | 97 (29) | 98 (29) | 108 (38) |
@@ -158,16 +159,16 @@ differences under about 15% in the first number say nothing. How to run it: [ben
 | memory with 1,000 rows (MB) | 3.0 | 3.5 | 3.3 | 4.9 |
 | memory after filling and clearing five times (MB) | 0.9 | 0.8 | 0.8 | 8.9 |
 
-The two lines where lean was behind were run again against the hand-tuned classes, 12 times each: append 1,000 rows 99 to 103, create
+The two lines where dicra was behind were run again against the hand-tuned classes, 12 times each: append 1,000 rows 99 to 103, create
 10,000 rows 1,148 to 1,129. That is the noise of the machine, not a gap.
 
-"Tuned by hand" has a `shouldComponentUpdate` in its rows; the hooks one is written plainly, without `memo`. lean's is written the
+"Tuned by hand" has a `shouldComponentUpdate` in its rows; the hooks one is written plainly, without `memo`. dicra's is written the
 plain way too, with `<For>` and `selector`.
 
 **Agents writing it.** Eight tasks (undo, a list whose rows keep focus, a search box, a table, a two-step form, timers, a comment
 tree, a dialog with a shared theme), each written once without running anything, then tested in Chrome; two models, twice each. Right the first
-time: lean 31 of 32 with [AGENTS.md](AGENTS.md) to read, Preact 32 of 32 without. The one miss was a forgotten test id. So the tasks were too easy to
-say who is better; they do say that not knowing lean from training costs an agent little. lean's files were about 11% shorter.
+time: dicra 31 of 32 with [AGENTS.md](AGENTS.md) to read, Preact 32 of 32 without. The one miss was a forgotten test id. So the tasks were too easy to
+say who is better; they do say that not knowing dicra from training costs an agent little. dicra's files were about 11% shorter.
 
 Not here, and in Preact or its companions: a hot reload that keeps a component's state, streaming that shows a fallback and fills it later (ours
 sends in order), a browser extension for debugging, and years of use by many people.
@@ -187,7 +188,7 @@ pages/_parts.ts         not a page (a name starting with _): code the pages ther
 
 ```ts
 // pages/day/[day].ts
-import { notFound, type PageCtx, type ReadsCtx } from "../../lean";
+import { notFound, type PageCtx, type ReadsCtx } from "dicra";
 export const reads = ({ params }: ReadsCtx) => [`/data/runs/${params.day}.json`]; // fetched on hover
 export const loading = () => <div class="skel"></div>;                           // when it is slow (JSX or a string)
 export default async function dayPage({ params }: PageCtx) {
@@ -196,10 +197,10 @@ export default async function dayPage({ params }: PageCtx) {
 }
 ```
 
-`bun lean/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
+`bun src/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
 stale), and the app starts with `startRouter({ outlet, routes, notFound, load })`. Fixed names win over `[param]`,
-and `[param]` over `[...rest]`, whatever the files sort to. Nichedawn is laid out this way: `web/pages`
-(addresses), `web/components` (parts drawn on pages), `web/lib` (no drawing), `web/shell` (around the pages).
+and `[param]` over `[...rest]`, whatever the files sort to. A good layout around it: `pages/` (addresses),
+`components/` (parts drawn on pages), `lib/` (no drawing), `shell/` (around the pages).
 
 ## A larger app
 
@@ -237,25 +238,24 @@ that page only; its message says to reload.
 3. **State goes in the address.** Filters and tabs live in `?query`; update them with `setQuery()` (url.ts)
    so a reload or a shared link shows the same thing.
 4. **The host answers every unknown path with `index.html`.** On Cloudflare:
-   `"assets": { "not_found_handling": "single-page-application" }` (see `starter/wrangler.example.jsonc`).
+   `"assets": { "not_found_handling": "single-page-application" }` (see `examples/starter/wrangler.example.jsonc`).
 
 ## Starting a new project
 
 ```sh
-cp -r lean/ ../new-app/lean/
-cp lean/starter/{index.html,app.ts} ../new-app/   # then fix the import paths to ./lean
-bun lean/starter/serve.ts                          # the starter, from this repository: http://localhost:3000
+bun run dev                            # the starter, from this repository: http://localhost:3000
+cp -r examples/starter ../new-app      # then: bun add <path to this repository>, and import from "dicra"
 ```
 
-`starter/` is a whole small app: a filter kept in the address bar and drawn from signals, a form with checks,
+`examples/starter/` is a whole small app: a filter kept in the address bar and drawn from signals, a form with checks,
 JSON data, nav highlighting, palette, `g` keys, j/k rows, select menus, toast, tooltips and the theme switch,
 in about 100 lines.
 
 ## Tests
 
-`bun test lean` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `lean:` messages.
+`bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicra:` messages.
 
-`bun lean/test/chrome.ts` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
+`bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
 
 A listener a page puts on `document` or `window` goes through `listen(target, type, fn)` (ui/dom.ts): it is taken off when the page is left.
-`tsc --noEmit -p lean` type-checks the kit and the starter.
+`bun run typecheck` checks the framework, its tests and the examples.

@@ -1,15 +1,15 @@
-# Writing code with lean: the rules
+# Writing code with dicra: the rules
 
-Read this before writing or changing code that uses lean. lean is this repository's own small framework, so no
+Read this before writing or changing code that uses dicra. dicra is a small framework of its own, so no
 model has seen it before: what looks right from React, Preact or Solid is often wrong here. README.md explains
 the parts; this page is the short list of what to write, what not to write, and why.
 
-When lean is used wrongly it says so: errors and console messages start with `lean:`, name the mistake and say
+When dicra is used wrongly it says so: errors and console messages start with `dicra:`, name the mistake and say
 the fix. Do what the message says.
 
 ## JSX
 
-lean's JSX makes real DOM nodes, once. Nothing is diffed and a component never runs again.
+dicra's JSX makes real DOM nodes, once. Nothing is diffed and a component never runs again.
 
 ```tsx
 // a component: a function of props, run once, returning JSX
@@ -131,8 +131,8 @@ n.peek();                                                       // read without 
 ## Pages, data and links
 
 - One file per address under the pages folder; `export default` the page function. `[name].ts` takes a part of
-  the address (`params.name`), `_name.ts` is not a page. Run `bun run routes` (the build does it too) after adding,
-  renaming or removing a page.
+  the address (`params.name`), `_name.ts` is not a page. The dev server writes the routes file; a build calls
+  `writeRoutes()` (src/fsroutes.ts) first.
 - A page may export `reads()` (files to fetch early when a link to it is pointed at), `loading()` and `error()`.
 - Read data with the app's `load()` or `request()`: they carry the page's abort signal, so a page left half way
   stops reading. Code that is not a page (sidebar, palette) passes `{ signal: null }`.
@@ -170,17 +170,17 @@ const rename = action((name: string) => send("/api/account/name", { name }, { cl
 
 ## While developing
 
-`bun run dev:web` serves the app with your changes shown as you save (scripts/dev.ts). When something redraws too often or not at
-all, run `leanTrace()` in the console there: each write lists the parts that ran for it, with file and line of code.
+`bun run dev <folder>` serves an app with your changes shown as you save (scripts/dev.ts). When something redraws too often or not at
+all, run `uiTrace()` in the console there: each write lists the parts that ran for it, with file and line of code.
 
 ## Tests
 
 - `bun test`. DOM tests run in happy-dom: `GlobalRegistrator.register(...)` first, then `await import(...)` the
-  code under test (see lean/test/*.test.ts). happy-dom has no layout (`offsetParent`, sizes) and no `SVGAElement`.
-- `bun lean/test/chrome.ts` runs lean/test/dom again in a real Chrome, plus lean/test/chrome/: focus, carets, input
+  code under test (see test/*.test.ts). happy-dom has no layout (`offsetParent`, sizes) and no `SVGAElement`.
+- `bun run test:chrome` runs test/dom again in a real Chrome, plus test/chrome/: focus, carets, input
   methods. Run it after changing jsx-runtime, list, render or server.
-- The root tsconfig has no DOM types: a test of pure logic must not import a `.tsx` file or `lean/index`. Keep
-  logic that needs testing in plain `.ts` files with no DOM (lib/, tableview.ts, days.ts).
+- Keep logic that needs testing in plain `.ts` files that touch no DOM: they are tested without a browser and run in a Worker too.
+- After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS
 

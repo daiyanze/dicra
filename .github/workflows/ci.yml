@@ -1,0 +1,26 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      # the version in package.json (packageManager): size.json belongs to it
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      # the DOM tests again, in the Chrome the runner has: focus, input methods, the real HTML parser
+      - run: bun run test:chrome
+      - name: Size of each part
+        run: bun run size --check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

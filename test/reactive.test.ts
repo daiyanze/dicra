@@ -118,8 +118,8 @@ test("a computed that throws throws where it is read, and recovers", () => {
 
 test("a computed that reads itself says so", () => {
   const a: { value: number } = computed((): number => b.value + 1), b = computed((): number => a.value + 1);
-  expect(() => a.value).toThrow("lean: a computed reads itself");
-  expect(() => a.value).toThrow("lean: a computed reads itself");
+  expect(() => a.value).toThrow("dicra: a computed reads itself");
+  expect(() => a.value).toThrow("dicra: a computed reads itself");
 });
 
 test("an effect inside an effect ends when the outer one runs again, and never runs on what the outer one removed", () => {

@@ -1,5 +1,5 @@
 /**
- * js-framework-benchmark (github.com/krausest/js-framework-benchmark), the keyed table, written with lean.
+ * js-framework-benchmark (github.com/krausest/js-framework-benchmark), the keyed table, written with dicra.
  * README.md here says how to run it next to the frameworks that repository holds.
  */
 import { signal, batch, selector, type Signal } from "../src/reactive";
@@ -19,7 +19,7 @@ const swap = () => { const d = rows.value.slice(); if (d.length > 998) { [d[1], 
 document.getElementById("main")!.append(
   <div class="container">
     <div class="jumbotron"><div class="row">
-      <div class="col-md-6"><h1>lean</h1></div>
+      <div class="col-md-6"><h1>dicra</h1></div>
       <div class="col-md-6"><div class="row">
         <Button id="run" text="Create 1,000 rows" fn={() => (rows.value = build(1000))} />
         <Button id="runlots" text="Create 10,000 rows" fn={() => (rows.value = build(10000))} />

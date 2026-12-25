@@ -1,5 +1,5 @@
 /**
- * A panel that a button opens and closes: the one way lean does menus, pickers and small boxes.
+ * A panel that a button opens and closes: the one way dicra does menus, pickers and small boxes.
  *
  *   const p = popover({ button, panel })                 click the button to open and close it
  *   const m = dropdown({ button, panel, current })       the same, as a menu of buttons with list keys

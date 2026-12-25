@@ -1,6 +1,6 @@
-# Using other people's components with lean
+# Using other people's components with dicra
 
-lean never owns the DOM: a page writes HTML into the outlet and is done. So any component that does not need
+dicra never owns the DOM: a page writes HTML into the outlet and is done. So any component that does not need
 React or Vue works as it is: Web Components, and plain JavaScript widgets that take an element.
 The pattern is always the same:
 
@@ -9,7 +9,7 @@ The pattern is always the same:
 3. Hand its changes to a signal; let `mount()` or `effect()` show them.
 4. `onCleanup(() => widget.destroy())`, so it is taken down when the page is left.
 
-Everything below was run in headless Chrome against lean (2026-12-20): Web Awesome 3.16, SortableJS 1.15,
+Everything below was run in headless Chrome against lean, as dicra was called then (2026-12-20): Web Awesome 3.16, SortableJS 1.15,
 Tiptap 3.35.
 
 ## Web Components (Web Awesome, Shoelace, any custom element)

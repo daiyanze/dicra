@@ -3,5 +3,5 @@
 `src/` and `test/` began as the folder `lean/` of [daiyanze/nichedawn](https://github.com/daiyanze/nichedawn), branch `develop`,
 commit `46211883f0eb10dab756a0d4d80eb10fee661364` (2026-12-24), under the MIT licence kept in [LICENSE](LICENSE).
 
-The commit "Import lean" holds those files byte for byte, so `git diff` against it shows everything changed since.
+The commit "Import lean" holds those files byte for byte, still in `lean/`, so `git diff -M` against it shows everything changed since.
 That repository is only read from: nothing here is written back to it.

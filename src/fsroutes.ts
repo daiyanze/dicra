@@ -2,7 +2,7 @@
  * The build-time half of pages.ts: reads a pages folder and writes the routes module the app imports.
  * Runs in Bun or Node (not in the browser).
  *
- *   bun lean/fsroutes.ts web/pages web/routes.gen.ts     write it (the build does this before bundling)
+ *   bun src/fsroutes.ts web/pages web/routes.gen.ts     write it (the build does this before bundling)
  *
  * Order: at each level, a fixed name comes before [param], which comes before [...rest], so /day/latest.ts
  * wins over /day/[day].ts whatever the file names sort to.
@@ -45,7 +45,7 @@ export function sortRoutes<T extends { route: string }>(list: T[]): T[] {
 }
 
 /** The routes module for these page files (paths inside the pages folder), importing them from pagesImport. */
-export function routesModule(files: string[], pagesImport: string, leanImport: string): string {
+export function routesModule(files: string[], pagesImport: string, libImport: string): string {
   const seen = new Map<string, string>();
   const pages = sortRoutes(files.flatMap((file) => {
     const route = routeOf(file);
@@ -55,15 +55,15 @@ export function routesModule(files: string[], pagesImport: string, leanImport: s
     return [{ route, file: file.replace(/\\/g, "/").replace(/\.tsx?$/, "") }];
   }));
   const lines = pages.map((p) => `  [${JSON.stringify(p.route)}, pageRoute(() => import(${JSON.stringify(`${pagesImport}/${p.file}`)}))],`);
-  return `// Made by lean/fsroutes.ts from the files in ${pagesImport.replace(/^\.\//, "")}/: do not edit. The build writes it again.
-import { pageRoute, type RouteEntry } from "${leanImport}";
-import { hot } from "${leanImport}/hot";
+  return `// Made by src/fsroutes.ts from the files in ${pagesImport.replace(/^\.\//, "")}/: do not edit. The build writes it again.
+import { pageRoute, type RouteEntry } from "${libImport}";
+import { hot } from "${libImport}/hot";
 
 export const routes: [string, RouteEntry][] = [
 ${lines.join("\n")}
 ];
 
-// the dev server only (lean/hot.ts): a saved page is drawn again in place. The build drops it
+// the dev server only (src/hot.ts): a saved page is drawn again in place. The build drops it
 if (import.meta.hot) {
   import.meta.hot.accept();
   void hot(import.meta.hot.data, routes);
@@ -91,14 +91,14 @@ export async function patterns(pagesDir: string): Promise<string[]> {
   return sortRoutes((await walk(pagesDir)).flatMap((f) => { const route = routeOf(f); return route === null ? [] : [{ route }]; })).map((r) => r.route);
 }
 
-/** The module text for pagesDir as it is now, for outFile. leanDir: where lean/ is. */
-export async function buildRoutes(pagesDir: string, outFile: string, leanDir = join(dirname(new URL(import.meta.url).pathname))) {
-  return routesModule(await walk(pagesDir), rel(dirname(outFile), pagesDir), rel(dirname(outFile), leanDir));
+/** The module text for pagesDir as it is now, for outFile. libDir: where this folder is. */
+export async function buildRoutes(pagesDir: string, outFile: string, libDir = join(dirname(new URL(import.meta.url).pathname))) {
+  return routesModule(await walk(pagesDir), rel(dirname(outFile), pagesDir), rel(dirname(outFile), libDir));
 }
 
 /** Writes outFile when it changed; true when it did. */
-export async function writeRoutes(pagesDir: string, outFile: string, leanDir?: string) {
-  const next = await buildRoutes(pagesDir, outFile, leanDir);
+export async function writeRoutes(pagesDir: string, outFile: string, libDir?: string) {
+  const next = await buildRoutes(pagesDir, outFile, libDir);
   const now = await readFile(outFile, "utf8").catch(() => "");
   if (now === next) return false;
   await writeFile(outFile, next);
@@ -107,6 +107,6 @@ export async function writeRoutes(pagesDir: string, outFile: string, leanDir?: s
 
 if ((import.meta as { main?: boolean }).main) {
   const [pages, out] = process.argv.slice(2);
-  if (!pages || !out) { console.error("usage: bun lean/fsroutes.ts <pages folder> <routes file>"); process.exit(1); }
+  if (!pages || !out) { console.error("usage: bun src/fsroutes.ts <pages folder> <routes file>"); process.exit(1); }
   console.log(`${out}: ${(await writeRoutes(pages, out)) ? "written" : "up to date"}`);
 }

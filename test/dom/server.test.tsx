@@ -1,4 +1,4 @@
-/** renderToString and hydrate: the server's elements stay and come alive. In happy-dom and in Chrome (lean/test/chrome.ts). */
+/** renderToString and hydrate: the server's elements stay and come alive. In happy-dom and in Chrome (test/chrome.ts). */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 

@@ -260,7 +260,7 @@ function fail(e: unknown, from: Owner | null, errors: unknown[]) {
   errors.push(e);
 }
 
-/** effect() for lean's own parts: never put off, and handed back as the object. */
+/** effect() for dicra's own parts: never put off, and handed back as the object. */
 export function fx(fn: () => void): Fx {
   const f = new Fx(fn, owner);
   owner?.add(f);

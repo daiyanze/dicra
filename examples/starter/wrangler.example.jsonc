@@ -1,4 +1,4 @@
-// The Cloudflare part of a lean app: static files, and index.html for every address that is not a file,
+// The Cloudflare part of a dicra app: static files, and index.html for every address that is not a file,
 // so a reload or a shared link opens the right page. Build app.ts into public/ (bun build) and deploy.
 {
   "name": "my-app",

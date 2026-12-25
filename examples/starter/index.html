@@ -6,7 +6,7 @@
 <title>Starter</title>
 <!-- the theme before the first paint (same as THEME_BOOT in ui/theme.ts) -->
 <script>(function(){var s=null;try{s=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=s==="dark"||s==="light"?s:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()</script>
-<link rel="stylesheet" href="/lean.css">
+<link rel="stylesheet" href="../../src/lean.css">
 <style>
  html,body{height:100%;margin:0}
  body{font:14px/1.45 system-ui,sans-serif;background:var(--lean-bg);color:var(--lean-fg);display:grid;grid-template-columns:200px 1fr}
@@ -14,7 +14,7 @@
  nav a{color:inherit;text-decoration:none;padding:4px 8px;border-radius:6px}nav a[aria-current]{background:var(--lean-hover);font-weight:600}
  .panel{min-height:0}#app{height:100%;overflow-y:auto;padding:16px 24px;box-sizing:border-box}
 </style>
-<script type="module" src="/app.js"></script>
+<script type="module" src="./app.ts"></script>
 </head>
 <body>
 <nav><a href="/" data-k="h">Home</a><a href="/items" data-k="i">Items</a><a href="/new" data-k="n">Add</a><a href="/about" data-k="a">About</a>

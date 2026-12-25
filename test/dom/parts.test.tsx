@@ -1,4 +1,4 @@
-/** context, <Portal>, <Wait> and renderToStream. Run in happy-dom by bun test, and in Chrome by lean/test/chrome.ts. */
+/** context, <Portal>, <Wait> and renderToStream. Run in happy-dom by bun test, and in Chrome by test/chrome.ts. */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 

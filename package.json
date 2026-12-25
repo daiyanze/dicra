@@ -5,6 +5,7 @@
   "description": "A front-end framework for data sites: signals, JSX straight to DOM, themeable components. No runtime dependencies.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "sideEffects": ["*.css", "./src/debug.ts"],
   "files": ["src", "AGENTS.md", "COMPONENTS.md", "ORIGIN.md"],
   "exports": {

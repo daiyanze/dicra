@@ -1,4 +1,4 @@
-/** <For>: rows that stay keep their elements. Run in happy-dom by bun test, and in Chrome by lean/test/chrome.ts. */
+/** <For>: rows that stay keep their elements. Run in happy-dom by bun test, and in Chrome by test/chrome.ts. */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
@@ -92,7 +92,7 @@ test("the same key twice is drawn twice, with a word about it", () => {
     rows.value = [1];
     expect(box.textContent).toBe("1");
   } finally { console.error = was; }
-  expect(String(said[0])).toContain("lean: <For> got the key 2 twice");
+  expect(String(said[0])).toContain("dicra: <For> got the key 2 twice");
 });
 
 test("a row that cannot be drawn leaves the list as it was", () => {

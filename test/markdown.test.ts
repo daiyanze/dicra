@@ -72,7 +72,7 @@ describe("docs folder", () => {
     expect(fillVars("{{a}} and \\{{b}}", { a: 1 })).toBe("1 and {{b}}");
     expect(() => fillVars("{{nope}}", {}, "f.md")).toThrow("f.md: {{nope}} is not a known value");
 
-    const dir = await mkdtemp(join(tmpdir(), "lean-docs-"));
+    const dir = await mkdtemp(join(tmpdir(), "docs-"));
     await mkdir(join(dir, "src/en"), { recursive: true });
     await writeFile(join(dir, "src/en/02-b.md"), "---\ntitle: B\ngroup: G\n---\n{{n}} users");
     await writeFile(join(dir, "src/en/01-a.md"), "---\ntitle: A\ndescription: first\n---\nhi");

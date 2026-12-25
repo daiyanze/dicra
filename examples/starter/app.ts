@@ -1,7 +1,7 @@
 /**
- * The smallest whole app on lean: a few pages, data from JSON, a filter kept in the address, a form with checks,
+ * The smallest whole app on dicra: a few pages, data from JSON, a filter kept in the address, a form with checks,
  * the palette, shortcuts and the theme.
- * Copy this folder to start a new project; `bun lean/starter/serve.ts` runs it at http://localhost:3000.
+ * Copy this folder to start a new project; `bun run dev examples/starter` runs it at http://localhost:3000.
  */
 import { bindTips, computed, createLoader, handleSubmit, mount, signal, syncQuery, createPalette, filterRanked, html, modLabel, rowWalker, startKeys, startRouter, startSelectMenus, themeButton, toast, watchExternal, type PaletteItem } from "../../src/index";
 
@@ -55,7 +55,7 @@ const router = startRouter({
       draw(html`<h1>${it.name}</h1><p>Count: ${it.count}</p><button type="button" id="copy">Copy name</button> <a href="https://example.com">An outside link</a>`);
       app.querySelector("#copy")!.addEventListener("click", () => { navigator.clipboard?.writeText(it.name); toast("Copied"); });
     }],
-    ["/about", () => draw(html`<h1>About</h1><p>Built on lean.</p>`)],
+    ["/about", () => draw(html`<h1>About</h1><p>Built on dicra.</p>`)],
   ],
   notFound: () => draw(html`<h1>Not found</h1><p><a href="/">Home</a></p>`),
   onError: (e) => draw(html`<p>Could not load this page: ${e}</p>`),

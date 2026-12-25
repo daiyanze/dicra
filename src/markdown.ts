@@ -20,7 +20,7 @@
  * http(s), mailto, site paths (/x), #anchors and relative paths.
  */
 
-/** One page of a docs folder, as lean/docs.ts lists it in index.json. */
+/** One page of a docs folder, as src/docs.ts lists it in index.json. */
 export interface DocEntry { slug: string; title: string; group: string; description: string; file: string }
 export interface TocEntry { level: number; id: string; text: string }
 export interface MdDoc {

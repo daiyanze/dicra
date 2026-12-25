@@ -1,5 +1,5 @@
 /**
- * JSX for lean: tags become real DOM nodes, made once. Nothing is diffed; what changes is said where it changes.
+ * JSX for dicra: tags become real DOM nodes, made once. Nothing is diffed; what changes is said where it changes.
  *
  *   <th class={{ sort: true, n: col.num }} onClick={() => resort(col)}>{col.label}</th>
  *
@@ -23,8 +23,7 @@
  *
  * Inside a page those effects stop when the page is left, like every effect a page makes.
  *
- * Set up once per project, in tsconfig.json: "jsx": "react-jsx", "jsxImportSource": "lean", and
- * "paths": { "lean/jsx-runtime": ["<path to lean>/jsx-runtime.ts"], "lean/jsx-dev-runtime": [same] }.
+ * Set up once per project, in tsconfig.json: "jsx": "react-jsx", "jsxImportSource": "dicra".
  * Bun reads the same settings when it bundles.
  *
  * SVG: the tags that exist only there (svg, path, g, circle ...) are made as SVG by their name. The few names HTML
@@ -311,7 +310,7 @@ export function dress(el: Element, type: string, props: Props, fresh: boolean, c
     if (LATE.has(k)) { (late ??= []).push(k); continue; }
     const v = props[k];
     if (isEvent(k)) { listenTo(el, k, v); continue; }
-    if (k === "className" || k === "htmlFor") warn(`<${type} ${k}=...> is React's name. lean uses the HTML name: ${k === "className" ? "class" : "for"}.`);
+    if (k === "className" || k === "htmlFor") warn(`<${type} ${k}=...> is React's name. dicra uses the HTML name: ${k === "className" ? "class" : "for"}.`);
     if (typeof v === "string") { if (fresh && (v || k !== "class")) el.setAttribute(k, v); }
     else if (isLive(v)) {
       if (k[0] === "o" && k[1] === "n" && k.length > 2) warn(`<${type} ${k}={...}> is set as an attribute, so nothing listens. Write it as on${k[2].toUpperCase()}${k.slice(3)} (onClick, onKeyDown, onInput ...).`);

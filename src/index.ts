@@ -1,5 +1,5 @@
 /**
- * lean: a few hundred lines that make a set of static pages feel like one app, with no dependencies.
+ * dicra: a few hundred lines that make a set of static pages feel like one app, with no dependencies.
  * See README.md. Every part also works on its own: import from the file when you need only one.
  */
 export { esc, html, raw, Raw } from "./html";

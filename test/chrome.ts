@@ -1,6 +1,6 @@
 /**
  * The DOM tests again, in a real Chrome: bun run test:chrome. happy-dom has no input methods, no real focus,
- * and its own HTML parser, so what lean says about those is checked here: every test in test/dom (which bun test
+ * and its own HTML parser, so what dicra says about those is checked here: every test in test/dom (which bun test
  * runs too) and those in test/chrome (only here).
  *
  * The files are bundled with bun:test and happy-dom replaced by the few lines of shim.ts, opened in headless

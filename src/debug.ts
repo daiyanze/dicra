@@ -1,14 +1,14 @@
 /**
  * Which signal redrew what. In the console of a page served by the dev server:
  *
- *   const stop = leanTrace()        every write says what it changed and what ran because of it
- *   leanTrace((u) => u.ran > 10)    only the writes that made more than ten parts run
+ *   const stop = uiTrace()        every write says what it changed and what ran because of it
+ *   uiTrace((u) => u.ran > 10)    only the writes that made more than ten parts run
  *
- *   lean: "a" to "ab", 2 parts ran     (open it: where it was written, where each part was made)
+ *   dicra: "a" to "ab", 2 parts ran     (open it: where it was written, where each part was made)
  *
  * It wraps the signals and effects from outside, so the shipped code carries nothing for it.
  */
-import { peekAt } from "./dev";
+import { NAME, peekAt } from "./dev";
 import { fx, signal, Source } from "./reactive";
 
 /** at and parts are call stacks: where the signal was written, where the parts that ran for it were made. */
@@ -27,8 +27,12 @@ F.go = function () {
 };
 
 const files = new Map<string, Promise<string[]>>();
-/** The first line of a stack that is not lean's own, as the file and the code there: read from the dev server's bundle, which names its modules. */
-export async function place(stack: string): Promise<string> {
+/** The folder this file is in, as the bundle names it: found once, from a stack of our own. */
+let home: Promise<string | undefined> | undefined;
+const here = stack();
+
+/** The first line of a stack that is not dicra's own, as the file and the code there: read from the dev server's bundle, which names its modules. */
+export async function place(stack: string, all = false): Promise<string> {
   for (const l of stack.split("\n")) {
     const m = /(https?:[^\s()]+):(\d+):\d+/.exec(l);
     if (!m) continue;
@@ -38,15 +42,19 @@ export async function place(stack: string): Promise<string> {
     const code = lines[i]?.trim();
     while (i >= 0 && !/^ {2}"[^"]+\.tsx?": /.test(lines[i] ?? "")) i--;
     const file = /"([^"]+)"/.exec(lines[i] ?? "")?.[1];
-    if (file && !/(^|\/)lean\/(ui\/)?[\w-]+\.ts$/.test(file)) return `${file}  ${code!.slice(0, 100)}`;
+    if (!file) continue;
+    if (all) return file;
+    // ours: a .ts file beside this one or a folder down (a demo or an app is a .tsx, or lives elsewhere)
+    const own = await (home ??= place(here, true).then((f) => f.replace(/debug\.ts$/, "")));
+    if (!own || !file.startsWith(own) || !/^([\w-]+\/)?[\w-]+\.ts$/.test(file.slice(own.length))) return `${file}  ${code!.slice(0, 100)}`;
   }
-  return "lean itself";
+  return `${NAME} itself`;
 }
 
 async function print(u: Update) {
-  const at = await place(u.at), parts = await Promise.all(u.parts.map(place)), n = new Map<string, number>();
+  const at = await place(u.at), parts = await Promise.all(u.parts.map((p) => place(p))), n = new Map<string, number>();
   for (const p of parts) n.set(p, (n.get(p) ?? 0) + 1);
-  console.groupCollapsed(`lean: ${peekAt(u.from)} to ${peekAt(u.to)}, ${u.ran} ${u.ran === 1 ? "part" : "parts"} ran`);
+  console.groupCollapsed(`${NAME}: ${peekAt(u.from)} to ${peekAt(u.to)}, ${u.ran} ${u.ran === 1 ? "part" : "parts"} ran`);
   console.log(`written in ${at}`);
   for (const [p, k] of n) console.log(`ran${k > 1 ? ` ${k} times` : ""}: ${p}`);
   console.groupEnd();

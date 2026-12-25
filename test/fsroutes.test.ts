@@ -24,9 +24,9 @@ test("fixed names win over params, params over catch-alls, whatever the names so
 });
 
 test("the module lists every page once, and two files for one address fail", () => {
-  const src = routesModule(["index.ts", "day/[day].ts", "_x.ts"], "./pages", "../lean");
+  const src = routesModule(["index.ts", "day/[day].ts", "_x.ts"], "./pages", "dicra");
   expect(src).toContain(`["/", pageRoute(() => import("./pages/index"))]`);
   expect(src).toContain(`["/day/:day", pageRoute(() => import("./pages/day/[day]"))]`);
   expect(src).not.toContain("_x");
-  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "../lean")).toThrow(/both \/docs/);
+  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicra")).toThrow(/both \/docs/);
 });

@@ -1,4 +1,4 @@
-/* lean: the looks of the parts in lean/, with nothing else. Colours come from a handful of custom properties,
+/* dicra: the looks of the parts in dicra/, with nothing else. Colours come from a handful of custom properties,
    each with a fallback, so the file works alone and takes the app's own palette when the app sets them:
      --lean-fg     text            --lean-bg      raised surfaces (menus, the palette)
      --lean-muted  secondary text  --lean-line    hairlines
