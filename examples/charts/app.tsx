@@ -30,5 +30,5 @@ const Panel = ({ ui, theme }: { ui: string; theme: string }) => (
 );
 
 const only = appUrl().searchParams.get("theme");
-const all = ["quiet", "ticket"].flatMap((ui) => ["light", "dark"].map((theme) => ({ ui, theme })));
+const all = ["soft", "quiet", "ticket"].flatMap((ui) => ["light", "dark"].map((theme) => ({ ui, theme })));
 render(document.getElementById("app")!, () => <>{all.filter((t) => !only || only === `${t.ui}-${t.theme}`).map((t) => <Panel {...t} />)}</>);

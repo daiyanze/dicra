@@ -264,14 +264,14 @@ In tsconfig.json, `"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`. In the 
 
 ```tsx
 import "dicra/shapes/all.css";
-import "dicra/themes/quiet.css";
+import "dicra/themes/soft.css";
 import { Button, signal } from "dicra";
 
 const n = signal(0);
 document.getElementById("app")!.replaceChildren(<Button onClick={() => n.value++}>{() => `Pressed ${n.value} times`}</Button>);
 ```
 
-and `data-ui="quiet"` on `<html>`. Outside Vite, TypeScript also wants `declare module "*.css";` in one `.d.ts` file of the app.
+and `data-ui="soft"` on `<html>`. Outside Vite, TypeScript also wants `declare module "*.css";` in one `.d.ts` file of the app.
 
 The package is the TypeScript source, so the app's own type check reads it too. It passes with `strict` and with the settings of Vite's templates;
 with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` or `noPropertyAccessFromIndexSignature` on, errors are reported inside dicra. Node does not

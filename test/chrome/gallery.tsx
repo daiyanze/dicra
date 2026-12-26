@@ -26,7 +26,7 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
   const root = doc().documentElement, Ev = (frame.contentWindow as unknown as typeof globalThis).Event, main = all(".state .btn[data-kind=main]")[0], css = () => frame.contentWindow!.getComputedStyle(main);
   const set = (name: string, v: string, type: string) => { const f = all<HTMLInputElement>(`[name="${name}"]`)[0]; f.value = v; f.dispatchEvent(new Ev(type, { bubbles: true })); };
   const looks = new Set<string>();
-  for (const ui of ["quiet", "ticket", "moss"]) for (const theme of ["light", "dark"]) {
+  for (const ui of ["soft", "quiet", "ticket", "moss"]) for (const theme of ["light", "dark"]) {
     set("ui", ui, "change");
     set("theme", theme, "change");
     await until(`${ui}, ${theme}`, () => root.dataset.ui === ui && root.dataset.theme === theme);
@@ -35,7 +35,7 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
     // nothing is wider than its place, in the page or in the list of links
     expect(all(".state,.shell-side").filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => `${ui}: ${s.querySelector("figcaption")?.textContent ?? s.className}`)).toEqual([]);
   }
-  expect(looks.size).toBe(6);
+  expect(looks.size).toBe(8);
   expect(all(".state .btn[data-kind=main]")[0] === main).toBe(true);
   set("--ui-r-md", "3", "input");
   await until("the corners", () => css().borderTopLeftRadius === "3px");

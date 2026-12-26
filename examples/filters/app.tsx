@@ -22,4 +22,4 @@ function Panel({ ui, theme }: { ui: string; theme: string }) {
     </section>
   );
 }
-render(document.getElementById("app")!, () => <>{["quiet", "ticket"].flatMap((ui) => ["light", "dark"].map((theme) => <Panel ui={ui} theme={theme} />))}</>);
+render(document.getElementById("app")!, () => <>{["soft", "quiet", "ticket"].flatMap((ui) => ["light", "dark"].map((theme) => <Panel ui={ui} theme={theme} />))}</>);

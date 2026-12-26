@@ -8,13 +8,17 @@
 ## 0.1.0 · 2026-12-25
 
 第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框，以及
-quiet 和 ticket 两套主题。
+soft、quiet 和 ticket 三套主题。
 
 - 包里是 TypeScript 源码，要用能读 TypeScript 的打包工具（用 Vite 和 Bun 试过），不能直接在 Node 里 `import`。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
 
+- 要核对：不写主题时的样子换成了 `soft`：圆按钮、更大的圆角、会滑动的选中项、有回弹的动效。页面要载入 `themes/soft.css`，它放着默认值。想保持原来的样子，再载入 `themes/quiet.css`，在 `<html>` 上写 `data-ui="quiet"`。
+- 要核对：自己写的主题没写到的全局变量现在取 `soft` 的值，例如正文从 13px 变成 14px，控件高度从 32px 变成 36px。要取回原来的值，把 `quiet.css` 里的那几行抄进自己的主题。
+- 主题新增两个全局变量：`--ui-spring` 是按下、滑动和打开时的曲线，`--ui-open` 是下拉和日历打开要多久。标签页、对话框、表格的按钮和输入框也多了几个自己的变量，见 THEMES.md。
+- 修好窄屏上表格出错时，“再试一次”的按钮折成两行。
 - 修好在 Vite 里打包：组件文件自己写明 JSX 用 dicra 的，不再去找 React。
 - 项目开着 `erasableSyntaxOnly`（Vite 的模板默认开）时，类型检查不再在 dicra 的文件里报错。
 - 修好 `writeRoutes` 和 `buildRoutes`：装成包之后，生成的路由文件用 `dicra` 这个名字引用，Vite 开发时不会载入两份。

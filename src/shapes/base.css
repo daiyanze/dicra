@@ -17,6 +17,10 @@
 :where(.ui-page a:not([class]):hover){text-decoration-color:currentColor}
 :where(.ui-page a:not([class]):focus-visible){outline:2px solid var(--ui-focus);outline-offset:2px}
 
+/* a list or a calendar grows from the control that opens it; --ui-open 0s: it is there at once */
+@keyframes ui-open{from{opacity:0;translate:0 -6px;scale:.96}}
+@media (prefers-reduced-motion:reduce){:is(.cmb,.date,.ddmenu,.tbl-cols){animation:none!important}}
+
 /* only for screen readers */
 .ui-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 

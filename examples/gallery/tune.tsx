@@ -1,7 +1,7 @@
 /** Changes the page's variables while you look: the theme, light and dark, how tight things sit, and a few values of the theme itself. */
 import { Button, effect, Field, onCleanup, signal, store, toast } from "dicra";
 
-const root = document.documentElement, LOOKS = ["quiet", "ticket", "moss"];
+const root = document.documentElement, LOOKS = ["soft", "quiet", "ticket", "moss"];
 /** The variables that can be moved, with what an <input> needs and what the number means. */
 const KNOBS: { name: string; label: string; type: "color" | "range"; min?: number; max?: number; unit?: string; more?: (v: string) => Record<string, string> }[] = [
   { name: "--ui-accent", label: "Main colour", type: "color", more: (v) => ({ "--ui-on-accent": light(v) ? "#000000" : "#ffffff" }) },
@@ -33,7 +33,7 @@ export function Looks() {
     return <Field name={key} label={label} options={options} ref={(el: HTMLInputElement) => { queueMicrotask(() => { el.value = value.value; }); }} onChange={(e) => { value.value = e.currentTarget.value; store.set(key, value.value); }} />;
   };
   return <>
-    {pick("Look", "ui", LOOKS.map((v) => ({ value: v, label: v })), "quiet")}
+    {pick("Look", "ui", LOOKS.map((v) => ({ value: v, label: v })), "soft")}
     {pick("Light or dark", "theme", [{ value: "", label: "as the system" }, { value: "light", label: "light" }, { value: "dark", label: "dark" }], "")}
     {pick("Density", "density", ["compact", "normal", "roomy"].map((v) => ({ value: v, label: v })), "normal")}
   </>;

@@ -2,48 +2,39 @@
 import { signal, type Child } from "dicra";
 import { PARTS, type State } from "../examples/gallery/parts";
 import { pageForAI } from "./ai";
-import { Code, ForAI, Head, KIND, Members, Page, Picks, Prose, Scale, Specimen, versionName, type Beside, type Part } from "./lib";
+import { Code, ForAI, Head, kb, KIND, Members, Page, Picks, Prose, Seg, Switch, Tray, versionName, type Part } from "./lib";
 import type { Code as Source, SiteData } from "./model";
 import { PART_PAGES, stateName, type PartPage } from "./parts";
 import { PLAYS, type Play, type Values } from "./play";
 
-const Plate = ({ s, code }: { s: State; code?: Source }) => (
-  <figure class="plate" data-wide={s.wide}>
-    <Specimen>{s.draw()}</Specimen>
-    <figcaption>{code ? <details><summary><span>{stateName(s.name)}</span><span class="code-word">代码</span></summary><Code>{code.code}</Code>{code.uses && <><p>其中用到的</p><Code>{code.uses}</Code></>}</details> : stateName(s.name)}</figcaption>
-  </figure>
-);
+const Plate = ({ s, code }: { s: State; code?: Source }) => <figure class="plate" data-wide={s.wide}><Tray foot={<figcaption>{code ? <details><summary><span>{stateName(s.name)}</span><span class="code-word">代码</span></summary><Code>{code.code}</Code>{code.uses && <><p>其中用到的</p><Code>{code.uses}</Code></>}</details> : stateName(s.name)}</figcaption>}>{s.draw()}</Tray></figure>;
 
 /** Its exports: components first, then functions, then types. The props of a component are shown as the component's. */
 export function exportsOf(p: PartPage, d: SiteData) {
   const order = ["component", "function", "value", "type"], named = p.names.split(", "), at = (name: string) => (named.includes(name) ? named.indexOf(name) : named.length);
   return Object.entries(d.api).filter(([name, e]) => (p.files.includes(e.file) || p.also?.includes(name)) && !(name.endsWith("Props") && d.api[name.slice(0, -5)]?.kind === "component")).sort(([x, a], [y, b]) => order.indexOf(a.kind) - order.indexOf(b.kind) || at(x) - at(y));
 }
-/** The components, those the newest version changed marked with its number. */
-export function components(d: SiteData, open?: { p: PartPage; parts: Part[] }): { list: Beside[]; note: Child } {
-  const c = d.changes[0], list = PART_PAGES.map((p): Beside => ({ href: `/${p.id}`, label: p.title, ...(exportsOf(p, d).some(([name]) => c?.api.some((a) => a.name === name)) ? { mark: versionName(c.version) } : {}), ...(open?.p === p ? { parts: open.parts } : {}) }));
-  return { list, note: list.some((l) => l.mark) && <p class="d-note"><a href={`/changes/${c.version}`}>{versionName(c.version)}</a> 是这一版动过的</p> };
+/** The pages of components the newest version changed, with its number. */
+function marked(d: SiteData): { marks: Record<string, string>; note: Child } {
+  const c = d.changes[0], marks = Object.fromEntries(PART_PAGES.filter((p) => exportsOf(p, d).some(([name]) => c?.api.some((a) => a.name === name))).map((p) => [`/${p.id}`, versionName(c.version)]));
+  return { marks, note: Object.keys(marks).length > 0 && <p class="d-note"><a href={`/changes/${c.version}`}>{versionName(c.version)}</a> 是这一版动过的</p> };
 }
 
-const Stage = ({ live, code, children, first }: { live: () => Child; code: () => Child; children: Child; /** The settings come before what they change, on a narrow screen. */ first?: boolean }) => (
-  <section id="try" aria-label="试一试"><div class="d-stage" data-first={first}><Specimen>{live}</Specimen><div class="d-panel">{children}<div class="d-looks"><Picks /></div></div></div><div class="d-code">{code}</div></section>
-);
-/** One of several, side by side. */
-const Choice = ({ label, of, now, set }: { label: string; of: readonly (readonly [string, string])[]; now: () => string; set: (v: string) => void }) => (
-  <div class="d-choice" role="group" aria-label={label}><span>{label}</span><div>{of.map(([v, l]) => <button type="button" aria-pressed={() => String(now() === v)} onClick={() => set(v)}>{l}</button>)}</div></div>
+const Stage = ({ live, code, children }: { live: () => Child; code: () => Child; children: Child }) => (
+  <section id="try" aria-label="试一试"><Tray class="play" foot={<><div class="knobs">{children}</div><div class="knobs"><Picks /></div><div class="d-code">{code}</div></>}>{live}</Tray></section>
 );
 function Try({ play }: { play: Play }) {
   const v = signal<Values>(play.first), set = (k: string, to: string) => { v.value = { ...v.peek(), [k]: to }; };
   return <Stage live={() => play.draw(v.value)} code={() => <Code>{play.code(v.value)}</Code>}>
-    {play.settings.map((s) => "of" in s ? <Choice label={s.label} of={s.of} now={() => v.value[s.key]} set={(to) => set(s.key, to)} />
-      : <label class="d-check"><input type="checkbox" checked={!!play.first[s.key]} onChange={(e) => set(s.key, e.currentTarget.checked ? "1" : "")} /><span>{s.label}<code>{s.code}</code></span></label>)}
+    {play.settings.map((s) => "of" in s ? <div class="knob"><span>{s.label}</span><Seg label={s.label} of={s.of} value={() => v.value[s.key]} set={(to) => set(s.key, to)} /></div>
+      : <Switch label={s.label} code={s.code} on={!!play.first[s.key]} set={(on) => set(s.key, on ? "1" : "")} />)}
   </Stage>;
 }
 /** A component without settings of its own here: its states, one at a time. */
 function States({ states, code }: { states: State[]; code: Record<string, Source> }) {
   const at = signal(states[0]);
-  return <Stage first live={() => at.value.draw()} code={() => { const c = code[at.value.name]; return c && <><Code>{c.code}</Code>{c.uses && <details><summary>其中用到的</summary><Code>{c.uses}</Code></details>}</>; }}>
-    <div class="d-choice" data-long role="group" aria-label="状态"><span>状态</span><div>{states.map((s) => <button type="button" aria-pressed={() => String(at.value === s)} onClick={() => { at.value = s; }}>{stateName(s.name)}</button>)}</div></div>
+  return <Stage live={() => at.value.draw()} code={() => { const c = code[at.value.name]; return c && <><Code>{c.code}</Code>{c.uses && <details><summary>其中用到的</summary><Code>{c.uses}</Code></details>}</>; }}>
+    <div class="knob"><span>状态</span><Seg label="状态" of={states.map((s) => [s.name, stateName(s.name)] as const)} value={() => at.value.name} set={(name) => { at.value = states.find((s) => s.name === name)!; }} /></div>
   </Stage>;
 }
 
@@ -55,8 +46,9 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
     ...(states.length ? [{ id: "try", label: "试一试" }] : []), ...(play ? [{ id: "states", label: "每种状态" }] : []), ...(heads.length ? [{ id: "use", label: "用法" }] : []),
     ...(own.length ? [{ id: "api", label: "参数" }] : []), ...(more.length ? [{ id: "more", label: "一起用的" }] : []), ...(vars.length ? [{ id: "vars", label: "样式变量" }] : []),
   ];
-  return <Page label="组件" {...components(d, { p, parts })}>
-    <Head title={p.title} code={p.names.split(", ").map((n) => (d.api[n]?.kind === "component" ? `<${n}>` : n)).join(" ")} under={<ForAI text={() => pageForAI(p, d, all, stateName)} />} facts={<Scale p={p} d={d} />}>{p.about}</Head>
+  return <Page at={`/${p.id}`} parts={parts} {...marked(d)}>
+    <Head title={p.title} code={p.names.split(", ").map((n) => (d.api[n]?.kind === "component" ? `<${n}>` : n)).join(" ")} facts={<span class="size">{kb(d.sizes[p.size])}</span>}>{p.about}</Head>
+    <ForAI text={() => pageForAI(p, d, all, stateName)} />
     {play ? <Try play={play} /> : states.length > 0 && <States states={states} code={d.code[p.id] ?? {}} />}
     {play && <><h2 id="states">每种状态</h2><div class="plates">{states.map((s) => <Plate s={s} code={d.code[p.id]?.[s.name]} />)}</div></>}
     {heads.length > 0 && <><h2 id="use">用法</h2>{heads.map((f) => <>{heads.length > 1 && <h3><code>{f}</code></h3>}<Prose text={d.heads[f]} /></>)}</>}

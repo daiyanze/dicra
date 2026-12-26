@@ -67,7 +67,7 @@ export function popover(o: PopoverOptions): Popover {
       panel.style.top = `${b.bottom + 6 + h > innerHeight - 8 && b.top - 6 - h > 8 ? b.top - 6 - h : b.bottom + 6}px`;
     } else if (o.flip) {
       panel.classList.remove("up", "end");
-      const m = panel.getBoundingClientRect();
+      const m = { width: panel.offsetWidth, height: panel.offsetHeight }; // not its rect: that is smaller while it opens
       if (b.bottom + m.height + 12 > innerHeight && b.top > m.height + 12) panel.classList.add("up");
       if (b.left + m.width + 12 > innerWidth) panel.classList.add("end");
     }

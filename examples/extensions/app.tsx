@@ -8,8 +8,8 @@ import { frame, show } from "./site";
 
 setPlatform({ net: server });
 const path = signal(appUrl().pathname), root = document.documentElement;
-root.dataset.ui = store.get("ui") ?? "quiet";
-const look = () => { store.set("ui", (root.dataset.ui = root.dataset.ui === "ticket" ? "quiet" : "ticket")); };
+root.dataset.ui = store.get("ui") ?? "soft";
+const look = () => { store.set("ui", (root.dataset.ui = root.dataset.ui === "ticket" ? "soft" : "ticket")); };
 
 render(document.body, () => (
   <Shell name="Extensions" links={[{ href: "/items", label: "Extensions" }, { href: "/compare", label: "Compare" }]} path={() => path.value} outlet={(el) => { frame.outlet = el; }}

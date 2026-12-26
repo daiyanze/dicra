@@ -1,6 +1,6 @@
 /* The shape of <DataTable> (components/table.tsx), or of your own markup on createTable() with these classes: .tbl > .tbl-tools, .tbl-error,
    .tbl-box[data-scroll] > table, .tbl-bar. The table scrolls in its own box, so that the header and the first column can both stay in view. */
-:where([data-ui]){--tbl-bg:initial;--tbl-border:initial;--tbl-cell-x:initial;--tbl-field-bg:initial;--tbl-field-border:initial;--tbl-first-weight:initial;--tbl-head-bg:initial;--tbl-head-case:initial;--tbl-head-fg:initial;--tbl-head-on:initial;--tbl-head-weight:initial;--tbl-max-h:initial;--tbl-r:initial;--tbl-row-h:initial;--tbl-row-on:initial;--tbl-row-picked:initial;--tbl-rule:initial;--tbl-shadow:initial}
+:where([data-ui]){--tbl-bg:initial;--tbl-border:initial;--tbl-btn-pad:initial;--tbl-btn-r:initial;--tbl-cell-x:initial;--tbl-field-bg:initial;--tbl-field-border:initial;--tbl-first-weight:initial;--tbl-head-bg:initial;--tbl-head-case:initial;--tbl-head-fg:initial;--tbl-head-on:initial;--tbl-head-weight:initial;--tbl-max-h:initial;--tbl-r:initial;--tbl-row-h:initial;--tbl-row-on:initial;--tbl-row-picked:initial;--tbl-rule:initial;--tbl-shadow:initial}
 .tbl{width:100%;display:flex;flex-direction:column;gap:var(--ui-space-2);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font);color:var(--ui-fg)}
 /* the box measures how narrow it is; .tbl may not: a container is what position:fixed holds on to, and the Columns menu is in it */
 .tbl-box{container-type:inline-size;position:relative;overflow:auto;max-height:var(--tbl-max-h,80vh);max-height:var(--tbl-max-h,80dvh);border:var(--tbl-border,var(--ui-edge));border-radius:var(--tbl-r,var(--ui-r-lg));box-shadow:var(--tbl-shadow,none);background:var(--tbl-bg,var(--ui-bg));overscroll-behavior-x:contain}
@@ -40,7 +40,7 @@
 .tbl-box>table[data-virtual]>tbody>tr:not([data-gap])>*{height:var(--tbl-row-px);padding-block:0;white-space:nowrap}
 .tbl-box:has(>table[data-virtual]){overflow-anchor:none}
 
-.tbl-turn button,.tbl-tools button:not(.btn,.chips *),.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--ui-r-md);min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--ui-space-2)}
+.tbl-turn button,.tbl-tools button:not(.btn,.chips *),.tbl-error button,.tbl-none button,.tbl-bar select{box-sizing:border-box;font:inherit;color:var(--ui-fg);background:var(--ui-field);border:var(--ui-edge);border-radius:var(--tbl-btn-r,var(--ui-r-md));min-height:calc(var(--ui-control-h)*var(--ui-density,1)*.875);padding:0 var(--tbl-btn-pad,var(--ui-space-2));white-space:nowrap}
 .tbl input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--ui-accent)}
 .tbl-turn button,.tbl-tools button:not(.btn,.chips *),.tbl-error button,.tbl-none button,.tbl-bar select,.tbl input[type=checkbox]{cursor:pointer}
 .tbl :is(.tbl-turn,.tbl-tools,.tbl-error,.tbl-none) button:not(.btn,.chips *):hover:not([aria-disabled=true]){background:var(--ui-field-hover)}
@@ -66,7 +66,7 @@
 .tbl-tools,.tbl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2) var(--ui-space-3)}
 .tbl-bar{color:var(--ui-muted);font-variant-numeric:tabular-nums}
 .tbl-turn{display:inline-flex;align-items:center;gap:var(--ui-space-1);margin-left:auto}.tbl-turn[hidden]{display:none}.tbl-turn span{padding:0 var(--ui-space-1)}
-.tbl-cols{position:fixed;z-index:30;color:var(--ui-fg);display:flex;flex-direction:column;max-height:60vh;overflow-y:auto;padding:var(--ui-space-1);border:var(--ui-edge);border-radius:var(--ui-r-lg);background:var(--ui-raised);box-shadow:var(--ui-shadow-over)}
+.tbl-cols{position:fixed;z-index:30;color:var(--ui-fg);display:flex;flex-direction:column;max-height:60vh;overflow-y:auto;padding:var(--ui-space-1);border:var(--ui-edge);border-radius:var(--ui-r-lg);background:var(--ui-raised);box-shadow:var(--ui-shadow-over);animation:ui-open var(--ui-open) var(--ui-spring)}
 .tbl-cols[hidden]{display:none}
 .tbl-cols label{display:flex;align-items:center;gap:var(--ui-space-2);min-height:calc(var(--ui-row-h)*var(--ui-density,1));padding:0 var(--ui-space-2);border-radius:var(--ui-r-sm);cursor:pointer}
 .tbl-cols label:hover{background:var(--ui-hover)}

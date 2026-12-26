@@ -31,6 +31,8 @@ async function frame(tree: string, out: string) {
     tsconfig: join(tree, "tsconfig.json"), jsx: { runtime: "automatic", importSource: "dicra", development: false },
     plugins: [{ name: "checkout", setup(b) {
       b.onResolve({ filter: /^(dicra$|\.\.\/examples\/|\.\.\/src\/)/ }, (a) => a.importer.startsWith(import.meta.dir) ? { path: a.path === "dicra" ? join(tree, "src/index.ts") : join(tree, a.path.slice(3)) + (/\.\w+$/.test(a.path) ? "" : ".tsx") } : undefined);
+      // a theme that this version does not have yet
+      b.onLoad({ filter: /[\\/]themes[\\/]\w+\.css$/ }, async (a) => ((await Bun.file(a.path).exists()) ? undefined : { contents: "", loader: "css" }));
     } }],
   });
 }
@@ -70,7 +72,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       const a = seen[i - 1], late = b.ref === "HEAD", said = late ? open.notes : notes[b.version] ?? "", had = new Set(states(a.is));
       const log = (await git("log", "--first-parent", "--merges", "--format=%s%x1f%b%x1e", `${a.ref}..${b.ref}`)) ?? "";
       changes.unshift({
-        version: b.version, from: a.version, day: need(await git("log", "-1", "--format=%cs", b.ref), "git log failed"), notes: said, ...(late && open.pending ? { pending: true as const } : {}), states: states(b.is).filter((s) => !had.has(s)),
+        version: b.version, from: a.version, day: need(await git("log", "-1", "--format=%cs", b.ref), "git log failed"), notes: said, ...(late && open.pending ? { pending: true as const } : {}), states: states(b.is).filter((s) => !had.has(s)), looks: a.is.looks.filter((l) => b.is.looks.includes(l)),
         api: diffApi(a.is.api, b.is.api, said), vars: diffVars(a.is.values, b.is.values), sizes: diffSizes(a.is.sizes, b.is.sizes),
         pulls: log.split("\x1e").flatMap((l) => { const m = /Merge pull request #(\d+)[^\x1f]*\x1f([^\n]*)/.exec(l); return m ? [{ number: Number(m[1]), title: m[2] || `#${m[1]}` }] : []; }),
       });
