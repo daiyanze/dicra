@@ -23,7 +23,11 @@ export interface Change {
   version: string; from: string; day: string;
   /** Its part of CHANGES.md. */
   notes: string;
+  /** Its number is written down, but no tag has it yet. */
+  pending?: true;
   api: ApiChange[]; vars: Line[]; sizes: SizeChange[];
+  /** States of the gallery that the version before does not have: "table/no rows" */
+  states: string[];
   pulls: { number: number; title: string }[];
 }
 /** A state's own code, and the helpers of examples/gallery/parts.tsx it uses. */

@@ -5,6 +5,8 @@
 export interface PartPage {
   /** The id of the part in examples/gallery/parts.tsx, and the address of the page. */
   id: string; title: string; about: string;
+  /** What it is called in code, and what it is in a few words: its line in the list on the first page. */
+  names: string; brief: string;
   /** Under src/: all they export is on the page. */
   files: string[];
   /** Exports from other files that belong here. */
@@ -15,25 +17,17 @@ export interface PartPage {
   size: string;
 }
 export const PART_PAGES: PartPage[] = [
-  { id: "button", title: "按钮", about: "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。", files: ["components/button"], shapes: ["button"], size: "Button" },
-  { id: "form", title: "表单", about: "要提交的一组字段，自带标签、检查、错误提示和提交按钮。边输入边生效的筛选用“筛选”里的组件。", files: ["components/form"], shapes: ["form", "field"], size: "Form, Field, Check" },
-  { id: "select", title: "选择框", about: "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。", files: ["headless/select"], shapes: ["select"], size: "createSelect" },
-  { id: "filters", title: "筛选", about: "列表和图表用的筛选字段：文字、数字区间、日期区间、多选、自动补全，以及已选条件的标签。", files: ["components/filters"], shapes: ["field", "combo", "date", "chips"], size: "MultiSelect, NumberRange, TextFilter" },
-  { id: "table", title: "数据表格", about: "排序、翻页、列筛选、选列、选行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。", files: ["components/table"], also: ["createTable", "localSource", "remoteSource", "virtualRows", "TableOptions", "Column", "Table"], shapes: ["table"], size: "<DataTable>, remoteSource" },
-  { id: "charts", title: "图表", about: "折线、面积、柱和迷你走势图。颜色跟着主题走，可以用方向键读数，也能展开成表格。", files: ["components/charts"], shapes: ["chart"], size: "LineChart, AreaChart, BarChart" },
-  { id: "cards", title: "卡片", about: "概览页用的盒子、数字卡片，以及等数据时的骨架屏。", files: ["components/card"], shapes: ["card"], size: "Card, StatCard, Skeleton" },
-  { id: "page", title: "页面部件", about: "页面标题、一件东西的各个字段、用一个词说明状态的标签。", files: ["components/page"], shapes: ["page"], size: "PageHead, Facts, Badge" },
-  { id: "tabs", title: "标签页", about: "同一个位置放几块内容，一次显示一块。", files: ["components/tabs"], shapes: ["tabs"], size: "Tabs" },
-  { id: "over", title: "对话框和提示", about: "盖在页面上面的东西：对话框、确认、悬停提示、一闪而过的消息、命令面板。", files: ["components/dialog", "components/tip", "ui/palette", "ui/toast"], shapes: ["dialog", "tip", "toast", "palette"], size: "Dialog, ask" },
-  { id: "shell", title: "应用外框", about: "侧栏加页面的外框，窄屏时侧栏收成菜单。这个站点的外框就是它。", files: ["components/shell"], shapes: ["shell"], size: "Shell" },
-];
-
-/** What the first page shows: states of a component, and the columns they take, of six. */
-export const FACES: { id: string; states: string[]; span: 2 | 3 | 4 }[] = [
-  { id: "table", states: ["500 rows on one page, only those on screen drawn"], span: 4 }, { id: "button", states: ["kinds", "small", "busy", "icon, icon alone, link"], span: 2 },
-  { id: "charts", states: ["areas on one another"], span: 3 }, { id: "filters", states: ["of a table, and the ones that are on", "days, chosen"], span: 3 },
-  { id: "form", states: ["failed checks"], span: 2 }, { id: "select", states: ["chosen", "nothing chosen"], span: 2 }, { id: "cards", states: ["good news, with a line and a link"], span: 2 },
-  { id: "page", states: ["states in a word"], span: 2 }, { id: "tabs", states: ["one of them cannot be opened"], span: 2 }, { id: "over", states: ["a dialog"], span: 2 },
+  { id: "button", title: "按钮", names: "Button", brief: "按下去做一件事的按钮和链接", about: "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。", files: ["components/button"], shapes: ["button"], size: "Button" },
+  { id: "form", title: "表单", names: "Form, Field, Check", brief: "自带标签、检查和错误提示", about: "要提交的一组字段，自带标签、检查、错误提示和提交按钮。边输入边生效的筛选用“筛选”里的组件。", files: ["components/form"], shapes: ["form", "field"], size: "Form, Field, Check" },
+  { id: "select", title: "选择框", names: "createSelect", brief: "只管行为，样子由你写", about: "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。", files: ["headless/select"], shapes: ["select"], size: "createSelect" },
+  { id: "filters", title: "筛选", names: "TableFilter, FilterChips, Chips", brief: "文字、数字区间、日期、多选、自动补全", about: "列表和图表用的筛选字段：文字、数字区间、日期区间、多选、自动补全，以及已选条件的标签。", files: ["components/filters"], shapes: ["field", "combo", "date", "chips"], size: "MultiSelect, NumberRange, TextFilter" },
+  { id: "table", title: "数据表格", names: "DataTable", brief: "排序、翻页、列筛选、选列、选行", about: "排序、翻页、列筛选、选列、选行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。", files: ["components/table"], also: ["createTable", "localSource", "remoteSource", "virtualRows", "TableOptions", "Column", "Table"], shapes: ["table"], size: "<DataTable>, remoteSource" },
+  { id: "charts", title: "图表", names: "LineChart, AreaChart, BarChart", brief: "折线、面积、柱和迷你走势图", about: "折线、面积、柱和迷你走势图。颜色跟着主题走，可以用方向键读数，也能展开成表格。", files: ["components/charts"], shapes: ["chart"], size: "LineChart, AreaChart, BarChart" },
+  { id: "cards", title: "卡片", names: "Card, StatCard, Skeleton", brief: "盒子、数字卡片和骨架屏", about: "概览页用的盒子、数字卡片，以及等数据时的骨架屏。", files: ["components/card"], shapes: ["card"], size: "Card, StatCard, Skeleton" },
+  { id: "page", title: "页面部件", names: "PageHead, Facts, Badge", brief: "标题、字段、状态标签", about: "页面标题、一件东西的各个字段、用一个词说明状态的标签。", files: ["components/page"], shapes: ["page"], size: "PageHead, Facts, Badge" },
+  { id: "tabs", title: "标签页", names: "Tabs, LinkTabs", brief: "同一个位置放几块内容", about: "同一个位置放几块内容，一次显示一块。", files: ["components/tabs"], shapes: ["tabs"], size: "Tabs" },
+  { id: "over", title: "对话框和提示", names: "Dialog, Tip, ask, toast", brief: "对话框、确认、悬停提示、命令面板", about: "盖在页面上面的东西：对话框、确认、悬停提示、一闪而过的消息、命令面板。", files: ["components/dialog", "components/tip", "ui/palette", "ui/toast"], shapes: ["dialog", "tip", "toast", "palette"], size: "Dialog, ask" },
+  { id: "shell", title: "应用外框", names: "Shell", brief: "侧栏加页面，窄屏收成菜单", about: "侧栏加页面的外框，窄屏时侧栏收成菜单。", files: ["components/shell"], shapes: ["shell"], size: "Shell" },
 ];
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */

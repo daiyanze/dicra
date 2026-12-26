@@ -1,10 +1,11 @@
 /** The documentation site: what it reads from the source, what it finds between two versions, and that every component has a page. */
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { diffApi, diffVars, splitNotes } from "../site/diff";
+import { pageForAI } from "../site/ai";
+import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words } from "../site/words";
-import type { Api, Export } from "../site/model";
-import { FACES, PART_PAGES, stateName } from "../site/parts";
+import type { Api, Export, SiteData } from "../site/model";
+import { PART_PAGES, stateName } from "../site/parts";
 import { filesOf, readCheckout } from "../site/read";
 
 const root = join(import.meta.dir, "..");
@@ -75,9 +76,43 @@ test("two texts are compared word by word, not from the first difference to the 
   expect(bits.filter((b) => b.in === "now").map((b) => b.text)).toEqual([", A", ", A", ", A"]);
 });
 
-test("the first page shows states that are there, and every state has a name in Chinese", async () => {
+test("every state has a name in Chinese, every page a size", async () => {
   const { code, sizes } = await readCheckout(root);
-  expect(FACES.flatMap((f) => f.states.filter((s) => !code[f.id]?.[s]))).toEqual([]);
   expect(Object.values(code).flatMap((states) => Object.keys(states)).filter((s) => stateName(s) === s)).toEqual([]);
   expect(PART_PAGES.filter((p) => !sizes[p.size]).map((p) => p.id)).toEqual([]);
+});
+
+test("a version whose number is written down but has no tag yet is that version already", () => {
+  const notes = { next: "", "0.1.0": "words" };
+  expect(pending(notes, "0.1.0", ["0.0.0"])).toEqual({ version: "0.1.0", notes: "words", pending: true });
+  expect(pending({ ...notes, next: "more" }, "0.1.0", ["0.0.0"]).notes).toBe("more\n\nwords");
+  expect(pending({ ...notes, next: "more" }, "0.1.0", ["0.0.0", "0.1.0"])).toEqual({ version: "next", notes: "more" });
+  expect(pending({ next: "more" }, "0.2.0", ["0.1.0"])).toEqual({ version: "next", notes: "more" });
+});
+
+test("what CHANGES.md asks to look at, and what the types say, is a list to tick off", () => {
+  const notes = "Words.\n\n- 要核对：用了 `PageHead` 的页面会改标题。\n  不想要就写 `tabTitle={false}`。\n- `Table` 新增 `answer`。\n\n- 要核对：一行。\n";
+  expect(points(notes)).toHaveLength(3);
+  expect(lookAt(notes)).toEqual(["用了 `PageHead` 的页面会改标题。 不想要就写 `tabTitle={false}`。", "一行。"]);
+  expect([names("`TableWords`", "Table"), names("`Table`", "Table")]).toEqual([false, true]);
+});
+
+test("a component's page for an AI has its props, its states and how it is used", async () => {
+  const { api, code, heads, vars, sizes } = await readCheckout(root), p = PART_PAGES.find((x) => x.id === "table")!;
+  const md = pageForAI(p, { version: "next", repo: "R", api, code, heads, vars, sizes } as unknown as SiteData, [["DataTable", api.DataTable], ["createTable", api.createTable]], stateName);
+  expect(md).toStartWith("# 数据表格: DataTable\n");
+  expect(md).toContain("### <DataTable>");
+  expect(md).toContain('| `filters` | `"head" \\| "none"` | `"head"` |');
+  expect(md).toContain("### 没有数据 (no rows)\n\n```tsx\n<Orders");
+  expect((md.match(/^```/gm) ?? []).length % 2).toBe(0);
+});
+
+test("the heavy letters of the titles are all in the font made for them", async () => {
+  const has = new Set(await Bun.file(join(root, "site/fonts/titles.txt")).text()), said: string[] = PART_PAGES.map((p) => p.title);
+  for (const f of new Bun.Glob("*.tsx").scanSync(join(root, "site"))) {
+    const text = await Bun.file(join(root, "site", f)).text();
+    for (const m of text.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>|<(?:Head|Doc|Lost) title=(?:"([^"]*)"|\{([\s\S]*?)\}>)/g)) said.push(m[1] ?? m[2] ?? m[3]);
+  }
+  expect(said.length).toBeGreaterThan(20);
+  expect([...new Set(said.join(""))].filter((c) => /[\u3000-\u9fff\uff00-\uffef]/.test(c) && !has.has(c))).toEqual([]);
 });

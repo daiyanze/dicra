@@ -14,3 +14,15 @@ export function between(was: string, now: string): Bit[] {
   }
   return bits;
 }
+
+/** The comment at the top of a file in its blocks: lines set in are code, the others text. */
+export function blocks(text: string): { code: boolean; text: string }[] {
+  const out: { code: boolean; lines: string[] }[] = [];
+  for (const line of text.split("\n")) {
+    const last = out.at(-1), code = /^\s{2,}/.test(line);
+    if (!line.trim()) { if (last?.code) last.lines.push(""); else if (last?.lines.length) out.push({ code: false, lines: [] }); }
+    else if (last && (last.code === code || !last.lines.length)) { last.code = code; last.lines.push(line); }
+    else out.push({ code, lines: [line] });
+  }
+  return out.filter((b) => b.lines.length).map((b) => ({ code: b.code, text: b.code ? b.lines.map((l) => l.replace(/^ {2}/, "")).join("\n").trimEnd() : b.lines.join(" ") }));
+}

@@ -4,7 +4,7 @@
  */
 import { mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { diffApi, diffSizes, diffVars, splitNotes } from "./diff";
+import { diffApi, diffSizes, diffVars, pending, splitNotes } from "./diff";
 import type { Change, SiteData } from "./model";
 import { readCheckout, type Checkout } from "./read";
 
@@ -56,20 +56,21 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       await frame(tree, join(out, "v", version));
       frames.push(version);
     }
-    const now = await readCheckout(root), last = released.at(-1)!;
+    const now = await readCheckout(root), last = released.at(-1)!, text = (name: string) => Bun.file(join(root, name)).text(), notes = splitNotes(await text("CHANGES.md"));
+    const open = pending(notes, (JSON.parse(await text("package.json")) as { version: string }).version, released.map((v) => v.version));
     // on the commit of a release there is nothing that is not released
     if ((await git("diff", "--quiet", last.ref, "--", "src", "examples/gallery")) === null || !tags.length) {
-      seen.push({ version: "next", ref: "HEAD", is: now });
-      await frame(root, join(out, "v/next"));
-      frames.push("next");
+      seen.push({ version: open.version, ref: "HEAD", is: now });
+      await frame(root, join(out, "v", open.version));
+      frames.push(open.version);
     }
-    const text = (name: string) => Bun.file(join(root, name)).text(), notes = splitNotes(await text("CHANGES.md")), changes: Change[] = [];
+    const changes: Change[] = [], states = (c: Checkout) => Object.entries(c.code).flatMap(([part, all]) => Object.keys(all).map((s) => `${part}/${s}`));
     for (const [i, b] of seen.entries()) {
       if (!i) continue;
-      const a = seen[i - 1], said = notes[b.version] ?? "";
+      const a = seen[i - 1], late = b.ref === "HEAD", said = late ? open.notes : notes[b.version] ?? "", had = new Set(states(a.is));
       const log = (await git("log", "--first-parent", "--merges", "--format=%s%x1f%b%x1e", `${a.ref}..${b.ref}`)) ?? "";
       changes.unshift({
-        version: b.version, from: a.version, day: need(await git("log", "-1", "--format=%cs", b.ref), "git log failed"), notes: said,
+        version: b.version, from: a.version, day: need(await git("log", "-1", "--format=%cs", b.ref), "git log failed"), notes: said, ...(late && open.pending ? { pending: true as const } : {}), states: states(b.is).filter((s) => !had.has(s)),
         api: diffApi(a.is.api, b.is.api, said), vars: diffVars(a.is.values, b.is.values), sizes: diffSizes(a.is.sizes, b.is.sizes),
         pulls: log.split("\x1e").flatMap((l) => { const m = /Merge pull request #(\d+)[^\x1f]*\x1f([^\n]*)/.exec(l); return m ? [{ number: Number(m[1]), title: m[2] || `#${m[1]}` }] : []; }),
       });
