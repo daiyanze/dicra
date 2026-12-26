@@ -32,7 +32,7 @@ function lines(name: string, a: Export, b: Export): Line[] {
 
 /** notes: the words of CHANGES.md for this version, to see which changes they leave out. */
 export function diffApi(was: Api, now: Api, notes = ""): ApiChange[] {
-  const out: ApiChange[] = [], told = (name: string) => new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(notes);
+  const out: ApiChange[] = [], told = (name: string) => names(notes, name);
   for (const name of new Set([...Object.keys(was), ...Object.keys(now)])) {
     // the props of a component are told with the component
     if (name.endsWith("Props") && (now[name.slice(0, -5)] ?? was[name.slice(0, -5)])?.kind === "component") continue;
@@ -68,3 +68,29 @@ export function splitNotes(md: string): Record<string, string> {
   }
   return out;
 }
+
+/**
+ * What is not released yet, as a version. Between the day a number is written in package.json and CHANGES.md and the day its tag is set, the
+ * changes are already that version's: they have its number and its words.
+ */
+export function pending(notes: Record<string, string>, number: string, released: readonly string[]): { version: string; notes: string; pending?: true } {
+  const next = notes.next ?? "";
+  return released.includes(number) || notes[number] === undefined ? { version: "next", notes: next } : { version: number, notes: [next, notes[number]].filter(Boolean).join("\n\n"), pending: true };
+}
+
+/** The points of a list in Markdown, each on one line. */
+export function points(md: string): string[] {
+  const out: string[] = [];
+  let open = false;
+  for (const l of md.split("\n")) {
+    if (/^[-*] /.test(l)) { out.push(l.slice(2).trim()); open = true; }
+    else if (open && /^\s+\S/.test(l)) out[out.length - 1] += ` ${l.trim()}`;
+    else open = false;
+  }
+  return out;
+}
+/** Text that has the name as a whole word. */
+export const names = (text: string, name: string) => new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(text);
+/** How a point begins that asks the reader to look at something the types do not show. */
+const LOOK_AT = /^要核对[：:]\s*/;
+export const lookAt = (md: string) => points(md).filter((p) => LOOK_AT.test(p)).map((p) => p.replace(LOOK_AT, ""));
