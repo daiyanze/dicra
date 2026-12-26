@@ -31,7 +31,7 @@ test("one component changed by its own variable, all of them by the global one; 
   const { css, end } = make(`${sel("a", "--sel-r:3px")}<div style="--ui-r-md:20px">${sel("b")}</div><div data-density="compact">${sel("c")}</div>`);
   try {
     expect(["a", "b"].map((x) => css(x).borderTopLeftRadius)).toEqual(["3px", "20px"]);
-    expect(css("c").minHeight).toBe("28.8px");
+    expect(Math.round(parseFloat(css("c").minHeight) * 10)).toBe(288); // Safari says 28.799999px
   } finally { end(); }
 });
 

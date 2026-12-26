@@ -127,7 +127,7 @@ test("a pressed button has the focus in every browser, so Escape works and a dia
   const open = signal(false), { $, end } = await make(() => <><Button id="b" onClick={() => { open.value = true; }}>Open</Button><Dialog open={open} title="T">{() => "x"}</Dialog></>);
   try {
     const r = $("#b").getBoundingClientRect();
-    await click(r.left + 5, r.top + 5);
+    await click(r.left + r.width / 2, r.top + r.height / 2); // the corner of a round button is not the button
     expect([$("dialog").matches("[open]")]).toEqual([true]);
     await key("Escape");
     expect([$("dialog").matches("[open]"), document.activeElement?.id]).toEqual([false, "b"]);
