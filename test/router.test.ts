@@ -21,12 +21,21 @@ const data = createLoader({
 const open = (url: string, v: unknown) => gates.get(url)!(v);
 
 const outlet = document.createElement("main");
-let shown = 0, errors = 0, clicks = 0, newer = false;
-const count = signal(0), seen: string[] = [];
-const draw = (s: string) => { shown++; outlet.innerHTML = s; };
+let shown = 0,
+  errors = 0,
+  clicks = 0,
+  newer = false;
+const count = signal(0),
+  seen: string[] = [];
+const draw = (s: string) => {
+  shown++;
+  outlet.innerHTML = s;
+};
 
 let router: ReturnType<typeof startRouter>;
-const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+};
 
 beforeAll(async () => {
   document.body.append(outlet);
@@ -34,28 +43,70 @@ beforeAll(async () => {
     outlet,
     routes: [
       ["/", () => draw("home")],
-      ["/slow", async () => { const v = await data.load<string>("/slow.json"); draw(`slow ${v}`); }],
+      [
+        "/slow",
+        async () => {
+          const v = await data.load<string>("/slow.json");
+          draw(`slow ${v}`);
+        },
+      ],
       ["/fast", () => draw("fast")],
-      ["/fails", async () => { await data.load("/fails.json"); throw new Error("broken"); }],
-      ["/live", async () => {
-        await data.load("/live.json");
-        effect(() => { seen.push(`live ${count.value}`); });
-        draw("live");
-      }],
-      ["/listens", () => { listen(document, "pointerdown", () => clicks++); draw("listens"); }],
+      [
+        "/fails",
+        async () => {
+          await data.load("/fails.json");
+          throw new Error("broken");
+        },
+      ],
+      [
+        "/live",
+        async () => {
+          await data.load("/live.json");
+          effect(() => {
+            seen.push(`live ${count.value}`);
+          });
+          draw("live");
+        },
+      ],
+      [
+        "/listens",
+        () => {
+          listen(document, "pointerdown", () => clicks++);
+          draw("listens");
+        },
+      ],
       ["/doc", () => draw(`<h2 id="intro">Intro</h2><h2 id="part-two">Two</h2>`)],
-      ["/day/:day", ({ params }) => (/^\d+$/.test(params.day) ? draw(`day ${params.day}`) : notFound())],
-      ["/file", pageRoute(async () => ({ default: () => draw("file"), reads: ({ query }) => [`/f/${query.get("n")}.json`], loading: () => "wait" }))],
+      [
+        "/day/:day",
+        ({ params }) => (/^\d+$/.test(params.day) ? draw(`day ${params.day}`) : notFound()),
+      ],
+      [
+        "/file",
+        pageRoute(async () => ({
+          default: () => draw("file"),
+          reads: ({ query }) => [`/f/${query.get("n")}.json`],
+          loading: () => "wait",
+        })),
+      ],
     ],
     notFound: () => draw("not found"),
     whole: () => newer,
     load: (u) => data.load(u, { signal: null }),
-    onError: () => { errors++; outlet.textContent = "error"; },
+    onError: () => {
+      errors++;
+      outlet.textContent = "error";
+    },
   });
   await settle();
 });
-afterAll(async () => { await GlobalRegistrator.unregister(); });
-beforeEach(() => { gates.clear(); data.clear(); shown = errors = 0; });
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
+beforeEach(() => {
+  gates.clear();
+  data.clear();
+  shown = errors = 0;
+});
 
 test("a slow page left for a fast one never lands on top of it", async () => {
   router.go("/slow");
@@ -121,7 +172,10 @@ test("a link is left to the browser once the app says a new version is up", asyn
   a.href = "/day/1";
   document.body.append(a);
   let left = false;
-  const stop = (e: Event) => { left = !e.defaultPrevented; e.preventDefault(); };
+  const stop = (e: Event) => {
+    left = !e.defaultPrevented;
+    e.preventDefault();
+  };
   addEventListener("click", stop);
   newer = true;
   a.click();
@@ -138,7 +192,9 @@ test("a link is left to the browser once the app says a new version is up", asyn
 test("a #part link lands on the part; a hash-only change does not draw the page again", async () => {
   const hit: string[] = [];
   const orig = HTMLElement.prototype.scrollIntoView;
-  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { hit.push(this.id); };
+  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+    hit.push(this.id);
+  };
   try {
     const a = document.createElement("a");
     a.href = "/doc#part-two";

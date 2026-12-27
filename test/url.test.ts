@@ -4,7 +4,9 @@ import { afterAll, expect, test } from "bun:test";
 
 GlobalRegistrator.register({ url: "http://localhost/terms?day=2026-12-01#top" });
 const { rewrite, setParam, setQuery } = await import("../src/url");
-afterAll(async () => { await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
 
 const here = () => location.pathname + location.search + location.hash;
 

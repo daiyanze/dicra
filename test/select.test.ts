@@ -4,19 +4,28 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 // a mouse: the menus replace selects only where the pointer is fine
-window.matchMedia = ((q: string) => ({ matches: q.includes("pointer:fine"), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia;
+window.matchMedia = ((q: string) => ({
+  matches: q.includes("pointer:fine"),
+  media: q,
+  addEventListener() {},
+  removeEventListener() {},
+})) as unknown as typeof matchMedia;
 const { startSelectMenus } = await import("../src/ui/select");
-afterAll(async () => { await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
 
 const root = document.createElement("main");
 document.body.append(root);
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+const key = (el: Element, k: string) =>
+  el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
 
 let sel: HTMLSelectElement, btn: HTMLButtonElement, menu: HTMLElement;
 const changes: string[] = [];
 beforeAll(async () => {
-  root.innerHTML = '<label for="s">Size</label><select id="s"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>';
+  root.innerHTML =
+    '<label for="s">Size</label><select id="s"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>';
   startSelectMenus(root);
   sel = root.querySelector("select")!;
   sel.addEventListener("change", () => changes.push(sel.value));

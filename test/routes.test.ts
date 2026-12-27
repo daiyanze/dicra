@@ -19,7 +19,10 @@ test("exact paths, a trailing slash, and nothing else", () => {
 });
 
 test("named parts, with and without a pattern, decoded", () => {
-  expect(matchRoute(routes, "/day/2026-12-20")).toEqual({ page: "day", params: { day: "2026-12-20" } });
+  expect(matchRoute(routes, "/day/2026-12-20")).toEqual({
+    page: "day",
+    params: { day: "2026-12-20" },
+  });
   expect(matchRoute(routes, "/day/latest")).toBeNull();
   expect(matchRoute(routes, "/u/J%C3%BCrgen")?.params.name).toBe("Jürgen");
   expect(matchRoute(routes, "/u/a/b")).toBeNull();

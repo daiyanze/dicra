@@ -6,8 +6,12 @@ import { external, origin } from "./platform";
 
 /** What the router needs to know about one click on a link. */
 export interface LinkClick {
-  origin: string; pathname: string; search: string; hash: string;
-  target: string; download: boolean;
+  origin: string;
+  pathname: string;
+  search: string;
+  hash: string;
+  target: string;
+  download: boolean;
   /** Cmd, Ctrl or Shift held, or not the main button: the browser's own meaning (new tab, new window) wins. */
   modified: boolean;
 }
@@ -17,7 +21,11 @@ export interface LinkClick {
  * downloads, clicks with a modifier, a jump to an anchor on the same page, addresses the server answers
  * (serverPaths, e.g. /^\/(api|data)(\/|$)/), and files (anything ending in .ext).
  */
-export function isAppLink(a: LinkClick, here: { origin: string; pathname: string; search: string }, serverPaths?: RegExp): boolean {
+export function isAppLink(
+  a: LinkClick,
+  here: { origin: string; pathname: string; search: string },
+  serverPaths?: RegExp,
+): boolean {
   if (a.origin !== here.origin || a.target || a.download || a.modified) return false;
   if (a.hash && a.pathname + a.search === here.pathname + here.search) return false;
   if (serverPaths?.test(a.pathname)) return false;
@@ -38,7 +46,9 @@ export function stripBase(pathname: string, base = ""): string {
  */
 export function withBase(href: string, base = "", serverPaths?: RegExp): string {
   if (!base || !href.startsWith("/") || href.startsWith("//")) return href;
-  const cut = href.search(/[?#]/), path = cut < 0 ? href : href.slice(0, cut), rest = cut < 0 ? "" : href.slice(cut);
+  const cut = href.search(/[?#]/),
+    path = cut < 0 ? href : href.slice(0, cut),
+    rest = cut < 0 ? "" : href.slice(cut);
   if (path === base || path.startsWith(base + "/")) return href;
   if (serverPaths?.test(path) || /\.[a-z0-9]+$/i.test(path)) return href;
   return base + (path === "/" ? "" : path) + rest;
@@ -60,7 +70,8 @@ function mark(root: Element | Document, to: (href: string) => string) {
   const els = [...root.querySelectorAll("a[href],form[action]")];
   if (root instanceof Element && root.matches("a[href],form[action]")) els.push(root);
   for (const el of els) {
-    const attr = el.localName === "form" ? "action" : "href", was = el.getAttribute(attr);
+    const attr = el.localName === "form" ? "action" : "href",
+      was = el.getAttribute(attr);
     if (was === null) continue;
     const now = to(was);
     if (now !== was) el.setAttribute(attr, now);
@@ -71,10 +82,19 @@ export function watchHrefs(to: (href: string) => string) {
   mark(document, to);
   new MutationObserver((list) => {
     for (const m of list) {
-      if (m.type === "attributes") { if (m.target instanceof Element) mark(m.target, to); }
-      else m.addedNodes.forEach((n) => { if (n instanceof Element) mark(n, to); });
+      if (m.type === "attributes") {
+        if (m.target instanceof Element) mark(m.target, to);
+      } else
+        m.addedNodes.forEach((n) => {
+          if (n instanceof Element) mark(n, to);
+        });
     }
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "action"] });
+  }).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["href", "action"],
+  });
 }
 
 /** True when href leaves this site: another origin, over http or https. */
@@ -106,13 +126,19 @@ export function markExternal(root: Element | Document, rel = "nofollow noopener"
 /** markExternal on the whole document now, and on everything added to it later. A platform with its own way to open a site (platform.ts) gets the clicks. */
 export function watchExternal(rel?: string) {
   document.addEventListener("click", (e) => {
-    const a = external.open && !e.defaultPrevented && e.target instanceof Element ? e.target.closest("a") : null;
+    const a =
+      external.open && !e.defaultPrevented && e.target instanceof Element
+        ? e.target.closest("a")
+        : null;
     if (!a || !isExternal(a.href, origin())) return;
     e.preventDefault();
     external.open!(a.href);
   });
   markExternal(document, rel);
   new MutationObserver((list) => {
-    for (const m of list) m.addedNodes.forEach((n) => { if (n instanceof Element) markExternal(n, rel); });
+    for (const m of list)
+      m.addedNodes.forEach((n) => {
+        if (n instanceof Element) markExternal(n, rel);
+      });
   }).observe(document.body, { childList: true, subtree: true });
 }

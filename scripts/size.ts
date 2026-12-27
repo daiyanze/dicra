@@ -8,62 +8,127 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sveltePlugin } from "../examples/frameworks/svelte/plugin";
 
-const src = join(import.meta.dir, "../src"), kept = join(import.meta.dir, "../size.json");
+const src = join(import.meta.dir, "../src"),
+  kept = join(import.meta.dir, "../size.json");
 /** name: the exports a page would import, by file */
 const PARTS: Record<string, Record<string, string[]>> = {
-  "signals, JSX, <For>, <Catch>": { reactive: ["signal", "computed", "effect"], "jsx-runtime": ["jsx", "Catch"], list: ["For"] },
+  "signals, JSX, <For>, <Catch>": {
+    reactive: ["signal", "computed", "effect"],
+    "jsx-runtime": ["jsx", "Catch"],
+    list: ["For"],
+  },
   "router, loader": { router: ["startRouter"], data: ["createLoader"] },
-  "liveData": { live: ["liveData"] },
-  "hydrate": { render: ["hydrate"] },
-  "forms": { forms: ["handleSubmit", "syncQuery"] },
-  "createSelect": { "headless/select": ["createSelect"] },
+  liveData: { live: ["liveData"] },
+  hydrate: { render: ["hydrate"] },
+  forms: { forms: ["handleSubmit", "syncQuery"] },
+  createSelect: { "headless/select": ["createSelect"] },
   "createSelect, from index": { index: ["createSelect"] },
   "createTable, localSource": { "headless/table": ["createTable"], "data/view": ["localSource"] },
-  "<DataTable>, remoteSource": { "headless/table": ["createTable"], "data/view": ["remoteSource"], "components/table": ["DataTable"] },
-  "virtualRows": { "headless/virtual": ["virtualRows"] },
-  "MultiSelect, NumberRange, TextFilter": { "components/filters": ["MultiSelect", "NumberRange", "TextFilter"] },
-  "DateRange": { "components/filters": ["DateRange"] },
-  "Autocomplete": { "components/filters": ["Autocomplete"] },
+  "<DataTable>, remoteSource": {
+    "headless/table": ["createTable"],
+    "data/view": ["remoteSource"],
+    "components/table": ["DataTable"],
+  },
+  virtualRows: { "headless/virtual": ["virtualRows"] },
+  "MultiSelect, NumberRange, TextFilter": {
+    "components/filters": ["MultiSelect", "NumberRange", "TextFilter"],
+  },
+  DateRange: { "components/filters": ["DateRange"] },
+  Autocomplete: { "components/filters": ["Autocomplete"] },
   "LineChart, AreaChart, BarChart": { "components/charts": ["LineChart", "AreaChart", "BarChart"] },
-  "Button": { "components/button": ["Button"] },
-  "Tabs": { "components/tabs": ["Tabs"] },
-  "Tip": { "components/tip": ["Tip"] },
+  Button: { "components/button": ["Button"] },
+  Tabs: { "components/tabs": ["Tabs"] },
+  Tip: { "components/tip": ["Tip"] },
   "Dialog, ask": { "components/dialog": ["Dialog", "ask"] },
   "Card, StatCard, Skeleton": { "components/card": ["Card", "StatCard", "Skeleton"] },
-  "Skeleton": { "components/card": ["Skeleton"] },
+  Skeleton: { "components/card": ["Skeleton"] },
   "Form, Field, Check": { "components/form": ["Form", "Field", "Check"] },
   "PageHead, Facts, Badge": { "components/page": ["PageHead", "Facts", "Badge"] },
-  "Shell": { "components/shell": ["Shell"] },
-  "Sparkline": { "components/charts": ["Sparkline"] },
-  "answerPage": { "data/view": ["answerPage"] },
-  "palette": { "ui/palette": ["createPalette"] },
+  Shell: { "components/shell": ["Shell"] },
+  Sparkline: { "components/charts": ["Sparkline"] },
+  answerPage: { "data/view": ["answerPage"] },
+  palette: { "ui/palette": ["createPalette"] },
   "in React: DataTable": { react: ["DataTable"] },
   "in React: all of dicra/react": { react: ["*"] },
   "in Preact: DataTable": { preact: ["DataTable"] },
   "in Vue: DataTable": { vue: ["DataTable"] },
   "in Svelte: DataTable": { svelte: ["DataTable"] },
-  "everything": { index: ["*"] },
+  everything: { index: ["*"] },
 };
-const CSS = ["shapes/base.css", "shapes/button.css", "shapes/tabs.css", "shapes/dialog.css", "shapes/card.css", "shapes/shell.css", "shapes/page.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chart.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/soft.css", "themes/quiet.css", "themes/ticket.css"];
+const CSS = [
+  "shapes/base.css",
+  "shapes/button.css",
+  "shapes/tabs.css",
+  "shapes/dialog.css",
+  "shapes/card.css",
+  "shapes/shell.css",
+  "shapes/page.css",
+  "shapes/select.css",
+  "shapes/table.css",
+  "shapes/field.css",
+  "shapes/combo.css",
+  "shapes/date.css",
+  "shapes/chart.css",
+  "shapes/chips.css",
+  "shapes/menu.css",
+  "shapes/palette.css",
+  "shapes/form.css",
+  "shapes/tip.css",
+  "shapes/toast.css",
+  "themes/soft.css",
+  "themes/quiet.css",
+  "themes/ticket.css",
+];
 
-const gz = (s: string | Uint8Array<ArrayBuffer>) => Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
-const tmp = await mkdtemp(join(tmpdir(), "size-")), now: Record<string, number> = {};
+const gz = (s: string | Uint8Array<ArrayBuffer>) =>
+  Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
+const tmp = await mkdtemp(join(tmpdir(), "size-")),
+  now: Record<string, number> = {};
 try {
   for (const [name, files] of Object.entries(PARTS)) {
-    const entry = join(tmp, "entry.ts"), all = Object.entries(files);
-    await Bun.write(entry, all.map(([f, names], i) => names[0] === "*" ? `import * as m${i} from ${JSON.stringify(join(src, f))}; console.log(m${i});`
-      : `import { ${names.join(", ")} } from ${JSON.stringify(join(src, f))}; console.log(${names.join(", ")});`).join("\n"));
-    const out = await Bun.build({ entrypoints: [entry], target: "browser", minify: true, external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"], plugins: [sveltePlugin()] });
+    const entry = join(tmp, "entry.ts"),
+      all = Object.entries(files);
+    await Bun.write(
+      entry,
+      all
+        .map(([f, names], i) =>
+          names[0] === "*"
+            ? `import * as m${i} from ${JSON.stringify(join(src, f))}; console.log(m${i});`
+            : `import { ${names.join(", ")} } from ${JSON.stringify(join(src, f))}; console.log(${names.join(", ")});`,
+        )
+        .join("\n"),
+    );
+    const out = await Bun.build({
+      entrypoints: [entry],
+      target: "browser",
+      minify: true,
+      external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"],
+      plugins: [sveltePlugin()],
+    });
     now[name] = gz(await out.outputs[0].text());
   }
-  for (const f of CSS) now[f] = gz(await Bun.file(join(src, f)).bytes());
-} finally { await rm(tmp, { recursive: true, force: true }); }
+  for (const f of CSS)
+    now[f] = gz(
+      await (await Bun.build({ entrypoints: [join(src, f)], minify: true })).outputs[0].text(),
+    );
+} finally {
+  await rm(tmp, { recursive: true, force: true });
+}
 
-const was = (await Bun.file(kept).exists()) ? (await Bun.file(kept).json()) as Record<string, number> : {};
+const was = (await Bun.file(kept).exists())
+  ? ((await Bun.file(kept).json()) as Record<string, number>)
+  : {};
 console.log("| Part | gzip, bytes | change |\n| --- | ---: | ---: |");
 for (const k of new Set([...Object.keys(now), ...Object.keys(was)])) {
-  const a = was[k], b = now[k], d = (b ?? 0) - (a ?? 0);
-  console.log(`| ${k} | ${b ?? "gone"} | ${a === undefined ? "new" : d ? (d > 0 ? `+${d}` : d) : "0"} |`);
+  const a = was[k],
+    b = now[k],
+    d = (b ?? 0) - (a ?? 0);
+  console.log(
+    `| ${k} | ${b ?? "gone"} | ${a === undefined ? "new" : d ? (d > 0 ? `+${d}` : d) : "0"} |`,
+  );
 }
 if (process.argv.includes("--write")) await Bun.write(kept, JSON.stringify(now, null, 2) + "\n");
-else if (process.argv.includes("--check") && JSON.stringify(was) !== JSON.stringify(now)) { console.error("size.json is out of date: run bun run size --write and commit it."); process.exit(1); }
+else if (process.argv.includes("--check") && JSON.stringify(was) !== JSON.stringify(now)) {
+  console.error("size.json is out of date: run bun run size --write and commit it.");
+  process.exit(1);
+}

@@ -10,7 +10,15 @@
  * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicra part go to its
  * error boundary. toReact() makes such a component of any dicra component; <Slot> in it is a place that React fills.
  */
-import { createElement, Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createElement,
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import type { Child } from "./jsx-runtime";
 import type { SelectItem } from "./headless/select";
@@ -18,22 +26,62 @@ import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
 
 /** A dicra component as a React one. It runs once, when React puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
-export const toReact = /* @__PURE__ */ layer({ createElement, Fragment, createPortal, useEffect, useLayoutEffect, useRef, useState }) as <P extends object>(component: (props: P) => Child) => (props: P) => ReactNode;
+export const toReact = /* @__PURE__ */ layer({
+  createElement,
+  Fragment,
+  createPortal,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+}) as <P extends object>(component: (props: P) => Child) => (props: P) => ReactNode;
 
 // marked pure: a page that takes one of them does not carry the others
-export const DataTable = /* @__PURE__ */ toReact(parts.DataTable) as <Row>(p: DataTableProps<Row>) => ReactNode;
-export const TextFilter = /* @__PURE__ */ toReact(parts.TextFilter), NumberRange = /* @__PURE__ */ toReact(parts.NumberRange), DateRange = /* @__PURE__ */ toReact(parts.DateRange);
-export const MultiSelect = /* @__PURE__ */ toReact(parts.MultiSelect) as <Item extends SelectItem>(p: MultiSelectProps<Item>) => ReactNode;
-export const Autocomplete = /* @__PURE__ */ toReact(parts.Autocomplete) as <Item extends SelectItem>(p: AutocompleteProps<Item>) => ReactNode;
+export const DataTable = /* @__PURE__ */ toReact(parts.DataTable) as <Row>(
+  p: DataTableProps<Row>,
+) => ReactNode;
+export const TextFilter = /* @__PURE__ */ toReact(parts.TextFilter),
+  NumberRange = /* @__PURE__ */ toReact(parts.NumberRange),
+  DateRange = /* @__PURE__ */ toReact(parts.DateRange);
+export const MultiSelect = /* @__PURE__ */ toReact(parts.MultiSelect) as <Item extends SelectItem>(
+  p: MultiSelectProps<Item>,
+) => ReactNode;
+export const Autocomplete = /* @__PURE__ */ toReact(parts.Autocomplete) as <
+  Item extends SelectItem,
+>(
+  p: AutocompleteProps<Item>,
+) => ReactNode;
 export const Chips = /* @__PURE__ */ toReact(parts.Chips);
-export const LineChart = /* @__PURE__ */ toReact(parts.LineChart) as <Row>(p: parts.LineChartProps<Row>) => ReactNode;
-export const AreaChart = /* @__PURE__ */ toReact(parts.AreaChart) as <Row>(p: parts.AreaChartProps<Row>) => ReactNode;
-export const BarChart = /* @__PURE__ */ toReact(parts.BarChart) as <Row>(p: parts.BarChartProps<Row>) => ReactNode;
+export const LineChart = /* @__PURE__ */ toReact(parts.LineChart) as <Row>(
+  p: parts.LineChartProps<Row>,
+) => ReactNode;
+export const AreaChart = /* @__PURE__ */ toReact(parts.AreaChart) as <Row>(
+  p: parts.AreaChartProps<Row>,
+) => ReactNode;
+export const BarChart = /* @__PURE__ */ toReact(parts.BarChart) as <Row>(
+  p: parts.BarChartProps<Row>,
+) => ReactNode;
 export const Sparkline = /* @__PURE__ */ toReact(parts.Sparkline);
 
 export { Slot } from "./frameworks/core";
 export type DataTableProps<Row> = parts.DataTableProps<Row, ReactNode>;
-export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.MultiSelectProps<Item, ReactNode>;
-export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.AutocompleteProps<Item, ReactNode>;
-export type { AreaChartProps, BarChartProps, ChipsProps, DateRangeProps, LineChartProps, NumberRangeProps, SparklineProps, TableColumn, TextFilterProps } from "./frameworks/parts";
+export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.MultiSelectProps<
+  Item,
+  ReactNode
+>;
+export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.AutocompleteProps<
+  Item,
+  ReactNode
+>;
+export type {
+  AreaChartProps,
+  BarChartProps,
+  ChipsProps,
+  DateRangeProps,
+  LineChartProps,
+  NumberRangeProps,
+  SparklineProps,
+  TableColumn,
+  TextFilterProps,
+} from "./frameworks/parts";
 export type { Filter, Sort } from "./data/view";

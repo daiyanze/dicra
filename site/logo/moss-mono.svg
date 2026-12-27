@@ -1,13 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>dicra</title>
-<mask id="arcs"><path fill="#fff" d="M0 0h64v64H0z"/>
-<g fill="none" stroke="#000" stroke-width="2"><path d="M21.93 61V60A18.29 18.29 0 0 1 58.5 60"/>
-<path d="M38.36 61V60A10.07 10.07 0 0 1 58.5 60"/>
-</g></mask><path fill="none" stroke="currentColor" stroke-width="3" d="M20.5 38Q19.5 32.75 13.5 27.5"/>
-<path fill="none" stroke="currentColor" stroke-width="3" d="M31.5 38Q30.5 25.25 30 12.5"/>
-<path fill="none" stroke="currentColor" stroke-width="3" d="M42.5 37.5Q42.5 30 48.5 22.5"/>
-<circle cx="13.5" cy="27.5" r="5.4" fill="currentColor"/>
-<circle cx="30" cy="12.5" r="7" fill="currentColor"/>
-<circle cx="48.5" cy="22.5" r="6" fill="currentColor"/>
-<g mask="url(#arcs)"><path fill="currentColor" d="M5.5 60A26.5 26.5 0 0 1 58.5 60Z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>dicra</title>
+  <mask id="arcs">
+    <path fill="#fff" d="M0 0h64v64H0z" />
+    <g fill="none" stroke="#000" stroke-width="2">
+      <path d="M21.93 61V60A18.29 18.29 0 0 1 58.5 60" />
+      <path d="M38.36 61V60A10.07 10.07 0 0 1 58.5 60" />
+    </g>
+  </mask>
+  <path fill="none" stroke="currentColor" stroke-width="3" d="M20.5 38Q19.5 32.75 13.5 27.5" />
+  <path fill="none" stroke="currentColor" stroke-width="3" d="M31.5 38Q30.5 25.25 30 12.5" />
+  <path fill="none" stroke="currentColor" stroke-width="3" d="M42.5 37.5Q42.5 30 48.5 22.5" />
+  <circle cx="13.5" cy="27.5" r="5.4" fill="currentColor" />
+  <circle cx="30" cy="12.5" r="7" fill="currentColor" />
+  <circle cx="48.5" cy="22.5" r="6" fill="currentColor" />
+  <g mask="url(#arcs)"><path fill="currentColor" d="M5.5 60A26.5 26.5 0 0 1 58.5 60Z" /></g>
 </svg>

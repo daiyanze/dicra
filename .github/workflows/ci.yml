@@ -19,6 +19,7 @@ jobs:
       # the version in package.json (packageManager): size.json belongs to it
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - run: bun run format:check
       - run: bun run typecheck
       - run: bun run test
       # the DOM tests again, in the Chrome the runner has: focus, input methods, the real HTML parser

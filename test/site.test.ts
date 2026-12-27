@@ -12,9 +12,16 @@ import { filesOf, readCheckout } from "../site/read";
 const root = join(import.meta.dir, "..");
 
 test("every file of components, and every part of the gallery, is on a page", async () => {
-  const paged = PART_PAGES.flatMap((p) => p.files), files = [...new Bun.Glob("*.tsx").scanSync(join(root, "src/components"))].map((f) => `components/${f.replace(".tsx", "")}`);
+  const paged = PART_PAGES.flatMap((p) => p.files),
+    files = [...new Bun.Glob("*.tsx").scanSync(join(root, "src/components"))].map(
+      (f) => `components/${f.replace(".tsx", "")}`,
+    );
   expect(files.filter((f) => !paged.includes(f))).toEqual([]);
-  const parts = [...(await Bun.file(join(root, "examples/gallery/parts.tsx")).text()).matchAll(/^ {2}\{ id: "([\w-]+)"/gm)].map((m) => m[1]);
+  const parts = [
+    ...(await Bun.file(join(root, "examples/gallery/parts.tsx")).text()).matchAll(
+      /^ {4}id: "([\w-]+)"/gm,
+    ),
+  ].map((m) => m[1]);
   expect(parts.length).toBeGreaterThan(5);
   expect(parts.filter((id) => !PART_PAGES.some((p) => p.id === id))).toEqual([]);
 });
@@ -23,13 +30,19 @@ test("a checkout is read: props with their types, defaults and words, the code o
   const { api, code, vars, sizes } = await readCheckout(root);
   expect(api.Button.kind).toBe("component");
   expect(api.Button.html).toBe(true);
-  expect(api.Button.members!.kind).toEqual({ type: `"main" | "danger" | "quiet"`, optional: true, doc: expect.stringContaining("the one thing to do here") });
+  expect(api.Button.members!.kind).toEqual({
+    type: `"main" | "danger" | "quiet"`,
+    optional: true,
+    doc: expect.stringContaining("the one thing to do here"),
+  });
   expect(Object.keys(api.Button.members!)).not.toContain("onClick"); // those of <button> are not listed one by one
   expect(api.DataTable.members!.filters.first).toBe(`"head"`);
   expect(api.signal).toMatchObject({ kind: "function", file: "reactive" });
   expect(api.TableOptions.members!.columns.optional).toBeUndefined();
   expect(code.button.kinds.code).toStartWith("<Row>");
-  expect(code.filters["of a table, and the ones that are on"].uses).toContain("function Filtered()");
+  expect(code.filters["of a table, and the ones that are on"].uses).toContain(
+    "function Filtered()",
+  );
   expect(vars.button).toContain("--btn-bg");
   expect(sizes.everything).toBeGreaterThan(0);
   // each export that a page names is there
@@ -39,15 +52,29 @@ test("a checkout is read: props with their types, defaults and words, the code o
 
 test("a file is known by its path in lower case too, as TypeScript has it on a Mac", () => {
   const of = filesOf("/Users/ada/dicra/src", ["components/button.tsx", "ui/Big.ts"]);
-  expect([of("/users/ada/dicra/src/components/button.tsx"), of("/Users/ada/dicra/src/ui/Big.ts"), of("/users/ada/dicra/src/ui/big.ts"), of("/users/ada/other/x.ts")]).toEqual(["components/button.tsx", "ui/Big.ts", "ui/Big.ts", null]);
+  expect([
+    of("/users/ada/dicra/src/components/button.tsx"),
+    of("/Users/ada/dicra/src/ui/Big.ts"),
+    of("/users/ada/dicra/src/ui/big.ts"),
+    of("/users/ada/other/x.ts"),
+  ]).toEqual(["components/button.tsx", "ui/Big.ts", "ui/Big.ts", null]);
 });
 
-const component = (members: Export["members"]): Export => ({ kind: "component", file: "components/x", sig: "<X>", members });
+const component = (members: Export["members"]): Export => ({
+  kind: "component",
+  file: "components/x",
+  sig: "<X>",
+  members,
+});
 const between = (a: Export, b: Export) => diffApi({ X: a }, { X: b })[0];
 
 test("what may break code written before is marked, what cannot is not", () => {
-  const was = component({ title: { type: "string", optional: true }, size: { type: "() => number" } });
-  const care = (now: Export["members"]) => between(was, component({ ...was.members, ...now }))?.care;
+  const was = component({
+    title: { type: "string", optional: true },
+    size: { type: "() => number" },
+  });
+  const care = (now: Export["members"]) =>
+    between(was, component({ ...was.members, ...now }))?.care;
   expect(care({ more: { type: "string", optional: true } })).toBeUndefined();
   expect(care({ more: { type: "string" } })).toBe(true);
   expect(care({ title: { type: "string" } })).toBe(true);
@@ -55,52 +82,115 @@ test("what may break code written before is marked, what cannot is not", () => {
   expect(care({ size: { type: "number | (() => number)" } })).toBe(true); // written another way: not judged
   expect(care({ size: { type: "number | () => number" } })).toBeUndefined();
   expect(care({ size: { type: "() => string" } })).toBe(true);
-  expect(between(was, component({ size: was.members!.size })).lines).toEqual([{ what: "removed", name: "title", was: "string（可不写）", care: true }]);
+  expect(between(was, component({ size: was.members!.size })).lines).toEqual([
+    { what: "removed", name: "title", was: "string（可不写）", care: true },
+  ]);
   expect(between(was, was)).toBeUndefined();
   // a type that a page is given back may not even grow
-  const type = (t: string): Export => ({ kind: "type", file: "x", sig: "interface X", members: { a: { type: t } } });
+  const type = (t: string): Export => ({
+    kind: "type",
+    file: "x",
+    sig: "interface X",
+    members: { a: { type: t } },
+  });
   expect(between(type("string"), type("string | null")).care).toBe(true);
 });
 
 test("changes are matched with CHANGES.md by whole names, and props are told with their component", () => {
-  const api: Api = { Tab: component({}), Tabs: component({}), TabsProps: { kind: "type", file: "x", sig: "interface TabsProps" } };
-  expect(diffApi({}, api, "`<Tabs>` is new").map((c) => [c.name, c.told])).toEqual([["Tab", false], ["Tabs", true]]);
+  const api: Api = {
+    Tab: component({}),
+    Tabs: component({}),
+    TabsProps: { kind: "type", file: "x", sig: "interface TabsProps" },
+  };
+  expect(diffApi({}, api, "`<Tabs>` is new").map((c) => [c.name, c.told])).toEqual([
+    ["Tab", false],
+    ["Tabs", true],
+  ]);
   expect(diffApi(api, {}).every((c) => c.what === "removed" && c.care)).toBe(true);
-  expect(splitNotes("# x\n\nwords\n\n## 未发布\n\nnew\n\n### more\n\n## 0.1.0 · 2027-01-05\n\nold\n")).toEqual({ next: "new\n\n### more", "0.1.0": "old" });
-  expect(diffVars({ a: "1", b: "2" }, { a: "1", b: "3", c: "4" })).toEqual([{ what: "changed", name: "b", was: "2", now: "3" }, { what: "added", name: "c", now: "4" }]);
+  expect(
+    splitNotes("# x\n\nwords\n\n## 未发布\n\nnew\n\n### more\n\n## 0.1.0 · 2027-01-05\n\nold\n"),
+  ).toEqual({ next: "new\n\n### more", "0.1.0": "old" });
+  expect(diffVars({ a: "1", b: "2" }, { a: "1", b: "3", c: "4" })).toEqual([
+    { what: "changed", name: "b", was: "2", now: "3" },
+    { what: "added", name: "c", now: "4" },
+  ]);
 });
 
 test("two texts are compared word by word, not from the first difference to the last", () => {
-  expect(words("Table<R>", "Table<R, A>")).toEqual([{ text: "Table<R", in: "both" }, { text: ", A", in: "now" }, { text: ">", in: "both" }]);
-  const was = "<R>(o: Options<R>) => Table<R>", now = "<R, A>(o: Options<R, A>) => Table<R, A>", bits = words(was, now), side = (s: string) => bits.filter((b) => b.in !== s).map((b) => b.text).join("");
+  expect(words("Table<R>", "Table<R, A>")).toEqual([
+    { text: "Table<R", in: "both" },
+    { text: ", A", in: "now" },
+    { text: ">", in: "both" },
+  ]);
+  const was = "<R>(o: Options<R>) => Table<R>",
+    now = "<R, A>(o: Options<R, A>) => Table<R, A>",
+    bits = words(was, now),
+    side = (s: string) =>
+      bits
+        .filter((b) => b.in !== s)
+        .map((b) => b.text)
+        .join("");
   expect([side("now"), side("was")]).toEqual([was, now]);
   expect(bits.filter((b) => b.in === "now").map((b) => b.text)).toEqual([", A", ", A", ", A"]);
 });
 
 test("every state has a name in Chinese, every page a size", async () => {
   const { code, sizes } = await readCheckout(root);
-  expect(Object.values(code).flatMap((states) => Object.keys(states)).filter((s) => stateName(s) === s)).toEqual([]);
+  expect(
+    Object.values(code)
+      .flatMap((states) => Object.keys(states))
+      .filter((s) => stateName(s) === s),
+  ).toEqual([]);
   expect(PART_PAGES.filter((p) => !sizes[p.size]).map((p) => p.id)).toEqual([]);
 });
 
 test("a version whose number is written down but has no tag yet is that version already", () => {
   const notes = { next: "", "0.1.0": "words" };
-  expect(pending(notes, "0.1.0", ["0.0.0"])).toEqual({ version: "0.1.0", notes: "words", pending: true });
+  expect(pending(notes, "0.1.0", ["0.0.0"])).toEqual({
+    version: "0.1.0",
+    notes: "words",
+    pending: true,
+  });
   expect(pending({ ...notes, next: "more" }, "0.1.0", ["0.0.0"]).notes).toBe("more\n\nwords");
-  expect(pending({ ...notes, next: "more" }, "0.1.0", ["0.0.0", "0.1.0"])).toEqual({ version: "next", notes: "more" });
+  expect(pending({ ...notes, next: "more" }, "0.1.0", ["0.0.0", "0.1.0"])).toEqual({
+    version: "next",
+    notes: "more",
+  });
   expect(pending({ next: "more" }, "0.2.0", ["0.1.0"])).toEqual({ version: "next", notes: "more" });
 });
 
 test("what CHANGES.md asks to look at, and what the types say, is a list to tick off", () => {
-  const notes = "Words.\n\n- 要核对：用了 `PageHead` 的页面会改标题。\n  不想要就写 `tabTitle={false}`。\n- `Table` 新增 `answer`。\n\n- 要核对：一行。\n";
+  const notes =
+    "Words.\n\n- 要核对：用了 `PageHead` 的页面会改标题。\n  不想要就写 `tabTitle={false}`。\n- `Table` 新增 `answer`。\n\n- 要核对：一行。\n";
   expect(points(notes)).toHaveLength(3);
-  expect(lookAt(notes)).toEqual(["用了 `PageHead` 的页面会改标题。 不想要就写 `tabTitle={false}`。", "一行。"]);
+  expect(lookAt(notes)).toEqual([
+    "用了 `PageHead` 的页面会改标题。 不想要就写 `tabTitle={false}`。",
+    "一行。",
+  ]);
   expect([names("`TableWords`", "Table"), names("`Table`", "Table")]).toEqual([false, true]);
 });
 
 test("a component's page for an AI has its props, its states and how it is used", async () => {
-  const { api, code, heads, vars, sizes } = await readCheckout(root), p = PART_PAGES.find((x) => x.id === "table")!;
-  const md = pageForAI(p, { version: "next", repo: "R", api, code, heads, vars, sizes, uses: { table: { react: "A", preact: "B", vue: "C", svelte: "D" } } } as unknown as SiteData, [["DataTable", api.DataTable], ["createTable", api.createTable]], stateName);
+  const { api, code, heads, vars, sizes } = await readCheckout(root),
+    p = PART_PAGES.find((x) => x.id === "table")!;
+  const md = pageForAI(
+    p,
+    {
+      version: "next",
+      repo: "R",
+      api,
+      code,
+      heads,
+      vars,
+      sizes,
+      uses: { table: { react: "A", preact: "B", vue: "C", svelte: "D" } },
+    } as unknown as SiteData,
+    [
+      ["DataTable", api.DataTable],
+      ["createTable", api.createTable],
+    ],
+    stateName,
+  );
   expect(md).toStartWith("# 数据表格: DataTable\n");
   expect(md).toContain("### <DataTable>");
   expect(md).toContain('| `filters` | `"head" \\| "none"` | `"head"` |');
@@ -109,9 +199,26 @@ test("a component's page for an AI has its props, its states and how it is used"
 });
 
 test("the measurements on the pages are those of README.md", async () => {
-  const table = (await Bun.file(join(root, "README.md")).text()).split("## Next to Preact")[1], row = (name: string) => new RegExp(`^\\| ${name} \\|(.*)\\|$`, "m").exec(table)![1].split("|").map((c) => Number.parseFloat(c.replaceAll(",", "")));
-  const names = ["create 1,000 rows", "replace 1,000 rows", "change every 10th row", "select a row", "swap two rows", "remove a row", "create 10,000 rows", "append 1,000 rows", "clear 1,000 rows"];
+  const table = (await Bun.file(join(root, "README.md")).text()).split("## Next to Preact")[1],
+    row = (name: string) =>
+      new RegExp(`^\\| ${name} \\|(.*)\\|$`, "m")
+        .exec(table)![1]
+        .split("|")
+        .map((c) => Number.parseFloat(c.replaceAll(",", "")));
+  const names = [
+    "create 1,000 rows",
+    "replace 1,000 rows",
+    "change every 10th row",
+    "select a row",
+    "swap two rows",
+    "remove a row",
+    "create 10,000 rows",
+    "append 1,000 rows",
+    "clear 1,000 rows",
+  ];
   expect(BENCH.map(([, ...ms]) => ms)).toEqual(names.map(row) as never);
   expect(Object.values(BUNDLE)).toEqual(row("bundle, gzipped"));
-  expect(table).toContain(`dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`);
+  expect(table).toContain(
+    `dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`,
+  );
 });

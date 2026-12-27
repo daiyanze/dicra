@@ -28,7 +28,14 @@ export interface ForProps<T> {
   children: (item: ReadSignal<T>, index: ReadSignal<number>) => Child;
 }
 
-interface Row<T> { key: unknown; item: Signal<T>; index: Signal<number> | null; owner: Owner; a: Node_; b: Node_ }
+interface Row<T> {
+  key: unknown;
+  item: Signal<T>;
+  index: Signal<number> | null;
+  owner: Owner;
+  a: Node_;
+  b: Node_;
+}
 
 /** How a row is made: its nodes, new ones unless the server's are taken over (hydrate.ts). */
 type Draw = (child: Child) => Node_[];
@@ -44,22 +51,43 @@ export function For<T>(props: ForProps<T>): Node_ {
 
 /** Keeps the rows before end in step with the list. first: draws each row the first time, from what is there. */
 export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, first?: Draw) {
-  const up = currentOwner(), wantsIndex = children.length > 1;
+  const up = currentOwner(),
+    wantsIndex = children.length > 1;
   let rows: Row<T>[] = [];
-  up?.add(() => { for (const r of rows) r.owner.stop(); rows = []; });
+  up?.add(() => {
+    for (const r of rows) r.owner.stop();
+    rows = [];
+  });
 
   const make = (x: T, i: number, draw: Draw): Row<T> => {
-    const owner = new Owner(up), item = signal(x), index = wantsIndex ? signal(i) : null;
+    const owner = new Owner(up),
+      item = signal(x),
+      index = wantsIndex ? signal(i) : null;
     try {
       const list = owner.run(() => draw(children(item, index!)));
       // a row that is not one element is held between two marks: what is in it may change
-      if (!first && (list.length !== 1 || list[0].nodeType !== 1)) { list.unshift(document.createComment("")); list.push(document.createComment("")); }
-      if (!first && list.length > 1) { const f = document.createDocumentFragment(); f.append(...list); }
+      if (!first && (list.length !== 1 || list[0].nodeType !== 1)) {
+        list.unshift(document.createComment(""));
+        list.push(document.createComment(""));
+      }
+      if (!first && list.length > 1) {
+        const f = document.createDocumentFragment();
+        f.append(...list);
+      }
       return { key: key ? key(x) : x, item, index, owner, a: list[0], b: list[list.length - 1] };
-    } catch (e) { owner.stop(); throw e; }
+    } catch (e) {
+      owner.stop();
+      throw e;
+    }
   };
-  const keep = (r: Row<T>, x: T, i: number) => { r.item.value = x; if (r.index) r.index.value = i; };
-  const drop = (r: Row<T>) => { r.owner.stop(); clear(r.a, r.b.nextSibling); };
+  const keep = (r: Row<T>, x: T, i: number) => {
+    r.item.value = x;
+    if (r.index) r.index.value = i;
+  };
+  const drop = (r: Row<T>) => {
+    r.owner.stop();
+    clear(r.a, r.b.nextSibling);
+  };
 
   fx(() => {
     const list = read(each) as readonly T[];
@@ -68,43 +96,78 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
   first = undefined;
 
   function update(list: readonly T[]) {
-    if (first) { rows = list.map((x, i) => make(x, i, first!)); return; }
-    const old = rows, n = list.length, m = old.length, parent = end.parentNode!;
+    if (first) {
+      rows = list.map((x, i) => make(x, i, first!));
+      return;
+    }
+    const old = rows,
+      n = list.length,
+      m = old.length,
+      parent = end.parentNode!;
     const same = (r: Row<T>, x: T) => Object.is(r.key, key ? key(x) : x);
-    let start = 0, oldEnd = m, newEnd = n;
+    let start = 0,
+      oldEnd = m,
+      newEnd = n;
     while (start < oldEnd && start < newEnd && same(old[start], list[start])) start++;
-    while (oldEnd > start && newEnd > start && same(old[oldEnd - 1], list[newEnd - 1])) { oldEnd--; newEnd--; }
+    while (oldEnd > start && newEnd > start && same(old[oldEnd - 1], list[newEnd - 1])) {
+      oldEnd--;
+      newEnd--;
+    }
 
     // the middle: which old row each new place takes, -1 for a new one
     const from: number[] = [];
-    let moved = false, kept = 0;
+    let moved = false,
+      kept = 0;
     if (start < newEnd && start < oldEnd) {
-      const at = new Map<unknown, number>(), seen = new Set<unknown>();
+      const at = new Map<unknown, number>(),
+        seen = new Set<unknown>();
       for (let i = start; i < oldEnd; i++) if (!at.has(old[i].key)) at.set(old[i].key, i);
       let last = -1;
       for (let i = start; i < newEnd; i++) {
-        const k = key ? key(list[i]) : list[i], o = at.get(k);
-        if (seen.has(k)) warn(`<For> got the key ${String(k)} twice. Rows with the same key are drawn, but cannot be told apart: give a key that is different for every row.`);
+        const k = key ? key(list[i]) : list[i],
+          o = at.get(k);
+        if (seen.has(k))
+          warn(
+            `<For> got the key ${String(k)} twice. Rows with the same key are drawn, but cannot be told apart: give a key that is different for every row.`,
+          );
         seen.add(k);
         if (o === undefined) from.push(-1);
-        else { from.push(o); at.delete(k); kept++; if (o < last) moved = true; last = o; }
+        else {
+          from.push(o);
+          at.delete(k);
+          kept++;
+          if (o < last) moved = true;
+          last = o;
+        }
       }
     } else for (let i = start; i < newEnd; i++) from.push(-1);
 
     // new rows first: if one cannot be drawn, the list on screen is still whole
-    const next: Row<T>[] = new Array(n), fresh: Row<T>[] = [];
+    const next: Row<T>[] = new Array(n),
+      fresh: Row<T>[] = [];
     try {
       for (let i = start; i < newEnd; i++) {
         const o = from[i - start];
-        if (o < 0) fresh.push((next[i] = make(list[i], i, nodes))); else next[i] = old[o];
+        if (o < 0) fresh.push((next[i] = make(list[i], i, nodes)));
+        else next[i] = old[o];
       }
-    } catch (e) { for (const r of fresh) r.owner.stop(); throw e; }
+    } catch (e) {
+      for (const r of fresh) r.owner.stop();
+      throw e;
+    }
     for (let i = 0; i < start; i++) next[i] = old[i];
     for (let i = newEnd, o = oldEnd; i < n; i++, o++) next[i] = old[o];
     rows = next;
 
     // gone
-    if (!kept && !start && oldEnd === m && m && old[0].a === parent.firstChild && end === parent.lastChild) {
+    if (
+      !kept &&
+      !start &&
+      oldEnd === m &&
+      m &&
+      old[0].a === parent.firstChild &&
+      end === parent.lastChild
+    ) {
       for (const r of old) r.owner.stop();
       parent.textContent = "";
       parent.appendChild(end);
@@ -117,13 +180,23 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
     if (fresh.length && !kept) {
       // all new between the ends: in one piece
       const f = document.createDocumentFragment();
-      for (const r of fresh) if (r.a === r.b) f.appendChild(r.a); else between(r.a, r.b, (x) => f.appendChild(x));
+      for (const r of fresh)
+        if (r.a === r.b) f.appendChild(r.a);
+        else between(r.a, r.b, (x) => f.appendChild(x));
       parent.insertBefore(f, newEnd < n ? next[newEnd].a : end);
     } else if (fresh.length || moved) {
       const inOrder = moved ? longestRun(from) : null;
       const back = moved ? holdFocus(parent) : null;
-      let ref: Node_ = newEnd < n ? next[newEnd].a : end, batch: DocumentFragment | null = null, batchTop: Node_ | null = null;
-      const flush = () => { if (batch) { parent.insertBefore(batch, ref); ref = batchTop!; batch = null; } };
+      let ref: Node_ = newEnd < n ? next[newEnd].a : end,
+        batch: DocumentFragment | null = null,
+        batchTop: Node_ | null = null;
+      const flush = () => {
+        if (batch) {
+          parent.insertBefore(batch, ref);
+          ref = batchTop!;
+          batch = null;
+        }
+      };
       let run = inOrder ? inOrder.length - 1 : -1;
       for (let i = newEnd - 1; i >= start; i--) {
         const r = next[i];
@@ -136,21 +209,23 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
           continue;
         }
         flush();
-        if (inOrder && (run < 0 || inOrder[run] !== i - start)) between(r.a, r.b, (x) => move(parent, x, ref));
+        if (inOrder && (run < 0 || inOrder[run] !== i - start))
+          between(r.a, r.b, (x) => move(parent, x, ref));
         else run--;
         ref = r.a;
       }
       flush();
       back?.();
     }
-    for (let i = 0; i < n; i++) if (i < start || i >= newEnd || from[i - start] >= 0) keep(next[i], list[i], i);
+    for (let i = 0; i < n; i++)
+      if (i < start || i >= newEnd || from[i - start] >= 0) keep(next[i], list[i], i);
     refilled(parent);
   }
 }
 
 /** Calls put with each of a row's nodes, a to b, in order. */
 function between(a: Node_, b: Node_, put: (n: Node_) => void) {
-  for (let x: Node_ = a; ;) {
+  for (let x: Node_ = a; ; ) {
     const next = x.nextSibling;
     put(x);
     if (x === b) return;
@@ -165,29 +240,48 @@ function move(parent: Node_, n: Node_, ref: Node_ | null) {
 }
 /** The focused field under parent, to be focused again with its caret if a move took the focus away. */
 function holdFocus(parent: Node_): (() => void) | null {
-  const el = document.activeElement as (HTMLInputElement | null);
-  if (!el || el === document.body || !parent.contains(el) || (parent as Movable).moveBefore) return null;
+  const el = document.activeElement as HTMLInputElement | null;
+  if (!el || el === document.body || !parent.contains(el) || (parent as Movable).moveBefore)
+    return null;
   let sel: [number | null, number | null] | null = null;
-  try { sel = [el.selectionStart, el.selectionEnd]; } catch { /* a field without a caret */ }
+  try {
+    sel = [el.selectionStart, el.selectionEnd];
+  } catch {
+    /* a field without a caret */
+  }
   return () => {
     if (document.activeElement === el || !el.isConnected) return;
     el.focus({ preventScroll: true });
-    if (sel && typeof sel[0] === "number") try { el.setSelectionRange(sel[0], sel[1]); } catch { /* the same */ }
+    if (sel && typeof sel[0] === "number")
+      try {
+        el.setSelectionRange(sel[0], sel[1]);
+      } catch {
+        /* the same */
+      }
   };
 }
 
 /** The places in from (old positions, -1 for none) of a longest rising run: the rows that need not move. */
 function longestRun(from: number[]): number[] {
-  const tails: number[] = [], prev = new Array<number>(from.length);
+  const tails: number[] = [],
+    prev = new Array<number>(from.length);
   for (let i = 0; i < from.length; i++) {
     const v = from[i];
     if (v < 0) continue;
-    let lo = 0, hi = tails.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (from[tails[mid]] < v) lo = mid + 1; else hi = mid; }
+    let lo = 0,
+      hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (from[tails[mid]] < v) lo = mid + 1;
+      else hi = mid;
+    }
     prev[i] = lo ? tails[lo - 1] : -1;
     tails[lo] = i;
   }
   let k = tails.length ? tails[tails.length - 1] : -1;
-  for (let i = tails.length - 1; i >= 0; i--) { tails[i] = k; k = prev[k]; }
+  for (let i = tails.length - 1; i >= 0; i--) {
+    tails[i] = k;
+    k = prev[k];
+  }
   return tails;
 }

@@ -20,6 +20,10 @@ export function warn(msg: string) {
 /** A short look at a value for a message: {"name":"x","users":3} cut to 60 characters. */
 export function peekAt(v: unknown): string {
   let s: string;
-  try { s = JSON.stringify(v) ?? String(v); } catch { s = String(v); }
+  try {
+    s = JSON.stringify(v) ?? String(v);
+  } catch {
+    s = String(v);
+  }
   return s.length > 60 ? `${s.slice(0, 57)}...` : s;
 }

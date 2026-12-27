@@ -1,26 +1,116 @@
 /* soft: white on pale grey, round controls, black for the main thing, a spring in what moves. The look dicra has when a page names no theme. light-dark(a, b): a in light, b in dark. */
-:where(:root),[data-ui=soft]{
- --ui-bg:light-dark(#ffffff,#1b1b1d);--ui-surface:light-dark(#f4f4f5,#242427);--ui-raised:light-dark(#ffffff,#29292c);--ui-veil:light-dark(#00000047,#00000099);
- --ui-field:light-dark(#efeff1,#2a2a2e);--ui-field-hover:light-dark(#e5e5e8,#36363b);
- --ui-fg:light-dark(#18181b,#f4f4f5);--ui-muted:light-dark(#5f5f68,#a9a9b2);
- --ui-line:light-dark(#0000000f,#ffffff14);--ui-edge:0 solid transparent;--ui-rule:1px solid var(--ui-line);--ui-stroke:1.6px;
- --ui-accent:light-dark(#18181b,#fafafa);--ui-on-accent:light-dark(#ffffff,#18181b);--ui-focus:light-dark(#18181b,#fafafa);
- --ui-hover:light-dark(#f4f4f5,#2f2f33);--ui-selected:light-dark(#ebebee,#38383d);
- --ui-good:light-dark(#0b6b34,#5fdc92);--ui-good-bg:light-dark(#dcf6e6,#173424);
- --ui-warn:light-dark(#8a4a00,#fbc04d);--ui-warn-bg:light-dark(#feefd2,#42300c);
- --ui-bad:light-dark(#b3261e,#ff9a91);--ui-bad-bg:light-dark(#fde6e4,#4a1f1d);
- --ui-chart-1:light-dark(#2563c9,#5b95f5);--ui-chart-2:light-dark(#d9620c,#ef8439);--ui-chart-3:light-dark(#14907a,#35b89f);--ui-chart-4:light-dark(#a1297a,#bf4a96);--ui-chart-5:light-dark(#94711c,#c09a41);--ui-chart-6:light-dark(#7a5bd8,#9c83ee);--ui-grid:light-dark(#ececef,#303034);
- --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
- --ui-text-sm:13px;--ui-text-md:14px;--ui-text-lg:17px;--ui-text-xl:26px;--ui-leading:1.45;--ui-weight:400;--ui-strong:600;
- --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-5:24px;--ui-space-6:32px;
- --ui-r-sm:8px;--ui-r-md:12px;--ui-r-lg:18px;
- --ui-shadow-field:none;--ui-shadow-over:0 0 0 1px light-dark(#0000000a,#ffffff12),0 2px 6px light-dark(#0000000a,#00000040),0 16px 40px light-dark(#0000001f,#00000080);
- --ui-fast:.14s;--ui-slow:.32s;--ui-ease:cubic-bezier(.2,.8,.2,1);--ui-spring:linear(0,.32 12%,.72 24%,.97 36%,1.04 46%,1.03 58%,1 76%,1);--ui-open:.32s;
- --ui-control-h:36px;--ui-row-h:40px;--ui-cell-x:14px}
+:where(:root),
+[data-ui="soft"] {
+  --ui-bg: light-dark(#ffffff, #1b1b1d);
+  --ui-surface: light-dark(#f4f4f5, #242427);
+  --ui-raised: light-dark(#ffffff, #29292c);
+  --ui-veil: light-dark(#00000047, #00000099);
+  --ui-field: light-dark(#efeff1, #2a2a2e);
+  --ui-field-hover: light-dark(#e5e5e8, #36363b);
+  --ui-fg: light-dark(#18181b, #f4f4f5);
+  --ui-muted: light-dark(#5f5f68, #a9a9b2);
+  --ui-line: light-dark(#0000000f, #ffffff14);
+  --ui-edge: 0 solid transparent;
+  --ui-rule: 1px solid var(--ui-line);
+  --ui-stroke: 1.6px;
+  --ui-accent: light-dark(#18181b, #fafafa);
+  --ui-on-accent: light-dark(#ffffff, #18181b);
+  --ui-focus: light-dark(#18181b, #fafafa);
+  --ui-hover: light-dark(#f4f4f5, #2f2f33);
+  --ui-selected: light-dark(#ebebee, #38383d);
+  --ui-good: light-dark(#0b6b34, #5fdc92);
+  --ui-good-bg: light-dark(#dcf6e6, #173424);
+  --ui-warn: light-dark(#8a4a00, #fbc04d);
+  --ui-warn-bg: light-dark(#feefd2, #42300c);
+  --ui-bad: light-dark(#b3261e, #ff9a91);
+  --ui-bad-bg: light-dark(#fde6e4, #4a1f1d);
+  --ui-chart-1: light-dark(#2563c9, #5b95f5);
+  --ui-chart-2: light-dark(#d9620c, #ef8439);
+  --ui-chart-3: light-dark(#14907a, #35b89f);
+  --ui-chart-4: light-dark(#a1297a, #bf4a96);
+  --ui-chart-5: light-dark(#94711c, #c09a41);
+  --ui-chart-6: light-dark(#7a5bd8, #9c83ee);
+  --ui-grid: light-dark(#ececef, #303034);
+  --ui-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --ui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-text-sm: 13px;
+  --ui-text-md: 14px;
+  --ui-text-lg: 17px;
+  --ui-text-xl: 26px;
+  --ui-leading: 1.45;
+  --ui-weight: 400;
+  --ui-strong: 600;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-r-sm: 8px;
+  --ui-r-md: 12px;
+  --ui-r-lg: 18px;
+  --ui-shadow-field: none;
+  --ui-shadow-over:
+    0 0 0 1px light-dark(#0000000a, #ffffff12), 0 2px 6px light-dark(#0000000a, #00000040),
+    0 16px 40px light-dark(#0000001f, #00000080);
+  --ui-fast: 0.14s;
+  --ui-slow: 0.32s;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-spring: linear(0, 0.32 12%, 0.72 24%, 0.97 36%, 1.04 46%, 1.03 58%, 1 76%, 1);
+  --ui-open: 0.32s;
+  --ui-control-h: 36px;
+  --ui-row-h: 40px;
+  --ui-cell-x: 14px;
+}
 /* for one component: not under another theme named on <html>, which starts without them */
-:where(:root:not([data-ui])),[data-ui=soft]{
- --btn-r:99px;--btn-pad:16px;--btn-weight:500;--btn-press:scale(.97);--btn-lift:opacity(.86);--badge-r:99px;--badge-pad:10px;--chip-r:99px;--check-r:99px;--card-pad:18px;
- --tabs-w:fit-content;--tabs-pad:4px;--tabs-gap:2px;--tabs-h:32px;--tabs-r:99px;--tabs-rule:0 solid;--tabs-bg:var(--ui-field);--tabs-bg-on:none;--tabs-hover:none;--tabs-line-w:0px;--tabs-edge-on:transparent;--tabs-weight-on:500;--tabs-pill:light-dark(#ffffff,#47474d);--tabs-pill-shadow:0 1px 3px #0000001f;--tabs-slide:"";
- --sel-list-r:16px;--sel-list-pad:6px;--sel-open-from:scale(.96) translateY(-6px);--menu-list-r:16px;--menu-pad:6px;--cmb-r:16px;--cmb-pad:6px;--fld-pad:12px;
- --tbl-head-bg:var(--ui-surface);--tbl-r:16px;--tbl-field-border:0 solid;--tbl-btn-r:99px;--tbl-btn-pad:12px;
- --dlg-r:24px;--dlg-side-r:24px;--dlg-gap:12px;--dlg-pad:20px;--dlg-rule:0 solid;--dlg-grow:.94;--tip-r:9px;--toast-r:99px}
+:where(:root:not([data-ui])),
+[data-ui="soft"] {
+  --btn-r: 99px;
+  --btn-pad: 16px;
+  --btn-weight: 500;
+  --btn-press: scale(0.97);
+  --btn-lift: opacity(0.86);
+  --badge-r: 99px;
+  --badge-pad: 10px;
+  --chip-r: 99px;
+  --check-r: 99px;
+  --card-pad: 18px;
+  --tabs-w: fit-content;
+  --tabs-pad: 4px;
+  --tabs-gap: 2px;
+  --tabs-h: 32px;
+  --tabs-r: 99px;
+  --tabs-rule: 0 solid;
+  --tabs-bg: var(--ui-field);
+  --tabs-bg-on: none;
+  --tabs-hover: none;
+  --tabs-line-w: 0px;
+  --tabs-edge-on: transparent;
+  --tabs-weight-on: 500;
+  --tabs-pill: light-dark(#ffffff, #47474d);
+  --tabs-pill-shadow: 0 1px 3px #0000001f;
+  --tabs-slide: "";
+  --sel-list-r: 16px;
+  --sel-list-pad: 6px;
+  --sel-open-from: scale(0.96) translateY(-6px);
+  --menu-list-r: 16px;
+  --menu-pad: 6px;
+  --cmb-r: 16px;
+  --cmb-pad: 6px;
+  --fld-pad: 12px;
+  --tbl-head-bg: var(--ui-surface);
+  --tbl-r: 16px;
+  --tbl-field-border: 0 solid;
+  --tbl-btn-r: 99px;
+  --tbl-btn-pad: 12px;
+  --dlg-r: 24px;
+  --dlg-side-r: 24px;
+  --dlg-gap: 12px;
+  --dlg-pad: 20px;
+  --dlg-rule: 0 solid;
+  --dlg-grow: 0.94;
+  --tip-r: 9px;
+  --toast-r: 99px;
+}

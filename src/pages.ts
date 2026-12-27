@@ -23,7 +23,11 @@ import type { Page, PageCtx } from "./router";
 import type { Params } from "./routes";
 
 /** What reads() is given: the address pointed at, its named parts and its query. */
-export interface ReadsCtx { url: URL; params: Params; query: URLSearchParams }
+export interface ReadsCtx {
+  url: URL;
+  params: Params;
+  query: URLSearchParams;
+}
 
 export interface PageModule {
   default: Page;
@@ -38,16 +42,25 @@ export function pageRoute(load: () => Promise<PageModule>): RouteDef & { page: L
   const page = lazy(() => load().then((m) => (mod = m)), "default");
   return {
     page,
-    get loading() { return mod?.loading; },
-    get error() { return mod?.error; },
+    get loading() {
+      return mod?.loading;
+    },
+    get error() {
+      return mod?.error;
+    },
     reads: (c) => mod?.reads?.(c),
   };
 }
 
 /** Thrown by notFound(): the router draws its notFound page in place of this one. */
 export class NotFound extends Error {
-  constructor() { super("Not found"); this.name = "NotFound"; }
+  constructor() {
+    super("Not found");
+    this.name = "NotFound";
+  }
 }
 /** The address matched a page file but names nothing that exists: draw the app's notFound page instead. */
-export function notFound(): never { throw new NotFound(); }
+export function notFound(): never {
+  throw new NotFound();
+}
 export const isNotFound = (e: unknown) => e instanceof Error && e.name === "NotFound";

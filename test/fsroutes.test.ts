@@ -18,7 +18,9 @@ test("a file's path is its address", () => {
 });
 
 test("fixed names win over params, params over catch-alls, whatever the names sort to", () => {
-  const order = sortRoutes(["/:rest(.*)", "/day/:day", "/day/latest", "/", "/about", "/:slug"].map((route) => ({ route }))).map((r) => r.route);
+  const order = sortRoutes(
+    ["/:rest(.*)", "/day/:day", "/day/latest", "/", "/about", "/:slug"].map((route) => ({ route })),
+  ).map((r) => r.route);
   expect(order).toEqual(["/", "/about", "/day/latest", "/day/:day", "/:slug", "/:rest(.*)"]);
   const routes: Route<string>[] = order.map((pattern) => ({ pattern, page: pattern }));
   expect(matchRoute(routes, "/day/latest")?.page).toBe("/day/latest");
@@ -31,16 +33,24 @@ test("the module lists every page once, and two files for one address fail", () 
   expect(src).toContain(`["/", pageRoute(() => import("./pages/index"))]`);
   expect(src).toContain(`["/day/:day", pageRoute(() => import("./pages/day/[day]"))]`);
   expect(src).not.toContain("_x");
-  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicra")).toThrow(/both \/docs/);
+  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicra")).toThrow(
+    /both \/docs/,
+  );
 });
 
 test("an installed dicra is imported by its name, a copy beside the app by its path", async () => {
-  const app = await mkdtemp(join(tmpdir(), "routes-")), kit = join(app, "node_modules/kit");
+  const app = await mkdtemp(join(tmpdir(), "routes-")),
+    kit = join(app, "node_modules/kit");
   try {
     await Bun.write(join(app, "pages/index.ts"), "");
     await Bun.write(join(kit, "package.json"), `{ "name": "kit" }`);
-    const from = async (lib: string) => /from "(.*)\/hot"/.exec(await buildRoutes(join(app, "pages"), join(app, "routes.gen.ts"), lib))![1];
+    const from = async (lib: string) =>
+      /from "(.*)\/hot"/.exec(
+        await buildRoutes(join(app, "pages"), join(app, "routes.gen.ts"), lib),
+      )![1];
     expect(await from(join(kit, "src"))).toBe("kit");
     expect(await from(join(app, "dicra/src"))).toBe("./dicra/src");
-  } finally { await rm(app, { recursive: true, force: true }); }
+  } finally {
+    await rm(app, { recursive: true, force: true });
+  }
 });

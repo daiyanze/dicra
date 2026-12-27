@@ -13,14 +13,27 @@
  */
 import { warn } from "./dev";
 import { Raw } from "./html";
-import { bare, caught, type Child, clear, drawing, dress, live, type Node_, nodes, plan, Unlike } from "./jsx-runtime";
+import {
+  bare,
+  caught,
+  type Child,
+  clear,
+  drawing,
+  dress,
+  live,
+  type Node_,
+  nodes,
+  plan,
+  Unlike,
+} from "./jsx-runtime";
 import { For, type ForProps, forRows } from "./list";
 import { type Item, items, oneElement, Plan, planning, TEXT_ONLY } from "./plan";
 import { batch, currentOwner, holdEffects, Owner, untrack } from "./reactive";
 
 /** An owner that also ends with the page it was made in. */
 function begin() {
-  const up = currentOwner(), root = new Owner(up);
+  const up = currentOwner(),
+    root = new Owner(up);
   up?.add(root);
   return root;
 }
@@ -32,34 +45,49 @@ export function render(el: Element, fn: () => Child): () => void {
 }
 
 /** The data dataTag(id, ...) (server.ts) put in the page. */
-export const readData = <T>(id: string): T => JSON.parse(document.getElementById(id)?.textContent || "null") as T;
+export const readData = <T>(id: string): T =>
+  JSON.parse(document.getElementById(id)?.textContent || "null") as T;
 
 export function hydrate(el: Element, fn: () => Child): () => void {
-  const root = begin(), touched = new Set([...el.querySelectorAll("input, textarea, select")].filter(changed));
-  let after: (() => void)[] = [], wrong: Unlike | null = null;
+  const root = begin(),
+    touched = new Set([...el.querySelectorAll("input, textarea, select")].filter(changed));
+  let after: (() => void)[] = [],
+    wrong: Unlike | null = null;
   // a write made meanwhile redraws when everything is in place
   batch(() => {
     try {
-      [, after] = holdEffects(() => planning(() => {
-        plan.touched = touched;
-        root.run(() => untrack(() => {
-          at = el.firstChild;
-          take(items(fn()));
-          if (at) throw new Unlike(`${name(at)} is left over at the end`);
-        }));
-      }));
+      [, after] = holdEffects(() =>
+        planning(() => {
+          plan.touched = touched;
+          root.run(() =>
+            untrack(() => {
+              at = el.firstChild;
+              take(items(fn()));
+              if (at) throw new Unlike(`${name(at)} is left over at the end`);
+            }),
+          );
+        }),
+      );
     } catch (e) {
-      if (!(e instanceof Unlike)) { root.stop(); throw e; }
+      if (!(e instanceof Unlike)) {
+        root.stop();
+        throw e;
+      }
       wrong = e;
       root.stop();
-    } finally { at = null; }
+    } finally {
+      at = null;
+    }
   });
   if (wrong) {
-    warn(`the server's HTML is not what the components draw here (${(wrong as Unlike).message}), so it was drawn again. Give hydrate() the data the server had, and keep the time, the language and random numbers out of the first drawing.`);
+    warn(
+      `the server's HTML is not what the components draw here (${(wrong as Unlike).message}), so it was drawn again. Give hydrate() the data the server had, and keep the time, the language and random numbers out of the first drawing.`,
+    );
     return render(el, fn);
   }
   for (const f of after) f();
-  for (const f of touched) for (const type of ["input", "change"]) f.dispatchEvent(new Event(type, { bubbles: true }));
+  for (const f of touched)
+    for (const type of ["input", "change"]) f.dispatchEvent(new Event(type, { bubbles: true }));
   return () => root.stop();
 }
 
@@ -67,16 +95,33 @@ export function hydrate(el: Element, fn: () => Child): () => void {
 function changed(f: Element): boolean {
   if (f instanceof HTMLSelectElement) {
     const o = [...f.options];
-    return o.some((x) => x.defaultSelected) ? o.some((x) => x.selected !== x.defaultSelected) : f.multiple ? f.selectedIndex >= 0 : f.selectedIndex > 0;
+    return o.some((x) => x.defaultSelected)
+      ? o.some((x) => x.selected !== x.defaultSelected)
+      : f.multiple
+        ? f.selectedIndex >= 0
+        : f.selectedIndex > 0;
   }
   const i = f as HTMLInputElement;
-  return i.type === "checkbox" || i.type === "radio" ? i.checked !== i.defaultChecked : i.type !== "file" && i.value !== i.defaultValue && i.type !== "range" && i.type !== "color" || (i.type === "file" && !!i.value);
+  return i.type === "checkbox" || i.type === "radio"
+    ? i.checked !== i.defaultChecked
+    : (i.type !== "file" &&
+        i.value !== i.defaultValue &&
+        i.type !== "range" &&
+        i.type !== "color") ||
+        (i.type === "file" && !!i.value);
 }
 
 /** The next node of the server's HTML to be matched, among the children of the element being walked. */
 let at: Node_ | null = null;
 
-const name = (n: Node_ | null) => (!n ? "nothing" : n.nodeType === 1 ? `<${(n as Element).localName}>` : n.nodeType === 3 ? `the text ${JSON.stringify((n as Text).data.slice(0, 30))}` : "a mark");
+const name = (n: Node_ | null) =>
+  !n
+    ? "nothing"
+    : n.nodeType === 1
+      ? `<${(n as Element).localName}>`
+      : n.nodeType === 3
+        ? `the text ${JSON.stringify((n as Text).data.slice(0, 30))}`
+        : "a mark";
 const isMark = (n: Node_ | null, m: string) => n?.nodeType === 8 && (n as Comment).data === m;
 const isOpen = (n: Node_ | null) => isMark(n, "[") || isMark(n, "[!");
 
@@ -84,7 +129,8 @@ const isOpen = (n: Node_ | null) => isMark(n, "[") || isMark(n, "[!");
 function place(): [open: Node_, close: Node_] {
   const open = at;
   if (!isOpen(open)) throw new Unlike(`expected a live part, found ${name(open)}`);
-  let depth = 1, n = open!.nextSibling;
+  let depth = 1,
+    n = open!.nextSibling;
   for (; n; n = n.nextSibling) {
     if (isOpen(n)) depth++;
     else if (isMark(n, "]") && !--depth) break;
@@ -101,7 +147,8 @@ function leave(close: Node_) {
 function take(list: Item[]) {
   for (const x of list) {
     if (typeof x === "string") {
-      if (at?.nodeType !== 3) throw new Unlike(`expected the text ${JSON.stringify(x.slice(0, 30))}, found ${name(at)}`);
+      if (at?.nodeType !== 3)
+        throw new Unlike(`expected the text ${JSON.stringify(x.slice(0, 30))}, found ${name(at)}`);
       if ((at as Text).data !== x) (at as Text).data = x;
       at = at.nextSibling;
     } else if (x instanceof Raw) at = place()[1].nextSibling;
@@ -109,7 +156,8 @@ function take(list: Item[]) {
     else if (typeof x.type === "string") takeElement(x.type, x);
     else if (x.type === (For as unknown)) takeRows(x.props as unknown as ForProps<unknown>);
     else {
-      const [start, end] = place(), parent = end.parentNode!;
+      const [start, end] = place(),
+        parent = end.parentNode!;
       if (isMark(start, "[!")) {
         clear(start, end);
         for (const n of drawing(() => caught(x.props as never))) parent.insertBefore(n, end);
@@ -125,11 +173,16 @@ function take(list: Item[]) {
 }
 
 function takeElement(type: string, p: Plan) {
-  const el = at as Element | null, tag = bare(type);
-  if (el?.nodeType !== 1 || el.localName !== tag) throw new Unlike(`expected <${tag}>, found ${name(el)}`);
+  const el = at as Element | null,
+    tag = bare(type);
+  if (el?.nodeType !== 1 || el.localName !== tag)
+    throw new Unlike(`expected <${tag}>, found ${name(el)}`);
   dress(el, type, p.props, false, () => {
     const c = p.props.children;
-    if (TEXT_ONLY.test(type)) { if (c !== undefined && typeof c !== "string") el.replaceChildren(...nodes(c)); return; }
+    if (TEXT_ONLY.test(type)) {
+      if (c !== undefined && typeof c !== "string") el.replaceChildren(...nodes(c));
+      return;
+    }
     const list = items(c);
     if (list.length === 1 && list[0] instanceof Raw) return;
     at = el.firstChild;
@@ -143,9 +196,11 @@ function takeLive(fn: (() => unknown) | { value: unknown }) {
   const [, end] = place();
   let text = at as Text;
   // a lone text is the place's own text; else the place gets an empty one, as if drawn here
-  if (at!.nodeType !== 3 || at!.nextSibling !== end) end.parentNode!.insertBefore((text = document.createTextNode("")), at);
+  if (at!.nodeType !== 3 || at!.nextSibling !== end)
+    end.parentNode!.insertBefore((text = document.createTextNode("")), at);
   live(fn, {
-    text, end,
+    text,
+    end,
     fill(v) {
       if (typeof v === "string" || typeof v === "number") {
         if (text.data !== String(v)) text.data = String(v);
@@ -160,7 +215,11 @@ function takeRows(p: ForProps<unknown>) {
   const [open, end] = place();
   forRows(p, end, (child) => {
     const list = items(child);
-    if (oneElement(list)) { const el = at!; take(list); return [el]; }
+    if (oneElement(list)) {
+      const el = at!;
+      take(list);
+      return [el];
+    }
     const [a, b] = place();
     take(list);
     leave(b);

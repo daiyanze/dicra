@@ -46,8 +46,12 @@ export interface Popover {
 
 export function popover(o: PopoverOptions): Popover {
   const { button, panel } = o;
-  const inside = (t: EventTarget | null) => (o.inside ? o.inside.contains(t as Node) : button.contains(t as Node) || panel.contains(t as Node));
-  let offs: (() => void)[] = [], since = 0;
+  const inside = (t: EventTarget | null) =>
+    o.inside
+      ? o.inside.contains(t as Node)
+      : button.contains(t as Node) || panel.contains(t as Node);
+  let offs: (() => void)[] = [],
+    since = 0;
   const isOpen = () => !panel.hidden;
   button.setAttribute("aria-expanded", "false");
   panel.hidden = true;
@@ -59,7 +63,8 @@ export function popover(o: PopoverOptions): Popover {
     if (!isOpen()) return;
     const b = button.getBoundingClientRect();
     if (o.fixed) {
-      const w = panel.offsetWidth, h = panel.offsetHeight;
+      const w = panel.offsetWidth,
+        h = panel.offsetHeight;
       panel.style.position = "fixed";
       panel.style.margin = "0";
       panel.style.right = panel.style.bottom = "auto";
@@ -68,7 +73,8 @@ export function popover(o: PopoverOptions): Popover {
     } else if (o.flip) {
       panel.classList.remove("up", "end");
       const m = { width: panel.offsetWidth, height: panel.offsetHeight }; // not its rect: that is smaller while it opens
-      if (b.bottom + m.height + 12 > innerHeight && b.top > m.height + 12) panel.classList.add("up");
+      if (b.bottom + m.height + 12 > innerHeight && b.top > m.height + 12)
+        panel.classList.add("up");
       if (b.left + m.width + 12 > innerWidth) panel.classList.add("end");
     }
   }
@@ -88,23 +94,49 @@ export function popover(o: PopoverOptions): Popover {
     if (top) panel.showPopover();
     button.setAttribute("aria-expanded", "true");
     place();
-    offs.push(listen(document, "pointerdown", (e) => { if (!inside(e.target)) end(true, false); }));
-    if (o.fixed) offs.push(listen(document, "scroll", (e) => { if (panel.contains(e.target as Node)) return; 
-      // a scroll right after opening is not the reader's: Safari brings a field that takes the focus into view, preventScroll or not
-      if (o.manual || performance.now() - since < 150) place(); else end(true, false);
-    }, true));
+    offs.push(
+      listen(document, "pointerdown", (e) => {
+        if (!inside(e.target)) end(true, false);
+      }),
+    );
+    if (o.fixed)
+      offs.push(
+        listen(
+          document,
+          "scroll",
+          (e) => {
+            if (panel.contains(e.target as Node)) return;
+            // a scroll right after opening is not the reader's: Safari brings a field that takes the focus into view, preventScroll or not
+            if (o.manual || performance.now() - since < 150) place();
+            else end(true, false);
+          },
+          true,
+        ),
+      );
     o.onOpen?.();
   }
   // Safari leaves the focus where it was when a button is pressed: the keys would go nowhere
-  if (!o.manual) button.addEventListener("click", (e) => { if (e.detail) button.focus({ preventScroll: true }); if (isOpen()) end(false, false); else open(); });
+  if (!o.manual)
+    button.addEventListener("click", (e) => {
+      if (e.detail) button.focus({ preventScroll: true });
+      if (isOpen()) end(false, false);
+      else open();
+    });
   // the focus may still be on the button that opened it
-  for (const at of [button, panel]) at.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !isOpen()) return;
-    e.preventDefault();
-    e.stopPropagation();
-    end(true, true);
-  });
-  return { open, close: (refocus = false) => end(false, refocus), toggle: () => (isOpen() ? end(false, false) : open()), isOpen, place };
+  for (const at of [button, panel])
+    at.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      end(true, true);
+    });
+  return {
+    open,
+    close: (refocus = false) => end(false, refocus),
+    toggle: () => (isOpen() ? end(false, false) : open()),
+    isOpen,
+    place,
+  };
 }
 
 export interface DropdownOptions extends Omit<PopoverOptions, "onOpen"> {
@@ -126,29 +158,48 @@ export function dropdown(o: DropdownOptions): Popover {
       o.onOpen?.();
       p.place();
       const all = items();
-      (want === "first" ? all[0] : want === "last" ? all[all.length - 1] : (o.current?.() ?? all[0]))?.focus();
+      (want === "first"
+        ? all[0]
+        : want === "last"
+          ? all[all.length - 1]
+          : (o.current?.() ?? all[0])
+      )?.focus();
       want = "current";
     },
   });
   o.button.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    if (p.isOpen()) { const all = items(); (e.key === "ArrowDown" ? all[0] : all[all.length - 1])?.focus(); return; }
+    if (p.isOpen()) {
+      const all = items();
+      (e.key === "ArrowDown" ? all[0] : all[all.length - 1])?.focus();
+      return;
+    }
     want = o.arrowsOpenOn === "current" ? "current" : e.key === "ArrowDown" ? "first" : "last";
     p.open();
   });
-  let typed = "", typedAt = 0;
+  let typed = "",
+    typedAt = 0;
   o.panel.addEventListener("keydown", (e) => {
-    const all = items(), i = all.indexOf(document.activeElement as HTMLButtonElement);
+    const all = items(),
+      i = all.indexOf(document.activeElement as HTMLButtonElement);
     const to = stepKey(e.key, i, all.length);
-    if (to !== null) { e.preventDefault(); all[to].focus(); }
-    else if (e.key === "Tab") p.close();
+    if (to !== null) {
+      e.preventDefault();
+      all[to].focus();
+    } else if (e.key === "Tab") p.close();
     else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
       // typing a few letters jumps to the item that starts with them, as a system menu does
       typed = Date.now() - typedAt > 700 ? e.key : typed + e.key;
       typedAt = Date.now();
-      const hit = all.find((b) => b.textContent!.trim().toLowerCase().startsWith(typed.toLowerCase()));
-      if (hit) { e.preventDefault(); e.stopPropagation(); hit.focus(); }
+      const hit = all.find((b) =>
+        b.textContent!.trim().toLowerCase().startsWith(typed.toLowerCase()),
+      );
+      if (hit) {
+        e.preventDefault();
+        e.stopPropagation();
+        hit.focus();
+      }
     }
   });
   return p;

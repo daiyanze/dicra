@@ -13,34 +13,69 @@ const { createRoot } = await import("react-dom/client");
 type ReactNode = import("react").ReactNode;
 type Filter = import("../../src/index").Filter;
 // React looks at window once more after its last work
-afterAll(async () => { await tick(); await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await tick();
+  await GlobalRegistrator.unregister();
+});
 
-const box = () => { const el = document.createElement("div"); document.body.append(el); return el; };
+const box = () => {
+  const el = document.createElement("div");
+  document.body.append(el);
+  return el;
+};
 const tick = () => new Promise((ok) => setTimeout(ok, 30));
-const click = (el: Element | null) => el!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+const click = (el: Element | null) =>
+  el!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
 test("dicra in React: new props change only what reads them, handlers see the newest state, and it ends with the React part", async () => {
-  let runs = 0, ended = 0, effects = 0;
+  let runs = 0,
+    ended = 0,
+    effects = 0;
   const outside = signal(0);
   const Part = toReact<{ rows: string[]; note?: string; onHit: () => void }>((props) => {
     runs++;
-    onCleanup(() => { ended++; });
-    outside.subscribe(() => { effects++; });
-    return <section><input /><button onClick={props.onHit}>hit</button><ul>{() => props.rows.map((r) => <li>{r}</li>)}</ul><i>{() => props.note}</i></section>;
+    onCleanup(() => {
+      ended++;
+    });
+    outside.subscribe(() => {
+      effects++;
+    });
+    return (
+      <section>
+        <input />
+        <button onClick={props.onHit}>hit</button>
+        <ul>{() => props.rows.map((r) => <li>{r}</li>)}</ul>
+        <i>{() => props.note}</i>
+      </section>
+    );
   });
-  let setN!: (n: number) => void, setShown!: (on: boolean) => void, hits = "";
+  let setN!: (n: number) => void,
+    setShown!: (on: boolean) => void,
+    hits = "";
   const App = () => {
-    const [n, set] = useState(1), [shown, show] = useState(true);
-    setN = set; setShown = show;
-    return shown ? h(Part, { rows: Array.from({ length: n }, (_, i) => `row ${i}`), ...(n > 1 ? { note: "more" } : {}), onHit: () => { hits += n; } }) : null;
+    const [n, set] = useState(1),
+      [shown, show] = useState(true);
+    setN = set;
+    setShown = show;
+    return shown
+      ? h(Part, {
+          rows: Array.from({ length: n }, (_, i) => `row ${i}`),
+          ...(n > 1 ? { note: "more" } : {}),
+          onHit: () => {
+            hits += n;
+          },
+        })
+      : null;
   };
-  const el = box(), root = createRoot(el);
+  const el = box(),
+    root = createRoot(el);
   root.render(h(StrictMode, null, h(App)));
   await tick();
   // StrictMode puts it there, takes it away and puts it there again: one is left
   expect(runs - ended).toBe(1);
   expect(el.querySelectorAll("section").length).toBe(1);
-  const input = el.querySelector("input"), before = runs;
+  const input = el.querySelector("input"),
+    before = runs;
   setN(3);
   await tick();
   expect(el.querySelectorAll("li").length).toBe(3);
@@ -66,12 +101,30 @@ test("dicra in React: new props change only what reads them, handlers see the ne
 test("dicra in React: an error, also a later one in an effect, reaches React's error boundary", async () => {
   class Boundary extends Component<{ children: ReactNode }, { said: string }> {
     override state = { said: "" };
-    static getDerivedStateFromError(e: Error) { return { said: e.message }; }
-    override render() { return this.state.said || this.props.children; }
+    static getDerivedStateFromError(e: Error) {
+      return { said: e.message };
+    }
+    override render() {
+      return this.state.said || this.props.children;
+    }
   }
-  const bad = signal(false), quiet = console.error;
-  const Part = toReact<{ now?: boolean }>((props) => { if (props.now) throw new Error("at once"); return <p>{() => { if (bad.value) throw new Error("later"); return "fine"; }}</p>; });
-  const a = box(), b = box(), one = createRoot(a), two = createRoot(b);
+  const bad = signal(false),
+    quiet = console.error;
+  const Part = toReact<{ now?: boolean }>((props) => {
+    if (props.now) throw new Error("at once");
+    return (
+      <p>
+        {() => {
+          if (bad.value) throw new Error("later");
+          return "fine";
+        }}
+      </p>
+    );
+  });
+  const a = box(),
+    b = box(),
+    one = createRoot(a),
+    two = createRoot(b);
   console.error = () => {};
   try {
     one.render(h(Boundary, null, h(Part, { now: true })));
@@ -82,19 +135,61 @@ test("dicra in React: an error, also a later one in an effect, reaches React's e
     bad.value = true;
     await tick();
     expect(b.textContent).toBe("later");
-  } finally { console.error = quiet; }
-  one.unmount(); two.unmount();
+  } finally {
+    console.error = quiet;
+  }
+  one.unmount();
+  two.unmount();
 });
 
 test("React in dicra: a signal gives new props and React keeps its state, events come out, and it ends with the dicra part", async () => {
-  let ended = 0, outer = 0;
+  let ended = 0,
+    outer = 0;
   const Counter = (p: { name: string; onCount: (n: number) => void }) => {
     const [n, set] = useState(0);
-    useEffect(() => () => { ended++; }, []);
-    return h("button", { onClick: () => { set(n + 1); p.onCount(n + 1); } }, `${p.name} ${n}`);
+    useEffect(
+      () => () => {
+        ended++;
+      },
+      [],
+    );
+    return h(
+      "button",
+      {
+        onClick: () => {
+          set(n + 1);
+          p.onCount(n + 1);
+        },
+      },
+      `${p.name} ${n}`,
+    );
   };
-  const name = signal("a"), count = signal(0), shown = signal(true), el = box();
-  const stop = render(el, () => <div onClick={() => { outer++; }}>{() => shown.value && <ReactPart of={Counter} props={() => ({ name: name.value, onCount: (n: number) => { count.value = n; } })} />}<b>{() => count.value}</b></div>);
+  const name = signal("a"),
+    count = signal(0),
+    shown = signal(true),
+    el = box();
+  const stop = render(el, () => (
+    <div
+      onClick={() => {
+        outer++;
+      }}
+    >
+      {() =>
+        shown.value && (
+          <ReactPart
+            of={Counter}
+            props={() => ({
+              name: name.value,
+              onCount: (n: number) => {
+                count.value = n;
+              },
+            })}
+          />
+        )
+      }
+      <b>{() => count.value}</b>
+    </div>
+  ));
   await tick();
   click(el.querySelector("button"));
   await tick();
@@ -116,15 +211,38 @@ test("React in dicra: a signal gives new props and React keeps its state, events
 });
 
 test("React in dicra: a field held by a signal keeps what is typed and its caret, and an error reaches <Catch>", async () => {
-  const text = signal("abc"), el = box();
+  const text = signal("abc"),
+    el = box();
   const Field = (p: { value: string; onText: (s: string) => void }) => {
     if (p.value === "boom") throw new Error("no field");
-    return h("input", { value: p.value, onChange: (e: { target: { value: string } }) => p.onText(e.target.value) });
+    return h("input", {
+      value: p.value,
+      onChange: (e: { target: { value: string } }) => p.onText(e.target.value),
+    });
   };
-  const stop = render(el, () => <Catch fallback={(e) => <p>{(e as Error).message}</p>}>{() => <ReactPart of={Field} props={() => ({ value: text.value, onText: (s: string) => { text.value = s.replace(/\d/g, ""); } })} />}</Catch>);
+  const stop = render(el, () => (
+    <Catch fallback={(e) => <p>{(e as Error).message}</p>}>
+      {() => (
+        <ReactPart
+          of={Field}
+          props={() => ({
+            value: text.value,
+            onText: (s: string) => {
+              text.value = s.replace(/\d/g, "");
+            },
+          })}
+        />
+      )}
+    </Catch>
+  ));
   await tick();
-  const input = el.querySelector("input")!, set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  const type = (s: string, caret: number) => { set.call(input, s); input.setSelectionRange(caret, caret); input.dispatchEvent(new Event("input", { bubbles: true })); };
+  const input = el.querySelector("input")!,
+    set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  const type = (s: string, caret: number) => {
+    set.call(input, s);
+    input.setSelectionRange(caret, caret);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   type("aXbc", 2);
   expect(text.value).toBe("aXbc");
   await tick();
@@ -141,13 +259,29 @@ test("React in dicra: a field held by a signal keeps what is typed and its caret
 });
 
 test("one inside the other inside the other: all of it ends, without a word from React", async () => {
-  const said: unknown[] = [], tell = console.error;
+  const said: unknown[] = [],
+    tell = console.error;
   let ended = 0;
-  console.error = (...a: unknown[]) => { said.push(a[0]); };
+  console.error = (...a: unknown[]) => {
+    said.push(a[0]);
+  };
   try {
-    const Inner = (p: { text: string }) => { useEffect(() => () => { ended++; }, []); return h("b", null, p.text); };
-    const Middle = toReact<{ text: string }>((props) => <p><ReactPart of={Inner} props={() => ({ text: props.text })} /></p>);
-    const el = box(), root = createRoot(el);
+    const Inner = (p: { text: string }) => {
+      useEffect(
+        () => () => {
+          ended++;
+        },
+        [],
+      );
+      return h("b", null, p.text);
+    };
+    const Middle = toReact<{ text: string }>((props) => (
+      <p>
+        <ReactPart of={Inner} props={() => ({ text: props.text })} />
+      </p>
+    ));
+    const el = box(),
+      root = createRoot(el);
     root.render(h(Middle, { text: "one" }));
     await tick();
     root.render(h(Middle, { text: "two" }));
@@ -156,56 +290,151 @@ test("one inside the other inside the other: all of it ends, without a word from
     root.unmount();
     await tick();
     expect(ended).toBe(1);
-  } finally { console.error = tell; }
+  } finally {
+    console.error = tell;
+  }
   expect(said.map(String)).toEqual([]);
 });
 
 // ---------------------------------------------------------------- the components, in React and in Preact
 
-const React = await import("react"), ofReact = await import("../../src/react");
-const Preact = await import("preact"), PreactHooks = await import("preact/hooks"), ofPreact = await import("../../src/preact");
+const React = await import("react"),
+  ofReact = await import("../../src/react");
+const Preact = await import("preact"),
+  PreactHooks = await import("preact/hooks"),
+  ofPreact = await import("../../src/preact");
 type Layer = typeof ofReact;
-interface Framework { name: string; ui: Layer; h: typeof React.createElement; useState: typeof React.useState; draw: (el: HTMLElement, App: () => ReactNode) => () => void }
+interface Framework {
+  name: string;
+  ui: Layer;
+  h: typeof React.createElement;
+  useState: typeof React.useState;
+  draw: (el: HTMLElement, App: () => ReactNode) => () => void;
+}
 const FRAMEWORKS: Framework[] = [
-  { name: "react", ui: ofReact, h: React.createElement, useState: React.useState, draw: (el, App) => { const root = createRoot(el); root.render(React.createElement(App)); return () => root.unmount(); } },
-  { name: "preact", ui: ofPreact as unknown as Layer, h: Preact.createElement as unknown as typeof React.createElement, useState: PreactHooks.useState as typeof React.useState,
-    draw: (el, App) => { Preact.render(Preact.createElement(App as never, null), el); return () => Preact.render(null, el); } },
+  {
+    name: "react",
+    ui: ofReact,
+    h: React.createElement,
+    useState: React.useState,
+    draw: (el, App) => {
+      const root = createRoot(el);
+      root.render(React.createElement(App));
+      return () => root.unmount();
+    },
+  },
+  {
+    name: "preact",
+    ui: ofPreact as unknown as Layer,
+    h: Preact.createElement as unknown as typeof React.createElement,
+    useState: PreactHooks.useState as typeof React.useState,
+    draw: (el, App) => {
+      Preact.render(Preact.createElement(App as never, null), el);
+      return () => Preact.render(null, el);
+    },
+  },
 ];
 /** A page whose state is one object: set() changes it from outside. */
-async function page<S extends object>(f: Framework, first: S, view: (s: S, set: (part: Partial<S>) => void) => ReactNode) {
+async function page<S extends object>(
+  f: Framework,
+  first: S,
+  view: (s: S, set: (part: Partial<S>) => void) => ReactNode,
+) {
   const el = document.createElement("div");
   document.body.append(el);
-  let now = first, again!: (n: number) => void, n = 0;
-  const set = (part: Partial<S>) => { now = { ...now, ...part }; again(++n); };
-  const stop = f.draw(el, () => { again = f.useState(0)[1]; return view(now, set); });
+  let now = first,
+    again!: (n: number) => void,
+    n = 0;
+  const set = (part: Partial<S>) => {
+    now = { ...now, ...part };
+    again(++n);
+  };
+  const stop = f.draw(el, () => {
+    again = f.useState(0)[1];
+    return view(now, set);
+  });
   await tick();
   return {
-    el, $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!, $$: (s: string) => [...el.querySelectorAll<HTMLElement>(s)], state: () => now,
-    set: async (part: Partial<S>) => { set(part); await tick(); },
-    click: async (s: string | HTMLElement) => { (typeof s === "string" ? el.querySelector<HTMLElement>(s)! : s).click(); await tick(); },
-    type: async (s: string, text: string) => { const i = el.querySelector<HTMLInputElement>(s)!; i.value = text; i.dispatchEvent(new Event("input", { bubbles: true })); await tick(); },
-    end: () => { stop(); el.remove(); },
+    el,
+    $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!,
+    $$: (s: string) => [...el.querySelectorAll<HTMLElement>(s)],
+    state: () => now,
+    set: async (part: Partial<S>) => {
+      set(part);
+      await tick();
+    },
+    click: async (s: string | HTMLElement) => {
+      (typeof s === "string" ? el.querySelector<HTMLElement>(s)! : s).click();
+      await tick();
+    },
+    type: async (s: string, text: string) => {
+      const i = el.querySelector<HTMLInputElement>(s)!;
+      i.value = text;
+      i.dispatchEvent(new Event("input", { bubbles: true }));
+      await tick();
+    },
+    end: () => {
+      stop();
+      el.remove();
+    },
   };
 }
-interface Row { id: number; name: string; total: number }
-const ROWS: Row[] = [{ id: 1, name: "Ada", total: 3 }, { id: 2, name: "Bo", total: 5 }, { id: 3, name: "Cy", total: 4 }];
+interface Row {
+  id: number;
+  name: string;
+  total: number;
+}
+const ROWS: Row[] = [
+  { id: 1, name: "Ada", total: 3 },
+  { id: 2, name: "Bo", total: 5 },
+  { id: 3, name: "Cy", total: 4 },
+];
 
 for (const f of FRAMEWORKS) {
   const { ui, h } = f;
 
   test(`${f.name}: a table whose props are all written in the page stays the same one, and what the page draws in it follows`, async () => {
-    const p = await page(f, { rows: undefined as Row[] | undefined, picked: [] as Row[], sums: false, label: "Orders", unit: "$" }, (s, set) => h(ui.DataTable<Row>, {
-      label: s.label, rows: s.rows && [...s.rows], rowKey: (r) => r.id, sort: { key: "name", dir: "asc" }, sizes: [10, 20], select: { label: (r) => `Pick ${r.name}` },
-      columns: [{ key: "name", label: "Name", filter: "text" }, { key: "total", label: "Total", align: "end", cell: (r) => `$${r.total}` }, { key: "x", label: "", sort: false, value: () => "" }],
-      cells: { x: (r) => h("i", null, `${s.unit}${r.name}`) },
-      selected: s.picked, onSelect: (picked) => set({ picked }),
-      tools: s.picked.length > 0 && h("button", { type: "button", onClick: () => set({ picked: [] }) }, `Drop ${s.picked.length}`),
-      banner: s.sums ? h("b", null, "Sums") : null, empty: h("em", null, "No orders."),
-    }));
+    const p = await page(
+      f,
+      {
+        rows: undefined as Row[] | undefined,
+        picked: [] as Row[],
+        sums: false,
+        label: "Orders",
+        unit: "$",
+      },
+      (s, set) =>
+        h(ui.DataTable<Row>, {
+          label: s.label,
+          rows: s.rows && [...s.rows],
+          rowKey: (r) => r.id,
+          sort: { key: "name", dir: "asc" },
+          sizes: [10, 20],
+          select: { label: (r) => `Pick ${r.name}` },
+          columns: [
+            { key: "name", label: "Name", filter: "text" },
+            { key: "total", label: "Total", align: "end", cell: (r) => `$${r.total}` },
+            { key: "x", label: "", sort: false, value: () => "" },
+          ],
+          cells: { x: (r) => h("i", null, `${s.unit}${r.name}`) },
+          selected: s.picked,
+          onSelect: (picked) => set({ picked }),
+          tools:
+            s.picked.length > 0 &&
+            h(
+              "button",
+              { type: "button", onClick: () => set({ picked: [] }) },
+              `Drop ${s.picked.length}`,
+            ),
+          banner: s.sums ? h("b", null, "Sums") : null,
+          empty: h("em", null, "No orders."),
+        }),
+    );
     expect(p.$(".tbl").dataset.status).toBe("loading");
     await p.set({ rows: ROWS });
     expect(p.$$("tbody i").map((x) => x.textContent)).toEqual(["$Ada", "$Bo", "$Cy"]);
-    const table = p.$(".tbl"), first = p.$("tbody i");
+    const table = p.$(".tbl"),
+      first = p.$("tbody i");
     await p.set({ unit: "€" });
     expect(first.textContent).toBe("€Ada");
     expect(p.$("tbody i") === first && p.$(".tbl") === table).toBe(true);
@@ -232,15 +461,35 @@ for (const f of FRAMEWORKS) {
   });
 
   test(`${f.name}: the page holds which rows are open, and what it draws under them follows it`, async () => {
-    const p = await page(f, { open: [2] as (string | number)[], unit: "$", more: true, rows: ROWS }, (s, set) => h(ui.DataTable<Row>, {
-      label: "Orders", rows: s.rows, rowKey: (r) => r.id, columns: [{ key: "name", label: "Name" }], expand: { one: true, can: (r) => r.id !== 3, label: (r) => `More of ${r.name}` },
-      expanded: s.open, onExpand: (open) => set({ open }), detail: s.more ? (r) => h("i", null, `${s.unit}${r.total}`) : undefined,
-    }));
-    const under = () => p.$$(".tbl-detail i").map((x) => x.textContent), table = p.$(".tbl"), first = p.$(".tbl-detail i");
+    const p = await page(
+      f,
+      { open: [2] as (string | number)[], unit: "$", more: true, rows: ROWS },
+      (s, set) =>
+        h(ui.DataTable<Row>, {
+          label: "Orders",
+          rows: s.rows,
+          rowKey: (r) => r.id,
+          columns: [{ key: "name", label: "Name" }],
+          expand: { one: true, can: (r) => r.id !== 3, label: (r) => `More of ${r.name}` },
+          expanded: s.open,
+          onExpand: (open) => set({ open }),
+          detail: s.more ? (r) => h("i", null, `${s.unit}${r.total}`) : undefined,
+        }),
+    );
+    const under = () => p.$$(".tbl-detail i").map((x) => x.textContent),
+      table = p.$(".tbl"),
+      first = p.$(".tbl-detail i");
     expect(under()).toEqual(["$5"]);
-    expect(p.$$(".tbl-more button").map((b) => b.getAttribute("aria-label"))).toEqual(["More of Ada", "More of Bo"]);
+    expect(p.$$(".tbl-more button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "More of Ada",
+      "More of Bo",
+    ]);
     await p.set({ unit: "€", rows: ROWS.map((r) => (r.id === 2 ? { ...r, total: 6 } : r)) });
-    expect([under(), p.$(".tbl-detail i") === first, p.$(".tbl") === table]).toEqual([["€6"], true, true]);
+    expect([under(), p.$(".tbl-detail i") === first, p.$(".tbl") === table]).toEqual([
+      ["€6"],
+      true,
+      true,
+    ]);
     await p.click("[aria-label='More of Ada']");
     expect([under(), p.state().open]).toEqual([["€3"], [1]]);
     await p.set({ open: [] });
@@ -252,10 +501,18 @@ for (const f of FRAMEWORKS) {
 
   test(`${f.name}: a source is asked once however often the page is drawn, and again for another version`, async () => {
     let asked = 0;
-    const p = await page(f, { version: 1, by: 1 }, (s) => h(ui.DataTable<Row>, {
-      label: "Orders", rowKey: (r) => r.id, columns: [{ key: "name", label: "Name" }], version: s.version,
-      source: async () => { asked++; return { rows: [{ ...ROWS[0], name: `Ada ${s.by}` }], matched: 1, page: 1 }; },
-    }));
+    const p = await page(f, { version: 1, by: 1 }, (s) =>
+      h(ui.DataTable<Row>, {
+        label: "Orders",
+        rowKey: (r) => r.id,
+        columns: [{ key: "name", label: "Name" }],
+        version: s.version,
+        source: async () => {
+          asked++;
+          return { rows: [{ ...ROWS[0], name: `Ada ${s.by}` }], matched: 1, page: 1 };
+        },
+      }),
+    );
     expect(p.$("table").textContent).toContain("Ada 1");
     await p.set({ by: 2 });
     expect(asked).toBe(1);
@@ -266,12 +523,64 @@ for (const f of FRAMEWORKS) {
   });
 
   test(`${f.name}: the fields give and take their value, and keep it when they are drawn anew`, async () => {
-    const p = await page(f, { text: {} as Filter, total: {} as Filter, day: {} as Filter, kind: {} as Filter, who: "", label: "Name" }, (s, set) => h("div", null,
-      h(ui.TextFilter, { id: "text", label: s.label, value: s.text, onChange: (text) => set({ text }) }),
-      h(ui.NumberRange, { id: "total", label: "Total", value: s.total, onChange: (total) => set({ total }) }),
-      h(ui.DateRange, { id: "day", label: "Day", value: s.day, onChange: (day) => set({ day }), words: { anyDate: "Whenever" } }),
-      h(ui.MultiSelect, { id: "kind", label: "Kind", value: s.kind, onChange: (kind) => set({ kind }), items: [{ value: "a", label: "Apple" }, { value: "b", label: "Bean" }], option: (i) => h("i", null, `${i.label}!`) }),
-      h(ui.Autocomplete, { id: "who", label: "Who", value: s.who, onChange: (who) => set({ who }), pause: 0, search: async (t) => [{ value: "1", label: "Ada" }, { value: "2", label: "Bo" }].filter((x) => x.label.toLowerCase().startsWith(t)) })));
+    const p = await page(
+      f,
+      {
+        text: {} as Filter,
+        total: {} as Filter,
+        day: {} as Filter,
+        kind: {} as Filter,
+        who: "",
+        label: "Name",
+      },
+      (s, set) =>
+        h(
+          "div",
+          null,
+          h(ui.TextFilter, {
+            id: "text",
+            label: s.label,
+            value: s.text,
+            onChange: (text) => set({ text }),
+          }),
+          h(ui.NumberRange, {
+            id: "total",
+            label: "Total",
+            value: s.total,
+            onChange: (total) => set({ total }),
+          }),
+          h(ui.DateRange, {
+            id: "day",
+            label: "Day",
+            value: s.day,
+            onChange: (day) => set({ day }),
+            words: { anyDate: "Whenever" },
+          }),
+          h(ui.MultiSelect, {
+            id: "kind",
+            label: "Kind",
+            value: s.kind,
+            onChange: (kind) => set({ kind }),
+            items: [
+              { value: "a", label: "Apple" },
+              { value: "b", label: "Bean" },
+            ],
+            option: (i) => h("i", null, `${i.label}!`),
+          }),
+          h(ui.Autocomplete, {
+            id: "who",
+            label: "Who",
+            value: s.who,
+            onChange: (who) => set({ who }),
+            pause: 0,
+            search: async (t) =>
+              [
+                { value: "1", label: "Ada" },
+                { value: "2", label: "Bo" },
+              ].filter((x) => x.label.toLowerCase().startsWith(t)),
+          }),
+        ),
+    );
     await p.type("#text", "ad");
     expect(p.state().text).toEqual({ text: "ad" });
     const field = p.$("#text");
@@ -299,7 +608,16 @@ for (const f of FRAMEWORKS) {
   });
 
   test(`${f.name}: a field without a value keeps its own, and tells also when it is emptied`, async () => {
-    const said: Filter[] = [], p = await page(f, { n: 0 }, () => h(ui.TextFilter, { id: "own", label: "Name", onChange: (v) => { said.push(v); } }));
+    const said: Filter[] = [],
+      p = await page(f, { n: 0 }, () =>
+        h(ui.TextFilter, {
+          id: "own",
+          label: "Name",
+          onChange: (v) => {
+            said.push(v);
+          },
+        }),
+      );
     await p.type("#own", "a");
     await p.set({ n: 1 });
     expect(p.$<HTMLInputElement>("#own").value).toBe("a");
@@ -309,13 +627,51 @@ for (const f of FRAMEWORKS) {
   });
 
   test(`${f.name}: charts and chips`, async () => {
-    const p = await page(f, { rows: undefined as Row[] | undefined, unit: "$", chips: [{ value: 1, label: "One" }, { value: 2, label: "Two" }] }, (s, set) => {
-      const all = { data: s.rows, x: "name" as const, format: (n: number) => `${s.unit}${n}` };
-      return h("div", null,
-        h(ui.LineChart<Row>, { ...all, label: "Line", series: [{ key: (r) => r.total, label: "Total" }], smooth: true }), h(ui.AreaChart<Row>, { ...all, label: "Area", series: [{ key: "total", label: "Total" }] }), h(ui.BarChart<Row>, { ...all, label: "Bars", series: [{ key: "total", label: "Total" }], across: true }),
-        h(ui.Sparkline, { label: "Spark", values: (s.rows ?? []).map((r) => r.total), format: all.format }),
-        h(ui.Chips, { items: s.chips, onRemove: (v) => set({ chips: s.chips.filter((c) => c.value !== v) }), onClear: () => set({ chips: [] }) }));
-    });
+    const p = await page(
+      f,
+      {
+        rows: undefined as Row[] | undefined,
+        unit: "$",
+        chips: [
+          { value: 1, label: "One" },
+          { value: 2, label: "Two" },
+        ],
+      },
+      (s, set) => {
+        const all = { data: s.rows, x: "name" as const, format: (n: number) => `${s.unit}${n}` };
+        return h(
+          "div",
+          null,
+          h(ui.LineChart<Row>, {
+            ...all,
+            label: "Line",
+            series: [{ key: (r) => r.total, label: "Total" }],
+            smooth: true,
+          }),
+          h(ui.AreaChart<Row>, {
+            ...all,
+            label: "Area",
+            series: [{ key: "total", label: "Total" }],
+          }),
+          h(ui.BarChart<Row>, {
+            ...all,
+            label: "Bars",
+            series: [{ key: "total", label: "Total" }],
+            across: true,
+          }),
+          h(ui.Sparkline, {
+            label: "Spark",
+            values: (s.rows ?? []).map((r) => r.total),
+            format: all.format,
+          }),
+          h(ui.Chips, {
+            items: s.chips,
+            onRemove: (v) => set({ chips: s.chips.filter((c) => c.value !== v) }),
+            onClear: () => set({ chips: [] }),
+          }),
+        );
+      },
+    );
     expect(p.$$(".cht-none").length).toBe(3);
     await p.set({ rows: ROWS });
     expect(p.$$(".cht-line, .cht-bar").length).toBe(6);

@@ -10,10 +10,16 @@ import { existsSync, watch } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeRoutes } from "../src/fsroutes";
 
-const app = resolve(process.argv[2] ?? "examples/starter"), pages = join(app, "pages"), index = join(app, "index.html");
-if (!existsSync(index)) { console.error(`There is no ${index}. Usage: bun run dev <folder with an index.html>`); process.exit(1); }
+const app = resolve(process.argv[2] ?? "examples/starter"),
+  pages = join(app, "pages"),
+  index = join(app, "index.html");
+if (!existsSync(index)) {
+  console.error(`There is no ${index}. Usage: bun run dev <folder with an index.html>`);
+  process.exit(1);
+}
 if (existsSync(pages)) {
-  const write = () => writeRoutes(pages, join(app, "routes.gen.ts")).catch((e) => console.error(String(e)));
+  const write = () =>
+    writeRoutes(pages, join(app, "routes.gen.ts")).catch((e) => console.error(String(e)));
   await write();
   watch(pages, { recursive: true }, write);
 }
@@ -24,8 +30,11 @@ const server = Bun.serve({
   development: { hmr: true },
   routes: {
     "/data/*": async (req) => {
-      const path = join(app, decodeURIComponent(new URL(req.url).pathname)), file = Bun.file(path);
-      return path.startsWith(join(app, "data") + "/") && (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
+      const path = join(app, decodeURIComponent(new URL(req.url).pathname)),
+        file = Bun.file(path);
+      return path.startsWith(join(app, "data") + "/") && (await file.exists())
+        ? new Response(file)
+        : new Response("Not found", { status: 404 });
     },
     "/*": page,
   },

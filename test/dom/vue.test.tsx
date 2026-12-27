@@ -7,42 +7,115 @@ const { computed, createApp, h, reactive, onErrorCaptured, ref } = await import(
 const ui = await import("../../src/vue");
 type Filter = import("../../src/index").Filter;
 type Component = import("vue").Component;
-afterAll(async () => { await tick(); await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await tick();
+  await GlobalRegistrator.unregister();
+});
 
 const tick = () => new Promise((ok) => setTimeout(ok, 40));
 /** The parts are typed for templates; h() takes them as any component. */
-const draw = (c: unknown, props: object, slots?: object) => h(c as Component, props, slots as never);
+const draw = (c: unknown, props: object, slots?: object) =>
+  h(c as Component, props, slots as never);
 async function page(setup: () => () => unknown) {
-  const el = document.createElement("div"), said: string[] = [], quiet = console.warn;
+  const el = document.createElement("div"),
+    said: string[] = [],
+    quiet = console.warn;
   document.body.append(el);
-  console.warn = (...a: unknown[]) => { said.push(String(a[0])); };
+  console.warn = (...a: unknown[]) => {
+    said.push(String(a[0]));
+  };
   const app = createApp({ setup });
   app.mount(el);
   await tick();
   return {
-    el, said, $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!, $$: (s: string) => [...el.querySelectorAll<HTMLElement>(s)],
-    click: async (s: string) => { el.querySelector<HTMLElement>(s)!.click(); await tick(); },
-    type: async (s: string, text: string) => { const i = el.querySelector<HTMLInputElement>(s)!; i.value = text; i.dispatchEvent(new Event("input", { bubbles: true })); await tick(); },
-    end: () => { app.unmount(); el.remove(); console.warn = quiet; },
+    el,
+    said,
+    $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!,
+    $$: (s: string) => [...el.querySelectorAll<HTMLElement>(s)],
+    click: async (s: string) => {
+      el.querySelector<HTMLElement>(s)!.click();
+      await tick();
+    },
+    type: async (s: string, text: string) => {
+      const i = el.querySelector<HTMLInputElement>(s)!;
+      i.value = text;
+      i.dispatchEvent(new Event("input", { bubbles: true }));
+      await tick();
+    },
+    end: () => {
+      app.unmount();
+      el.remove();
+      console.warn = quiet;
+    },
   };
 }
-interface Row { id: number; name: string; total: number }
-const ROWS: Row[] = [{ id: 1, name: "Ada", total: 3 }, { id: 2, name: "Bo", total: 5 }, { id: 3, name: "Cy", total: 4 }];
+interface Row {
+  id: number;
+  name: string;
+  total: number;
+}
+const ROWS: Row[] = [
+  { id: 1, name: "Ada", total: 3 },
+  { id: 2, name: "Bo", total: 5 },
+  { id: 3, name: "Cy", total: 4 },
+];
 
 test("vue: a table follows rows changed in place, its slots, and v-model:selected; it stays the same one", async () => {
-  const s = reactive({ rows: ROWS.map((r) => ({ ...r })), picked: [] as Row[], unit: "$", bold: false, label: "Orders" }), heard: number[] = [];
-  const p = await page(() => () => draw(ui.DataTable, {
-    label: s.label, rows: s.rows, rowKey: (r: Row) => r.id, columns: [{ key: "name", label: "Name" }, { key: "total", label: "Total", align: "end" }], select: true,
-    selected: s.picked, "onUpdate:selected": (v: Row[]) => { s.picked = v; }, onSelect: (v: Row[]) => { heard.push(v.length); },
-  }, {
-    ...(s.bold ? { "cell-name": (r: Row) => h("b", s.unit + r.name) } : {}), "cell-total": (r: Row) => h("i", s.unit + r.total),
-    tools: () => s.picked.length ? h("button", { onClick: () => { s.picked = []; } }, `Drop ${s.picked.length}`) : null, empty: () => h("em", "No orders."),
-  }));
+  const s = reactive({
+      rows: ROWS.map((r) => ({ ...r })),
+      picked: [] as Row[],
+      unit: "$",
+      bold: false,
+      label: "Orders",
+    }),
+    heard: number[] = [];
+  const p = await page(
+    () => () =>
+      draw(
+        ui.DataTable,
+        {
+          label: s.label,
+          rows: s.rows,
+          rowKey: (r: Row) => r.id,
+          columns: [
+            { key: "name", label: "Name" },
+            { key: "total", label: "Total", align: "end" },
+          ],
+          select: true,
+          selected: s.picked,
+          "onUpdate:selected": (v: Row[]) => {
+            s.picked = v;
+          },
+          onSelect: (v: Row[]) => {
+            heard.push(v.length);
+          },
+        },
+        {
+          ...(s.bold ? { "cell-name": (r: Row) => h("b", s.unit + r.name) } : {}),
+          "cell-total": (r: Row) => h("i", s.unit + r.total),
+          tools: () =>
+            s.picked.length
+              ? h(
+                  "button",
+                  {
+                    onClick: () => {
+                      s.picked = [];
+                    },
+                  },
+                  `Drop ${s.picked.length}`,
+                )
+              : null,
+          empty: () => h("em", "No orders."),
+        },
+      ),
+  );
   expect(p.$$("tbody i").map((x) => x.textContent)).toEqual(["$3", "$5", "$4"]);
-  const table = p.$(".tbl"), last = p.$$("tbody i")[2];
+  const table = p.$(".tbl"),
+    last = p.$$("tbody i")[2];
   // the first column stays in view by itself: a switch that is not given is not one that is off
   expect(table.dataset.pin === "false").toBe(false);
-  s.unit = "€"; s.rows[0].total = 9;
+  s.unit = "€";
+  s.rows[0].total = 9;
   await tick();
   expect(p.$$("tbody i").map((x) => x.textContent)).toEqual(["€9", "€5", "€4"]);
   expect(p.$$("tbody i")[2] === last && p.$(".tbl") === table).toBe(true);
@@ -67,11 +140,30 @@ test("vue: a table follows rows changed in place, its slots, and v-model:selecte
 });
 
 test("vue: rows that open, with v-model:expanded and #detail", async () => {
-  const s = reactive({ rows: ROWS.map((r) => ({ ...r })), open: [2] as (string | number)[] }), heard: (string | number)[][] = [];
-  const p = await page(() => () => draw(ui.DataTable, {
-    label: "Orders", rows: s.rows, rowKey: (r: Row) => r.id, columns: [{ key: "name", label: "Name" }], expanded: s.open, "onUpdate:expanded": (v: (string | number)[]) => { s.open = v; }, onExpand: (v: (string | number)[]) => { heard.push(v); },
-  }, { detail: (r: Row) => h("i", r.total) }));
-  const under = () => p.$$(".tbl-detail i").map((x) => x.textContent), first = p.$(".tbl-detail i");
+  const s = reactive({ rows: ROWS.map((r) => ({ ...r })), open: [2] as (string | number)[] }),
+    heard: (string | number)[][] = [];
+  const p = await page(
+    () => () =>
+      draw(
+        ui.DataTable,
+        {
+          label: "Orders",
+          rows: s.rows,
+          rowKey: (r: Row) => r.id,
+          columns: [{ key: "name", label: "Name" }],
+          expanded: s.open,
+          "onUpdate:expanded": (v: (string | number)[]) => {
+            s.open = v;
+          },
+          onExpand: (v: (string | number)[]) => {
+            heard.push(v);
+          },
+        },
+        { detail: (r: Row) => h("i", r.total) },
+      ),
+  );
+  const under = () => p.$$(".tbl-detail i").map((x) => x.textContent),
+    first = p.$(".tbl-detail i");
   expect(under()).toEqual(["5"]);
   s.rows[1].total = 6;
   await tick();
@@ -87,13 +179,63 @@ test("vue: rows that open, with v-model:expanded and #detail", async () => {
 });
 
 test("vue: the fields with v-model, also changed in place, their slot, charts and chips", async () => {
-  const s = reactive({ text: {} as Filter, kind: { in: ["a"] } as { in: string[] }, who: "", chips: [{ value: 1, label: "One" }, { value: 2, label: "Two" }] }), rows = ref<Row[]>(), data = computed(() => rows.value?.filter((r) => r.total > 3));
+  const s = reactive({
+      text: {} as Filter,
+      kind: { in: ["a"] } as { in: string[] },
+      who: "",
+      chips: [
+        { value: 1, label: "One" },
+        { value: 2, label: "Two" },
+      ],
+    }),
+    rows = ref<Row[]>(),
+    data = computed(() => rows.value?.filter((r) => r.total > 3));
   const p = await page(() => () => [
-    draw(ui.TextFilter, { id: "text", label: "Name", modelValue: s.text, "onUpdate:modelValue": (v: Filter) => { s.text = v; } }),
-    draw(ui.MultiSelect, { id: "kind", label: "Kind", modelValue: s.kind, "onUpdate:modelValue": (v: { in: string[] }) => { s.kind = v; }, items: [{ value: "a", label: "Apple" }, { value: "b", label: "Bean" }] }, { option: (i: { label: string }) => h("i", `${i.label}!`) }),
-    draw(ui.Autocomplete, { id: "who", label: "Who", modelValue: s.who, "onUpdate:modelValue": (v: string) => { s.who = v; }, items: [{ value: "1", label: "Ada" }] }),
-    draw(ui.BarChart, { label: "Bars", data: data.value, x: "name", series: [{ key: "total", label: "Total" }] }),
-    draw(ui.Chips, { items: s.chips, onRemove: (v: number) => { s.chips = s.chips.filter((c) => c.value !== v); } }),
+    draw(ui.TextFilter, {
+      id: "text",
+      label: "Name",
+      modelValue: s.text,
+      "onUpdate:modelValue": (v: Filter) => {
+        s.text = v;
+      },
+    }),
+    draw(
+      ui.MultiSelect,
+      {
+        id: "kind",
+        label: "Kind",
+        modelValue: s.kind,
+        "onUpdate:modelValue": (v: { in: string[] }) => {
+          s.kind = v;
+        },
+        items: [
+          { value: "a", label: "Apple" },
+          { value: "b", label: "Bean" },
+        ],
+      },
+      { option: (i: { label: string }) => h("i", `${i.label}!`) },
+    ),
+    draw(ui.Autocomplete, {
+      id: "who",
+      label: "Who",
+      modelValue: s.who,
+      "onUpdate:modelValue": (v: string) => {
+        s.who = v;
+      },
+      items: [{ value: "1", label: "Ada" }],
+    }),
+    draw(ui.BarChart, {
+      label: "Bars",
+      data: data.value,
+      x: "name",
+      series: [{ key: "total", label: "Total" }],
+    }),
+    draw(ui.Chips, {
+      items: s.chips,
+      onRemove: (v: number) => {
+        s.chips = s.chips.filter((c) => c.value !== v);
+      },
+    }),
   ]);
   await p.type("#text", "ad");
   expect(s.text).toEqual({ text: "ad" });
@@ -121,8 +263,23 @@ test("vue: the fields with v-model, also changed in place, their slot, charts an
 
 test("vue: an error in a dicra part reaches onErrorCaptured, and all ends with the page", async () => {
   let said = "";
-  const Bad = ui.toVue((q: { broken: boolean }) => [() => { if (q.broken) throw new Error("It broke."); return "whole"; }], { props: { broken: Boolean } }), broken = ref(false);
-  const p = await page(() => { onErrorCaptured((e) => { said = e.message; return false; }); return () => (said ? said : h(Bad, { broken: broken.value })); });
+  const Bad = ui.toVue(
+      (q: { broken: boolean }) => [
+        () => {
+          if (q.broken) throw new Error("It broke.");
+          return "whole";
+        },
+      ],
+      { props: { broken: Boolean } },
+    ),
+    broken = ref(false);
+  const p = await page(() => {
+    onErrorCaptured((e) => {
+      said = e.message;
+      return false;
+    });
+    return () => (said ? said : h(Bad, { broken: broken.value }));
+  });
   expect(p.el.textContent).toBe("whole");
   broken.value = true;
   await tick();

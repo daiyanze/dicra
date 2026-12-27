@@ -3,8 +3,19 @@ import { expect, test } from "bun:test";
 import { createPalette } from "../../src/ui/palette";
 import { chrome } from "./shim";
 
-const mouse = (type: string, x: number, y: number) => chrome("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
-const click = async (x: number, y: number) => { await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
+const mouse = (type: string, x: number, y: number) =>
+  chrome("Input.dispatchMouseEvent", {
+    type,
+    x,
+    y,
+    button: "left",
+    buttons: type === "mouseReleased" ? 0 : 1,
+    clickCount: 1,
+  });
+const click = async (x: number, y: number) => {
+  await mouse("mousePressed", x, y);
+  await mouse("mouseReleased", x, y);
+};
 /** A finger down and up; the browser makes the click from it a moment later. */
 const tap = async (x: number, y: number) => {
   // Firefox finds what a finger is on in the last frame it painted, so the palette has to have been on screen, as it has been for a person
@@ -21,18 +32,37 @@ function make() {
   const seen = { page: 0, ran: 0 };
   const under = document.createElement("button");
   under.style.cssText = "position:fixed;inset:0;width:100%;height:100%";
-  under.onclick = () => { seen.page++; };
+  under.onclick = () => {
+    seen.page++;
+  };
   document.body.append(under);
-  const p = createPalette({ items: () => [{ group: "Pages", label: "Today", run: () => { seen.ran++; } }] });
+  const p = createPalette({
+    items: () => [
+      {
+        group: "Pages",
+        label: "Today",
+        run: () => {
+          seen.ran++;
+        },
+      },
+    ],
+  });
   p.open();
-  const root = document.querySelector<HTMLElement>(".pal")!, box = root.querySelector<HTMLElement>(".pal-box")!;
+  const root = document.querySelector<HTMLElement>(".pal")!,
+    box = root.querySelector<HTMLElement>(".pal-box")!;
   root.style.cssText = "position:fixed;inset:0;z-index:50";
   box.style.cssText = "width:200px";
-  const mid = (sel: string) => { const r = root.querySelector(sel)!.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; };
+  const mid = (sel: string) => {
+    const r = root.querySelector(sel)!.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2] as const;
+  };
   return { seen, p, mid };
 }
 
-for (const [how, press] of [["a click", click], ["a tap", tap]] as const) {
+for (const [how, press] of [
+  ["a click", click],
+  ["a tap", tap],
+] as const) {
   test(`${how} beside the box closes the palette and does not reach the page under it`, async () => {
     const { seen, p } = make();
     await press(400, 300);
@@ -57,8 +87,12 @@ test("a press that starts in the field and ends beside the box (selecting text) 
 });
 
 test("a palette is in the page only while it is open, so two of them do not share ids", () => {
-  const [a, b] = ["One", "Two"].map((label) => createPalette({ items: () => [{ group: "Pages", label, run: () => {} }] }));
-  a.open(); a.close(); b.open();
+  const [a, b] = ["One", "Two"].map((label) =>
+    createPalette({ items: () => [{ group: "Pages", label, run: () => {} }] }),
+  );
+  a.open();
+  a.close();
+  b.open();
   expect([...document.querySelectorAll("#pal-list")].length).toBe(1);
   expect(document.getElementById("pal-0")!.textContent).toBe("Two");
   b.close();

@@ -35,26 +35,73 @@ export interface DialogProps {
 }
 
 export function Dialog(p: DialogProps) {
-  if (typeof p.children !== "function") throw oops(`<Dialog title="${p.title}"> needs a function as its child, <Dialog ...>{() => <p>...</p>}</Dialog>: it is made anew each time the dialog opens.`);
-  const { open } = p, id = p.id ?? `dlg-${++made}`, words = { ...DIALOG_WORDS, ...p.words };
-  const leave = () => { if (p.mayClose?.() !== false) open.value = false; };
+  if (typeof p.children !== "function")
+    throw oops(
+      `<Dialog title="${p.title}"> needs a function as its child, <Dialog ...>{() => <p>...</p>}</Dialog>: it is made anew each time the dialog opens.`,
+    );
+  const { open } = p,
+    id = p.id ?? `dlg-${++made}`,
+    words = { ...DIALOG_WORDS, ...p.words };
+  const leave = () => {
+    if (p.mayClose?.() !== false) open.value = false;
+  };
   // a press that began inside (text being selected) and ended outside is not one outside
   let outside = false;
-  const out = (e: MouseEvent & { currentTarget: HTMLElement }) => { const r = e.currentTarget.getBoundingClientRect(); return e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
-  return <dialog class="dlg" data-side={p.side} aria-labelledby={id}
-    onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); leave(); } }}
-    onClose={(e) => { if (e.target === e.currentTarget) open.value = false; }}
-    onPointerDown={(e) => { outside = out(e); }} onClick={(e) => { if (outside && out(e)) leave(); outside = false; }}
-    ref={(el) => onMount(() => {
-      effect(() => { if (open.value) { if (!el.open) el.showModal(); } else if (el.open) el.close(); });
-      onCleanup(() => { if (el.open) el.close(); });
-    })}>
-    {() => open.value && <>
-      <div class="dlg-head"><h2 id={id}>{p.title}</h2><Button kind="quiet" size="small" label={words.close} icon="×" onClick={leave} /></div>
-      <div class="dlg-body">{p.children()}</div>
-      {p.actions && <div class="dlg-foot">{p.actions}</div>}
-    </>}
-  </dialog>;
+  const out = (e: MouseEvent & { currentTarget: HTMLElement }) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return (
+      e.target === e.currentTarget &&
+      (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+    );
+  };
+  return (
+    <dialog
+      class="dlg"
+      data-side={p.side}
+      aria-labelledby={id}
+      onCancel={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+          leave();
+        }
+      }}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) open.value = false;
+      }}
+      onPointerDown={(e) => {
+        outside = out(e);
+      }}
+      onClick={(e) => {
+        if (outside && out(e)) leave();
+        outside = false;
+      }}
+      ref={(el) =>
+        onMount(() => {
+          effect(() => {
+            if (open.value) {
+              if (!el.open) el.showModal();
+            } else if (el.open) el.close();
+          });
+          onCleanup(() => {
+            if (el.open) el.close();
+          });
+        })
+      }
+    >
+      {() =>
+        open.value && (
+          <>
+            <div class="dlg-head">
+              <h2 id={id}>{p.title}</h2>
+              <Button kind="quiet" size="small" label={words.close} icon="×" onClick={leave} />
+            </div>
+            <div class="dlg-body">{p.children()}</div>
+            {p.actions && <div class="dlg-foot">{p.actions}</div>}
+          </>
+        )
+      }
+    </dialog>
+  );
 }
 
 export interface AskOptions {
@@ -71,17 +118,53 @@ export interface AskOptions {
 export function ask(o: AskOptions): Promise<boolean> {
   const words = { ...DIALOG_WORDS, ...o.words };
   return new Promise((ok) => {
-    const open = signal(true), box = document.createElement("div");
+    const open = signal(true),
+      box = document.createElement("div");
     let said = false;
     // where the question was asked from may have a theme of its own
     (document.activeElement?.closest("[data-ui]") ?? document.body).append(box);
     const stop = render(box, () => {
       let was = false;
-      effect(() => { if (open.value) was = true; else if (was) queueMicrotask(() => { stop(); box.remove(); ok(said); }); });
-      return <Dialog open={open} title={o.title} words={words} actions={<>
-        <Button autofocus={o.danger} onClick={() => { open.value = false; }}>{o.no ?? words.no}</Button>
-        <Button autofocus={!o.danger} kind={o.danger ? "danger" : "main"} onClick={() => { said = true; open.value = false; }}>{o.yes ?? words.yes}</Button>
-      </>}>{() => o.text}</Dialog>;
+      effect(() => {
+        if (open.value) was = true;
+        else if (was)
+          queueMicrotask(() => {
+            stop();
+            box.remove();
+            ok(said);
+          });
+      });
+      return (
+        <Dialog
+          open={open}
+          title={o.title}
+          words={words}
+          actions={
+            <>
+              <Button
+                autofocus={o.danger}
+                onClick={() => {
+                  open.value = false;
+                }}
+              >
+                {o.no ?? words.no}
+              </Button>
+              <Button
+                autofocus={!o.danger}
+                kind={o.danger ? "danger" : "main"}
+                onClick={() => {
+                  said = true;
+                  open.value = false;
+                }}
+              >
+                {o.yes ?? words.yes}
+              </Button>
+            </>
+          }
+        >
+          {() => o.text}
+        </Dialog>
+      );
     });
   });
 }

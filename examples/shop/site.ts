@@ -6,4 +6,6 @@ export const { load, clear } = loader;
 export const send = createSender({ loader });
 
 export const frame: { outlet?: HTMLElement } = {};
-export const show = (page: () => Child) => { render(frame.outlet!, page); };
+export const show = (page: () => Child) => {
+  render(frame.outlet!, page);
+};

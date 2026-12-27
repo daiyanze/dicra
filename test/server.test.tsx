@@ -6,7 +6,27 @@ import { renderToString } from "../src/server";
 
 test("no document, no window: the HTML is written all the same", () => {
   expect(typeof document).toBe("undefined");
-  const rows = signal([{ id: 1, name: "a" }, { id: 2, name: "<b>" }]);
-  const Page = () => { effect(() => { document.title = "x"; }); return <ul class={{ list: true }}><For each={rows} key={(r) => r.id}>{(r, i) => <li>{i.value + 1}. {() => r.value.name}</li>}</For></ul>; };
-  expect(renderToString(() => <Page />).replace(/<!--.*?-->/g, "")).toBe('<ul class="list"><li>1. a</li><li>2. &lt;b&gt;</li></ul>');
+  const rows = signal([
+    { id: 1, name: "a" },
+    { id: 2, name: "<b>" },
+  ]);
+  const Page = () => {
+    effect(() => {
+      document.title = "x";
+    });
+    return (
+      <ul class={{ list: true }}>
+        <For each={rows} key={(r) => r.id}>
+          {(r, i) => (
+            <li>
+              {i.value + 1}. {() => r.value.name}
+            </li>
+          )}
+        </For>
+      </ul>
+    );
+  };
+  expect(renderToString(() => <Page />).replace(/<!--.*?-->/g, "")).toBe(
+    '<ul class="list"><li>1. a</li><li>2. &lt;b&gt;</li></ul>',
+  );
 });

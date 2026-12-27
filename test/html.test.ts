@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { esc, html, raw } from "../src/html";
 
 test("esc escapes the five characters", () => {
-  expect(esc(`<a href="x">Tom & 'Jo'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jo&#39;&lt;/a&gt;");
+  expect(esc(`<a href="x">Tom & 'Jo'</a>`)).toBe(
+    "&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jo&#39;&lt;/a&gt;",
+  );
   expect(esc(null)).toBe("");
   expect(esc(3)).toBe("3");
 });

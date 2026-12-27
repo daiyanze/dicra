@@ -1,10 +1,16 @@
 import { expect, test } from "bun:test";
 import { ChunkError, combine, defineFeature, lazy } from "../src/feature";
 
-const ctx = { params: {}, query: new URLSearchParams(), path: "/", signal: new AbortController().signal };
+const ctx = {
+  params: {},
+  query: new URLSearchParams(),
+  path: "/",
+  signal: new AbortController().signal,
+};
 
 test("lazy downloads once, on preload or first use, and tries again after a failure", async () => {
-  let loads = 0, fail = true;
+  let loads = 0,
+    fail = true;
   const seen: string[] = [];
   const page = lazy(async () => {
     loads++;
@@ -21,13 +27,27 @@ test("lazy downloads once, on preload or first use, and tries again after a fail
 });
 
 test("combine puts features together and refuses a route or key claimed twice", () => {
-  const a = defineFeature({ name: "A", routes: [["/a", () => {}]], go: { a: () => {} }, prefetch: (u) => (u.pathname === "/a" ? ["/data/a.json"] : undefined), palette: () => [{ group: "A", label: "Open A", run: () => {} }] });
-  const b = defineFeature({ name: "B", routes: [["/b", { page: () => {}, loading: () => "…" }]], prefetch: (u) => (u.pathname === "/b" ? ["/data/b.json"] : undefined) });
+  const a = defineFeature({
+    name: "A",
+    routes: [["/a", () => {}]],
+    go: { a: () => {} },
+    prefetch: (u) => (u.pathname === "/a" ? ["/data/a.json"] : undefined),
+    palette: () => [{ group: "A", label: "Open A", run: () => {} }],
+  });
+  const b = defineFeature({
+    name: "B",
+    routes: [["/b", { page: () => {}, loading: () => "…" }]],
+    prefetch: (u) => (u.pathname === "/b" ? ["/data/b.json"] : undefined),
+  });
   const all = combine([a, b]);
   expect(all.routes.map((r) => r[0])).toEqual(["/a", "/b"]);
   expect(Object.keys(all.go)).toEqual(["a"]);
   expect(all.prefetch(new URL("https://x.test/b"))).toEqual(["/data/b.json"]);
   expect(all.palette("").map((i) => i.label)).toEqual(["Open A"]);
-  expect(() => combine([a, { name: "C", routes: [["/a", () => {}]] }])).toThrow("route /a is claimed by both A and C");
-  expect(() => combine([a, { name: "D", go: { a: () => {} } }])).toThrow("key g a is claimed by both A and D");
+  expect(() => combine([a, { name: "C", routes: [["/a", () => {}]] }])).toThrow(
+    "route /a is claimed by both A and C",
+  );
+  expect(() => combine([a, { name: "D", go: { a: () => {} } }])).toThrow(
+    "key g a is claimed by both A and D",
+  );
 });

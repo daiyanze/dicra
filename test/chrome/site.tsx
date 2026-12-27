@@ -6,70 +6,145 @@ test("the documentation: components, exports, and a version next to the one befo
   frame.style.cssText = "width:1240px;height:900px";
   frame.src = "/site/index.html";
   document.body.replaceChildren(frame);
-  const doc = () => frame.contentDocument!, all = <E extends HTMLElement = HTMLElement>(s: string) => [...doc().querySelectorAll<E>(s)], h1 = () => doc().querySelector("h1")?.textContent;
+  const doc = () => frame.contentDocument!,
+    all = <E extends HTMLElement = HTMLElement>(s: string) => [...doc().querySelectorAll<E>(s)],
+    h1 = () => doc().querySelector("h1")?.textContent;
   const until = async (what: string, ok: () => unknown) => {
-    for (let i = 0; i < 500; i++) { try { if (ok()) return; } catch { /* not drawn yet */ } await new Promise((r) => setTimeout(r, 20)); }
+    for (let i = 0; i < 500; i++) {
+      try {
+        if (ok()) return;
+      } catch {
+        /* not drawn yet */
+      }
+      await new Promise((r) => setTimeout(r, 20));
+    }
     throw new Error(`waited 10 seconds: ${what}`);
   };
-  const go = async (to: string, title: string) => { frame.contentWindow!.location.hash = `#${to}`; await until(to, () => h1() === title); };
+  const go = async (to: string, title: string) => {
+    frame.contentWindow!.location.hash = `#${to}`;
+    await until(to, () => h1() === title);
+  };
   await until("the first page", () => h1() === "做数据类网站的组件，和它们底下那个框架。");
   const errors: string[] = [];
   frame.contentWindow!.addEventListener("error", (e) => errors.push(e.message));
 
   // the page of orders counts what a change touched: a tick two elements, another state more, and nothing before somebody did something
-  const says = () => doc().querySelector(".hero .touched-note p")!.textContent!, touched = () => Number(/动了 (\d+)/.exec(says())?.[1] ?? 0);
+  const says = () => doc().querySelector(".hero .touched-note p")!.textContent!,
+    touched = () => Number(/动了 (\d+)/.exec(says())?.[1] ?? 0);
   await until("the orders", () => all(".hero tbody input").length === 5);
   expect(touched()).toBe(0);
   all(".hero tbody input")[1].click();
   await until("a row that is picked", () => touched() > 0);
   expect(touched() < 6).toBe(true);
-  all(".hero .app-top button").find((b) => b.textContent === "open")!.click();
-  await until("another state", () => touched() > 20 && all(".hero tbody .badge").every((b) => b.textContent === "open"));
+  all(".hero .app-top button")
+    .find((b) => b.textContent === "open")!
+    .click();
+  await until(
+    "another state",
+    () => touched() > 20 && all(".hero tbody .badge").every((b) => b.textContent === "open"),
+  );
   // one kind of tile
-  all(".seg button").find((b) => b.textContent === "填")!.click();
+  all(".seg button")
+    .find((b) => b.textContent === "填")!
+    .click();
   await until("the tiles to type in", () => all(".tile:not([hidden])").length === 3);
-  for (const [at, title] of [["framework", "框架组件底下的那一层"], ["table", "数据表格"], ["changes", ""], ["themes", "主题"]]) {
-    all<HTMLAnchorElement>(".d-top nav a").find((a) => a.getAttribute("href")!.endsWith(`/${at}`))!.click();
-    await until(at, () => all(".d-top nav a[aria-current]").length === 1 && all(".d-top nav a[aria-current]")[0].getAttribute("href")!.endsWith(`/${at}`) && (title ? h1() === title : /核对|不用改/.test(h1() ?? "")));
+  for (const [at, title] of [
+    ["framework", "框架组件底下的那一层"],
+    ["table", "数据表格"],
+    ["changes", ""],
+    ["themes", "主题"],
+  ]) {
+    all<HTMLAnchorElement>(".d-top nav a")
+      .find((a) => a.getAttribute("href")!.endsWith(`/${at}`))!
+      .click();
+    await until(
+      at,
+      () =>
+        all(".d-top nav a[aria-current]").length === 1 &&
+        all(".d-top nav a[aria-current]")[0].getAttribute("href")!.endsWith(`/${at}`) &&
+        (title ? h1() === title : /核对|不用改/.test(h1() ?? "")),
+    );
   }
   // text in a field stays when the rows change places
   await go("/framework", "框架组件底下的那一层");
   const notes = () => all<HTMLInputElement>(".keyed input");
   notes()[0].value = "mine";
   all(".keyed button")[0].click();
-  await until("the rows the other way round", () => notes().map((i) => i.value).join() === ",,mine");
+  await until(
+    "the rows the other way round",
+    () =>
+      notes()
+        .map((i) => i.value)
+        .join() === ",,mine",
+  );
   await go("/button", "按钮");
-  const side = () => all<HTMLAnchorElement>(".d-side ul a"), names = side().map((a) => a.querySelector("span")!.textContent!);
+  const side = () => all<HTMLAnchorElement>(".d-side ul a"),
+    names = side().map((a) => a.querySelector("span")!.textContent!);
   expect(names.length > 13).toBe(true);
   for (const [i, name] of names.entries()) {
     side()[i].click();
-    await until(name, () => (h1() === name || name === "怎么工作" || name === "全部接口") && (name === "全部接口" || side()[i].getAttribute("aria-current") === "page") && doc().title.startsWith(`${name === "怎么工作" ? "框架" : name} · `));
+    await until(
+      name,
+      () =>
+        (h1() === name || name === "怎么工作" || name === "全部接口") &&
+        (name === "全部接口" || side()[i].getAttribute("aria-current") === "page") &&
+        doc().title.startsWith(`${name === "怎么工作" ? "框架" : name} · `),
+    );
     if (name === "全部接口") await go("/button", "按钮"); // a wide table, without the list
     // where there is something to try it is drawn, and its code is under it
-    if (all("#try").length) expect(all("#try .specimen > *").length > 0 && all("#try .code pre")[0].textContent!.length > 5).toBe(true);
+    if (all("#try").length)
+      expect(
+        all("#try .specimen > *").length > 0 && all("#try .code pre")[0].textContent!.length > 5,
+      ).toBe(true);
   }
   // a setting changes what is drawn and its code
   await go("/table", "数据表格");
-  all("#try button").find((b) => b.textContent === "没有")!.click();
-  await until("no rows", () => /No orders yet/.test(doc().querySelector("#try .specimen")!.textContent!) && /localSource\(\[\]/.test(doc().querySelector("#try .code")!.textContent!));
-  all("button").find((b) => b.textContent === "看 Markdown")!.click();
-  await until("the page as Markdown", () => doc().querySelector(".d-ai pre")!.textContent!.startsWith("# 数据表格: DataTable"));
+  all("#try button")
+    .find((b) => b.textContent === "没有")!
+    .click();
+  await until(
+    "no rows",
+    () =>
+      /No orders yet/.test(doc().querySelector("#try .specimen")!.textContent!) &&
+      /localSource\(\[\]/.test(doc().querySelector("#try .code")!.textContent!),
+  );
+  all("button")
+    .find((b) => b.textContent === "看 Markdown")!
+    .click();
+  await until("the page as Markdown", () =>
+    doc().querySelector(".d-ai pre")!.textContent!.startsWith("# 数据表格: DataTable"),
+  );
   // the framework one writes in is chosen once, for every page
   const use = () => all(".use .code pre").at(-1)!.textContent!;
   expect(use().includes(`from "dicra/react"`)).toBe(true);
-  all(".use .seg button").find((b) => b.textContent === "Vue")!.click();
+  all(".use .seg button")
+    .find((b) => b.textContent === "Vue")!
+    .click();
   await until("the sample in Vue", () => use().includes("<template #detail="));
   await go("/frameworks", "用在 React、Vue 里");
-  expect(use().includes("<BarChart") && all(".use .code pre").slice(1).every((p) => p.textContent!.includes(`from "dicra/vue"`))).toBe(true);
+  expect(
+    use().includes("<BarChart") &&
+      all(".use .code pre")
+        .slice(1)
+        .every((p) => p.textContent!.includes(`from "dicra/vue"`)),
+  ).toBe(true);
   await go("/button", "按钮");
-  expect(all(".plate").length > 4 && all(".members tbody tr").length > 4 && all("#try .code pre")[0].textContent!.includes("<Button")).toBe(true);
+  expect(
+    all(".plate").length > 4 &&
+      all(".members tbody tr").length > 4 &&
+      all("#try .code pre")[0].textContent!.includes("<Button"),
+  ).toBe(true);
   // the palette was made before the app was drawn
   await go("/over", "对话框和提示");
   all("#try [aria-label=状态] button").at(-1)!.click();
   await until("the last state", () => all("button").some((b) => b.textContent === "Go to…"));
-  all("button").find((b) => b.textContent === "Go to…")!.click();
+  all("button")
+    .find((b) => b.textContent === "Go to…")!
+    .click();
   // from a script of the frame: Safari works out "#/button" from the page whose script pressed, which would be this one
-  (frame.contentWindow as unknown as { setTimeout: (code: string) => void }).setTimeout(`document.querySelector(".pal-item").click()`);
+  (frame.contentWindow as unknown as { setTimeout: (code: string) => void }).setTimeout(
+    `document.querySelector(".pal-item").click()`,
+  );
   await until("the palette leads to a page", () => h1() === "按钮");
   await go("/api/createTable", "createTable");
   await go("/api/nothing", "没有这一页");
@@ -77,9 +152,12 @@ test("the documentation: components, exports, and a version next to the one befo
   // the newest version: what is not released, or the release itself when nothing changed since
   frame.contentWindow!.location.hash = "#/changes";
   await until("the newest version", () => /核对|不用改/.test(h1() ?? ""));
-  await until("the two versions compared", () => /看起来/.test(doc().querySelector(".d-state")?.textContent ?? ""));
+  await until("the two versions compared", () =>
+    /看起来/.test(doc().querySelector(".d-state")?.textContent ?? ""),
+  );
   // what is ticked is counted, and is still ticked when the page is opened again
-  const box = () => doc().querySelector<HTMLInputElement>(".d-item input[type=checkbox]"), count = () => doc().querySelector("[role=progressbar]")!.getAttribute("aria-valuenow");
+  const box = () => doc().querySelector<HTMLInputElement>(".d-item input[type=checkbox]"),
+    count = () => doc().querySelector("[role=progressbar]")!.getAttribute("aria-valuenow");
   if (box()) {
     const before = Number(count());
     box()!.click();
@@ -91,7 +169,9 @@ test("the documentation: components, exports, and a version next to the one befo
   }
 
   // the site's own search, by a name that is not on its label
-  frame.contentWindow!.document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+  frame.contentWindow!.document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }),
+  );
   const field = doc().querySelector<HTMLInputElement>(".pal input")!;
   expect(doc().querySelector<HTMLElement>(".pal")!.dataset.ui).toBe("docs");
   field.value = "multi";

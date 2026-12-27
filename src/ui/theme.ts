@@ -18,14 +18,21 @@ export function themeButton(btn: HTMLElement | null, onChange?: (theme: "light" 
   const root = document.documentElement;
   const now = () => (root.dataset.theme === "dark" ? "dark" : "light");
 
-  const label = () => btn?.setAttribute("aria-label", `Switch to ${now() === "dark" ? "light" : "dark"} theme`);
-  const set = (t: "light" | "dark") => { root.dataset.theme = t; label(); onChange?.(t); };
+  const label = () =>
+    btn?.setAttribute("aria-label", `Switch to ${now() === "dark" ? "light" : "dark"} theme`);
+  const set = (t: "light" | "dark") => {
+    root.dataset.theme = t;
+    label();
+    onChange?.(t);
+  };
   const flip = () => {
     set(now() === "dark" ? "light" : "dark");
     store.set("theme", now());
   };
   if (btn) btn.onclick = flip;
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => { if (!store.get("theme")) set(e.matches ? "dark" : "light"); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!store.get("theme")) set(e.matches ? "dark" : "light");
+  });
   label();
   onChange?.(now());
   return flip;

@@ -93,39 +93,58 @@ let drawing: AbortSignal | undefined;
 export const pageSignal = () => drawing;
 
 /** True for the error a cancelled page's read or fetch rejects with: it is not a failure, nothing to show. */
-export const isAbort = (e: unknown) => e instanceof Error && e.name === "AbortError" || e instanceof DOMException && e.name === "AbortError";
+export const isAbort = (e: unknown) =>
+  (e instanceof Error && e.name === "AbortError") ||
+  (e instanceof DOMException && e.name === "AbortError");
 
 /** The app's router once it runs, for the dev server (hot.ts). */
 export const running: { router?: Router } = {};
 
 export function startRouter(o: RouterOptions): Router {
-  const { outlet } = o, scroller = o.scroller ?? outlet;
+  const { outlet } = o,
+    scroller = o.scroller ?? outlet;
   const panel = o.panel ?? outlet.parentElement ?? outlet;
-  const busyClass = o.busyClass ?? "busy", busyDelay = o.busyDelay ?? 150;
-  const routes: Route<RouteDef>[] = o.routes.map(([pattern, page]) => ({ pattern, page: routeDef(page) }));
+  const busyClass = o.busyClass ?? "busy",
+    busyDelay = o.busyDelay ?? 150;
+  const routes: Route<RouteDef>[] = o.routes.map(([pattern, page]) => ({
+    pattern,
+    page: routeDef(page),
+  }));
   const fail = (e: unknown, ctx: PageCtx) => {
     if (o.onError) o.onError(e, ctx);
     else outlet.textContent = `Could not load this page: ${e instanceof Error ? e.message : e}`;
   };
   if (o.base) {
-    if (!address.anchors) throw oops("startRouter({ base }) is for an app under a folder of a web site, and setPlatform() gave another kind of address. Leave base out.");
+    if (!address.anchors)
+      throw oops(
+        "startRouter({ base }) is for an app under a folder of a web site, and setPlatform() gave another kind of address. Leave base out.",
+      );
     setPlatform({ address: webAddress(o.base, o.serverPaths) });
   }
-  const pathOf = (u: URL) => u.pathname + u.search, here = () => pathOf(appUrl());
+  const pathOf = (u: URL) => u.pathname + u.search,
+    here = () => pathOf(appUrl());
   // links are written from the app's root: where that is not what the browser needs, they are put right as they are drawn
   if (address.href("/x") !== "/x") watchHrefs(address.href);
   /** Puts the part named by the address's #hash in view; false when there is none on the page. */
   const toHash = () => {
     let id = appUrl().hash.slice(1);
-    try { id = decodeURIComponent(id); } catch { /* used as written */ }
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      /* used as written */
+    }
     const t = id ? document.getElementById(id) : null;
     t?.scrollIntoView();
     return !!t;
   };
   const scrolls = new Map<string, number>();
-  let current = here(), moves = 0;
+  let current = here(),
+    moves = 0;
   const scrollPos = () => scroller.scrollTop || scrollY;
-  const scrollBoth = (y: number) => { scrollTo(0, y); scroller.scrollTop = y; };
+  const scrollBoth = (y: number) => {
+    scrollTo(0, y);
+    scroller.scrollTop = y;
+  };
 
   /** Stops the effects (reactive.ts) the page on screen made: called once the next page has drawn. */
   let stopPage = () => {};
@@ -135,8 +154,14 @@ export function startRouter(o: RouterOptions): Router {
   async function draw() {
     // the page still drawing, if any, is cancelled: this one replaces it
     nav?.abort();
-    const ctl = (nav = new AbortController()), left = () => ctl.signal.aborted;
-    const ctx: PageCtx = { params: {}, query: appUrl().searchParams, path: here(), signal: ctl.signal };
+    const ctl = (nav = new AbortController()),
+      left = () => ctl.signal.aborted;
+    const ctx: PageCtx = {
+      params: {},
+      query: appUrl().searchParams,
+      path: here(),
+      signal: ctl.signal,
+    };
     let route: RouteDef | undefined;
     try {
       o.before?.(ctx);
@@ -152,7 +177,16 @@ export function startRouter(o: RouterOptions): Router {
       const [stop, close] = openScope();
       const r = route;
       // read when it fires: a page file's loading is known once its code is in
-      const slow = r && setTimeout(() => { const l = r.loading; if (l && !left()) { const v = l(ctx); if (v instanceof Node) outlet.replaceChildren(v); else outlet.innerHTML = String(v); } }, o.loadingDelay ?? 400);
+      const slow =
+        r &&
+        setTimeout(() => {
+          const l = r.loading;
+          if (l && !left()) {
+            const v = l(ctx);
+            if (v instanceof Node) outlet.replaceChildren(v);
+            else outlet.innerHTML = String(v);
+          }
+        }, o.loadingDelay ?? 400);
       drawing = ctl.signal;
       try {
         await r?.page(ctx);
@@ -162,17 +196,30 @@ export function startRouter(o: RouterOptions): Router {
         close();
         // a page left half-drawn stops what it made; the page on screen keeps its own
         if (left()) stop();
-        else { stopPage(); stopPage = stop; }
+        else {
+          stopPage();
+          stopPage = stop;
+        }
       }
     } catch (e) {
       if (left() || isAbort(e)) return;
       // the page found that its address names nothing: the app's notFound page instead
       if (isNotFound(e) && o.notFound) {
-        try { await o.notFound(ctx); } catch (e2) { if (!left() && !isAbort(e2)) fail(e2, ctx); }
+        try {
+          await o.notFound(ctx);
+        } catch (e2) {
+          if (!left() && !isAbort(e2)) fail(e2, ctx);
+        }
         return;
       }
       // the failure stays inside this page: its own error view, else the app's; the rest of the app keeps working
-      if (route?.error) { try { route.error(e, ctx); } catch { fail(e, ctx); } } else fail(e, ctx);
+      if (route?.error) {
+        try {
+          route.error(e, ctx);
+        } catch {
+          fail(e, ctx);
+        }
+      } else fail(e, ctx);
     } finally {
       if (nav === ctl) nav = null;
     }
@@ -182,7 +229,10 @@ export function startRouter(o: RouterOptions): Router {
     const mine = ++moves;
     const busy = setTimeout(() => panel.classList.add(busyClass), busyDelay);
     // the scroll position is set the moment the new page lands in the outlet
-    const landed = new MutationObserver(() => { landed.disconnect(); if (mine === moves) scrollBoth(y); });
+    const landed = new MutationObserver(() => {
+      landed.disconnect();
+      if (mine === moves) scrollBoth(y);
+    });
     landed.observe(outlet, { childList: true });
     outlet.focus({ preventScroll: true });
     await draw();
@@ -203,16 +253,36 @@ export function startRouter(o: RouterOptions): Router {
   }
 
   // a cancelled page's reads that nobody awaited are not errors
-  addEventListener("unhandledrejection", (e) => { if (isAbort((e as PromiseRejectionEvent).reason)) e.preventDefault(); });
+  addEventListener("unhandledrejection", (e) => {
+    if (isAbort((e as PromiseRejectionEvent).reason)) e.preventDefault();
+  });
 
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented) return;
-    const a = linkAt(e.target), to = a && address.inside(a.url);
+    const a = linkAt(e.target),
+      to = a && address.inside(a.url);
     if (to === null) return;
-    const { origin, pathname, search, hash } = appUrl(to), now = appUrl(), plain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
-    if (!isAppLink({ origin, pathname, search, hash, target: a!.target, download: a!.download, modified: !plain }, now, o.serverPaths)) {
+    const { origin, pathname, search, hash } = appUrl(to),
+      now = appUrl(),
+      plain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+    if (
+      !isAppLink(
+        {
+          origin,
+          pathname,
+          search,
+          hash,
+          target: a!.target,
+          download: a!.download,
+          modified: !plain,
+        },
+        now,
+        o.serverPaths,
+      )
+    ) {
       // a part of this page, where the browser cannot follow it: its # holds the app's address
-      if (address.anchors || !plain || a!.target || !hash || pathOf(now) !== pathname + search) return;
+      if (address.anchors || !plain || a!.target || !hash || pathOf(now) !== pathname + search)
+        return;
       e.preventDefault();
       address.push(to);
       toHash();
@@ -225,23 +295,35 @@ export function startRouter(o: RouterOptions): Router {
   });
 
   document.addEventListener("pointerover", (e) => {
-    const a = e.pointerType !== "touch" ? linkAt(e.target) : null, to = a && !a.target ? address.inside(a.url) : null;
+    const a = e.pointerType !== "touch" ? linkAt(e.target) : null,
+      to = a && !a.target ? address.inside(a.url) : null;
     if (to === null) return;
     const url = appUrl(to);
-    const read = (files: Iterable<string> | undefined) => { for (const f of files ?? []) o.load?.(f).catch(() => { /* the page reports it when opened */ }); };
+    const read = (files: Iterable<string> | undefined) => {
+      for (const f of files ?? [])
+        o.load?.(f).catch(() => {
+          /* the page reports it when opened */
+        });
+    };
     // a lazy page's code, then the files its reads() names; and the files the app's prefetch names
-    const m = matchRoute(routes, url.pathname), def = m?.page;
+    const m = matchRoute(routes, url.pathname),
+      def = m?.page;
     const preload = (def?.page as { preload?: () => Promise<unknown> } | undefined)?.preload;
     (preload ? preload() : Promise.resolve())
       .then(() => read(def?.reads?.({ url, params: m!.params, query: url.searchParams })))
-      .catch(() => { /* reported when opened */ });
+      .catch(() => {
+        /* reported when opened */
+      });
     read(o.prefetch?.(url));
   });
 
   // Back and Forward: the page left is remembered, the page returned to is put where it was
   address.onChange(() => {
     // only the #hash changed (a link to a part of this page, or Back over one): the page stays, the part comes into view
-    if (here() === current) { toHash(); return; }
+    if (here() === current) {
+      toHash();
+      return;
+    }
     scrolls.set(current, scrollPos());
     current = here();
     show(scrolls.get(current) ?? 0);
@@ -258,7 +340,11 @@ function linkAt(t: EventTarget | null) {
   // an <a> inside an <svg> (told by its namespace, which works where SVGAElement is missing) keeps its address in href.baseVal
   const svg = a.namespaceURI === "http://www.w3.org/2000/svg" ? (a as SVGAElement) : null;
   try {
-    return { url: new URL(svg ? svg.href.baseVal : (a as HTMLAnchorElement).href, location.href), target: svg ? svg.target.baseVal : (a as HTMLAnchorElement).target, download: a.hasAttribute("download") };
+    return {
+      url: new URL(svg ? svg.href.baseVal : (a as HTMLAnchorElement).href, location.href),
+      target: svg ? svg.target.baseVal : (a as HTMLAnchorElement).target,
+      download: a.hasAttribute("download"),
+    };
   } catch {
     return null;
   }

@@ -21,14 +21,25 @@ export { toReact } from "dicra/react";
  */
 export function ReactPart<P extends object>(p: { of: ComponentType<P>; props: () => NoInfer<P> }) {
   let box!: HTMLElement, root: Root | undefined;
-  const place = jsx("div", { style: "display:contents", ref: (el) => { box = el as HTMLElement; } });
+  const place = jsx("div", {
+    style: "display:contents",
+    ref: (el) => {
+      box = el as HTMLElement;
+    },
+  });
   const failed = signal<{ error: unknown } | null>(null);
   effect(() => {
     const props = p.props();
-    root ??= createRoot(box, { onUncaughtError: (error) => { failed.value = { error }; } });
+    root ??= createRoot(box, {
+      onUncaughtError: (error) => {
+        failed.value = { error };
+      },
+    });
     root.render(createElement(p.of, props));
   });
-  effect(() => { if (failed.value) throw failed.value.error; });
+  effect(() => {
+    if (failed.value) throw failed.value.error;
+  });
   // React may be in the middle of its own work, when this part stands in a dicra part of a React page: it refuses to end a root then
   onCleanup(() => queueMicrotask(() => root?.unmount()));
   return place;
