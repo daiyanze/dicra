@@ -1,6 +1,6 @@
 /**
  * dicra's data parts with props that any framework can give: plain values, onX functions, value with onChange, and places for what the
- * framework draws. N is what it draws: React's nodes, Preact's. The layers (react.ts, preact.ts) export them under the same names.
+ * framework draws. N is what it draws: React's nodes, Vue's. The layers (react.ts, preact.ts, vue.ts) export them under the same names.
  *
  * Followed as they change: rows, data, items, values, handlers, what the framework draws. The other props say what the part is: a new word
  * or number in them draws it anew.
@@ -46,15 +46,13 @@ function held<V, H = V>(p: { value: () => V | undefined; tell: (v: V) => void; n
 
 /** A column of a table. What a component of the page draws in its cells goes in cells; cell here gives text. */
 export type TableColumn<R> = Omit<Column<R>, "cell"> & { cell?: (row: R) => string | number | null | undefined };
-interface TableBase<R, N> {
+export interface TableSettings<R> {
   /** What the table lists, for screen readers: "Orders" */
   label: string;
   /** Better a constant outside the component. Other keys, labels or settings draw the table anew. */
   columns: readonly TableColumn<R>[];
   /** What makes a row the same row when the rows change: its id. */
   rowKey: (row: R) => string | number;
-  /** What the page draws in the cells of a column, by the column's key. */
-  cells?: { [column: string]: (row: R) => N };
   /** The order when nobody has chosen one. */
   sort?: Sort;
   /** Rows on a page (50). */
@@ -72,12 +70,6 @@ interface TableBase<R, N> {
   at?: { key: string | number; index?: number };
   /** How long typing in a filter rests before the rows are asked for, in ms (250). */
   pause?: number;
-  /** Beside the Columns menu, over the table: buttons for the picked rows. */
-  tools?: Piece<N>;
-  /** A row over the others that is none of them: a notice, the sums. */
-  banner?: Piece<N>;
-  /** What to say when there are no rows at all. */
-  empty?: Piece<N>;
   /** A menu to choose the columns from. */
   chooser?: boolean;
   /** The filters that are on, over the table, each with a button that takes it off. */
@@ -93,11 +85,22 @@ interface TableBase<R, N> {
   /** Words in another language, or of your own. */
   words?: Partial<TableWords>;
 }
-export type DataTableProps<R, N = never> = TableBase<R, N> & (
+interface TableDrawn<R, N> {
+  /** What the page draws in the cells of a column, by the column's key. */
+  cells?: { [column: string]: (row: R) => N };
+  /** Beside the Columns menu, over the table: buttons for the picked rows. */
+  tools?: Piece<N>;
+  /** A row over the others that is none of them: a notice, the sums. */
+  banner?: Piece<N>;
+  /** What to say when there are no rows at all. */
+  empty?: Piece<N>;
+}
+export type TableRows<R> =
   /** All of them; undefined while they are on their way. */
   | { rows: readonly R[] | undefined; source?: undefined; version?: undefined }
   /** Rows on a server: remoteSource("/api/orders", load) of dicra, or a function of your own. Another version asks it again. */
-  | { source: Source<R>; version?: string | number; rows?: undefined });
+  | { source: Source<R>; version?: string | number; rows?: undefined };
+export type DataTableProps<R, N = never> = TableSettings<R> & TableDrawn<R, N> & TableRows<R>;
 
 export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
   const rowsBy = (rows: readonly R[]): ReadonlyMap<string | number, R> => new Map(rows.map((r) => [untrack(() => p.rowKey)(r), r]));
@@ -150,17 +153,18 @@ export function DateRange(p: DateRangeProps): Child {
   return drawn(p, [...NAME, "min", "max"], (now) => <fields.DateRange {...now} value={value} />);
 }
 
-export type ChoiceProps<T extends SelectItem, N = never> = {
+export interface ChoiceSettings {
   placeholder?: string;
-  /** What an option shows: its label. */
-  option?: (item: T) => N;
   /** The most options drawn at once (100): typing finds the others. */
   limit?: number;
   /** How long typing rests before search is asked, in ms (200). */
   pause?: number;
-} & ({ items: readonly T[]; search?: undefined }
+}
+export type ChoiceItems<T extends SelectItem> =
+  | { items: readonly T[]; search?: undefined }
   /** Options on a server. signal aborts when more is typed. */
-  | { search: (text: string, signal: AbortSignal) => Promise<readonly T[]>; items?: undefined });
+  | { search: (text: string, signal: AbortSignal) => Promise<readonly T[]>; items?: undefined };
+type ChoiceProps<T extends SelectItem, N> = ChoiceSettings & ChoiceItems<T> & { /** What an option shows: its label. */ option?: (item: T) => N };
 const CHOICE = [...NAME, "placeholder", "option", "limit", "pause", "search"] as const;
 const choices = <T extends SelectItem>(p: ChoiceProps<T, unknown>, now: Pick<ChoiceProps<T, unknown>, "option" | "search">) => ({
   items: now.search ? undefined : () => p.items ?? [],

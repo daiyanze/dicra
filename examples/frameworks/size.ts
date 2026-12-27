@@ -5,12 +5,12 @@ import { VUE } from "./build";
 import { sveltePlugin } from "./svelte/plugin";
 
 const at = (f: string) => JSON.stringify(join(import.meta.dir, f));
-const TABLE = "DataTable", PARTS = "DataTable, LineChart, TextFilter, NumberRange, MultiSelect", OLD: Record<string, string> = { [TABLE]: "Table", [PARTS]: "Table, Line, Text, Range, Choice" }, use = (names: string, from: string) => `import { ${names} } from ${from}; console.log(${names});`;
+const TABLE = "DataTable", PARTS = "DataTable, LineChart, TextFilter, NumberRange, MultiSelect", use = (names: string, from: string) => `import { ${names} } from ${from}; console.log(${names});`;
 /** The framework as a page of its own has it, and the layer with dicra's parts. */
 const PAGES: Record<string, [alone: string, layer: (names: string) => string]> = {
   React: [`${use("createElement, useState, useEffect", '"react"')} ${use("createRoot", '"react-dom/client"')}`, (n) => use(n, '"dicra/react"')],
   Preact: [`${use("h, render", '"preact"')} ${use("useState, useEffect", '"preact/hooks"')}`, (n) => use(n, '"dicra/preact"')],
-  Vue: [use("createApp, h, ref, computed, watch, onMounted", '"vue"'), (n) => use(OLD[n], at("vue"))],
+  Vue: [use("createApp, h, ref, computed, watch, onMounted", '"vue"'), (n) => use(n, '"dicra/vue"')],
   Svelte: [`${use("mount", '"svelte"')} import S from ${at("svelte/Status.svelte")}; console.log(S);`, (n) => `${use(n, at("../../src/frameworks/parts"))} import D from ${at("svelte/Dicra.svelte")}; console.log(D);`],
 };
 const tmp = await mkdtemp(join(import.meta.dir, "size-"));

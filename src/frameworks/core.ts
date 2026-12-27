@@ -1,5 +1,5 @@
 /**
- * What the layers over other frameworks share: react.ts, preact.ts. No framework is named here.
+ * What the layers over other frameworks share: react.ts, preact.ts, vue.ts. No framework is named here.
  *
  *   const part = mountPart(el, DataTable, { rows }, { changed, failed });   draws a dicra component into el
  *   part.set({ rows: newRows });                                           new props: only what reads them is drawn again
