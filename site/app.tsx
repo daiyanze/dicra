@@ -3,12 +3,13 @@ import { address, appUrl, createPalette, effect, filterRanked, isNotFound, modLa
 import { hashAddress } from "../test/hash-address";
 import { ApiList, ApiOne } from "./api";
 import { ChangeOne } from "./changes";
+import { Framework } from "./framework";
 import { Start } from "./home";
-import { data, ForAI, frame, Head, KIND, look, Page, Pick, Picks, read, show, Specimen, Text, versionName } from "./lib";
+import { COMPONENTS, data, ForAI, FRAME, frame, Head, KIND, look, Page, Pick, read, Seg, setLook, show, Text, versionName, type Part } from "./lib";
 import type { SiteData } from "./model";
-import { board } from "./orders";
 import { PartView } from "./part";
 import { PART_PAGES } from "./parts";
+import { themeParts, Themes } from "./themes";
 
 setPlatform({ address: hashAddress() });
 const path = signal(appUrl().pathname), root = document.documentElement;
@@ -16,8 +17,8 @@ const path = signal(appUrl().pathname), root = document.documentElement;
 effect(() => { const { ui, theme, density } = look.value; root.dataset.ui = ui; root.dataset.density = density; if (theme) root.dataset.theme = theme; else delete root.dataset.theme; });
 
 /** The bar at the top. begins: the addresses under which each is marked. */
-const TOP = [{ href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) }, { href: "/changes", label: "更改", begins: ["/changes"] }, { href: "/api", label: "接口", begins: ["/api"] }, { href: "/themes", label: "主题", begins: ["/themes"] }, { href: "/rules", label: "规则", begins: ["/rules"] }];
-const PAGES = [{ href: "/", label: "开始" }, { href: "/changes", label: "更改" }, { href: "/api", label: "全部接口" }, { href: "/themes", label: "主题" }, { href: "/rules", label: "写法规则" }], COMPONENTS = PART_PAGES.map((p) => ({ href: `/${p.id}`, label: p.title }));
+const TOP = [{ href: "/framework", label: "框架", begins: ["/framework", "/rules", "/api"] }, { href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) }, { href: "/themes", label: "主题", begins: ["/themes"] }, { href: "/changes", label: "更改", begins: ["/changes"] }];
+const PAGES = [{ href: "/", label: "首页" }, ...FRAME, { href: "/changes", label: "更改" }];
 const to = (group: string) => (l: { href: string; label: string }): PaletteItem => ({ group, label: l.label, run: () => { location.href = address.href(l.href); } });
 let names: PaletteItem[] = [];
 const find = createPalette({ placeholder: "搜索组件和接口",
@@ -32,38 +33,41 @@ const find = createPalette({ placeholder: "搜索组件和接口",
 startKeys({ mod: { k: () => find.toggle() }, keys: { "/": () => find.open() }, paused: () => find.isOpen() });
 
 const version = signal(""), marked = (l: (typeof TOP)[number]) => () => (l.begins.some((b) => path.value === b || path.value.startsWith(`${b}/`)) ? "page" : undefined);
+const dark = matchMedia("(prefers-color-scheme:dark)"), system = signal(dark.matches);
+dark.addEventListener("change", () => { system.value = dark.matches; });
 render(document.body, () => <div class="docs" data-ui="docs">
   <button type="button" class="d-skip" onClick={() => frame.outlet!.focus()}>跳到正文</button>
-  <header class="d-w d-top"><a href="/" class="d-mark">dicra</a><nav aria-label="站点">{TOP.map((l) => <a href={l.href} aria-current={marked(l)}>{l.label}</a>)}</nav><button type="button" class="d-find" onClick={() => find.open()}><span>搜索</span><kbd>{modLabel("k")}</kbd></button></header>
+  <header class="d-top"><a href="/" class="d-mark">dicra</a><nav aria-label="站点">{TOP.map((l) => <a href={l.href} aria-current={marked(l)}>{l.label}</a>)}</nav>
+    <button type="button" class="d-find" aria-label="搜索" onClick={() => find.open()}><svg viewBox="0 0 16 16" aria-hidden="true"><svg:circle cx="7" cy="7" r="4.5" /><svg:path d="m10.5 10.5 3.5 3.5" /></svg><kbd>{modLabel("k")}</kbd></button>
+    <Seg label="明暗" value={() => look.value.theme || (system.value ? "dark" : "light")} of={[["light", "浅"], ["dark", "深"]]} set={(v) => setLook("theme", v)} /></header>
   <main tabindex="-1" ref={(el) => { frame.outlet = el; }} />
-  <footer class="d-w d-foot"><span>dicra {() => version.value}</span><a href="https://github.com/daiyanze/dicra">GitHub</a><Pick k="theme" label="明暗" /></footer>
+  <footer class="w d-foot"><span>dicra {() => version.value}</span><a href="https://github.com/daiyanze/dicra">GitHub</a><Pick k="theme" label="明暗" /></footer>
 </div>);
 void data().then((d) => { version.value = versionName(d.version); names = Object.entries(d.api).map(([name, e]) => ({ ...to("接口")({ href: `/api/${name}`, label: name }), hint: KIND[e.kind], data: true })); });
 
-/** A Markdown file of the repository, its headings at the left. */
-function Doc({ title, about, md, d, children }: { title: string; about: string; md: string; d: SiteData; children?: Child }) {
+/** A Markdown file of the repository. parts and children stand before it. */
+function Doc({ at, title, about, md, d, parts = [], children }: { at: string; title: string; about: string; md: string; d: SiteData; parts?: Part[]; children?: Child }) {
   const doc = read(md, d.repo), plain = (t: string) => t.replace(/<[^>]+>/g, "").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
-  return <Page label="这一页" list={doc.toc.filter((t) => t.level === 2).map((t) => ({ href: `#${t.id}`, label: plain(t.text) }))}>
-    <Head title={title} under={<ForAI text={() => md} />}>{about}</Head>{children}<Text lang="en" html={doc.html} />
+  return <Page at={at} parts={[...parts, ...doc.toc.filter((t) => t.level === 2).map((t) => ({ id: t.id, label: plain(t.text) }))]}>
+    <Head title={title}>{about}</Head><ForAI text={() => md} />{children}<Text lang="en" html={doc.html} />
   </Page>;
 }
-/** One page in the theme that is chosen. */
-const Worn = () => <div class="d-stage"><Specimen><div class="d-board">{board().map((b) => <div inert={b.still}>{b.draw}</div>)}</div></Specimen><div class="d-panel"><div class="d-looks"><Picks /></div><p>这一页里的例子都会跟着换，站点自己的样子不变。</p></div></div>;
 
-const Lost = ({ title, children }: { title: string; children?: Child }) => <div class="d-w"><Head title={title} back={{ href: "/", label: "开始" }}>{children}</Head></div>;
+const Lost = ({ title, children }: { title: string; children?: Child }) => <div class="w d-one"><Head title={title} back={{ href: "/", label: "首页" }}>{children}</Head></div>;
 
 const page = (title: string | ((ctx: PageCtx) => string), draw: (d: SiteData, ctx: PageCtx) => Child) => async (ctx: PageCtx) => { const d = await data(); show(typeof title === "string" ? title : title(ctx), () => draw(d, ctx)); };
 startRouter({
   outlet: frame.outlet!,
   before: (ctx) => { path.value = ctx.path; },
   routes: [
-    ["/", page("开始", (d) => <Start d={d} />)],
+    ["/", page("首页", (d) => <Start d={d} />)],
+    ["/framework", page("框架", (d) => <Framework d={d} />)],
     ["/changes", page("更改", (d) => (d.changes[0] ? <ChangeOne d={d} version={d.changes[0].version} /> : <Lost title="还没有更改" />))],
     ["/changes/:version", page((c) => `更改 ${versionName(c.params.version)}`, (d, c) => <ChangeOne d={d} version={c.params.version} />)],
     ["/api", page("全部接口", (d) => <ApiList d={d} />)],
     ["/api/:name", page((c) => c.params.name, (d, c) => <ApiOne d={d} name={c.params.name} />)],
-    ["/themes", page("主题", (d) => <Doc title="主题" about="原文是仓库里的 THEMES.md（英文）。" md={d.docs.themes} d={d}><Worn /></Doc>)],
-    ["/rules", page("写法规则", (d) => <Doc title="写法规则" about="原文是仓库里的 AGENTS.md（英文），给人和 agent 写代码前看。" md={d.docs.agents} d={d} />)],
+    ["/themes", page("主题", (d) => <Doc at="/themes" title="主题" about="同一批组件，换一套变量。键盘操作、参数和类名都不变。不写主题就是 soft。后半页是仓库里的 THEMES.md（英文），讲怎么自己写一套。" md={d.docs.themes} d={d} parts={themeParts}><Themes /></Doc>)],
+    ["/rules", page("写法规则", (d) => <Doc at="/rules" title="写法规则" about="原文是仓库里的 AGENTS.md（英文），给人和 agent 写代码前看。" md={d.docs.agents} d={d} />)],
     ...PART_PAGES.map((p) => [`/${p.id}`, page(p.title, (d) => <PartView p={p} d={d} />)] as [string, ReturnType<typeof page>]),
   ],
   notFound: () => show("没有这一页", () => <Lost title="没有这一页">这个地址下没有内容。</Lost>),

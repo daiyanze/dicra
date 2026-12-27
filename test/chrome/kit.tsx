@@ -7,13 +7,13 @@ import dialog from "../../src/shapes/dialog.css" with { type: "text" };
 import shell from "../../src/shapes/shell.css" with { type: "text" };
 import tip from "../../src/shapes/tip.css" with { type: "text" };
 import toasts from "../../src/shapes/toast.css" with { type: "text" };
-import quiet from "../../src/themes/quiet.css" with { type: "text" };
+import soft from "../../src/themes/soft.css" with { type: "text" };
 import { chrome } from "./shim";
 
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 async function make(draw: () => Child) {
   const style = document.createElement("style"), el = document.createElement("div");
-  style.textContent = [base, button, dialog, shell, tip, toasts, quiet, "*{animation:none!important}"].join("\n");
+  style.textContent = [base, button, dialog, shell, tip, toasts, soft, "*{animation:none!important}"].join("\n");
   document.body.append(style, el);
   const stop = render(el, draw);
   await wait();
@@ -74,8 +74,8 @@ test("a toast shows over a dialog that is open", async () => {
   try {
     toast("Saved");
     await wait(300);
-    const t = document.getElementById("toast")!, r = t.getBoundingClientRect(), d = $("dialog").getBoundingClientRect();
-    expect([t.matches(":popover-open"), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), r.left >= d.left, Math.round(d.height)]).toEqual([true, 20, 20, true, innerHeight]);
+    const t = document.getElementById("toast")!, r = t.getBoundingClientRect(), d = $("dialog").getBoundingClientRect(); // the panel stands 12px off the edges (--dlg-gap)
+    expect([t.matches(":popover-open"), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), r.left >= d.left, Math.round(d.height)]).toEqual([true, 20, 20, true, innerHeight - 24]);
   } finally { end(); }
 });
 
@@ -127,7 +127,7 @@ test("a pressed button has the focus in every browser, so Escape works and a dia
   const open = signal(false), { $, end } = await make(() => <><Button id="b" onClick={() => { open.value = true; }}>Open</Button><Dialog open={open} title="T">{() => "x"}</Dialog></>);
   try {
     const r = $("#b").getBoundingClientRect();
-    await click(r.left + 5, r.top + 5);
+    await click(r.left + r.width / 2, r.top + r.height / 2); // the corner of a round button is not the button
     expect([$("dialog").matches("[open]")]).toEqual([true]);
     await key("Escape");
     expect([$("dialog").matches("[open]"), document.activeElement?.id]).toEqual([false, "b"]);

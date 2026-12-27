@@ -16,7 +16,7 @@
 .check input:disabled,.check input:disabled~label{opacity:.5;cursor:not-allowed}
 .check :is(.form-hint,.ui-error){grid-column:2}
 .check input[role=switch]{appearance:none;box-sizing:border-box;position:relative;width:2.6em;height:1.5em;border:var(--ui-edge);border-radius:var(--check-r,min(1em,var(--ui-r-lg)));background:var(--check-bg,var(--ui-muted));transition:background var(--ui-fast) var(--ui-ease)}
-.check input[role=switch]::before{content:"";position:absolute;inset:.15em auto .15em .15em;aspect-ratio:1;border-radius:inherit;background:var(--check-knob,var(--ui-bg));transition:translate var(--ui-fast) var(--ui-ease)}
+.check input[role=switch]::before{content:"";position:absolute;inset:.15em auto .15em .15em;aspect-ratio:1;border-radius:inherit;background:var(--check-knob,var(--ui-bg));transition:translate var(--ui-slow) var(--ui-spring)}
 .check input[role=switch]:checked{background:var(--ui-accent)}
 .check input[role=switch]:checked::before{translate:1.1em 0;background:var(--ui-on-accent)}
 @media (prefers-reduced-motion:reduce){.check input,.check input::before{transition:none!important}}

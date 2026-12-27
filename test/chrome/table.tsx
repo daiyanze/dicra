@@ -6,7 +6,7 @@ import field from "../../src/shapes/field.css" with { type: "text" };
 import combo from "../../src/shapes/combo.css" with { type: "text" };
 import date from "../../src/shapes/date.css" with { type: "text" };
 import shape from "../../src/shapes/table.css" with { type: "text" };
-import quiet from "../../src/themes/quiet.css" with { type: "text" };
+import soft from "../../src/themes/soft.css" with { type: "text" };
 import { chrome } from "./shim";
 
 interface R { id: number; name: string; n: number }
@@ -16,7 +16,7 @@ const rowsOf = (n: number): R[] => Array.from({ length: n }, (_, i) => ({ id: i,
 const wait = async (ms = 60) => { await new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 2; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
 async function make(n: number, o: Partial<TableOptions<R>> = {}, p: Partial<DataTableProps<R>> = {}, width = 600) {
   const style = document.createElement("style"), el = document.createElement("div");
-  style.textContent = [base, field, combo, date, shape, quiet].join("\n");
+  style.textContent = [base, field, combo, date, shape, soft].join("\n");
   el.style.cssText = `width:${width}px;--tbl-max-h:300px`;
   document.body.append(style, el);
   let table!: ReturnType<typeof createTable<R>>;
@@ -131,7 +131,7 @@ test("the calendar in the header keeps its own looks: the table's rules stop at 
     el.querySelector<HTMLElement>("thead .fld-btn")!.click();
     await wait();
     const head = el.querySelector(".date thead")!, td = el.querySelector(".date td")!;
-    expect([getComputedStyle(head).position, getComputedStyle(td).display, getComputedStyle(td).paddingLeft, td.getBoundingClientRect().height]).toEqual(["static", "table-cell", "0px", 34]);
+    expect([getComputedStyle(head).position, getComputedStyle(td).display, getComputedStyle(td).paddingLeft, (td as HTMLElement).offsetHeight]).toEqual(["static", "table-cell", "0px", 34]);
   } finally { end(); }
 });
 

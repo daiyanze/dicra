@@ -15,7 +15,7 @@
  --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:16px;--ui-space-4:20px;--ui-space-5:28px;--ui-space-6:40px;
  --ui-r-sm:0px;--ui-r-md:0px;--ui-r-lg:0px;
  --ui-shadow-field:4px 4px 0 light-dark(#1a1613,#ffd84d);--ui-shadow-over:6px 6px 0 light-dark(#1a1613,#00000080);
- --ui-fast:.08s;--ui-slow:.16s;--ui-ease:ease-out;
+ --ui-fast:.08s;--ui-slow:.16s;--ui-ease:ease-out;--ui-spring:ease-out;--ui-open:0s;
  --ui-control-h:44px;--ui-row-h:42px;--ui-cell-x:12px;
  --tbl-shadow:var(--ui-shadow-over);--tbl-head-bg:var(--ui-fg);--tbl-head-fg:var(--ui-bg);--tbl-head-on:light-dark(#ffd84d,#7a2a10);--tbl-head-case:uppercase;--tbl-field-border:2px solid var(--ui-fg);
  --btn-shadow:3px 3px 0 light-dark(#1a1613,#00000080);--btn-press:translate(2px,2px);--btn-weight:700;--btn-lift:none;--badge-bg:var(--ui-bg);--badge-border:1px solid;--card-shadow:var(--ui-shadow-over);--shell-on:var(--ui-fg);--shell-on-fg:var(--ui-bg);--shell-border:var(--ui-edge);--tabs-bg-on:var(--ui-selected);

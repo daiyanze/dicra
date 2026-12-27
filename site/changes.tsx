@@ -1,8 +1,8 @@
 /** What a version asks its reader to look at, one thing after another to tick off, and below that all it changed. */
-import { address, effect, Html, listen, notFound, onCleanup, signal, store, type Child, type Signal } from "dicra";
+import { address, effect, Html, listen, notFound, onCleanup, signal, store, untrack, type Child, type Signal } from "dicra";
 import { lookAt, names, points } from "./diff";
 import type { FrameSays, Print } from "./frame";
-import { Head, KIND, Lines, look, Picks, read, Text, versionName, what } from "./lib";
+import { Head, KIND, Lines, look, Picks, read, Seg, Text, versionName, what } from "./lib";
 import type { ApiChange, Change, SiteData } from "./model";
 import { PART_PAGES, stateName } from "./parts";
 
@@ -23,7 +23,9 @@ export function tasks(c: Change): Task[] {
 function hear(el: HTMLIFrameElement, fn: (m: FrameSays) => void) {
   listen(window, "message", (e) => { const m = (e as MessageEvent).data as FrameSays | null; if ((e as MessageEvent).source === el.contentWindow && m?.from === "dicra-frame") fn(m); });
 }
-const src = (version: string, more: Record<string, string>) => `./v/${version}/index.html#${new URLSearchParams({ ...look.peek(), ...more })}`;
+/** The look to compare two versions in: the one that is chosen, or the first that both have. */
+const worn = (c: Change) => (c.looks.includes(look.value.ui) ? look.value.ui : (c.looks[0] ?? look.value.ui));
+const src = (version: string, ui: string, more: Record<string, string>) => `./v/${version}/index.html#${new URLSearchParams({ ...look.peek(), ui, ...more })}`;
 
 export interface Found { print: Print; how: string; /** It shows in a narrow place only. */ narrow?: true }
 /** How wide the versions are drawn to be compared: a page, and a phone. */
@@ -37,17 +39,17 @@ function compare(was: Print[], now: Print[]): Found[] {
 }
 
 /** One version of a state, loaded when it is near the screen. */
-const Drawn = ({ version, f }: { version: string; f: Pick<Found, "print" | "narrow"> }) => <iframe loading="lazy" style={f.narrow && `max-width:${WIDTHS[1]}px`} title={`${versionName(version)}：${stateName(f.print.state)}`} ref={(el) => hear(el, (m) => { if (m.height) el.style.height = `${m.height}px`; })} src={src(version, { part: f.print.part, state: f.print.state })} />;
+const Drawn = ({ version, ui, f }: { version: string; ui: string; f: Pick<Found, "print" | "narrow"> }) => <iframe loading="lazy" style={f.narrow && `max-width:${WIDTHS[1]}px`} title={`${versionName(version)}：${stateName(f.print.state)}`} ref={(el) => hear(el, (m) => { if (m.height) el.style.height = `${m.height}px`; })} src={src(version, ui, { part: f.print.part, state: f.print.state })} />;
 
 /** The two versions of a state: beside one another, or the new one over the old with an edge to drag. */
 function Two({ c, f }: { c: Change; f: Found }) {
   const at = signal(50), way = signal<"side" | "over">("side");
-  const View = ({ version }: { version: string }) => <figure><figcaption>{versionName(version)}</figcaption><Drawn version={version} f={f} /></figure>;
+  const View = ({ version }: { version: string }) => <figure><figcaption>{versionName(version)}</figcaption><Drawn version={version} ui={untrack(() => worn(c))} f={f} /></figure>;
   return <>
     <div class="shown-head"><span class="quiet">{f.narrow && "窄的地方，"}不同的是{f.how}</span>
-      <div class="ways" role="group" aria-label="怎么对比">{(["side", "over"] as const).map((w) => <button type="button" aria-pressed={() => String(way.value === w)} onClick={() => { way.value = w; }}>{w === "side" ? "并排" : "重叠"}</button>)}</div></div>
+      <Seg label="怎么对比" of={[["side", "并排"], ["over", "重叠"]]} value={() => way.value} set={(w) => { way.value = w as "side"; }} /></div>
     {() => way.value === "over"
-      ? <div class="over" style={() => `--at:${at.value}%${f.narrow ? `;max-width:${WIDTHS[1]}px` : ""}`}><div class="over-two"><Drawn version={c.from} f={f} /><div class="over-new"><Drawn version={c.version} f={f} /></div></div>
+      ? <div class="over" style={() => `--at:${at.value}%${f.narrow ? `;max-width:${WIDTHS[1]}px` : ""}`}><div class="over-two"><Drawn version={c.from} ui={untrack(() => worn(c))} f={f} /><div class="over-new"><Drawn version={c.version} ui={untrack(() => worn(c))} f={f} /></div></div>
         <label class="over-edge"><span>{versionName(c.version)}</span><input type="range" min="0" max="100" value={at.peek()} aria-label={`露出多少“${versionName(c.version)}”`} onInput={(e) => { at.value = Number(e.currentTarget.value); }} /><span>{versionName(c.from)}</span></label></div>
       : <div class="pair" data-wide={f.print.wide && !f.narrow}><View version={c.from} /><View version={c.version} /></div>}
   </>;
@@ -64,7 +66,7 @@ function Scan({ c, done }: { c: Change; done: (found: Found[] | null) => void })
     const [wide, narrow] = WIDTHS.map((x) => compare(got.get(`${c.from} ${x}`)!, got.get(`${c.version} ${x}`)!)), seen = new Set(wide.map((f) => id(f.print)));
     done([...wide, ...narrow.filter((f) => !seen.has(id(f.print))).map((f) => ({ ...f, narrow: true as const }))]);
   };
-  return <>{all.map(({ v, w }) => <iframe class="scan" style={`width:${w}px`} title="" aria-hidden="true" tabindex="-1" ref={(el) => hear(el, (m) => { if (m.prints) take(v, w, m.prints); })} src={src(v, { all: "1" })} />)}</>;
+  return <>{all.map(({ v, w }) => <iframe class="scan" style={`width:${w}px`} title="" aria-hidden="true" tabindex="-1" ref={(el) => hear(el, (m) => { if (m.prints) take(v, w, m.prints); })} src={src(v, untrack(() => worn(c)), { all: "1" })} />)}</>;
 }
 
 const sign = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString("zh-CN")}`;
@@ -92,17 +94,18 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
     {mine.length > 1 && <label class="pick"><span>{mine.length} 个状态不一样</span><select onChange={(e) => { at.value = Number(e.currentTarget.value); }}>{mine.map((f, i) => <option value={String(i)}>{stateName(f.print.state)}</option>)}</select></label>}
     {() => <Two c={c} f={mine[at.value]} />}</>; };
   const name = versionName(version);
-  return <div class="d-w d-changes">
+  return <div class="w d-one d-changes">
     <label class="pick d-version"><span>版本</span><select onChange={(e) => { location.href = address.href(`/changes/${e.currentTarget.value}`); }}>{d.changes.map((x) => <option value={x.version} selected={x === c}>{versionName(x.version)}</option>)}</select></label>
-    <Head title={() => { const n = every().length, left = n - ticked(); return !n ? <span>{name} 不用改旧代码</span> : left ? <><span>还有 {left} 件事</span><span>要核对</span></> : <><span>{n} 件事</span><span>都核对过了</span></>; }}>{name} 和{versionName(c.from)}相比，{c.api.length ? `${c.api.length} 处接口有改动${types.length ? `，其中 ${types.length} 处可能要改代码` : ""}` : "接口没有改动"}。看过一条勾一条，在这个浏览器里下次打开还在。{c.pending && `${name} 还没打标签，内容可能还会变。`}</Head>
+    <Head title={() => { const n = every().length, left = n - ticked(); return !n ? <><span>{name}，</span><span class="dim">不用改旧代码。</span></> : left ? <><span>{name}，</span><span class="dim">还有 {left} 件事要核对。</span></> : <><span>{name}，</span><span class="dim">{n} 件事都核对过了。</span></>; }}>{name} 和{versionName(c.from)}相比，{c.api.length ? `${c.api.length} 处接口有改动${types.length ? `，其中 ${types.length} 处可能要改代码` : ""}` : "接口没有改动"}。看过一条勾一条，在这个浏览器里下次打开还在。{c.pending && `${name} 还没打标签，内容可能还会变。`}</Head>
     <div class="d-progress"><div role="progressbar" aria-label="已核对" aria-valuemin="0" aria-valuemax={() => every().length} aria-valuenow={ticked}><span style={() => `width:${every().length ? (ticked() / every().length) * 100 : 100}%`} /></div><span>{ticked} / {() => every().length}</span></div>
     {() => found.value === undefined && <Scan c={c} done={(f) => { found.value = f; }} />}
     <section><div class="sec-head"><h2 id="look">看得出来的</h2>{can && <div class="picks"><Picks /></div>}</div>
+      {() => can && worn(c) !== look.value.ui && <p>{versionName(c.from)}还没有 {look.value.ui} 这套主题，下面用两个版本都有的 {worn(c)} 比。</p>}
       <p class="d-state" role="status">{() => { const f = found.value; return f === undefined ? "正在比较两个版本的样子。" : f === null ? "两个版本没有都画出来，没法比较样子。刷新页面再试。" : changed().length ? `两个版本都有的状态里，${changed().length} 个看起来不一样，电脑和手机的宽度都比过。` : "两个版本都有的状态，在电脑和手机的宽度下看起来都一样。"; }}</p>
       <ul class="d-items">{() => seen().map((t) => <Item t={t} code={!!look1.includes(t)}>{Look({ t })}</Item>)}</ul></section>
     {types.length > 0 && <section><h2 id="care">写代码时才看得出来的</h2><p>删掉的、变成必填的和类型变了的。类型变了不一定要改旧代码，工具判断不了，所以列在这里。</p><ul class="d-items">{types.map((t) => <Item t={t} code><Lines of={t.api!.lines} /></Item>)}</ul></section>}
     {(c.states.length > 0 || rest.length > 0) && <section><h2 id="new">新增的，不用核对</h2>
-      {c.states.length > 0 && can && <ul class="d-new">{c.states.map((s) => { const [part, state] = [s.slice(0, s.indexOf("/")), s.slice(s.indexOf("/") + 1)]; return <li><Drawn version={c.version} f={{ print: { part, state } as Print }} /><b>{stateName(state)}</b><a href={`/${part}`}>{PART_PAGES.find((p) => p.id === part)?.title}</a></li>; })}</ul>}
+      {c.states.length > 0 && can && <ul class="d-new">{c.states.map((s) => { const [part, state] = [s.slice(0, s.indexOf("/")), s.slice(s.indexOf("/") + 1)]; return <li><Drawn version={c.version} ui={untrack(() => look.value.ui)} f={{ print: { part, state } as Print }} /><b>{stateName(state)}</b><a href={`/${part}`}>{PART_PAGES.find((p) => p.id === part)?.title}</a></li>; })}</ul>}
       {rest.length > 0 && <details class="d-fold"><summary>{rest.length} 处接口改动，不影响已经写好的代码</summary>{rest.map((a) => <One a={a} />)}</details>}</section>}
     <section><h2 id="notes">这一版的说明</h2>{c.notes ? <Text html={read(c.notes, d.repo).html} /> : <p>CHANGES.md 里还没有写这一版。</p>}{untold.length > 0 && c.notes && <p>说明里没写到：{untold.map((a, i) => <>{i > 0 && "、"}<code>{a.name}</code></>)}。</p>}</section>
     {(c.vars.length > 0 || c.sizes.length > 0 || c.pulls.length > 0) && <section><h2 id="rest">其他</h2>

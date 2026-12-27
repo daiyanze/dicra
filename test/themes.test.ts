@@ -19,11 +19,12 @@ const values = (css: string) => {
   return out;
 };
 
-test.each(Object.keys(themes))("%s sets every global variable and only variables, in one rule", (name) => {
-  const css = themes[name], set = values(css);
-  expect(css.match(/\{/g)!.length).toBe(1);
-  expect(css.slice(0, css.indexOf("{")).trim()).toBe(name === "quiet" ? ":where(:root),[data-ui=quiet]" : `[data-ui=${name}]`);
-  expect(css.slice(css.indexOf("{") + 1, css.lastIndexOf("}")).split(";").filter((d) => d.trim() && !d.trim().startsWith("--"))).toEqual([]);
+test.each(Object.keys(themes))("%s sets every global variable and only variables, in one rule; the default in two", (name) => {
+  const css = themes[name], set = values(css), rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)];
+  expect(rules.map((r) => r[1].trim())).toEqual(name === "soft" ? [":where(:root),[data-ui=soft]", ":where(:root:not([data-ui])),[data-ui=soft]"] : [`[data-ui=${name}]`]);
+  expect(rules.flatMap((r) => r[2].split(";")).filter((d) => d.trim() && !d.trim().startsWith("--"))).toEqual([]);
+  // a theme named on <html> has the default's values for everything, and none of those for one component
+  if (name === "soft") expect(rules.map((r) => [...r[2].matchAll(/(?:^|;)\s*(--[a-z]+-)/g)].some((m) => (m[1] === "--ui-") !== (r === rules[0])))).toEqual([false, false]);
   expect(Object.keys(set).filter((v) => set[v] === "0")).toEqual([]); // 0px: a bare 0 breaks the calc() it lands in
   expect(Object.keys(set).filter((v) => v.startsWith("--ui-")).sort()).toEqual(globals);
   expect(Object.keys(set).filter((v) => !v.startsWith("--ui-") && !parts.includes(v))).toEqual([]);

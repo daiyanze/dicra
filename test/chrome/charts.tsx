@@ -3,14 +3,14 @@ import { expect, test } from "bun:test";
 import { BarChart, LineChart, render, type Child } from "../../src/index";
 import base from "../../src/shapes/base.css" with { type: "text" };
 import shape from "../../src/shapes/chart.css" with { type: "text" };
-import quiet from "../../src/themes/quiet.css" with { type: "text" };
+import soft from "../../src/themes/soft.css" with { type: "text" };
 import { chrome } from "./shim";
 
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 const ROWS = Array.from({ length: 60 }, (_, i) => ({ i, n: i * 7 }));
 async function make(draw: () => Child, width = 500) {
   const style = document.createElement("style"), el = document.createElement("div");
-  style.textContent = [base, shape, quiet].join("\n");
+  style.textContent = [base, shape, soft].join("\n");
   el.style.width = `${width}px`;
   document.body.append(style, el);
   const stop = render(el, draw);

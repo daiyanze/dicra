@@ -9,7 +9,7 @@ import { API, type Checker, type Project, type Symbol as Sym } from "typescript/
 import type { Api, Code, Export, Member } from "./model";
 
 const OPTIONAL = 1 << 24, ALIAS = 1 << 21, FUNCTION = 16, CLASS = 32, INTERFACE = 64, TYPE_ALIAS = 1 << 19, FULL_TEXT = 1;
-export interface Checkout { api: Api; code: Record<string, Record<string, Code>>; heads: Record<string, string>; vars: Record<string, string[]>; values: Record<string, string>; sizes: Record<string, number> }
+export interface Checkout { api: Api; code: Record<string, Record<string, Code>>; heads: Record<string, string>; vars: Record<string, string[]>; /** The names of its themes. */ looks: string[]; values: Record<string, string>; sizes: Record<string, number> }
 
 const one = (s: string) => s.replace(/\s+/g, " ").trim();
 /** The text of a comment without its stars. */
@@ -112,13 +112,14 @@ export async function readCheckout(root: string): Promise<Checkout> {
     vars[f.replace(".css", "")] = Object.keys(values(/:where\(\[data-ui\]\)\{([^}]*)\}/.exec(await text(join(src, "shapes", f)))?.[1] ?? ""));
   }
   for (const v of Object.values(vars).flat()) set[v] = "组件变量";
-  for (const f of (await readdir(join(src, "themes"))).sort()) for (const [k, v] of Object.entries(values(await text(join(src, "themes", f))))) set[`${k} · ${f.replace(".css", "")}`] = v;
+  const looks = (await readdir(join(src, "themes"))).map((f) => f.replace(".css", "")).sort();
+  for (const f of looks) for (const [k, v] of Object.entries(values(await text(join(src, "themes", `${f}.css`))))) set[`${k} · ${f}`] = v;
   const ts = new API({ cwd: root });
   try {
     const index = join(src, "index.ts"), parts = join(root, "examples/gallery/parts.tsx");
     const shot = await ts.createSnapshot({ openFiles: (await Bun.file(parts).exists()) ? [index, parts] : [index] });
     const project = shot.getProjects().find((p) => p.configFileName === join(root, "tsconfig.json"));
     if (!project) throw new Error(`${root}: TypeScript found no project for src/index.ts`);
-    return { api: await readApi(root, project), code: await readCode(root, project), heads, vars, values: set, sizes: JSON.parse((await text(join(root, "size.json"))) || "{}") as Record<string, number> };
+    return { api: await readApi(root, project), code: await readCode(root, project), heads, vars, looks, values: set, sizes: JSON.parse((await text(join(root, "size.json"))) || "{}") as Record<string, number> };
   } finally { await ts.close(); }
 }

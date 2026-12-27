@@ -356,7 +356,7 @@ A list and a page for one of its rows. `index.html`:
 
 ```tsx
 import "dicra/shapes/all.css";           // the shapes, then the theme
-import "dicra/themes/quiet.css";
+import "dicra/themes/soft.css";
 import { Card, createLoader, createTable, DataTable, Facts, HttpError, notFound, pageSignal, PageHead, remoteSource, render, Shell, signal, startRouter, type Child, type Column, type PageCtx } from "dicra";
 
 interface Book { id: number; title: string; genre: string; pages: number; day: string }
@@ -461,6 +461,8 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
   colour of your own in a page or a shape: it would be wrong in the other themes and in dark.
 - One component looks different in one place: set its variable there, `style="--sel-w:100%"`. Everything looks different: a theme, one rule of `--ui-*` values with
   `light-dark(light, dark)` colours. No `[data-theme=dark]` rules.
+- `themes/soft.css` is the default and every page loads it: another theme takes from it what it leaves out. `quiet.css` and `ticket.css` are loaded beside it and
+  named with `data-ui`. Movement is a variable too (`--ui-spring`, `--ui-open`), and each shape turns its own off under `prefers-reduced-motion`.
 - `data-ui` names the theme, `data-theme` light or dark, `data-density` compact, normal or roomy; on `<html>`, or on a part of the page with `class="ui-page"`.
 - A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
   `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.

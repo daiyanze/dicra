@@ -8,7 +8,8 @@ Three layers, each in its own files:
 
 ```html
 <link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or base.css and the ones the page uses -->
-<link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the look when no theme is named -->
+<link rel="stylesheet" href="dicra/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
+<link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the others: only the ones the page uses -->
 <link rel="stylesheet" href="dicra/themes/ticket.css">
 <html data-ui="ticket" data-theme="dark" data-density="compact">
 ```
@@ -30,11 +31,13 @@ One rule that sets variables. Colours are `light-dark(light, dark)`, so there is
 }
 ```
 
-- What a theme leaves out comes from the theme around it: on `<html>`, that is quiet. A theme in `src/themes/` sets every variable in the first
+- What a theme leaves out of the first table comes from the theme around it: on `<html>`, that is soft. What it leaves out of the second table
+  is not inherited: a theme that sets no `--btn-r` has buttons with `--ui-r-md`, though soft's are round. A theme in `src/themes/` sets every variable in the first
   table; `bun test` checks it, and the contrast of its text in light and dark.
 - To change one component only, set its own variable (second table) in the theme, on a part of the page, or on one element:
   `<div class="sel" style="--sel-w:100%">`.
 - Write `0px`, not `0`: shapes add to these values, and `calc()` refuses a bare 0.
+- Movement is `--ui-spring`, `--ui-open` and a component's own (`--btn-press`, `--tabs-pill`). Who asked the system for less motion sees none of it.
 - No selectors in a theme but its name. If a look needs one, the shape is missing a variable: add it there, with the global one as its default.
 - A component's variable gets its default where it is used, `var(--sel-r, var(--ui-r-md))`, never in `:root`: set there, it would hold the page's
   value and a theme on a part of the page could not change it.
@@ -70,6 +73,8 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | `--ui-r-sm` `--ui-r-md` `--ui-r-lg` | corners: a row, a control, a box |
 | `--ui-shadow-field` `--ui-shadow-over` | the shadow of a control, of what lies over the page |
 | `--ui-fast` `--ui-slow` `--ui-ease` | how long movement takes, and its curve |
+| `--ui-spring` | the curve of what is pressed, slides or opens; `linear(…)` can pass its end and come back |
+| `--ui-open` | how long a list or a calendar takes to open; `0s`: it is there at once |
 | `--ui-control-h` `--ui-row-h` `--ui-cell-x` | height of a control, of a row, padding at the sides of a table cell |
 
 `--ui-density` multiplies the heights. `data-density` sets it, a theme does not.
@@ -79,20 +84,20 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | Component | Variables | Class |
 | --- | --- | --- |
 | select (createSelect) | `--sel-arrow` `--sel-bg` `--sel-bg-on` `--sel-border` `--sel-h` `--sel-label-case` `--sel-label-gap` `--sel-label-track` `--sel-label-weight` `--sel-list-bg` `--sel-list-h` `--sel-list-pad` `--sel-list-r` `--sel-list-shadow` `--sel-open-from` `--sel-pad` `--sel-press` `--sel-r` `--sel-row-chosen` `--sel-row-chosen-weight` `--sel-row-h` `--sel-row-line` `--sel-row-on` `--sel-row-on-fg` `--sel-row-pad` `--sel-row-r` `--sel-shadow` `--sel-shadow-on` `--sel-tick-push` `--sel-tick-side` `--sel-w` | .sel |
-| a `<select>` as a menu (startSelectMenus) | `--menu-bg` `--menu-bg-on` `--menu-h` `--menu-list-r` `--menu-r` | made by it |
+| a `<select>` as a menu (startSelectMenus) | `--menu-bg` `--menu-bg-on` `--menu-h` `--menu-list-r` `--menu-pad` `--menu-r` | made by it |
 | command palette | `--pal-bg` `--pal-blur` `--pal-r` | made by it |
 | tooltip | `--tip-bg` `--tip-fg` `--tip-r` | made by it |
 | toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
 | the busy line | `--busy-color` | .busy, set by the router |
-| data table | `--tbl-bg` `--tbl-border` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
-| a field with its label | `--fld-bg` `--fld-bg-on` `--fld-border` `--fld-h` `--fld-r` `--fld-shadow` `--fld-text` `--fld-w` | .fld (components/filters.tsx) |
-| the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
+| data table | `--tbl-bg` `--tbl-border` `--tbl-btn-pad` `--tbl-btn-r` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
+| a field with its label | `--fld-bg` `--fld-bg-on` `--fld-border` `--fld-h` `--fld-pad` `--fld-r` `--fld-shadow` `--fld-text` `--fld-w` | .fld (components/filters.tsx) |
+| the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-pad` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
 | the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<Chips>`, `<FilterChips>`) |
 | charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |
 | button | `--btn-bg` `--btn-bg-on` `--btn-border` `--btn-fg` `--btn-h` `--btn-lift` `--btn-main-bg` `--btn-main-fg` `--btn-pad` `--btn-press` `--btn-r` `--btn-shadow` `--btn-weight` | .btn (`<Button>`) |
-| tabs | `--tabs-bg-on` `--tabs-fg-on` `--tabs-gap` `--tabs-line` | .tabs (`<Tabs>`, `<LinkTabs>`) |
-| dialog | `--dlg-bg` `--dlg-max-h` `--dlg-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
+| tabs | `--tabs-bg` `--tabs-bg-on` `--tabs-edge-on` `--tabs-fg-on` `--tabs-gap` `--tabs-h` `--tabs-hover` `--tabs-line` `--tabs-line-w` `--tabs-pad` `--tabs-pill` `--tabs-pill-shadow` `--tabs-r` `--tabs-rule` `--tabs-slide` `--tabs-w` `--tabs-weight-on` | .tabs (`<Tabs>`, `<LinkTabs>`) |
+| dialog | `--dlg-bg` `--dlg-gap` `--dlg-grow` `--dlg-max-h` `--dlg-pad` `--dlg-r` `--dlg-rule` `--dlg-side-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
 | cards, a number, what waits | `--card-bg` `--card-border` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
 | the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |
 | a form, a checkbox, a switch | `--check-bg` `--check-knob` `--check-r` `--form-gap` `--form-w` | .form, .check (`<Form>`, `<Check>`) |

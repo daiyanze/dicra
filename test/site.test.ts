@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { pageForAI } from "../site/ai";
+import { AGENTS, BENCH, BUNDLE } from "../site/bench";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
@@ -107,12 +108,10 @@ test("a component's page for an AI has its props, its states and how it is used"
   expect((md.match(/^```/gm) ?? []).length % 2).toBe(0);
 });
 
-test("the heavy letters of the titles are all in the font made for them", async () => {
-  const has = new Set(await Bun.file(join(root, "site/fonts/titles.txt")).text()), said: string[] = PART_PAGES.map((p) => p.title);
-  for (const f of new Bun.Glob("*.tsx").scanSync(join(root, "site"))) {
-    const text = await Bun.file(join(root, "site", f)).text();
-    for (const m of text.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>|<(?:Head|Doc|Lost) title=(?:"([^"]*)"|\{([\s\S]*?)\}>)/g)) said.push(m[1] ?? m[2] ?? m[3]);
-  }
-  expect(said.length).toBeGreaterThan(20);
-  expect([...new Set(said.join(""))].filter((c) => /[\u3000-\u9fff\uff00-\uffef]/.test(c) && !has.has(c))).toEqual([]);
+test("the measurements on the pages are those of README.md", async () => {
+  const table = (await Bun.file(join(root, "README.md")).text()).split("## Next to Preact")[1], row = (name: string) => new RegExp(`^\\| ${name} \\|(.*)\\|$`, "m").exec(table)![1].split("|").map((c) => Number.parseFloat(c.replaceAll(",", "")));
+  const names = ["create 1,000 rows", "replace 1,000 rows", "change every 10th row", "select a row", "swap two rows", "remove a row", "create 10,000 rows", "append 1,000 rows", "clear 1,000 rows"];
+  expect(BENCH.map(([, ...ms]) => ms)).toEqual(names.map(row) as never);
+  expect(Object.values(BUNDLE)).toEqual(row("bundle, gzipped"));
+  expect(table).toContain(`dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`);
 });

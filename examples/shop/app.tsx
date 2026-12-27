@@ -8,8 +8,8 @@ import { frame, show } from "./site";
 
 setPlatform({ net: server });
 const path = signal(appUrl().pathname), root = document.documentElement;
-root.dataset.ui = store.get("ui") ?? "quiet";
-const look = () => { store.set("ui", (root.dataset.ui = root.dataset.ui === "ticket" ? "quiet" : "ticket")); };
+root.dataset.ui = store.get("ui") ?? "soft";
+const look = () => { store.set("ui", (root.dataset.ui = root.dataset.ui === "ticket" ? "soft" : "ticket")); };
 
 const LINKS: ShellProps["links"] = [{ href: "/", label: "Overview" }, { title: "Sales", links: [{ href: "/orders", label: "Orders" }] }, { title: "Shop", links: [{ href: "/settings", label: "Settings" }] }];
 render(document.body, () => (

@@ -12,23 +12,39 @@ test("the documentation: components, exports, and a version next to the one befo
     throw new Error(`waited 10 seconds: ${what}`);
   };
   const go = async (to: string, title: string) => { frame.contentWindow!.location.hash = `#${to}`; await until(to, () => h1() === title); };
-  await until("the first page", () => h1() === "做数据类网站的前端框架");
+  await until("the first page", () => h1() === "做数据类网站的组件，和它们底下那个框架。");
   const errors: string[] = [];
   frame.contentWindow!.addEventListener("error", (e) => errors.push(e.message));
 
-  // each part of the page taken apart is a live one
-  all(".d-tag button")[1].click();
-  await until("a part that is picked", () => all(".d-piece")[1].dataset.on === "true");
-  for (const [at, title] of [["table", "数据表格"], ["changes", ""], ["api", "全部接口"], ["themes", "主题"], ["rules", "写法规则"]]) {
+  // the page of orders counts what a change touched: a tick two elements, another state more, and nothing before somebody did something
+  const says = () => doc().querySelector(".hero .touched-note p")!.textContent!, touched = () => Number(/动了 (\d+)/.exec(says())?.[1] ?? 0);
+  await until("the orders", () => all(".hero tbody input").length === 5);
+  expect(touched()).toBe(0);
+  all(".hero tbody input")[1].click();
+  await until("a row that is picked", () => touched() > 0);
+  expect(touched() < 6).toBe(true);
+  all(".hero .app-top button").find((b) => b.textContent === "open")!.click();
+  await until("another state", () => touched() > 20 && all(".hero tbody .badge").every((b) => b.textContent === "open"));
+  // one kind of tile
+  all(".seg button").find((b) => b.textContent === "填")!.click();
+  await until("the tiles to type in", () => all(".tile:not([hidden])").length === 3);
+  for (const [at, title] of [["framework", "框架组件底下的那一层"], ["table", "数据表格"], ["changes", ""], ["themes", "主题"]]) {
     all<HTMLAnchorElement>(".d-top nav a").find((a) => a.getAttribute("href")!.endsWith(`/${at}`))!.click();
     await until(at, () => all(".d-top nav a[aria-current]").length === 1 && all(".d-top nav a[aria-current]")[0].getAttribute("href")!.endsWith(`/${at}`) && (title ? h1() === title : /核对|不用改/.test(h1() ?? "")));
   }
+  // text in a field stays when the rows change places
+  await go("/framework", "框架组件底下的那一层");
+  const notes = () => all<HTMLInputElement>(".keyed input");
+  notes()[0].value = "mine";
+  all(".keyed button")[0].click();
+  await until("the rows the other way round", () => notes().map((i) => i.value).join() === ",,mine");
   await go("/button", "按钮");
-  const side = () => all<HTMLAnchorElement>(".d-side > ul > li > a"), names = side().map((a) => a.querySelector("span")!.textContent!);
-  expect(names.length > 9).toBe(true);
+  const side = () => all<HTMLAnchorElement>(".d-side ul a"), names = side().map((a) => a.querySelector("span")!.textContent!);
+  expect(names.length > 13).toBe(true);
   for (const [i, name] of names.entries()) {
     side()[i].click();
-    await until(name, () => h1() === name && side()[i].getAttribute("aria-current") === "page" && doc().title.startsWith(`${name} · `));
+    await until(name, () => (h1() === name || name === "怎么工作" || name === "全部接口") && (name === "全部接口" || side()[i].getAttribute("aria-current") === "page") && doc().title.startsWith(`${name === "怎么工作" ? "框架" : name} · `));
+    if (name === "全部接口") await go("/button", "按钮"); // a wide table, without the list
     // where there is something to try it is drawn, and its code is under it
     if (all("#try").length) expect(all("#try .specimen > *").length > 0 && all("#try .code pre")[0].textContent!.length > 5).toBe(true);
   }
@@ -42,7 +58,7 @@ test("the documentation: components, exports, and a version next to the one befo
   expect(all(".plate").length > 4 && all(".members tbody tr").length > 4 && all("#try .code pre")[0].textContent!.includes("<Button")).toBe(true);
   // the palette was made before the app was drawn
   await go("/over", "对话框和提示");
-  all("#try .d-panel button").at(-1)!.click();
+  all("#try [aria-label=状态] button").at(-1)!.click();
   await until("the last state", () => all("button").some((b) => b.textContent === "Go to…"));
   all("button").find((b) => b.textContent === "Go to…")!.click();
   // from a script of the frame: Safari works out "#/button" from the page whose script pressed, which would be this one
