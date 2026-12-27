@@ -1,3 +1,4 @@
-import { mount } from "svelte";
+import { hydrate, mount } from "svelte";
 import App from "./App.svelte";
-mount(App, { target: document.getElementById("app")! });
+const target = document.getElementById("app")!;
+(target.firstChild ? hydrate : mount)(App as Parameters<typeof mount>[0], { target });

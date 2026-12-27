@@ -1,7 +1,7 @@
 /** examples/frameworks: the same walk through the same page in React, Preact, Vue and Svelte, each in a frame that test/chrome.ts serves. */
 import { expect, test } from "bun:test";
 
-for (const name of ["react", "preact", "vue", "svelte", "react-server", "preact-server", "vue-server"]) test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
+for (const name of ["react", "preact", "vue", "svelte", "react-server", "preact-server", "vue-server", "svelte-server"]) test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
   const frame = document.createElement("iframe");
   frame.style.cssText = "width:1100px;height:900px";
   frame.src = `/?app=${name}`;

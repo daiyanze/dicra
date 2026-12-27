@@ -31,8 +31,8 @@ export async function serveTests(tmp: string, hear?: { say: (line: string) => vo
   // the same page in four frameworks, for chrome/frameworks.tsx
   for (const name of FRAMEWORKS) for (const f of await buildPage(name)) { if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f); }
   // and with the HTML a server wrote in it
-  const written = { react: await writeApp("react"), preact: await writeApp("preact"), vue: await writeApp("vue") };
-  for (const name of ["react", "preact", "vue"] as const) apps.set(`${name}-server`, new Blob([(await apps.get(name)!.text()).replace('id="app">', () => `id="app">${written[name]}`).replace("</main>", () => `</main>${MARK}`)], { type: "text/html" }));
+  const written = { react: await writeApp("react"), preact: await writeApp("preact"), vue: await writeApp("vue"), svelte: await writeApp("svelte") };
+  for (const name of FRAMEWORKS) apps.set(`${name}-server`, new Blob([(await apps.get(name)!.text()).replace('id="app">', () => `id="app">${written[name]}`).replace("</main>", () => `</main>${MARK}`)], { type: "text/html" }));
   // the documentation, for chrome/site.tsx
   const site = join(tmp, "site");
   await buildSite(site);

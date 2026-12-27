@@ -11,7 +11,7 @@ const PAGES: Record<string, [alone: string, layer: (names: string) => string]> =
   React: [`${use("createElement, useState, useEffect", '"react"')} ${use("createRoot", '"react-dom/client"')}`, (n) => use(n, '"dicra/react"')],
   Preact: [`${use("h, render", '"preact"')} ${use("useState, useEffect", '"preact/hooks"')}`, (n) => use(n, '"dicra/preact"')],
   Vue: [use("createApp, h, ref, computed, watch, onMounted", '"vue"'), (n) => use(n, '"dicra/vue"')],
-  Svelte: [`${use("mount", '"svelte"')} import S from ${at("svelte/Status.svelte")}; console.log(S);`, (n) => `${use(n, at("../../src/frameworks/parts"))} import D from ${at("svelte/Dicra.svelte")}; console.log(D);`],
+  Svelte: [`${use("mount", '"svelte"')} import S from ${at("svelte/Status.svelte")}; console.log(S);`, (n) => use(n, '"dicra/svelte"')],
 };
 const tmp = await mkdtemp(join(import.meta.dir, "size-"));
 const size = async (code: string) => {

@@ -405,9 +405,9 @@ startRouter({
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 
-## In a React, Preact or Vue app
+## In a React, Preact, Vue or Svelte app
 
-`dicra/react`, `dicra/preact` and `dicra/vue` have `DataTable`, the filter fields, `Chips` and the charts as components of that framework: write them as any other there, not with signals. Props
+`dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips` and the charts as components of that framework: write them as any other there, not with signals. Props
 and rules: FRAMEWORKS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
 and by name in `src/vue.ts`.
 

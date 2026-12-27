@@ -9,13 +9,19 @@ export const VUE = { __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false"
 const fullVue: BunPlugin = { name: "vue", setup(b) { b.onResolve({ filter: /^vue$/ }, () => ({ path: Bun.resolveSync("vue/dist/vue.esm-bundler.js", import.meta.dir) })); } };
 /** The files of one page, with publicPath before the names of its script and styles. */
 export async function buildPage(name: (typeof FRAMEWORKS)[number], publicPath = "/") {
-  const out = await Bun.build({ entrypoints: [join(import.meta.dir, name, "index.html")], publicPath, plugins: [sveltePlugin(), fullVue], define: VUE });
+  const out = await Bun.build({ entrypoints: [join(import.meta.dir, name, "index.html")], publicPath, plugins: [sveltePlugin("client", true), fullVue], define: VUE });
   return out.outputs;
 }
-/** The page as a server writes it, for those that dicra has a layer for. */
-export async function writeApp(name: "react" | "preact" | "vue"): Promise<string> {
+/** The page as a server writes it. */
+export async function writeApp(name: (typeof FRAMEWORKS)[number]): Promise<string> {
   if (name === "react") { const [{ renderToString }, { createElement }, { App }] = await Promise.all([import("react-dom/server"), import("react"), import("./react/app")]); return renderToString(createElement(App)); }
   if (name === "preact") { const [{ renderToString }, { h }, { App }] = await Promise.all([import("preact-render-to-string"), import("preact"), import("./preact/app")]); return renderToString(h(App, null)); }
+  if (name === "svelte") {
+    // .svelte files have other code for a server, so the page is bundled first
+    const out = await Bun.build({ entrypoints: [join(import.meta.dir, "svelte/server.ts")], target: "bun", plugins: [sveltePlugin("server")] });
+    const { html } = (await import(`data:text/javascript;base64,${Buffer.from(await out.outputs[0].text()).toString("base64")}`)) as { html: string };
+    return html;
+  }
   const [{ renderToString }, { createSSRApp }, { App }] = await Promise.all([import("vue/server-renderer"), import("vue"), import("./vue/app")]);
   return renderToString(createSSRApp(App));
 }
