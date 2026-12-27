@@ -1,8 +1,11 @@
 /** The documentation site: what it reads from the source, what it finds between two versions, and that every component has a page. */
 import { expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pageForAI } from "../site/ai";
 import { AGENTS, BENCH, BUNDLE } from "../site/bench";
+import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
@@ -48,6 +51,31 @@ test("a checkout is read: props with their types, defaults and words, the code o
   // each export that a page names is there
   expect(PART_PAGES.flatMap((p) => p.also ?? []).filter((n) => !api[n])).toEqual([]);
   expect(PART_PAGES.flatMap((p) => p.shapes).filter((s) => !vars[s])).toEqual([]);
+});
+
+test("the compiled code on the framework page is what a bundler makes", async () => {
+  // a project of its own, with the settings the page gives
+  const dir = await mkdtemp(join(tmpdir(), "dicra-compiled-"));
+  await Bun.write(join(dir, "tsconfig.json"), SETTINGS);
+  await Bun.write(join(dir, "counter.tsx"), SOURCE);
+  const out = await Bun.build({
+    entrypoints: [join(dir, "counter.tsx")],
+    external: ["dicra"],
+    jsx: { development: false },
+  });
+  await rm(dir, { recursive: true });
+  // a bundler puts comments in and spaces out as it likes, and gives the imports in an order of its own
+  const plain = (s: string) =>
+    s
+      .replace(/^\/\/.*$|\/\* @__PURE__ \*\//gm, "")
+      .replace(/\bvar\b/g, "const")
+      .replace(/^import .*$/gm, "")
+      .replace(/\s+/g, "")
+      .replace(/,(?=[}\]])/g, "");
+  const imports = (s: string) => (s.match(/^import .*$/gm) ?? []).sort();
+  const js = await out.outputs[0].text();
+  expect(plain(js)).toBe(plain(COMPILED));
+  expect(imports(js)).toEqual(imports(COMPILED));
 });
 
 test("a file is known by its path in lower case too, as TypeScript has it on a Mac", () => {
