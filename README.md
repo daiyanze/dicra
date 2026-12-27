@@ -62,6 +62,7 @@ The files are in `src/`.
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
 | `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicra: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
 | `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
+| `examples/react` | a trial, not in the package: a dicra table in a React page and a React calendar in a dicra page, with the bridge between them. `bun run dev examples/react/in-react`, `bun run dev examples/react/in-dicra` |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |
 | `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
