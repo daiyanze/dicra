@@ -24,11 +24,14 @@ let bad = 0;
 const check = async (what: string, fn: () => Promise<unknown>) => { try { await fn(); console.log(`(pass) ${what}`); } catch (e) { bad++; console.error(`(fail) ${what}\n${e}`); } };
 try {
   const [, name] = await Promise.all([run(here, process.execPath, "install", "--frozen-lockfile"), writePackage(join(tmp, "npm")).then((dir) => run(dir, "npm", "pack", "--silent", "--pack-destination", tmp))]);
-  const at = join(here, "node_modules/dicra");
   await run(tmp, "tar", "xzf", name.trim());
-  await rm(at, { recursive: true, force: true });
-  await mkdir(join(here, "node_modules"), { recursive: true });
-  await cp(join(tmp, "package"), at, { recursive: true });
+  // beside each app's own framework, as an install puts it: from the folder above, dicra/react would find another React than the app's
+  await Promise.all(["", ...Object.keys(APPS)].map(async (app) => {
+    const at = join(here, app, "node_modules/dicra");
+    await rm(at, { recursive: true, force: true });
+    await mkdir(join(here, app, "node_modules"), { recursive: true });
+    await cp(join(tmp, "package"), at, { recursive: true });
+  }));
 
   await Promise.all([
     check("Node imports it and writes HTML with it", async () => {
@@ -44,7 +47,7 @@ try {
       const server = Bun.serve({ port: 0, fetch: (r) => { const p = new URL(r.url).pathname; return p === "/favicon.ico" ? new Response(null, { status: 404 }) : new Response(Bun.file(join(dist, p === "/" ? "index.html" : p))); } });
       try {
         const page = await run(cwd, process.env.CHROME ?? "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", `--user-data-dir=${join(tmp, `${app}-profile`)}`, "--virtual-time-budget=3000", "--dump-dom", server.url.href);
-        for (const has of ["$25.50", "Sales a day", "cht-plot"]) if (!page.includes(has)) throw new Error(`the page lacks ${has}: ${page.slice(0, 1500)}`);
+        for (const has of ["$25.50", "Sales a day", "cht-plot", ...(["react", "preact"].includes(app) ? ["<strong>paid in full</strong>"] : [])]) if (!page.includes(has)) throw new Error(`the page lacks ${has}: ${page.slice(0, 1500)}`);
       } finally { server.stop(true); }
     })),
   ]);

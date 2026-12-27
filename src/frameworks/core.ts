@@ -1,13 +1,15 @@
 /**
- * A trial: what every framework's layer over dicra shares. No framework is named here.
+ * What the layers over other frameworks share: react.ts, preact.ts. No framework is named here.
  *
- *   const part = mountPart(el, Table, { rows }, { changed, failed });   draws a dicra component into el
- *   part.set({ rows: newRows });                                       new props: only what reads them is drawn again
- *   part.places                                                        where the component wants something the framework draws: <Slot>
+ *   const part = mountPart(el, DataTable, { rows }, { changed, failed });   draws a dicra component into el
+ *   part.set({ rows: newRows });                                           new props: only what reads them is drawn again
+ *   part.places                                                            where the component wants something the framework draws: <Slot>
  *   part.stop();
  */
-import { batch, Catch, context, effect, onCleanup, render, signal, type Child } from "dicra";
-import { jsx } from "dicra/jsx-runtime";
+import { Catch, jsx, type Child } from "../jsx-runtime";
+import { context } from "../parts";
+import { batch, computed, effect, onCleanup, signal, untrack } from "../reactive";
+import { render } from "../render";
 
 /** An element in the component that the framework fills: with of(args), in whatever way it draws. */
 export interface Place { key: number; el: HTMLElement; of: (args: never) => unknown; args: unknown }
@@ -68,8 +70,29 @@ export function mountPart<P extends object>(el: Element, component: (props: P) =
   return { set, places, stop() { on = false; stop(); el.replaceChildren(); } };
 }
 
+const plain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null);
+/** The same words and numbers all the way down. Any function is like any other: one written in the page is new at every render. */
+export const alike = (a: unknown, b: unknown): boolean => Object.is(a, b) || (typeof a === "function" && typeof b === "function")
+  || (Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((v, i) => alike(v, b[i])) : plain(a) && plain(b) && [...Object.keys(a), ...Object.keys(b)].every((k) => alike(a[k], b[k])));
+/** v with each function in it replaced by one that stays and calls the newest. */
+function newest<T>(v: T, read: () => T, follow: boolean): T {
+  if (typeof v === "function") { const call = (args: unknown[]) => (read() as (...args: unknown[]) => unknown)(...args); return ((...args: unknown[]) => (follow ? call(args) : untrack(() => call(args)))) as T; }
+  const at = (k: string | number) => (read() as Record<string | number, unknown> | undefined)?.[k];
+  if (Array.isArray(v)) return v.map((x: unknown, i) => newest(x, () => at(i), follow)) as T;
+  return plain(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, newest(x, () => at(k), follow)])) as T : v;
+}
 /**
- * For frameworks that change data in place (Vue, Svelte): reads the rows, so that the framework sees them read, and gives plain copies. A
+ * A part whose component reads these props once: when a word or a number in them changes, it is drawn anew. Functions in them may change at
+ * every render: the newest is called. follow: and what called one is worked out again when it changes.
+ */
+export function drawn<P extends object, K extends keyof P>(p: P, names: readonly K[], draw: (now: Pick<P, K>) => Child, follow = false): Child {
+  let was: Pick<P, K> | undefined;
+  const now = computed(() => { const next = Object.fromEntries(names.map((k) => [k, p[k]])) as Pick<P, K>; return was && alike(was, next) ? was : (was = next); });
+  return () => { const v = now.value; return untrack(() => draw(Object.fromEntries(names.map((k) => [k, newest(v[k], () => p[k], follow)])) as Pick<P, K>)); };
+}
+
+/**
+ * For frameworks that change data in place such as Vue: reads the rows, so that the framework sees them read, and gives plain copies. A
  * row that did not change keeps its copy, so only the others are drawn again.
  */
 export function copier() {

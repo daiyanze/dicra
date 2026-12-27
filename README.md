@@ -12,6 +12,8 @@ Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, 
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
 ([src/dev.ts](src/dev.ts)).
 
+The table, the filter fields and the charts also come as React and Preact components, `dicra/react` and `dicra/preact`: [FRAMEWORKS.md](FRAMEWORKS.md).
+
 ## When to use it
 
 Good fit: dashboards, data browsers, docs, internal tools. Few forms, state that lives in the address bar,
@@ -62,10 +64,11 @@ The files are in `src/`.
 | `components/button.tsx`, `tabs.tsx`, `dialog.tsx`, `tip.tsx`, `card.tsx`, `shell.tsx` | `<Button>`, `<Tabs>` and `<LinkTabs>`, `<Dialog>` and `ask()`, `<Tip>`, `<Card>`, `<StatCard>`, `<Skeleton>`, and `<Shell>`, the frame of an app with its links at the side. `bun run dev examples/parts` shows them |
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
+| `react.ts`, `preact.ts`, `frameworks/*` | the table, the fields and the charts as components of React and Preact, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |
 | `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicra: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
 | `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
 | `examples/react` | a trial, not in the package: a dicra table in a React page and a React calendar in a dicra page, with the bridge between them. `bun run dev examples/react/in-react`, `bun run dev examples/react/in-dicra` |
-| `examples/frameworks` | a trial, not in the package: dicra's table, filters and chart in React, Preact, Vue and Svelte, over one shared core. `bun examples/frameworks/build.ts` |
+| `examples/frameworks` | the same page in React and Preact, with `dicra/react` and `dicra/preact`, and in Vue and Svelte, whose layers are still a trial and not in the package. `bun examples/frameworks/build.ts` |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |
 | `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |

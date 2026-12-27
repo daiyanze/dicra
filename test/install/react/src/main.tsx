@@ -1,12 +1,28 @@
 import "dicra/shapes/all.css";
 import "dicra/themes/soft.css";
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { draw } from "../../shared/table";
+import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicra/react";
+
+interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
+const orders: Order[] = [
+  { id: 1, customer: "Ada", total: 40, day: "2026-12-01", paid: true },
+  { id: 2, customer: "Bo", total: 25.5, day: "2026-12-02", paid: false },
+];
+const columns: TableColumn<Order>[] = [
+  { key: "customer", label: "Customer" },
+  { key: "total", label: "Total", align: "end", cell: (r) => `$${r.total.toFixed(2)}` },
+  { key: "paid", label: "Paid" },
+];
 
 function App() {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => draw(box.current!), []);
-  return <div ref={box} />;
+  const [name, setName] = useState<Filter>({}), [picked, setPicked] = useState<Order[]>([]);
+  const rows = orders.filter((r) => r.customer.toLowerCase().includes((name.text ?? "").toLowerCase()));
+  return <>
+    <TextFilter label="Name" value={name} onChange={setName} />
+    <LineChart label="Sales a day" data={rows} x="day" series={[{ key: "total", label: "Sales" }]} />
+    <DataTable label="Orders" rows={rows} columns={columns} rowKey={(r) => r.id} select selected={picked} onSelect={setPicked}
+      cells={{ paid: (r) => <strong>{r.paid ? "paid in full" : "open"}</strong> }} tools={picked.length > 0 && <span>{picked.length} picked</span>} />
+  </>;
 }
 createRoot(document.getElementById("app")!).render(<App />);

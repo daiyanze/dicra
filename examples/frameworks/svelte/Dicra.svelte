@@ -2,7 +2,7 @@
 <script lang="ts" generics="P extends object">
   import { untrack } from "svelte";
   import type { Child } from "dicra";
-  import { copier, mountPart, type Part, type Place } from "../core";
+  import { copier, mountPart, type Part, type Place } from "../../../src/frameworks/core";
 
   let { of: component, value = $bindable(), ...rest }: { of: (props: P) => Child; value?: unknown } & Omit<P, "value"> = $props();
   let box: HTMLElement, part = $state.raw<Part<P>>(), places = $state.raw<Place[]>([]), failed = $state.raw<{ error: unknown }>();

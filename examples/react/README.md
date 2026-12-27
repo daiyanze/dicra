@@ -1,6 +1,6 @@
 # dicra and React in one page: a trial
 
-`bridge.ts` holds both directions; `toReact` has moved to `../frameworks`, where Preact, Vue and Svelte are too. It is not in the package, and nothing in `src/` knows of React.
+`toReact` is in the package now, with the table and the rest ready made: `dicra/react` ([FRAMEWORKS.md](../../FRAMEWORKS.md)). `bridge.ts` holds the other direction, which is not.
 
 - `toReact(component)` makes a React component of a dicra one. It runs once; `props.rows` read in a function follows what React gives.
 - `<ReactPart of={X} props={() => ({ ... })} />` puts a React component in a dicra page. A signal read in `props` gives it new props.

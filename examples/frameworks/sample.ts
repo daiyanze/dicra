@@ -1,10 +1,11 @@
 /** What the four sample pages share: the orders, the columns and the sums for the chart. */
-import { passes, type Column, type Filter } from "dicra";
+import { passes, type Filter } from "dicra";
+import type { TableColumn } from "dicra/react";
 import { orders, type Order } from "../table/rows";
 
 export type { Order };
 export const start = () => orders(300);
-export const columns: Column<Order>[] = [
+export const columns: TableColumn<Order>[] = [
   { key: "id", label: "Number", align: "end" },
   { key: "customer", label: "Customer" },
   { key: "status", label: "Status" },
