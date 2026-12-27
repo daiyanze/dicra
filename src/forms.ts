@@ -80,6 +80,8 @@ export function fillForm(form: HTMLFormElement, values: Partial<Values>) {
           ? v
           : String(v) === f.value || (f.type === "checkbox" && /^(1|true|on)$/.test(String(v)));
     else f.value = Array.isArray(v) ? (v[0] ?? "") : String(v ?? "");
+    // for a part that draws more than its field (<Slider>); no reader typed it, so it is no "input"
+    f.dispatchEvent(new Event("filled"));
   }
 }
 

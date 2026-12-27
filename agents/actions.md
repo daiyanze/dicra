@@ -1,6 +1,6 @@
-# Buttons, dialogs, tips, menus: <Button>, <Dialog>, ask, <Tip>, <Menu>, <Popup>, toast, popover, dropdown
+# Buttons, dialogs, tips, menus: <Button>, <Dialog>, ask, <Tip>, <Menu>, <Popup>, <ContextMenu>, <HoverCard>, <Menubar>, <Toolbar>, <CopyButton>, toast, popover, dropdown
 
-Every prop with its type and a comment: `components/button`, `components/dialog`, `components/tip`, `components/menu`, `ui/toast`, `ui/popover`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/button`, `components/dialog`, `components/tip`, `components/menu`, `components/over`, `components/bars`, `ui/toast`, `ui/popover`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { ask, Button, Dialog, Menu, Popup, signal, Tip, toast } from "dicra";
@@ -25,6 +25,12 @@ if (await ask({ title: "Delete 3 orders?", text: "They cannot be brought back.",
 ]} />
 <Popup label="Filters" button={<Button>Filters</Button>}>{() => <TextFilter label="Name" value={name} />}</Popup>
 
+<ContextMenu label="Order" items={(at) => [{ label: "Copy", run: () => copy(at.closest("tr")!.id) }]}><OrdersTable /></ContextMenu>   // at: what was pressed
+<HoverCard card={() => <Person id={7} />}><a href="/people/7">Ada</a></HoverCard>
+<Menubar label="Report" menus={[{ label: "File", items: [{ label: "New", run: add }] }, { label: "View", items: [...] }]} />
+<Toolbar label="Text"><Button kind="quiet">Bold</Button><Divider upright /><Button kind="quiet">Link</Button></Toolbar>
+<CopyButton text={key} />
+
 toast("Saved");  toast("3 orders deleted", { action: { label: "Undo", run: undo } });  toast("Could not send", { tone: "bad" });
 ```
 
@@ -38,5 +44,6 @@ toast("Saved");  toast("3 orders deleted", { action: { label: "Undo", run: undo 
 - `toast()` says for a moment that something happened. What went wrong with a form or a list stays on the page, beside what it is about (`<Alert>`).
 - `button` of `<Menu>` and `<Popup>` is one `<Button>`, with no `onClick` of its own. The child of `<Popup>` is a **function**. `items` may be a function, asked each time it opens.
 - A menu is for things to do. To choose a value: `<Field options>`, `<Segmented>` or `createSelect`.
+- What a `<ContextMenu>` does is there in another way too (a `<Menu>` in the row), and what a `<HoverCard>` tells stands on the page its link goes to: not everyone finds them.
 - `open={signal}` on a `<Popup>` closes it from inside.
 - For markup of your own: `popover({ button, panel })`, or `dropdown(...)` for a menu of buttons (ui/popover.ts). Do not write the outside-press, Escape and focus code again.

@@ -15,6 +15,10 @@
   - 打开的东西：`Menu`（子菜单、勾选项、分组）、`Popup`。自己写菜单标签时用 `createMenu`。
   - 说明情况：`Alert`、`Progress`（条和环）、`Spinner`、`Empty`。
   - 内容：`List`、`Item`、`Avatar`、`Divider`、`Kbd`、`Accordion`、`Breadcrumbs`、`Pagination`。
+- 新增表单和页面组件：
+  - 输入：`Slider`（一个数或两头）、`TimeField`、`CodeField`（验证码）、`FileField`（选或拖文件，查类型和大小）、`Rating`。
+  - 菜单和工具：`ContextMenu`（右键，手机上按住）、`Menubar`、`Toolbar`、`HoverCard`、`CopyButton`（函数是 `copyText`）。
+  - 页面：`Steps`、`Prose`、`ScrollArea`、`Ratio`。
 - `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
 - 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
 - `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。

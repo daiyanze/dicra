@@ -600,6 +600,7 @@ interface Attrs {
   list?: Live<AttrValue>;
   autofocus?: Live<boolean | undefined>;
   enterkeyhint?: Live<AttrValue>;
+  autocapitalize?: Live<AttrValue>;
   formaction?: Live<AttrValue>;
   novalidate?: Live<boolean | undefined>;
   srcdoc?: Live<AttrValue>;

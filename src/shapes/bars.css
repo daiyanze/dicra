@@ -1,0 +1,51 @@
+/* The shapes of components/bars.tsx: .mbar (a row of menus), .tools (a row of tools). */
+:where([data-ui]) {
+  --mbar-r: initial;
+  --tools-bg: initial;
+  --tools-border: initial;
+  --tools-pad: initial;
+  --tools-r: initial;
+}
+.mbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.mbar > span > button {
+  min-height: calc(var(--ui-control-h) * var(--ui-density, 1) * 0.9);
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--mbar-r, var(--ui-r-sm));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.mbar > span > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--ui-hover);
+}
+.mbar > span > button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+}
+.tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--tools-pad, 4px);
+  border: var(--tools-border, var(--ui-edge));
+  border-radius: var(--tools-r, var(--ui-r-lg));
+  background: var(--tools-bg, var(--ui-surface));
+}
+.tools > .line[data-upright] {
+  margin: var(--ui-space-1);
+}
+@media (pointer: coarse) {
+  .mbar > span > button {
+    min-height: 44px;
+  }
+}

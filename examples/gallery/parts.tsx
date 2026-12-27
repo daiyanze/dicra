@@ -4,6 +4,20 @@
  */
 import "dicra/filters";
 import {
+  CodeField,
+  ContextMenu,
+  CopyButton,
+  FileField,
+  HoverCard,
+  Menubar,
+  Prose,
+  Rating,
+  Ratio,
+  ScrollArea,
+  Slider,
+  Steps,
+  TimeField,
+  Toolbar,
   Accordion,
   Alert,
   Avatar,
@@ -1175,7 +1189,7 @@ export const PARTS: Part[] = [
   },
   {
     id: "ways",
-    title: "Breadcrumbs, Pagination",
+    title: "Breadcrumbs, Pagination, Steps",
     states: [
       {
         name: "the way here",
@@ -1185,6 +1199,37 @@ export const PARTS: Part[] = [
               { label: "All of them", href: "/" },
               { label: "Table", href: "/table" },
               { label: "Order 1042" },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "steps",
+        wide: true,
+        draw: () => (
+          <Steps
+            label="Order"
+            now={1}
+            items={[
+              { title: "Basket", note: "3 things", href: "/ways" },
+              { title: "Address" },
+              { title: "Pay" },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "steps under one another",
+        draw: () => (
+          <Steps
+            down
+            label="Parcel"
+            now={2}
+            items={[
+              { title: "Packed", note: "Monday" },
+              { title: "Sent", note: "Tuesday" },
+              { title: "On its way" },
+              { title: "There" },
             ]}
           />
         ),
@@ -1259,6 +1304,189 @@ export const PARTS: Part[] = [
             <Kbd keys="Mod+K" />
             <Kbd keys="Shift+Enter" />
             <Kbd keys="Esc" />
+          </Row>
+        ),
+      },
+    ],
+  },
+  {
+    id: "entry",
+    title: "Slider, Rating, CodeField, FileField",
+    states: [
+      {
+        name: "one number",
+        draw: () => <Slider label="Volume" value={signal(40)} text={(v) => `${v}%`} />,
+      },
+      {
+        name: "two ends",
+        draw: () => (
+          <Slider
+            label="Price"
+            value={signal<[number, number]>([80, 320])}
+            max={500}
+            step={10}
+            text={(v) => `$${v}`}
+          />
+        ),
+      },
+      {
+        name: "stars to give, stars that were given",
+        draw: () => (
+          <div class="stack">
+            <Rating label="How was it?" value={signal(3)} />
+            <span>
+              <Rating label="Rated" value={4.3} /> 4.3
+            </span>
+          </div>
+        ),
+      },
+      {
+        name: "a code from a message",
+        draw: () => <CodeField label="The code we sent you" value={signal("482")} />,
+      },
+      {
+        name: "files",
+        wide: true,
+        draw: () => (
+          <FileField
+            label="Photos"
+            hint="JPEG or PNG, up to 5 MB each"
+            accept="image/*"
+            maxSize={5e6}
+            multiple
+            value={signal([new File(["x".repeat(52000)], "front.png", { type: "image/png" })])}
+          />
+        ),
+      },
+      {
+        name: "a time",
+        draw: () => <TimeField label="Pick up at" value={signal("14:30")} step={900} />,
+      },
+    ],
+  },
+  {
+    id: "bars",
+    title: "Menubar, Toolbar, ContextMenu, HoverCard",
+    states: [
+      {
+        name: "the menus of an app",
+        draw: () => (
+          <Menubar
+            label="Report"
+            menus={[
+              {
+                label: "File",
+                items: [
+                  { label: "New", hint: <Kbd keys="Mod+N" />, run: () => toast("New") },
+                  { label: "Print", run: () => toast("Print") },
+                ],
+              },
+              { label: "Edit", items: [{ label: "Undo", run: () => toast("Undo") }] },
+              { label: "Help", items: [{ label: "Keys", run: () => toast("Keys") }] },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "tools over a text",
+        draw: () => (
+          <Toolbar label="Text">
+            <Button kind="quiet" size="small">
+              Bold
+            </Button>
+            <Button kind="quiet" size="small">
+              Italic
+            </Button>
+            <Divider upright />
+            <Button kind="quiet" size="small">
+              Link
+            </Button>
+          </Toolbar>
+        ),
+      },
+      {
+        name: "a right press, or a finger held on it",
+        draw: () => (
+          <ContextMenu
+            label="Card"
+            items={[
+              { label: "Copy", run: () => toast("Copied") },
+              { label: "Delete", danger: true, run: () => toast("Deleted") },
+            ]}
+          >
+            <Card>Press here with the right button.</Card>
+          </ContextMenu>
+        ),
+      },
+      {
+        name: "more about a link",
+        draw: () => (
+          <p>
+            Packed by{" "}
+            <HoverCard
+              card={() => (
+                <Item start={<Avatar quiet name="Chen Wei" />} title="Chen Wei" note="Since 2019" />
+              )}
+            >
+              <a href="/item">Chen Wei</a>
+            </HoverCard>
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "text",
+    title: "Prose, ScrollArea, Ratio, CopyButton",
+    states: [
+      {
+        name: "writing",
+        draw: () => (
+          <Prose>
+            <h2>Moss</h2>
+            <p>
+              It has no roots. Water goes in <b>through the leaves</b>, as <a href="/text">here</a>.
+            </p>
+            <ul>
+              <li>Shade</li>
+              <li>
+                Rain, or <code>water()</code>
+              </li>
+            </ul>
+            <blockquote>
+              <p>Dry for years, green in a minute.</p>
+            </blockquote>
+          </Prose>
+        ),
+      },
+      {
+        name: "a box that scrolls",
+        draw: () => (
+          <ScrollArea label="Lines" style="max-height:140px">
+            <List>
+              {Array.from({ length: 8 }, (_, i) => (
+                <Item title={`Line ${i + 1}`} />
+              ))}
+            </List>
+          </ScrollArea>
+        ),
+      },
+      {
+        name: "a box of one shape",
+        draw: () => (
+          <Ratio of={16 / 9}>
+            <Skeleton height="100%" />
+          </Ratio>
+        ),
+      },
+      {
+        name: "text to take along",
+        draw: () => (
+          <Row>
+            <CopyButton text="npm install dicra" />
+            <CopyButton size="small" text="https://dicra.dev">
+              Copy the address
+            </CopyButton>
           </Row>
         ),
       },

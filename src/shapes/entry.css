@@ -1,0 +1,344 @@
+/* The shapes of components/entry.tsx: .slide, .stars, .code, .file. */
+:where([data-ui]) {
+  --code-cell: initial;
+  --file-border: initial;
+  --file-r: initial;
+  --fld-bg: initial;
+  --fld-border: initial;
+  --fld-r: initial;
+  --slide-bg: initial;
+  --slide-fg: initial;
+  --slide-h: initial;
+  --slide-knob: initial;
+  --slide-size: initial;
+  --star-off: initial;
+  --star-on: initial;
+  --star-size: initial;
+}
+.fld.slide {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-width: 12em;
+}
+.slide-now {
+  grid-column: 2;
+  font-size: var(--ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.slide > :not(label, .slide-now) {
+  grid-column: 1 / -1;
+}
+.slide-line {
+  --slide-k: var(--slide-size, 20px);
+  position: relative;
+  height: calc(var(--ui-control-h) * var(--ui-density, 1));
+}
+/* the line, and the part of it that counts; a knob stays inside the ends, so both begin half a knob in */
+.slide-line::before,
+.slide-line::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--slide-h, 6px) / 2);
+  left: 0;
+  right: 0;
+  height: var(--slide-h, 6px);
+  border-radius: 99px;
+  background: var(--slide-bg, var(--ui-field-hover));
+}
+.slide-line::after {
+  left: calc(
+    (100% - var(--slide-k)) *
+    var(--slide-from) +
+    var(--slide-k) /
+    2 *
+    var(--slide-two, 0)
+  );
+  right: calc((100% - var(--slide-k)) * (1 - var(--slide-to)) + var(--slide-k) / 2);
+  background: var(--slide-fg, var(--ui-accent));
+}
+.slide-line[data-two] {
+  --slide-two: 1;
+}
+.fld .slide-line input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  appearance: none;
+  cursor: pointer;
+}
+.fld .slide-line input:focus-visible {
+  outline: none;
+}
+.slide-line input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--slide-k);
+  height: var(--slide-k);
+  border: 1px solid var(--ui-line);
+  border-radius: 50%;
+  background: var(--slide-knob, var(--ui-on-accent));
+  box-shadow: 0 0 0 2px var(--slide-fg, var(--ui-accent));
+}
+.slide-line input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--slide-k);
+  height: var(--slide-k);
+  border: 1px solid var(--ui-line);
+  border-radius: 50%;
+  background: var(--slide-knob, var(--ui-on-accent));
+  box-shadow: 0 0 0 2px var(--slide-fg, var(--ui-accent));
+}
+.slide-line input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 4px;
+}
+.slide-line input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 4px;
+}
+/* two on one line: only the knobs are pressed */
+.slide-line[data-two] input {
+  pointer-events: none;
+}
+.slide-line[data-two] input::-webkit-slider-thumb {
+  pointer-events: auto;
+}
+.slide-line[data-two] input::-moz-range-thumb {
+  pointer-events: auto;
+}
+
+.stars {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.stars > legend {
+  padding: 0;
+  margin-bottom: var(--ui-space-1);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.stars-list {
+  display: inline-flex;
+}
+.stars svg {
+  display: block;
+  width: var(--star-size, 24px);
+  height: var(--star-size, 24px);
+  fill: var(--star-off, var(--ui-field-hover));
+}
+.stars label {
+  position: relative;
+  padding: 2px;
+  border-radius: var(--ui-r-sm);
+  cursor: pointer;
+}
+.stars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+/* up to the one that is chosen, or, while a pointer is on them, up to that one */
+.stars-list:not(:has(label:hover)) label:is(:has(:checked), :has(~ label :checked)) svg,
+.stars label:is(:hover, :has(~ label:hover)) svg {
+  fill: var(--star-on, var(--ui-accent));
+}
+.stars label:has(:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+}
+.stars label:has(:disabled) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.stars[data-shown] {
+  position: relative;
+  display: inline-block;
+  --star-size: 1.15em;
+  vertical-align: -0.2em;
+}
+.stars[data-shown] > span {
+  display: flex;
+}
+.stars[data-shown] > span + span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--stars) * 100%);
+  overflow: hidden;
+}
+.stars[data-shown] svg {
+  flex: none;
+}
+.stars[data-shown] > span + span svg {
+  fill: var(--star-on, var(--ui-accent));
+}
+
+/* one field; the boxes are its ground, and the signs are set apart to stand in them */
+.code {
+  --code-w: var(--code-cell, 44px);
+  --code-gap: 8px;
+  width: calc(var(--code-n) * (var(--code-w) + var(--code-gap)) - var(--code-gap));
+  max-width: 100%;
+  position: relative;
+  display: flex;
+  gap: var(--code-gap);
+  overflow: hidden;
+}
+.code i {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--code-w);
+  height: calc(var(--code-w) * 1.15);
+  border: var(--fld-border, 0);
+  border-radius: var(--fld-r, var(--ui-r-md));
+  background: var(--fld-bg, var(--ui-field));
+}
+.fld .code input {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% + var(--code-w));
+  min-width: 0;
+  height: calc(var(--code-w) * 1.15);
+  padding: 0 0 0 calc((var(--code-w) - 1ch) / 2);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: var(--ui-strong) var(--ui-text-xl) / 1 var(--ui-mono);
+  letter-spacing: calc(var(--code-w) + var(--code-gap) - 1ch);
+}
+.fld .code input:is(:focus-visible, [aria-invalid="true"]) {
+  outline: none;
+}
+.code:has([aria-invalid="true"]) i {
+  box-shadow: inset 0 0 0 1px var(--ui-bad);
+}
+.code:has(:focus-visible) i {
+  box-shadow: inset 0 0 0 2px var(--ui-focus);
+}
+
+.fld.file {
+  display: flex;
+}
+.file > .file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  padding: var(--ui-space-3);
+  border: var(--file-border, 1px dashed var(--ui-muted));
+  border-radius: var(--file-r, var(--ui-r-lg));
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  text-align: center;
+  cursor: pointer;
+}
+.file-drop b {
+  color: var(--ui-fg);
+  font-weight: var(--ui-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.file-drop:hover,
+.file-drop[data-over] {
+  background: var(--ui-hover);
+}
+.file-drop[data-over] {
+  border-color: var(--ui-fg);
+}
+.file-drop[data-off] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fld .file-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.file-drop:has(:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.file-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.file-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-list small {
+  flex: 1;
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+.file-list button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ui-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.file-list button:hover {
+  background: var(--ui-hover);
+  color: var(--ui-fg);
+}
+@media (pointer: coarse) {
+  .slide-line {
+    --slide-k: var(--slide-size, 28px);
+    height: 44px;
+  }
+  .stars {
+    --star-size: 32px;
+  }
+  .stars label {
+    padding: 6px;
+  }
+  .file-list button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .code {
+    --code-w: var(--code-cell, 38px);
+    --code-gap: 6px;
+  }
+}
+@media (forced-colors: active) {
+  .slide-line::before,
+  .slide-line::after,
+  .stars svg,
+  .code i {
+    forced-color-adjust: none;
+  }
+}

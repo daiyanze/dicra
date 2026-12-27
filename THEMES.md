@@ -108,6 +108,9 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | a few to choose from, side by side in one box | `--segm-bg` `--segm-h` `--segm-on` `--segm-on-fg` `--segm-pad` `--segm-r` `--segm-shadow` | .segm (`<Segmented>`) |
 | a message, how far it is, nothing yet | `--alert-bg` `--alert-border` `--alert-r` `--empty-border` `--prog-bg` `--prog-fg` `--prog-h` `--prog-r` `--prog-ring` `--spin-size` | .alert, .prog, .spin, .empty (components/notice.tsx) |
 | parts that open | `--fold-bg` `--fold-border` `--fold-pad` `--fold-r` | .fold (`<Accordion>`) |
-| the numbers of pages | `--pages-on` `--pages-on-fg` `--pages-r` | .pages (`<Pagination>`) |
+| the numbers of pages | `--pages-on` `--pages-on-fg` `--pages-r` `--stages-size` | .pages, .stages (`<Pagination>`, `<Steps>`) |
+| a slider, stars, a code, files | `--code-cell` `--file-border` `--file-r` `--slide-bg` `--slide-fg` `--slide-h` `--slide-knob` `--slide-size` `--star-off` `--star-on` `--star-size` | .slide, .stars, .code, .file (components/entry.tsx) |
+| a row of menus, of tools | `--mbar-r` `--tools-bg` `--tools-border` `--tools-pad` `--tools-r` | .mbar, .tools (`<Menubar>`, `<Toolbar>`) |
+| writing, a box that scrolls | `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
 | a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

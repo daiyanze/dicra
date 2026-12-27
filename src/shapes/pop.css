@@ -8,6 +8,9 @@
   --pop-r: initial;
   --pop-w: initial;
 }
+.ctx {
+  -webkit-touch-callout: none;
+}
 .pop-at {
   display: inline-flex;
 }

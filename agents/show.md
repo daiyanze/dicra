@@ -1,6 +1,6 @@
-# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>
+# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>
 
-Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { Badge, Button, Card, Facts, PageHead, signal, Skeleton, StatCard, Tabs } from "dicra";
@@ -49,6 +49,11 @@ const tab = signal("sales");
 <Breadcrumbs items={[{ label: "Orders", href: "/orders" }, { label: "December", href: "/orders?m=12" }, { label: "1042" }]} />
 <Pagination page={page} pages={() => Math.ceil(total.value / 20)} />
 <Pagination page={() => Number(query.get("page") ?? 1)} pages={12} href={(n) => `/news?page=${n}`} />
+<Steps label="Order" now={1} items={[{ title: "Basket", href: "/basket" }, { title: "Address" }, { title: "Pay" }]} />       // now from 0; down: under one another
+
+<Prose>{() => <Html html={markdown(post).html} />}</Prose>       // headings, lists, code, tables of plain HTML get their look
+<ScrollArea label="Changes" style="max-height:240px">...</ScrollArea>
+<Ratio of={16 / 9}><img src="/a.jpg" alt="The shop" /></Ratio>
 ```
 
 - What stays wrong or must be known is an `<Alert>`; what went well and needs nothing is `toast()`. Without `tone` it is something to know.

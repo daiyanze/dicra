@@ -1,8 +1,9 @@
-/* The shapes of components/ways.tsx: .crumbs, .pages. */
+/* The shapes of components/ways.tsx: .crumbs, .pages, .stages. */
 :where([data-ui]) {
   --pages-on: initial;
   --pages-on-fg: initial;
   --pages-r: initial;
+  --stages-size: initial;
 }
 .crumbs ol {
   display: flex;
@@ -92,6 +93,111 @@
 .pages-short {
   display: none;
   padding: 0 var(--ui-space-2);
+}
+.stages {
+  display: flex;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+  list-style: none;
+}
+.stages li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stages-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--stages-size, 28px);
+  height: var(--stages-size, 28px);
+  margin-bottom: var(--ui-space-1);
+  border-radius: 50%;
+  background: var(--ui-field-hover);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-strong);
+}
+.stages-text,
+.stages small {
+  display: block;
+}
+.stages small {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.stages li[data-state="next"] .stages-text {
+  color: var(--ui-muted);
+}
+.stages li[data-state="now"] .stages-text {
+  font-weight: var(--ui-strong);
+}
+.stages li[data-state="now"] small {
+  font-weight: var(--ui-weight);
+}
+.stages li:not([data-state="next"]) .stages-n {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.stages li[data-state="done"] .stages-n {
+  font-size: 0;
+}
+.stages li[data-state="done"] .stages-n::before {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  rotate: 42deg;
+}
+/* the line to the next one */
+.stages li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--stages-size, 28px) / 2 - 1px);
+  left: calc(var(--stages-size, 28px) + var(--ui-space-2));
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ui-field-hover);
+}
+.stages li[data-state="done"]:not(:last-child)::after {
+  background: var(--ui-accent);
+}
+.stages a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.stages a:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.stages[data-down] {
+  flex-direction: column;
+  gap: 0;
+}
+.stages[data-down] li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ui-space-3);
+  min-height: calc(var(--stages-size, 28px) + var(--ui-space-5));
+}
+.stages[data-down] li:not(:last-child)::after {
+  top: calc(var(--stages-size, 28px) + 4px);
+  right: auto;
+  bottom: 4px;
+  left: calc(var(--stages-size, 28px) / 2 - 1px);
+  width: 2px;
+  height: auto;
+}
+.stages[data-down] .stages-text {
+  padding-top: calc((var(--stages-size, 28px) - 1lh) / 2);
 }
 @media (pointer: coarse) {
   .pages :is(a, button, .pages-gap) {
