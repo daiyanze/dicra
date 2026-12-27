@@ -147,7 +147,7 @@ n.peek();                                                       // read without 
 - A page may export `reads()` (files to fetch early when a link to it is pointed at), `loading()` and `error()`.
 - Read data with the app's `load()` or `request()`: they carry the page's abort signal, so a page left half way
   stops reading. Code that is not a page (sidebar, palette) passes `{ signal: null }`.
-- Links are plain `<a href="/x">`: the router takes every link to the app. Move in code with `go(href)`. A change
+- Links are plain `<a href="/x">`: the router takes every link to the app. Move in code with `go(href)`, from "dicra". A change
   of view on the same page (a filter, a tab) is written with `setQuery({ view: v })` or
   `setParam("m", null)` (url.ts), not `go` and not `history.replaceState` by hand: they keep the hash and the
   history entry's state.
@@ -219,6 +219,7 @@ startRouter({
 });
 ```
 
+- An app of one page needs no router and no `<Shell>`: `render(document.body, () => <main>...</main>)`; `createLoader({})` then, without `pageSignal`.
 - Routes are plain functions here. With many pages, one file each: `["/books", pageRoute(() => import("./pages/books"))]`, or a pages folder (above).
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
@@ -236,7 +237,7 @@ and by name in `src/vue.ts`. The samples on the documentation's pages are `test/
 The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:
 
 - The address: `appUrl()` gives the one on screen (`.pathname`, `.searchParams`, `.hash`), always written from the app's root. Not `location`.
-- Moving: links and `go()`; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
+- Moving: links and `go("/orders/5")`, imported from "dicra" like everything on this page; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
 - Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
 - The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
 - Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.
@@ -252,4 +253,5 @@ The browser's own `location`, `history`, `localStorage`, `fetch` and `window.ope
   `light-dark(light, dark)` colours. No `[data-theme=dark]` rules.
 - `themes/soft.css` is the default and every page loads it: another theme takes from it what it leaves out. `quiet.css` and `ticket.css` are loaded beside it and
   named with `data-ui`. Movement is a variable too (`--ui-spring`, `--ui-open`), and each shape turns its own off under `prefers-reduced-motion`.
+- Beside Tailwind CSS, or another reset: [THEMES.md](THEMES.md#beside-tailwind-css). No setting is needed; keep its utilities for your own elements.
 - `data-ui` names the theme, `data-theme` light or dark, `data-density` compact, normal or roomy; on `<html>`, or on a part of the page with `class="ui-page"`.

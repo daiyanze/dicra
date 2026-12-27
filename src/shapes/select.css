@@ -71,6 +71,7 @@
 }
 .sel button::after {
   content: "";
+  box-sizing: content-box;
   flex: none;
   width: 0.4em;
   height: 0.4em;
@@ -147,6 +148,7 @@
 }
 .sel [role="option"]::after {
   content: "";
+  box-sizing: content-box;
   order: var(--sel-tick-side, 1);
   flex: none;
   width: 0.3em;

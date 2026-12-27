@@ -198,6 +198,7 @@
 }
 .tbl-more > button::before {
   content: "";
+  box-sizing: content-box;
   width: 5px;
   height: 5px;
   border: solid;

@@ -47,6 +47,7 @@
   width: 22px;
 }
 .tree-turn i {
+  box-sizing: content-box;
   width: 6px;
   height: 6px;
   border: solid var(--ui-muted);

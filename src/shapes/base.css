@@ -39,6 +39,7 @@
 /* a plain link in the text of a page; one with a class looks as its own shape says */
 :where(.ui-page a:not([class])) {
   color: inherit;
+  text-decoration-line: underline;
   text-underline-offset: 0.2em;
   text-decoration-color: var(--ui-muted);
 }

@@ -91,6 +91,7 @@
 }
 .btn[aria-busy="true"]::before {
   content: "";
+  box-sizing: content-box;
   width: 0.8em;
   height: 0.8em;
   border: 2px solid;

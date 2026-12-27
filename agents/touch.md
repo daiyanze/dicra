@@ -31,6 +31,9 @@ await viewImages(photos, 2);                                                    
 ```
 
 - Three to five places in a `<TabBar>`; more places, or a page for a big screen too: `<Shell>` (agents/frame.md), which folds on a phone.
+- `title` of `<NavBar>` is the page's `<h1>`: no `<PageHead>` beside it. `<TabBar>` marks `/` on `/` only: for `/orders/5` under a tab at `/`, give it a `path` that says "/".
+- `<LoadMore>` loads on while it is in sight, so a list made short by a filter fills up. What `run` of `<PullRefresh>` throws is not said: catch it and say it.
+- A slide of a `<Carousel>` may be a `<button>`, and a push is no press: `slides={photos.map((p, i) => <button onClick={() => viewImages(photos, i)}><Ratio of={4 / 3}><img ... /></Ratio></button>)}`. Its buttons are there by themselves.
 - `load` and `run` return a promise: until it is done they turn and are not called again. What `load` throws is said, with a button to try again.
 - `<SwipeActions>` is the last thing in its row, and the row before it is **one** element; `<Item swipe>` does that. A mouse cannot push: what it holds is in a `<Menu>` too.
 - For a date or a time of day use `<DateField>` and `<TimeField>`: the phone brings its own wheels.

@@ -71,8 +71,8 @@ test("dicra in React: new props change only what reads them, handlers see the ne
   const el = box(),
     root = createRoot(el);
   root.render(h(StrictMode, null, h(App)));
-  await tick();
-  // StrictMode puts it there, takes it away and puts it there again: one is left
+  // StrictMode puts it there, takes it away and puts it there again, in Safari not always within a tick: one is left
+  for (let i = 0; i < 50 && runs < 2; i++) await tick();
   expect(runs - ended).toBe(1);
   expect(el.querySelectorAll("section").length).toBe(1);
   const input = el.querySelector("input"),
