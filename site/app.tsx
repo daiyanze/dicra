@@ -294,7 +294,7 @@ startRouter({
         <Doc
           at="/rules"
           title="写法规则"
-          about="原文是仓库里的 AGENTS.md（英文），给人和 agent 写代码前看。"
+          about="原文是仓库里的 AGENTS.md 和 agents 文件夹（英文），给人和 agent 写代码前看。agent 只读要用到的那几份，这里接成一页。"
           md={d.docs.agents}
           d={d}
         />

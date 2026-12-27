@@ -9,7 +9,7 @@ reads TypeScript and JSX, such as Vite or Bun, turns them into the JavaScript a 
 
 It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
-Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, the short list of what to write and the
+Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, and of [agents/](agents) the pages it names for what you build: the short list of what to write and the
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
 ([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
@@ -328,8 +328,8 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 `bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
 
 `bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
-having read AGENTS.md alone and tried nothing, and `judge.ts` type checks, builds and uses the results in Chrome. After a change to AGENTS.md or to the way a component is
-used, do it again. On 2026-12-25, two agents (Claude Opus 5.6) a task: 8 of 12 right, then, with what they had to guess written down, 12 of 12.
+having read AGENTS.md and the pages of agents/ it needs, and tried nothing, and `judge.ts` type checks, builds and uses the results in Chrome. After a change to AGENTS.md or to the way a component is
+used, do it again. On 2026-12-25, two agents (Claude Opus 5.6) a task: 8 of 12 right, then, with what they had to guess written down, 12 of 12. Since then AGENTS.md was split (2026-12-27); it has not been measured again.
 
 A listener a page puts on `document` or `window` goes through `listen(target, type, fn)` (ui/dom.ts): it is taken off when the page is left.
 `bun run typecheck` checks the framework, its tests and the examples.

@@ -13,6 +13,7 @@ const root = join(import.meta.dir, ".."),
     "THEMES.md",
     "FRAMEWORKS.md",
     "AGENTS.md",
+    "agents",
     "COMPONENTS.md",
     "CHANGES.md",
     "ERRORS.md",
@@ -86,7 +87,7 @@ export async function writePackage(out = join(root, "dist/npm")) {
       ),
     );
   }
-  for (const f of TEXTS) await cp(join(root, f), join(out, f));
+  for (const f of TEXTS) await cp(join(root, f), join(out, f), { recursive: true });
 
   const {
     private: _,
