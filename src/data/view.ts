@@ -195,6 +195,20 @@ export function passes(kind: FilterKind, f: Filter): (v: Value) => boolean {
   };
 }
 
+/** The values of a column and how many rows have each, the commonest first. */
+function count<R>(c: DataColumn<R>, rows: readonly R[]) {
+  const n = new Map<string, [string, number]>();
+  for (const r of rows) {
+    const x = valueOf(c, r);
+    if (blank(x)) continue;
+    const s = String(x),
+      had = n.get(s);
+    if (had) had[1]++;
+    else n.set(s, [s, 1]);
+  }
+  return [...n.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+}
+
 /**
  * Rows that are all at hand: an array, or a function (a signal read in it) when they change. What was sorted is
  * remembered, so another page is only cut out and another filter does not sort again. Write a new array instead of changing the old one.
@@ -236,7 +250,8 @@ export function localSource<R>(
       key = c ? `${sort.dir} ${sort.key}` : "";
     const had = orders.get(key);
     if (had) return had;
-    const at = Uint32Array.from(of!, (_, i) => i);
+    const at = new Uint32Array(of!.length);
+    for (let i = 0; i < at.length; i++) at[i] = i;
     if (c) {
       const v = column(c),
         s = sort.dir === "asc" ? 1 : -1;
@@ -262,19 +277,15 @@ export function localSource<R>(
       last = { key: "", at: new Uint32Array(0) };
     }
     if (!choices) {
+      // counted when somebody looks: that is when the list of a filter opens
       choices = {};
       for (const c of columns)
         if (c.filter === "choice") {
-          const n = new Map<string, [string, number]>();
-          for (const r of of!) {
-            const x = valueOf(c, r);
-            if (blank(x)) continue;
-            const s = String(x),
-              had = n.get(s);
-            if (had) had[1]++;
-            else n.set(s, [s, 1]);
-          }
-          choices[c.key] = [...n.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+          let counted: [string, number][] | undefined;
+          Object.defineProperty(choices, c.key, {
+            enumerable: true,
+            get: () => (counted ??= count(c, now)),
+          });
         }
     }
     const key = JSON.stringify([v.sort, v.filter]);

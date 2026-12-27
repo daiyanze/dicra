@@ -22,7 +22,7 @@ import { createNumberRange } from "../headless/numberrange";
 import type { SelectItem } from "../headless/select";
 import type { Column, Table } from "../headless/table";
 import type { Child } from "../jsx-runtime";
-import { computed, effect, type ReadSignal, type Signal } from "../reactive";
+import { computed, effect, untrack, type ReadSignal, type Signal } from "../reactive";
 import { FILTER_WORDS, type FilterWords } from "../words";
 
 let made = 0;
@@ -87,6 +87,13 @@ export function NumberRange(p: FieldProps & { value: Signal<Filter> }) {
   );
 }
 
+/** What is in a panel, drawn when it opens for the first time: a table has one for each column, and most stay closed. */
+const Inside = ({ open, children }: { open: ReadSignal<boolean>; children: () => Child }) => {
+  let seen = false;
+  const on = computed(() => (seen ||= open.value));
+  return <>{() => on.value && untrack(children)}</>;
+};
+
 const Says = ({
   state,
   words,
@@ -99,17 +106,12 @@ const Says = ({
   total: ReadSignal<number>;
 }) => (
   <div class="cmb-says" role="status">
-    {() =>
-      state.value === "loading"
-        ? words.loading
-        : state.value === "error"
-          ? words.searchFailed
-          : state.value === "none"
-            ? words.noMatch
-            : total.value > shown.value.length
-              ? words.more(shown.value.length, total.value)
-              : null
-    }
+    {() => {
+      if (state.value === "loading") return words.loading;
+      if (state.value === "error") return words.searchFailed;
+      if (state.value === "none") return words.noMatch;
+      return total.value > shown.value.length ? words.more(shown.value.length, total.value) : null;
+    }}
   </div>
 );
 
@@ -156,14 +158,31 @@ export function MultiSelect<T extends SelectItem>(
         </span>
       </button>
       <div {...m.panel} class="cmb">
-        <input {...m.input} placeholder={words.search} aria-label={`${p.label}, ${words.search}`} />
-        <div {...m.list}>
-          {() => m.shown.value.map((i) => <div {...m.option(i)}>{p.option?.(i) ?? i.label}</div>)}
-        </div>
-        <Says {...m} words={words} />
-        <button type="button" class="cmb-clear" hidden={() => !now.value.length} onClick={m.clear}>
-          {words.clear}
-        </button>
+        <Inside open={m.open}>
+          {() => (
+            <>
+              <input
+                {...m.input}
+                placeholder={words.search}
+                aria-label={`${p.label}, ${words.search}`}
+              />
+              <div {...m.list}>
+                {() =>
+                  m.shown.value.map((i) => <div {...m.option(i)}>{p.option?.(i) ?? i.label}</div>)
+                }
+              </div>
+              <Says {...m} words={words} />
+              <button
+                type="button"
+                class="cmb-clear"
+                hidden={() => !now.value.length}
+                onClick={m.clear}
+              >
+                {words.clear}
+              </button>
+            </>
+          )}
+        </Inside>
       </div>
     </div>
   );
@@ -184,10 +203,18 @@ export function Autocomplete<T extends SelectItem>(
       <Name p={p} {...a.label} />
       <input {...a.input} placeholder={p.placeholder} />
       <div {...a.panel} class="cmb">
-        <div {...a.list}>
-          {() => a.shown.value.map((i) => <div {...a.option(i)}>{p.option?.(i) ?? i.label}</div>)}
-        </div>
-        <Says {...a} words={words} />
+        <Inside open={a.open}>
+          {() => (
+            <>
+              <div {...a.list}>
+                {() =>
+                  a.shown.value.map((i) => <div {...a.option(i)}>{p.option?.(i) ?? i.label}</div>)
+                }
+              </div>
+              <Says {...a} words={words} />
+            </>
+          )}
+        </Inside>
       </div>
     </div>
   );
@@ -209,49 +236,55 @@ export function DateRange(
         <span>{() => spanText(p.value.value) || words.anyDate}</span>
       </button>
       <div {...d.panel} class="date">
-        <div class="date-side">
-          {words.spans.map(([name, n]) => (
-            <button {...d.shortcut(n)}>{name}</button>
-          ))}
-          <button {...d.shortcut(null)}>{words.anyDate}</button>
-        </div>
-        <div>
-          <div class="fld-pair">
-            <input {...d.input("from")} />
-            <input {...d.input("to")} />
-          </div>
-          <div class="date-head">
-            <button {...d.turn(-12)}>«</button>
-            <button {...d.turn(-1)}>‹</button>
-            <b aria-live="polite">{d.title}</b>
-            <button {...d.turn(1)}>›</button>
-            <button {...d.turn(12)}>»</button>
-          </div>
-          <table {...d.grid}>
-            <thead>
-              <tr>
-                {d.weekdays.map(([short, long]) => (
-                  <th scope="col" abbr={long}>
-                    {short}
-                  </th>
+        <Inside open={d.open}>
+          {() => (
+            <>
+              <div class="date-side">
+                {words.spans.map(([name, n]) => (
+                  <button {...d.shortcut(n)}>{name}</button>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {() =>
-                d.weeks.value.map((w) => (
-                  <tr>
-                    {w.map((x) => (
-                      <td {...d.cell(x)}>
-                        <button {...d.day(x)}>{Number(x.slice(8))}</button>
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
+                <button {...d.shortcut(null)}>{words.anyDate}</button>
+              </div>
+              <div>
+                <div class="fld-pair">
+                  <input {...d.input("from")} />
+                  <input {...d.input("to")} />
+                </div>
+                <div class="date-head">
+                  <button {...d.turn(-12)}>«</button>
+                  <button {...d.turn(-1)}>‹</button>
+                  <b aria-live="polite">{d.title}</b>
+                  <button {...d.turn(1)}>›</button>
+                  <button {...d.turn(12)}>»</button>
+                </div>
+                <table {...d.grid}>
+                  <thead>
+                    <tr>
+                      {d.weekdays.map(([short, long]) => (
+                        <th scope="col" abbr={long}>
+                          {short}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {() =>
+                      d.weeks.value.map((w) => (
+                        <tr>
+                          {w.map((x) => (
+                            <td {...d.cell(x)}>
+                              <button {...d.day(x)}>{Number(x.slice(8))}</button>
+                            </td>
+                          ))}
+                        </tr>
+                      ))
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </Inside>
       </div>
     </div>
   );
@@ -316,11 +349,8 @@ export function filterText<R>(c: Column<R>, f: Filter): string {
   if (f.in) return f.in.map((v) => c.choice?.(v) ?? v).join(", ");
   if (f.text !== undefined) return f.text;
   if (f.from || f.to) return spanText(f);
-  return f.min !== undefined && f.max !== undefined
-    ? `${f.min} – ${f.max}`
-    : f.min !== undefined
-      ? `≥ ${f.min}`
-      : `≤ ${f.max}`;
+  if (f.max === undefined) return `≥ ${f.min}`;
+  return f.min === undefined ? `≤ ${f.max}` : `${f.min} – ${f.max}`;
 }
 
 /** Things somebody chose, each with a button that takes it out: picked rows, tags, the filters that are on. */

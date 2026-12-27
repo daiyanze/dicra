@@ -228,11 +228,11 @@ export function createMultiSelect<T extends SelectItem>(
   });
   // typing puts the keys on the first match, so that Enter takes it
   effect(() => {
+    if (!open.value || !text.value) return;
     const shown = list.shown.value;
-    if (open.value && text.value)
-      untrack(() => {
-        if (!shown.some((i) => i.value === list.active.peek())) list.move(list.usable()[0]);
-      });
+    untrack(() => {
+      if (!shown.some((i) => i.value === list.active.peek())) list.move(list.usable()[0]);
+    });
   });
   onMount(() => {
     box = popover({
@@ -257,8 +257,10 @@ export function createMultiSelect<T extends SelectItem>(
     open,
     text,
     selected: computed(() => {
-      void list.shown.value;
-      return o.value.value.map((value) => list.seen.get(value) ?? { value, label: value });
+      const now = o.value.value;
+      // their names are among the options, which nobody needs before that
+      if (now.length) void list.shown.value;
+      return now.map((value) => list.seen.get(value) ?? { value, label: value });
     }),
     clear: () => {
       o.value.value = [];
@@ -353,7 +355,7 @@ export function createAutocomplete<T extends SelectItem>(
   // chosen elsewhere, or its name came later: the text follows, unless somebody is typing
   effect(() => {
     const v = o.value.value;
-    void list.shown.value;
+    if (v) void list.shown.value;
     untrack(() => {
       if (!open.peek() || !v) text.value = nameOf(v);
     });

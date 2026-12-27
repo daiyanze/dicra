@@ -288,3 +288,34 @@ test("a thousand random changes end as the list says, with every kept row the sa
   }
   stop();
 });
+
+test("reuse: a list with none of the rows takes over their elements, longer or shorter; one that shares a row does not", () => {
+  const el = document.createElement("div"),
+    list = signal(["a", "b", "c"]);
+  let made = 0;
+  const stop = render(el, () => (
+    <For each={list} key={(x) => x} reuse>
+      {(r) => {
+        made++;
+        return <p>{() => r.value}</p>;
+      }}
+    </For>
+  ));
+  const rows = () => [...el.querySelectorAll("p")],
+    text = () => rows().map((p) => p.textContent);
+  const [a, b, c] = rows();
+  list.value = ["d", "e"];
+  expect([text(), made]).toEqual([["d", "e"], 3]);
+  expect([rows()[0] === a, rows()[1] === b]).toEqual([true, true]);
+  list.value = ["f", "g", "h"];
+  expect([text(), made]).toEqual([["f", "g", "h"], 4]);
+  expect([rows()[0] === a, rows()[2] === c]).toEqual([true, false]);
+  // h stays the row it is
+  const h = rows()[2];
+  list.value = ["h", "i"];
+  expect([text(), made, rows()[0] === h]).toEqual([["h", "i"], 5, true]);
+  list.value = [];
+  list.value = ["j"];
+  expect(text()).toEqual(["j"]);
+  stop();
+});

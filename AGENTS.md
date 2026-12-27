@@ -69,6 +69,8 @@ something. Use `<For>` when a row holds a field, focus, a menu or a player, or w
 - `r` and `i` are **signals**, because the item and its place can change while the row stays: read them in a function,
   `{() => r.value.name}`. `{r.value.name}` is read once and goes stale. The id (the key) never changes, so once is right.
 - `each` is a signal of a list or a function, `each={() => rows.value.filter(...)}`, not a plain array that changes.
+- `reuse` on `<For>`: when none of its rows is in the next list (another page), the rows there take the new items instead of being made again. Only when every part of a row
+  reads `r.value` in a function, the id too, and no row holds a field or a menu.
 - `key` belongs on `<For>` and is a function. A `key` on a tag does nothing.
 - Change the list by writing a new one (`rows.value = rows.value.map(...)`): `rows.value.push(x)` tells nobody.
 - One of many (the open row, the picked row): `const isOpen = selector(openId)` outside the list, `class={() => ({ on: isOpen(id) })}`

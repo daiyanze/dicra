@@ -62,14 +62,14 @@ test("MultiSelect: opened with a key, found by typing, several taken with Enter,
   const { $, key, type, all, active, stop } = await make(() => (
     <MultiSelect label="Fruit" value={value} items={FRUIT} />
   ));
-  const button = $<HTMLButtonElement>(".fld-btn"),
-    field = $("input");
+  const button = $<HTMLButtonElement>(".fld-btn");
   expect([
     button.textContent,
     $("[role=dialog]").hidden,
     button.getAttribute("aria-expanded"),
   ]).toEqual(["zz", true, "false"]);
   key(button, "ArrowDown");
+  const field = $("input");
   expect([$("[role=dialog]").hidden, document.activeElement === field, active()]).toEqual([
     false,
     true,
@@ -266,9 +266,9 @@ test("DateRange: two presses take a span, whichever comes first; the keys walk d
 test("DateRange: typed in part, a wrong day marked, a shortcut, no date, Escape leaves it", async () => {
   const value = signal<Filter>({});
   const { $, all, type, key, stop } = await make(() => <DateRange label="Day" value={value} />);
-  const button = $<HTMLButtonElement>(".fld-btn"),
-    [from, to] = all(".date input") as HTMLInputElement[];
+  const button = $<HTMLButtonElement>(".fld-btn");
   button.click();
+  const [from, to] = all(".date input") as HTMLInputElement[];
   type(from, "2026/2");
   type(to, "2026-02-30");
   key(to, "Enter");
@@ -329,6 +329,7 @@ test("a table's filters outside it, and the chips of those that are on", async (
   type($("input[type=search]"), "a");
   type($("[aria-label='Size, min']"), "3");
   type($("[aria-label='Size, max']"), "9");
+  $(".fld-btn").click();
   all("[role=option]")[0].click();
   await wait();
   expect([all(".chip > span").map((x) => x.textContent), table.matched.value]).toEqual([

@@ -93,7 +93,9 @@ export function DataTable<R>({
       "<DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).",
     );
   const lead = Number(!!select) + Number(!!detail),
-    all = () => columns.value.length + lead;
+    all = () => columns.value.length + lead,
+    // rows of text only: another page is written into those that are there
+    reuse = !detail && !table.all.some((c) => c.live);
   const filters = where === "head" && table.all.some((c) => c.filter);
   if ((filters || chips) && !fields)
     throw oops(
@@ -179,7 +181,7 @@ export function DataTable<R>({
   };
   const line = (r: ReadSignal<R>, place?: () => number, some?: ReadSignal<boolean>) => (
     <tr
-      {...table.row(r.value)}
+      {...table.row(r)}
       {...(detail ? {} : { "data-open": undefined })}
       {...role("row")}
       ref={plan.make ? undefined : (tr) => fill(tr, r)}
@@ -192,7 +194,7 @@ export function DataTable<R>({
       ) : null}
       {select ? (
         <td class="tbl-pick" {...role("cell")}>
-          <input {...table.pick(r.value)} />
+          <input {...table.pick(r)} />
         </td>
       ) : null}
       {plan.make &&
@@ -398,7 +400,7 @@ export function DataTable<R>({
             {rows ? (
               rows.draw(table, row)
             ) : (
-              <For each={table.rows} key={key}>
+              <For each={table.rows} key={key} reuse={reuse}>
                 {(r) => row(r)}
               </For>
             )}

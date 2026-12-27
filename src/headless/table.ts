@@ -34,6 +34,7 @@ import {
   members,
   onCleanup,
   signal,
+  Source as Changing,
   untrack,
   type ReadSignal,
   type Signal,
@@ -200,9 +201,10 @@ export interface Table<R, A extends Page<R> = Page<R>> {
   head(c: Column<R>): Tag<"th">;
   sortButton(c: Column<R>): Tag<"button">;
   cell(c: Column<R>): Tag<"td">;
-  row(r: R): Tag<"tr">;
+  /** For a row, or for its signal from <For>: what is set then follows it. */
+  row(r: R | ReadSignal<R>): Tag<"tr">;
   /** The checkbox of a row, and the one that picks the page. */
-  pick(r: R): Tag<"input">;
+  pick(r: R | ReadSignal<R>): Tag<"input">;
   pickPage: Tag<"input">;
   /** The button that opens a row; null for one with nothing to open. What it opens has the id of its aria-controls. */
   expander(r: R): Tag<"button"> | null;
@@ -214,6 +216,9 @@ export interface Table<R, A extends Page<R> = Page<R>> {
 }
 
 let made = 0;
+/** The row, of a row or its signal. */
+const now = <R>(r: R | ReadSignal<R>) =>
+  r instanceof Changing ? (r as unknown as ReadSignal<R>).value : (r as R);
 
 export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A>): Table<R, A> {
   const { columns: all, key } = o,
@@ -293,17 +298,12 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
   const pages = computed(() => pageOf(matched.value, 1, view.value.size).pages);
   const filtered = computed(() => Object.keys(view.value.filter).length > 0);
   const columns = computed(() => all.filter((c) => shown.value.has(c.key)));
-  const status = computed<TableStatus>(() =>
-    error.value
-      ? "error"
-      : !got.value
-        ? "loading"
-        : busy.value
-          ? "refreshing"
-          : got.value.page.matched
-            ? "ready"
-            : "empty",
-  );
+  const status = computed<TableStatus>(() => {
+    if (error.value) return "error";
+    if (!got.value) return "loading";
+    if (busy.value) return "refreshing";
+    return got.value.page.matched ? "ready" : "empty";
+  });
 
   // effects wait there: the rows at hand are in the first drawing
   if (o.source.atHand && drawnFirst())
@@ -516,22 +516,22 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
       "data-nowrap": !!(c.nowrap || c.align || c.filter === "date"),
     }),
     row: (r) => {
-      const k = key(r);
+      const k = () => key(now(r));
       return {
-        "data-selected": () => isPicked(k),
-        "data-open": () => isOpen(k),
-        "aria-current": k === o.at?.key ? "true" : undefined,
+        "data-selected": () => isPicked(k()),
+        "data-open": () => isOpen(k()),
+        "aria-current": o.at && (() => (k() === o.at!.key ? "true" : undefined)),
       };
     },
     pick: (r) => {
-      const k = key(r);
+      const k = () => key(now(r));
       return {
         type: "checkbox",
-        "aria-label": pickName?.(r) ?? words.pick,
-        checked: () => isPicked(k),
-        disabled: max < Infinity && (() => selected.value.size >= max && !isPicked(k)),
+        "aria-label": pickName ? () => pickName(now(r)) ?? words.pick : words.pick,
+        checked: () => isPicked(k()),
+        disabled: max < Infinity && (() => selected.value.size >= max && !isPicked(k())),
         onChange: (e) =>
-          pickAll([rows.peek().find((x) => key(x) === k) ?? r], e.currentTarget.checked),
+          pickAll([rows.peek().find((x) => key(x) === k()) ?? now(r)], e.currentTarget.checked),
       };
     },
     pickPage: {
