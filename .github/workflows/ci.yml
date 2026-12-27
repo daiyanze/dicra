@@ -23,6 +23,8 @@ jobs:
       - run: bun run test
       # the DOM tests again, in the Chrome the runner has: focus, input methods, the real HTML parser
       - run: bun run test:chrome
+      # the package as npm would have it, in Vite's templates for React, Preact, Vue and Svelte
+      - run: bun run test:package
       - name: Size of each part
         run: bun run size --check | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

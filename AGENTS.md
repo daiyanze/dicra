@@ -453,6 +453,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - A change of a component, a function or a type gets a line in CHANGES.md under "未发布", with its name as the code has it. `bun run site` lists the names left out.
   What someone has to look at after updating is a point that begins "要核对：": the site makes a box to tick of it. A version written there is shown as that version before its tag is there, and says so.
 - A new `.tsx` in src/ has `/** @jsxRuntime automatic */` and, on the next line, `/** @jsxImportSource dicra */` under its first comment (`bun test` checks): in an installed package a bundler reads no tsconfig.json, and TypeScript reads one name in a comment.
+- The package is not `src/` but what `bun run package` compiles from it into dist/npm. After a change to imports between files, to exports or to package.json, run `bun run test:package`.
 - After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS

@@ -13,5 +13,5 @@
     "jsxImportSource": "dicra"
   },
   "include": ["src", "test", "bench", "examples", "scripts", "site"],
-  "exclude": ["bench/agents/out"]
+  "exclude": ["bench/agents/out", "test/install"]
 }

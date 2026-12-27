@@ -1,0 +1,11 @@
+{
+  "name": "install",
+  "private": true,
+  "workspaces": [
+    "react",
+    "preact",
+    "vue",
+    "svelte",
+    "strict"
+  ]
+}

@@ -5,14 +5,12 @@
 
 ## 未发布
 
-- 修好在 React 的 TypeScript 项目里类型检查：`tsc` 现在按 dicra 的 JSX 检查组件文件，不再在包里报错。
-
 ## 0.1.0 · 2026-12-25
 
 第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框，以及
 soft、quiet 和 ticket 三套主题。
 
-- 包里是 TypeScript 源码，要用能读 TypeScript 的打包工具（用 Vite 和 Bun 试过），不能直接在 Node 里 `import`。
+- 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
