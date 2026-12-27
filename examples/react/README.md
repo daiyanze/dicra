@@ -1,6 +1,6 @@
 # dicra and React in one page: a trial
 
-`bridge.ts` holds both directions. It is not in the package, and nothing in `src/` knows of React.
+`bridge.ts` holds both directions; `toReact` has moved to `../frameworks`, where Preact, Vue and Svelte are too. It is not in the package, and nothing in `src/` knows of React.
 
 - `toReact(component)` makes a React component of a dicra one. It runs once; `props.rows` read in a function follows what React gives.
 - `<ReactPart of={X} props={() => ({ ... })} />` puts a React component in a dicra page. A signal read in `props` gives it new props.
@@ -18,10 +18,10 @@ gzip, minified, React 19.3.1 for production:
 | Page | bytes |
 | --- | ---: |
 | React alone | 65,851 |
-| React with dicra's table | 84,649 |
+| React with dicra's table | 85,182 |
 | dicra's table alone | 18,285 |
-| dicra's table with `ReactPart` | 84,134 |
-| the same with the calendar | 104,587 |
+| dicra's table with `ReactPart` | 84,140 |
+| the same with the calendar | 104,602 |
 
 A React page pays about 19 KB for the table. A dicra page pays about 66 KB for React with its first React part, and nothing without one.
 

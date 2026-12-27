@@ -1,0 +1,58 @@
+/** examples/frameworks: the same walk through the same page in React, Preact, Vue and Svelte, each in a frame that test/chrome.ts serves. */
+import { expect, test } from "bun:test";
+
+for (const name of ["react", "preact", "vue", "svelte"]) test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:1100px;height:900px";
+  frame.src = `/?app=${name}`;
+  document.body.replaceChildren(frame);
+  const doc = () => frame.contentDocument!, $ = <E extends HTMLElement = HTMLElement>(s: string) => doc().querySelector<E>(s)!, $$ = (s: string) => [...doc().querySelectorAll<HTMLElement>(s)];
+  const until = async (what: string, ok: () => unknown) => {
+    for (let i = 0; i < 150; i++) { try { if (ok()) return; } catch { /* not drawn yet */ } await new Promise((r) => setTimeout(r, 20)); }
+    throw new Error(`waited 3 seconds: ${what}. The page says: ${$("#app")?.textContent?.slice(0, 200)}`);
+  };
+  const press = (text: string) => $$("button").find((b) => b.textContent!.trim() === text)!.click();
+  const said = () => $("#said").textContent!, rows = () => $$(".tbl-box>table>tbody>tr"), cell = (row: number) => rows()[row].querySelector<HTMLElement>("[data-mood]")!;
+  const field = (label: string) => $$("label").find((l) => l.textContent === label) as HTMLLabelElement;
+  const line = () => $$(".cht-plot path").map((p) => p.getAttribute("d")).join();
+
+  await until("the table with the framework's cells", () => rows().length === 8 && cell(7).textContent);
+  expect(said()).toBe("300 orders, 0 picked, 0 pressed");
+  // the cells are in the framework's own tree: they have its context, and follow it
+  expect(cell(0).dataset.mood).toBe("calm");
+  press("Mood");
+  await until("the context in the cells", () => cell(0).dataset.mood === "glad");
+  cell(0).click();
+  await until("the cell's own state, and its event", () => cell(0).textContent!.endsWith("×1") && said().includes("1 pressed"));
+  cell(1).click();
+  await until("a handler sees the newest state", () => said().includes("2 pressed"));
+
+  // from dicra to the framework
+  const input = field("Customer").control as HTMLInputElement, before = line(), table = $(".tbl-box>table");
+  input.value = "ada";
+  input.dispatchEvent(new (frame.contentWindow as unknown as typeof globalThis).Event("input", { bubbles: true }));
+  await until("the filter", () => !said().startsWith("300") && rows().every((r) => r.textContent!.includes("Ada")));
+  await until("the chart", () => line() !== before);
+  $$(".fld-btn")[0].click();
+  await until("the choices", () => $$("[role=option]").length);
+  $$("[role=option]").find((o) => o.textContent === "Paid")!.click();
+  await until("both filters", () => rows().length && rows().every((r) => r.textContent!.includes("paid")));
+  // and back
+  press("Clear");
+  await until("no filter", () => said().startsWith("300") && input.value === "" && $$(".fld-btn")[0].textContent === "All");
+  expect($(".tbl-box>table") === table).toBe(true);
+
+  press("Change");
+  await until("a changed row", () => rows()[0].textContent!.includes("Changed"));
+  press("Add");
+  await until("a new row", () => said().startsWith("301") && rows()[0].textContent!.includes("New customer") && cell(0).textContent === "open");
+  rows()[1].querySelector("input")!.click();
+  await until("a picked row", () => said().includes("1 picked"));
+
+  press("Break");
+  await until("the error in the framework's boundary", () => $("#broken").textContent === "It broke.");
+  press("Toggle");
+  await until("all of it gone", () => !$$(".tbl-box, .cht-plot, .fld").length && !$$("[data-mood]").length);
+  press("Toggle");
+  await until("and back", () => rows().length === 8 && cell(7).textContent && $$(".cht-plot").length === 1);
+});
