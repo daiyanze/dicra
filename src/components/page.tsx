@@ -6,7 +6,8 @@
  *
  * Looks: shapes/page.css.
  */
-/** @jsxRuntime automatic @jsxImportSource dicra */
+/** @jsxRuntime automatic */
+/** @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
 import { effect, onCleanup, onMount } from "../reactive";
 

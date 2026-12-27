@@ -9,7 +9,8 @@
  *
  * The link whose address the path is, or begins with, is marked: the longest one. Looks: shapes/shell.css.
  */
-/** @jsxRuntime automatic @jsxImportSource dicra */
+/** @jsxRuntime automatic */
+/** @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
 import { computed, onCleanup, onMount } from "../reactive";
 import { SHELL_WORDS, type ShellWords } from "../words";

@@ -7,7 +7,8 @@
  *
  * <div class="cards"> sets cards side by side, as many as fit. Looks: shapes/card.css.
  */
-/** @jsxRuntime automatic @jsxImportSource dicra */
+/** @jsxRuntime automatic */
+/** @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
 import { CARD_WORDS, type CardWords } from "../words";
 import { Sparkline } from "./charts";
