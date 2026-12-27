@@ -1,3 +1,5 @@
+<img src="site/logo/moss.svg" alt="" width="120" height="120">
+
 # dicra
 
 A few hundred lines of TypeScript that make a folder of static JSON and one `index.html` feel like a native app:
