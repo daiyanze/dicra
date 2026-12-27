@@ -10,6 +10,7 @@ import type { SiteData } from "./model";
 import { PartView } from "./part";
 import { PART_PAGES } from "./parts";
 import { themeParts, Themes } from "./themes";
+import moss from "./logo/moss-small.svg";
 
 setPlatform({ address: hashAddress() });
 const path = signal(appUrl().pathname), root = document.documentElement;
@@ -37,7 +38,7 @@ const dark = matchMedia("(prefers-color-scheme:dark)"), system = signal(dark.mat
 dark.addEventListener("change", () => { system.value = dark.matches; });
 render(document.body, () => <div class="docs" data-ui="docs">
   <button type="button" class="d-skip" onClick={() => frame.outlet!.focus()}>跳到正文</button>
-  <header class="d-top"><a href="/" class="d-mark">dicra</a><nav aria-label="站点">{TOP.map((l) => <a href={l.href} aria-current={marked(l)}>{l.label}</a>)}</nav>
+  <header class="d-top"><a href="/" class="d-mark"><img src={moss} alt="" width="30" height="30" />dicra</a><nav aria-label="站点">{TOP.map((l) => <a href={l.href} aria-current={marked(l)}>{l.label}</a>)}</nav>
     <button type="button" class="d-find" aria-label="搜索" onClick={() => find.open()}><svg viewBox="0 0 16 16" aria-hidden="true"><svg:circle cx="7" cy="7" r="4.5" /><svg:path d="m10.5 10.5 3.5 3.5" /></svg><kbd>{modLabel("k")}</kbd></button>
     <Seg label="明暗" value={() => look.value.theme || (system.value ? "dark" : "light")} of={[["light", "浅"], ["dark", "深"]]} set={(v) => setLook("theme", v)} /></header>
   <main tabindex="-1" ref={(el) => { frame.outlet = el; }} />

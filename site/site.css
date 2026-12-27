@@ -38,9 +38,9 @@ body{margin:0;background:light-dark(#f5f5f6,#0f0f10)}
 .d-skip:not(:focus){clip-path:inset(50%);pointer-events:none}
 
 /* the pill at the top, the line at the foot */
-.d-top{position:sticky;top:12px;z-index:20;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:min(780px,100% - 24px);margin:12px auto 0;padding:6px 6px 6px 22px;border-radius:99px;background:light-dark(#ffffffd9,#232326d9);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px var(--ui-line),0 6px 24px #00000012}
+.d-top{position:sticky;top:12px;z-index:20;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:min(780px,100% - 24px);margin:12px auto 0;padding:6px 6px 6px 16px;border-radius:99px;background:light-dark(#ffffffd9,#232326d9);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px var(--ui-line),0 6px 24px #00000012}
 .docs .d-top a{display:flex;align-items:center;min-height:40px;text-decoration:none}
-.docs .d-top .d-mark{margin-right:auto;font:600 18px/1 var(--ui-mono)}
+.docs .d-top .d-mark{gap:8px;margin-right:auto;font:600 18px/1 var(--ui-mono)}
 .d-top nav{display:flex;margin-right:auto}
 .d-top nav a{padding:0 14px;border-radius:99px;color:var(--ui-muted);font-size:15px;font-weight:500}
 .d-top nav a:is(:hover,[aria-current]){color:var(--ui-fg)}
