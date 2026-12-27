@@ -22,11 +22,13 @@
         "preact": ">=10",
         "react": ">=18",
         "react-dom": ">=18",
+        "vue": ">=3.3",
       },
       "optionalPeers": [
         "preact",
         "react",
         "react-dom",
+        "vue",
       ],
     },
   },

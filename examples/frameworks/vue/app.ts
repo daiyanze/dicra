@@ -1,7 +1,7 @@
 /** The same page in Vue. The template is compiled in the browser here (build.ts takes the Vue that can); a .vue file has the same one. */
 import { computed, createApp, defineComponent, inject, onErrorCaptured, provide, ref, type Ref } from "vue";
 import type { Filter } from "dicra";
-import { Choice, Line, Range, Table, Text, toVue } from "../vue";
+import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toVue } from "dicra/vue";
 import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
 
 const Broken = toVue(Fragile, { props: { broken: Boolean } });
@@ -12,7 +12,7 @@ const Status = defineComponent({
 });
 
 export const App = defineComponent({
-  components: { DTable: Table, DLine: Line, DText: Text, DRange: Range, DChoice: Choice, Status, Broken, Boundary },
+  components: { DataTable, LineChart, TextFilter, NumberRange, MultiSelect, Status, Broken, Boundary },
   setup() {
     const rows = ref(start()), name = ref<Filter>({}), total = ref<Filter>({}), status = ref<Filter>({}), picked = ref<Order[]>([]), mood = ref("calm"), shipped = ref(0), shown = ref(true), broken = ref(false);
     provide("mood", mood);
@@ -30,11 +30,11 @@ export const App = defineComponent({
       <output id="said">{{ visible.length }} orders, {{ picked.length }} picked, {{ shipped }} pressed</output> <output id="broken"><Boundary><Broken :broken="broken" /></Boundary></output>
     </div>
     <template v-if="shown">
-      <div class="bar"><DText label="Customer" v-model="name" /><DRange label="Total" v-model="total" /><DChoice label="Status" :items="statuses" v-model="status" /></div>
-      <DLine label="Sales a month" :data="sales" x="month" :series="series" :height="160" />
-      <DTable label="Orders" :rows="visible" :columns="columns" :row-key="byId" :sort="oldest" :size="8" select @select="picked = $event">
+      <div class="bar"><TextFilter label="Customer" v-model="name" /><NumberRange label="Total" v-model="total" /><MultiSelect label="Status" :items="statuses" v-model="status" /></div>
+      <LineChart label="Sales a month" :data="sales" x="month" :series="series" :height="160" />
+      <DataTable label="Orders" :rows="visible" :columns="columns" :row-key="byId" :sort="oldest" :size="8" select @select="picked = $event">
         <template #cell-status="row"><Status :order="row" @ship="shipped++" /></template>
-      </DTable>
+      </DataTable>
     </template>`,
 });
 if (typeof document !== "undefined") createApp(App).mount("#app");

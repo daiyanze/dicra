@@ -3,7 +3,7 @@
  * browser), bundled with bun:test and happy-dom replaced by the few lines of chrome/shim.ts. chrome.ts and webdriver.ts drive it.
  */
 import { join } from "node:path";
-import { buildPage, FRAMEWORKS } from "../examples/frameworks/build";
+import { buildPage, FRAMEWORKS, VUE } from "../examples/frameworks/build";
 import { buildSite } from "../site/build";
 
 const here = import.meta.dir;
@@ -18,7 +18,7 @@ export async function serveTests(tmp: string, hear?: { say: (line: string) => vo
     return out.outputs;
   };
   const code = await (await build({
-    entrypoints: [entry], target: "browser", format: "esm", tsconfig: join(here, "../tsconfig.json"),
+    entrypoints: [entry], target: "browser", format: "esm", define: VUE, tsconfig: join(here, "../tsconfig.json"),
     plugins: [{ name: "shim", setup(b) { b.onResolve({ filter: /^(bun:test|@happy-dom\/global-registrator)$/ }, () => ({ path: join(here, "chrome/shim.ts") })); } }],
   }))[0].text();
   // three of the examples, for chrome/shop.tsx, gallery.tsx and extensions.tsx: a frame gets a page at every address, where the tests' own page is too

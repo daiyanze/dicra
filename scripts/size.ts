@@ -39,6 +39,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
   "in React: DataTable": { react: ["DataTable"] },
   "in React: all of dicra/react": { react: ["*"] },
   "in Preact: DataTable": { preact: ["DataTable"] },
+  "in Vue: DataTable": { vue: ["DataTable"] },
   "everything": { index: ["*"] },
 };
 const CSS = ["shapes/base.css", "shapes/button.css", "shapes/tabs.css", "shapes/dialog.css", "shapes/card.css", "shapes/shell.css", "shapes/page.css", "shapes/select.css", "shapes/table.css", "shapes/field.css", "shapes/combo.css", "shapes/date.css", "shapes/chart.css", "shapes/chips.css", "shapes/menu.css", "shapes/palette.css", "shapes/form.css", "shapes/tip.css", "shapes/toast.css", "themes/soft.css", "themes/quiet.css", "themes/ticket.css"];
@@ -50,7 +51,7 @@ try {
     const entry = join(tmp, "entry.ts"), all = Object.entries(files);
     await Bun.write(entry, all.map(([f, names], i) => names[0] === "*" ? `import * as m${i} from ${JSON.stringify(join(src, f))}; console.log(m${i});`
       : `import { ${names.join(", ")} } from ${JSON.stringify(join(src, f))}; console.log(${names.join(", ")});`).join("\n"));
-    const out = await Bun.build({ entrypoints: [entry], target: "browser", minify: true, external: ["react", "react-dom", "preact", "preact/*"] });
+    const out = await Bun.build({ entrypoints: [entry], target: "browser", minify: true, external: ["react", "react-dom", "preact", "preact/*", "vue"] });
     now[name] = gz(await out.outputs[0].text());
   }
   for (const f of CSS) now[f] = gz(await Bun.file(join(src, f)).bytes());

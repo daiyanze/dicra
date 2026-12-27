@@ -1,4 +1,4 @@
-# dicra in React and Preact
+# dicra in React, Preact and Vue
 
 dicra is a framework by itself. Its table, filter fields and charts also come as components of other frameworks, in the same package: a page stays as it is, and takes
 only these parts from dicra.
@@ -11,6 +11,7 @@ npm install dicra
 | --- | --- |
 | `dicra/react` | React 18 and 19, also in Next.js (App Router): the file says `"use client"` |
 | `dicra/preact` | Preact 10 and 11 |
+| `dicra/vue` | Vue 3.3 and later, also in Nuxt 4 |
 
 ```tsx
 import "dicra/shapes/all.css";
@@ -33,6 +34,22 @@ function Orders({ orders }: { orders: Order[] | undefined }) {
 }
 ```
 
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { DataTable, TextFilter, type Filter, type TableColumn } from "dicra/vue";
+const name = ref<Filter>({}), picked = ref<Order[]>([]);
+</script>
+
+<template>
+  <TextFilter label="Customer" v-model="name" />
+  <DataTable label="Orders" :rows="orders" :columns="columns" :row-key="(r) => r.id" select v-model:selected="picked">
+    <template #cell-status="row"><Status :order="row" /></template>
+    <template #tools><Ship v-if="picked.length" :orders="picked" /></template>
+  </DataTable>
+</template>
+```
+
 How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the page's body gives it the theme's colours and text too.
 
 ## The components
@@ -47,6 +64,16 @@ How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the
 
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
+In Vue the names are the same, and written as Vue has them:
+
+| React, Preact | Vue |
+| --- | --- |
+| `value`, `onChange` | `v-model` |
+| `selected`, `onSelect` | `v-model:selected`, `@select` |
+| `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` |
+| `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` |
+| `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` |
+
 ## Rules
 
 - **What the page draws goes in `cells`, `tools`, `banner`, `empty` and `option`**, not in a column's `cell`: that one gives text. Those parts stay in the page's own
@@ -55,10 +82,11 @@ How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the
   (another label, another `size`), the table is drawn anew and begins at its first page, without its filters; picked rows stay only when the page holds them in `selected`.
 - **A function in `columns` that reads the page's state** is asked again only when its row changes. Use `cells` for what follows the page.
 - **Handlers need no `useCallback`.** A new list with the same rows in it counts as the same list.
+- **Rows changed in place** (`rows.value[0].name = "x"`) are followed in Vue, one level deep. Handlers and slots there get a copy of the row: find yours by its id.
 - **Without `value` a field keeps its own**, and `onChange` still tells.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
-A dicra component of your own: `toReact(component)` (`toPreact`). It runs once, `() => props.rows` in it follows the page, and
+A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. It runs once, `() => props.rows` in it follows the page, and
 `<Slot of={props.cell} args={row} />` is a place the page fills.
 
 ```tsx
@@ -74,4 +102,4 @@ export const Stock = toReact((props: { left: number }) => <Badge>{() => `${props
 
 - On a server each part writes an empty place, and is drawn in the browser.
 - When a row changes, what the page drew in its cells begins again: state kept inside such a cell is lost.
-- Not tried: Remix and other server frameworks, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.
+- Not tried: other server frameworks than Next.js and Nuxt, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.
