@@ -24,7 +24,8 @@
  * Inside a page those effects stop when the page is left, like every effect a page makes.
  *
  * Set up once per project, in tsconfig.json: "jsx": "react-jsx", "jsxImportSource": "dicra".
- * Bun reads the same settings when it bundles.
+ * A browser cannot run JSX: Vite, Bun or TypeScript compiles <p class="a">hi</p> with these settings to a call of
+ * jsx() below, jsx("p", { class: "a", children: "hi" }), and that call makes the element.
  *
  * SVG: the tags that exist only there (svg, path, g, circle ...) are made as SVG by their name. The few names HTML
  * has too are written with a prefix inside a drawing: <svg:a>, <svg:title>, <svg:style>. MathML: <math:mi>.

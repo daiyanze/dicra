@@ -9,7 +9,8 @@ the fix. Do what the message says.
 
 ## JSX
 
-dicra's JSX makes real DOM nodes, once. Nothing is diffed and a component never runs again.
+A browser cannot run JSX: the app's bundler compiles `<p class="a">hi</p>` to `jsx("p", { class: "a", children: "hi" })`, imported from
+`dicra/jsx-runtime` (tsconfig.json: `"jsx": "react-jsx"`, `"jsxImportSource": "dicra"`). That call makes real DOM nodes, once. Nothing is diffed and a component never runs again.
 
 ```tsx
 // a component: a function of props, run once, returning JSX

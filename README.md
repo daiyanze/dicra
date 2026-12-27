@@ -4,7 +4,8 @@
 
 A few hundred lines of TypeScript that make a folder of static JSON and one `index.html` feel like a native app:
 pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard
-works. No dependencies, no build step of its own (any bundler that reads TypeScript, such as Vite or Bun), no virtual DOM.
+works. No dependencies, no compiler of its own (any bundler that
+reads TypeScript and JSX, such as Vite or Bun, turns them into the JavaScript a browser runs), no virtual DOM.
 
 It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
@@ -146,10 +147,19 @@ host.replaceChildren(
 );
 ```
 
-Each tag is made once. A component is a plain function called once. Where something changes, give a function
+A browser cannot run JSX. The bundler or TypeScript compiles each tag to a call, and the call makes the element:
+
+```js
+// <button class="add" onClick={add}>{() => n.value} added</button>  becomes
+import { jsxs } from "dicra/jsx-runtime";
+jsxs("button", { class: "add", onClick: add, children: [() => n.value, " added"] });   // a real <button>
+```
+
+React's JSX compiles to the same shape, but its `jsx()` returns an object that describes the element, for react-dom to
+compare and draw. Each tag is made once. A component is a plain function called once. Where something changes, give a function
 or a signal (`{() => rows.value...}`, `hidden={() => n.value > 0}`): only that attribute or that child is drawn
 again when the signal changes, so a field being typed in keeps its focus. Set up once in tsconfig.json:
-`"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`; Bun bundles with the same settings. `` html`` `` stays for small strings and SVG charts;
+`"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`; Vite and Bun read the same settings. `` html`` `` stays for small strings and SVG charts;
 both mix (`<Html html={cell} />`, `toHtml(<Chip />)` for a string).
 
 Two things differ from React. Text next to text is one text node (`{n} users on {day}` is the single text

@@ -423,7 +423,10 @@ export function Start({ d }: { d: SiteData }) {
       <section class="w">
         <div class="sec">
           <Two a="改一个 signal，" b="只动读过它的地方。" />
-          <p>JSX 直接做出 DOM，组件函数只跑一次。没有虚拟 DOM，也没有整棵重画再比较。</p>
+          <p>
+            JSX 由打包工具<a href="/framework#compile">编译成函数调用</a>，一调用就做出真的
+            DOM，组件函数只跑一次。没有虚拟 DOM，也没有整棵重画再比较。
+          </p>
         </div>
         <div class="half">
           <Tray

@@ -2,6 +2,7 @@
 import { Button, Field, For, Form, signal, toast, action, type Child, type Values } from "dicra";
 import { Cart } from "./home";
 import { BENCH } from "./bench";
+import { COMPILED, SETTINGS, SOURCE } from "./compiled";
 import { Code, kb, Page, Tray, Two } from "./lib";
 import type { SiteData } from "./model";
 import { Touched } from "./touch";
@@ -130,7 +131,8 @@ const STEPS = [
 ];
 const LIST = [
   ["signal", "signal"],
-  ["jsx", "JSX 就是 DOM"],
+  ["jsx", "JSX 做出 DOM"],
+  ["compile", "JSX 怎么编译"],
   ["for", "列表"],
   ["router", "路由"],
   ["data", "读数据"],
@@ -140,13 +142,20 @@ const LIST = [
   ["bench", "速度"],
 ].map(([id, label]) => ({ id, label }));
 
+const COMPARED = [
+  ["jsx() 返回", "真的元素", "描述元素的对象，由 react-dom 做成元素"],
+  ["组件函数", "只跑一次", "状态变了就再跑"],
+  ["改动怎么到页面", "读过这个值的函数重跑，改它那一处", "比较新旧两份描述，再改不同的地方"],
+];
+
 export const Framework = ({ d }: { d: SiteData }) => (
   <Page at="/framework" parts={LIST}>
     <header class="doc-head">
       <Two level={1} a="框架" b="组件底下的那一层" />
       <p>
-        两千来行
-        TypeScript，没有依赖，也没有自己的编译步骤。可以只用它，不用上面的组件。下面的例子都能点，橙色框标出浏览器真的动过的元素。
+        两千来行 TypeScript，没有依赖。JSX 由你项目里的打包工具<a href="#compile">编译成函数调用</a>
+        ，dicra
+        不带自己的编译器。可以只用它，不用上面的组件。下面的例子都能点，橙色框标出浏览器真的动过的元素。
       </p>
     </header>
     <Sec
@@ -159,11 +168,66 @@ export const Framework = ({ d }: { d: SiteData }) => (
     />
     <Sec
       id="jsx"
-      title="JSX 就是 DOM"
-      about="写下的标签直接变成元素，没有中间层。组件是普通函数，只跑一次，会变的地方写成函数。"
+      title="JSX 做出 DOM"
+      about="编译后的 JSX 在浏览器里运行时，直接返回真的元素，不先做一份虚拟 DOM。组件是普通函数，只跑一次，会变的地方写成函数。"
       demo={<Once />}
       code={`const Counter = () => (\n  <button onClick={() => n.value++}>{() => \`点了 \${n.value} 次\`}</button>\n);\nconst el = <Counter />;   // 一个真的 <button>\ndocument.body.append(el);`}
     />
+    <section class="doc-sec">
+      <h2 id="compile">JSX 怎么编译</h2>
+      <p>
+        浏览器不认识 JSX，把 .tsx 直接交给它会报语法错误。打包工具（Vite、Bun）或 TypeScript
+        先把标签换成函数调用，浏览器运行的是换过之后的 JavaScript。
+      </p>
+      <h3>你写的</h3>
+      <Tray bare class="only">
+        <Code>{SOURCE}</Code>
+      </Tray>
+      <h3>浏览器运行的</h3>
+      <Tray bare class="only">
+        <Code>{COMPILED}</Code>
+      </Tray>
+      <p class="after">
+        jsx 和 jsxs 是 dicra 里同一个普通函数。第一个参数是标签名时，它用 document.createElement
+        做出元素，设好属性、监听和子节点，再把元素返回。第一个参数是组件时，它调用这个组件一次。
+      </p>
+      <p>写成函数的地方编译后还是函数，所以 n 变了只重跑 () =&gt; n.value，改那一处文字。</p>
+      <p>
+        上面没有压缩，排版整理过。正式打包时名字会变短；开发时 Vite 调用的是
+        jsxDEV，多带了文件名和行号，做的事一样。
+      </p>
+      <h3>和 React 的差别</h3>
+      <p>两边用同样的编译器，编译出来的形状也几乎一样，差别在 jsx() 返回什么。</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="和 React 的差别">
+        <table class="list">
+          <thead>
+            <tr>
+              <th />
+              <th>dicra</th>
+              <th>React</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARED.map(([what, ...by]) => (
+              <tr>
+                <th>{what}</th>
+                {by.map((x) => (
+                  <td>{x}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>要写的设置</h3>
+      <p>
+        在 tsconfig.json 里写一次，Vite、Bun 和 TypeScript 都读它。在 React 项目里只有个别文件用
+        dicra 的 JSX 时，改在那个文件开头写 <a href="/frameworks">@jsxImportSource 注释</a>。
+      </p>
+      <Tray bare class="only">
+        <Code>{SETTINGS}</Code>
+      </Tray>
+    </section>
     <Sec
       id="for"
       title="列表"
