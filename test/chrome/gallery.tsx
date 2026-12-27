@@ -63,7 +63,13 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
       expect(
         all(".state,.shell-side")
           .filter((s) => s.scrollWidth > s.clientWidth + 1)
-          .map((s) => `${ui}: ${s.querySelector("figcaption")?.textContent ?? s.className}`),
+          .map((s) => {
+            const edge = s.getBoundingClientRect().right + 1,
+              wide = [...s.querySelectorAll("*")].filter(
+                (e) => e.getBoundingClientRect().right > edge,
+              );
+            return `${ui}: ${s.querySelector("figcaption")?.textContent ?? s.className}, ${s.scrollWidth} in ${s.clientWidth}: ${wide.map((e) => `${e.tagName} ${e.className} ${e.getBoundingClientRect().right - edge + 1}`).join(", ")}`;
+          }),
       ).toEqual([]);
     }
   expect(looks.size).toBe(8);

@@ -96,7 +96,7 @@ export async function serveTests(
   const site = join(tmp, "site");
   await buildSite(site);
   const tell = hear
-    ? `<script>globalThis.tell = (m) => { fetch("/tell", { method: "POST", body: m }).then((r) => r.json()).then((a) => { if (a.call) answer(a.call, a.error); }); };
+    ? `<script>globalThis.still = true; globalThis.tell = (m) => { fetch("/tell", { method: "POST", body: m }).then((r) => r.json()).then((a) => { if (a.call) answer(a.call, a.error); }); };
     addEventListener("load", () => import("/all.js").catch((e) => tell(JSON.stringify({ say: String(e.stack || e), end: 1 }))));</script>`
     : "";
   return Bun.serve({

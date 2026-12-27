@@ -27,7 +27,7 @@ import slides from "../../src/shapes/slides.css" with { type: "text" };
 import touching from "../../src/shapes/touch.css" with { type: "text" };
 import wheel from "../../src/shapes/wheel.css" with { type: "text" };
 import soft from "../../src/themes/soft.css" with { type: "text" };
-import { chrome } from "./shim";
+import { chrome, scrolls } from "./shim";
 
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 async function make(draw: () => Child) {
@@ -120,12 +120,25 @@ const drag = async (from: Point, to: Point, up = true, steps = 8) => {
   }
   if (up) await touch("touchEnd");
 };
+/** A finger that pushes what the browser itself scrolls. A WebDriver's finger scrolls nothing: there the box goes as far by itself, and what dicra does then is the same. */
+const push = async (el: Element, from: Point, to: Point) => {
+  await drag(from, to);
+  if (scrolls) return;
+  el.scrollBy({ left: from[0] - to[0], top: from[1] - to[1], behavior: "smooth" });
+};
 const until = async (ok: () => boolean, ms = 2500) => {
   for (const end = Date.now() + ms; !ok() && Date.now() < end; ) await wait(30);
   return ok();
 };
 
 test("Sheet: a short pull springs back, a long one closes it, and mayClose is asked", async () => {
+  // narrow: on a wide screen with a mouse it stands in the middle
+  await chrome("Emulation.setDeviceMetricsOverride", {
+    width: 600,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   const open = signal(true);
   let may = true;
   const { $, end } = await make(() => (
@@ -153,6 +166,7 @@ test("Sheet: a short pull springs back, a long one closes it, and mayClose is as
   await drag(at, [at[0], at[1] + 220]);
   expect(open.value).toBe(false);
   end();
+  await chrome("Emulation.clearDeviceMetricsOverride", {});
 });
 
 test("PullRefresh: a long pull runs it once, a short one does not, and the list still scrolls", async () => {
@@ -176,7 +190,7 @@ test("PullRefresh: a long pull runs it once, a short one does not, and the list 
   expect(ran).toBe(1);
   expect(pull.hasAttribute("data-busy")).toBe(true);
   expect(await until(() => !pull.hasAttribute("data-busy"))).toBe(true);
-  await drag([100, 250], [100, 60]);
+  await push($("#box"), [100, 250], [100, 60]);
   expect(await until(() => $("#box").scrollTop > 100)).toBe(true);
   await drag([100, 40], [100, 160]); // not at its top: it scrolls back
   expect(ran).toBe(1);
@@ -203,7 +217,7 @@ test("SwipeActions: pushed aside they show, a press beside puts the row back", a
   const [one, two] = [...document.querySelectorAll("li")];
   expect([one.scrollLeft, one.offsetWidth]).toEqual([0, 320]);
   const [, y] = middle(one);
-  await drag([280, y], [120, y]);
+  await push(one, [280, y], [120, y]);
   expect(await until(() => one.scrollLeft > 60)).toBe(true);
   await wait(300);
   const b = one.querySelector(".swipe button")!.getBoundingClientRect();
@@ -235,7 +249,7 @@ test("Wheel: it stands where its value is, and takes what it comes to rest on", 
   };
   expect([w.scrollTop, middleOne()]).toEqual([5 * h, "5"]);
   const [x, y] = middle(w);
-  await drag([x, y], [x, y - h * 2 - 4]);
+  await push(w, [x, y], [x, y - h * 2 - 4]);
   expect(await until(() => v.value !== "5")).toBe(true);
   await wait(200);
   expect(middleOne()).toBe(v.value);
@@ -259,7 +273,7 @@ test("Carousel: pushed on, by its signal, and the last of a row where the next l
     </div>
   ));
   const row = $(".slides-row");
-  await drag([250, 60], [60, 60]);
+  await push(row, [250, 60], [60, 60]);
   expect(await until(() => at.value === 1)).toBe(true);
   at.value = 2;
   expect(await until(() => row.scrollLeft >= row.scrollWidth - row.clientWidth - 1)).toBe(true);
