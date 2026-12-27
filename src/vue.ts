@@ -15,7 +15,8 @@ import { defineComponent, getCurrentInstance, h, isProxy, onBeforeUnmount, onMou
 import type { Child } from "./jsx-runtime";
 import type { Filter } from "./data/view";
 import type { SelectItem } from "./headless/select";
-import { copier, mountPart, type Part } from "./frameworks/core";
+import { write } from "#html";
+import { copier, mountPart, writePart, type Part } from "./frameworks/core";
 import * as parts from "./frameworks/parts";
 
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -76,7 +77,8 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
       onBeforeUnmount(() => part.value?.stop());
       return () => {
         if (failed.value) throw failed.value.error;
-        return [h("div", { ref: box, style: "display:contents" }), ...[...(part.value?.places.values() ?? [])].map((p) => h(Teleport, { key: p.key, to: p.el }, p.of(p.args as never) as VNode[]))];
+        const html = typeof document === "undefined" && write ? { innerHTML: writePart(component as never, now(), write) } : {};
+        return [h("div", { ref: box, style: "display:contents", ...html }), ...[...(part.value?.places.values() ?? [])].map((p) => h(Teleport, { key: p.key, to: p.el }, p.of(p.args as never) as VNode[]))];
       };
     },
   });

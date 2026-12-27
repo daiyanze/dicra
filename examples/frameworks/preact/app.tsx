@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-import { Component, createContext, render, type ComponentChildren } from "preact";
+import { Component, createContext, hydrate, render, type ComponentChildren } from "preact";
 import { useContext, useState } from "preact/hooks";
 import type { Filter } from "dicra";
 import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toPreact } from "dicra/preact";
@@ -40,4 +40,7 @@ export function App() {
     </>}
   </Mood.Provider>;
 }
-if (typeof document !== "undefined") render(<App />, document.getElementById("app")!);
+if (typeof document !== "undefined") {
+  const el = document.getElementById("app")!;
+  if (el.firstChild) hydrate(<App />, el); else render(<App />, el);
+}

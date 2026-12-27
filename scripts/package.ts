@@ -32,6 +32,7 @@ export async function writePackage(out = join(root, "dist/npm")) {
     ...about,
     sideEffects: ["*.css", "./lib/debug.js"],
     files: ["lib", ...TEXTS],
+    imports: { "#html": { browser: "./lib/frameworks/html.browser.js", default: "./lib/frameworks/html.js" } },
     exports: { ".": both("index"), "./package.json": "./package.json", "./*.css": "./lib/*.css", "./*.js": "./lib/*.js", "./*": both("*") },
   }, null, 2) + "\n");
   return out;

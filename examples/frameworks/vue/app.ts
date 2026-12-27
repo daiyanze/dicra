@@ -1,5 +1,5 @@
 /** The same page in Vue. The template is compiled in the browser here (build.ts takes the Vue that can); a .vue file has the same one. */
-import { computed, createApp, defineComponent, inject, onErrorCaptured, provide, ref, type Ref } from "vue";
+import { computed, createApp, createSSRApp, defineComponent, inject, onErrorCaptured, provide, ref, type Ref } from "vue";
 import type { Filter } from "dicra";
 import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toVue } from "dicra/vue";
 import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
@@ -37,4 +37,4 @@ export const App = defineComponent({
       </DataTable>
     </template>`,
 });
-if (typeof document !== "undefined") createApp(App).mount("#app");
+if (typeof document !== "undefined") (document.getElementById("app")!.firstChild ? createSSRApp : createApp)(App).mount("#app");

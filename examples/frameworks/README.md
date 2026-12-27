@@ -54,11 +54,10 @@ The style sheets come on top: `shapes/all.css` and one theme, about 10 KB.
 ## What to know
 
 - **Cells are the framework's own**: they have its context, and errors of a dicra part go to its error boundary.
-- **A cell starts again when its row changes**: dicra draws the cells of a changed row anew, so state kept inside one is lost.
+- **A cell stays when its row changes**, with the state kept in it.
 - **Another word or number in `columns`, `sort`, `size` and the like draws the table anew.** Rows, data, values and handlers are followed.
 - **Rows changed in place** (`rows[0].name = "x"`) are followed in Vue and Svelte, one level deep. Handlers there get a copy of the row: find yours by its id.
 - **A value the page refuses** (an `onChange` that sets nothing) stays in the field.
-- **On a server each part writes an empty place**, and all four frameworks take such a page over without a complaint. dicra can write a chart as HTML, but not yet a
-  table's rows: they are read in an effect, and effects do not run there.
+- **On a server** the parts of React, Preact and Vue write their HTML, and the browser takes it over. The layer for Svelte writes an empty place.
 
 Not tried: Vue 2, Svelte 4 and SvelteKit, hot reloading, speed against the frameworks' own tables, Safari and Firefox.

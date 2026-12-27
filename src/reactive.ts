@@ -290,6 +290,9 @@ export function holdEffects<T>(fn: () => T): [T, (() => void)[]] {
   try { return [fn(), mine]; } finally { later = prev; }
 }
 
+/** Is this the first drawing on a server, or of its HTML in the browser? Then what an effect would bring has to be there without it, on both sides. */
+export const drawnFirst = () => later !== null;
+
 export function effect(fn: () => void): () => void {
   if (!later) { const f = fx(fn); return () => f.stop(); }
   const at = new Owner(owner);

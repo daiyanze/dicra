@@ -3,10 +3,12 @@
  * browser), bundled with bun:test and happy-dom replaced by the few lines of chrome/shim.ts. chrome.ts and webdriver.ts drive it.
  */
 import { join } from "node:path";
-import { buildPage, FRAMEWORKS, VUE } from "../examples/frameworks/build";
+import { buildPage, FRAMEWORKS, VUE, writeApp } from "../examples/frameworks/build";
 import { buildSite } from "../site/build";
 
 const here = import.meta.dir;
+/** In a page with a server's HTML, before its code runs: marks the elements that are there, and keeps what is said in the console. */
+const MARK = `<script>for (const x of document.querySelectorAll("#app *")) x.kept = 1; said = []; for (const k of ["error", "warn"]) { const was = console[k]; console[k] = (...a) => { said.push(a.map(String).join(" ").slice(0, 600)); was(...a); }; }</script>`;
 
 /** ask answers what a test asks of the browser itself, as Chrome's DevTools protocol names it: null, or why it could not. Left out: the page has a tell() of its own. */
 export async function serveTests(tmp: string, hear?: { say: (line: string) => void; end: (failed: number) => void; ask: (method: string, params: Record<string, unknown>) => Promise<string | null> }) {
@@ -28,6 +30,9 @@ export async function serveTests(tmp: string, hear?: { say: (line: string) => vo
   }
   // the same page in four frameworks, for chrome/frameworks.tsx
   for (const name of FRAMEWORKS) for (const f of await buildPage(name)) { if (f.path.endsWith(".html")) apps.set(name, f); else appFiles.set(new URL(f.path, "http://x/").pathname, f); }
+  // and with the HTML a server wrote in it
+  const written = { react: await writeApp("react"), preact: await writeApp("preact"), vue: await writeApp("vue") };
+  for (const name of ["react", "preact", "vue"] as const) apps.set(`${name}-server`, new Blob([(await apps.get(name)!.text()).replace('id="app">', () => `id="app">${written[name]}`).replace("</main>", () => `</main>${MARK}`)], { type: "text/html" }));
   // the documentation, for chrome/site.tsx
   const site = join(tmp, "site");
   await buildSite(site);

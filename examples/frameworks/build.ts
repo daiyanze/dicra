@@ -12,6 +12,13 @@ export async function buildPage(name: (typeof FRAMEWORKS)[number], publicPath = 
   const out = await Bun.build({ entrypoints: [join(import.meta.dir, name, "index.html")], publicPath, plugins: [sveltePlugin(), fullVue], define: VUE });
   return out.outputs;
 }
+/** The page as a server writes it, for those that dicra has a layer for. */
+export async function writeApp(name: "react" | "preact" | "vue"): Promise<string> {
+  if (name === "react") { const [{ renderToString }, { createElement }, { App }] = await Promise.all([import("react-dom/server"), import("react"), import("./react/app")]); return renderToString(createElement(App)); }
+  if (name === "preact") { const [{ renderToString }, { h }, { App }] = await Promise.all([import("preact-render-to-string"), import("preact"), import("./preact/app")]); return renderToString(h(App, null)); }
+  const [{ renderToString }, { createSSRApp }, { App }] = await Promise.all([import("vue/server-renderer"), import("vue"), import("./vue/app")]);
+  return renderToString(createSSRApp(App));
+}
 
 if (import.meta.main) {
   const files = new Map<string, Blob>();
