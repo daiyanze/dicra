@@ -41,3 +41,6 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 36. <Accordion>: panel is a function, panel: () => <Returns />, so that a part nobody opens is never made.
 37. <…> has no button to open it. Give it one: <… button={<Button>More</Button>} ...>.
 38. <Popup label="…"> needs a function as its child, <Popup ...>{() => <p>...</p>}</Popup>: it is made anew each time it opens.
+39. <PieChart label="…"> has … parts. It takes up to six: add the small ones up into one called "Other", or draw a <BarChart across>.
+40. <PieChart label="…">: a part is less than nothing, or no number. Parts of a whole are 0 or more.
+41. <QrCode> holds 2331 bytes and was given …. Give it a short address.

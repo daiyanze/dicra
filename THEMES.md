@@ -115,6 +115,11 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | the bars of a phone | `--fab-r` `--fab-size` `--navbar-bg` `--navbar-border` `--screen-h` `--tabbar-bg` `--tabbar-border` `--tabbar-on` `--tabbar-on-bg` `--tabbar-r` | .screen, .navbar, .tabbar, .fab (components/appbar.tsx) |
 | for a finger | `--pad-bg` `--pad-border` `--pad-h` `--pad-r` `--press` `--swipe-w` | .pull, .more, .swipe, .pad, [data-press] (components/touch.tsx) |
 | a row to push through | `--slides-dot` `--slides-dot-on` `--slides-gap` | .slides, .viewer (components/slides.tsx) |
+| a tree | `--tree-h` `--tree-in` `--tree-on` `--tree-r` | .tree (`<Tree>`) |
+| an order, two parts with a line | `--sort-gap` `--sort-lift` `--sort-r` `--split-line` | .sort (`<SortList>`), .split (`<Split>`) |
+| one after another, a code | `--qr-r` `--time-dot` `--time-line` | .time (`<Timeline>`), .qr (`<QrCode>`) |
+| a pie | `--pie-gap` | .pie (`<PieChart>`) |
+| tags, colours | `--swatch-r` | .tags (`<TagsField>`), .swatches (`<ColorField>`) |
 | writing, a box that scrolls | `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
 | a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

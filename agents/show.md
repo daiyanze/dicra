@@ -1,6 +1,6 @@
-# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>
+# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>, <Tree>, <SortList>, <Split>, <Timeline>, <QrCode>
 
-Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`, `components/tree`, `components/sort`, `components/time`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { Badge, Button, Card, Facts, PageHead, signal, Skeleton, StatCard, Tabs } from "dicra";
@@ -54,6 +54,12 @@ const tab = signal("sales");
 <Prose>{() => <Html html={markdown(post).html} />}</Prose>       // headings, lists, code, tables of plain HTML get their look
 <ScrollArea label="Changes" style="max-height:240px">...</ScrollArea>
 <Ratio of={16 / 9}><img src="/a.jpg" alt="The shop" /></Ratio>
+
+<Tree label="Files" value={at} items={[{ id: "src", label: "src", items: [...] }, { id: "docs", label: "docs", items: () => load("docs") }]} />     // a function: asked when it is opened
+<SortList label="Steps" items={steps} id={(s) => s.id} name={(s) => s.title} onMove={save}>{(s) => () => s.value.title}</SortList>       // steps = signal([...]): set anew
+<Split label="List and letter" at={share} start={<Letters />} end={<Letter />} />       // share = signal(35): per cent; in a box with a height
+<Timeline label="Order 1042" items={[{ title: "Sent", time: "2 Dec, 09:14", note: "With DHL", tone: "good" }]} />
+<QrCode label="Open this page on your phone" text={location.href} />
 ```
 
 - What stays wrong or must be known is an `<Alert>`; what went well and needs nothing is `toast()`. Without `tone` it is something to know.

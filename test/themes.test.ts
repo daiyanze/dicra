@@ -53,6 +53,10 @@ const JS_SET = [
   "--pull",
   "--slides-part",
   "--wheel-row",
+  "--deep",
+  "--tone",
+  "--split",
+  "--swatch",
 ]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
@@ -102,7 +106,9 @@ test.each(Object.keys(themes))(
 test("shapes hold no colour of their own and use only variables THEMES.md names", () => {
   const seen = new Set<string>();
   for (const [name, css] of Object.entries(shapes)) {
-    expect([name, css.match(/#[0-9a-f]{3,8}\b(?![^{]*\{)|rgb\(|hsl\(/gi)]).toEqual([name, null]);
+    // a colour stands in a value, "#toasts {" is none; two parts have theirs in every theme: pictures over the screen, and what a camera reads
+    const own = css.match(/:[^;{}]*?(#[0-9a-f]{3,8}\b|rgb\(|hsl\()/gi);
+    expect([name, own !== null]).toEqual([name, name === "slides" || name === "time"]);
     for (const v of used(css))
       if (!JS_SET.includes(v) && v !== "--ui-density" && !v.startsWith("--safe-")) {
         seen.add(v);

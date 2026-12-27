@@ -202,6 +202,74 @@ const text = (value: Signal<string> | undefined, then?: (el: HTMLInputElement) =
     then,
   );
 
+/** "#1a9", "1A9A4E": as the browser's own field for a colour writes it. null: it is none. */
+export const hexColor = (s: string) => {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s.trim())?.[1].toLowerCase();
+  return m ? `#${m.length === 3 ? [...m].map((c) => c + c).join("") : m}` : null;
+};
+/** A colour as "#1a9a4e": typed, picked with the system's own picker, or one of a few of yours. */
+export function ColorField({
+  value = signal(""),
+  swatches,
+  ...p
+}: TextFieldProps & {
+  /** Colours to press, under it. */
+  swatches?: readonly string[];
+}) {
+  const words = { ...INPUT_WORDS, ...p.words };
+  let input!: HTMLInputElement;
+  return (
+    <Box
+      p={{
+        spellcheck: "false",
+        autocomplete: "off",
+        placeholder: "#000000",
+        pattern: "#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})",
+        ...p,
+        id: p.id ?? `color-${++made}`,
+        onChange: (e) => {
+          const c = hexColor(e.currentTarget.value);
+          if (c && c !== e.currentTarget.value) put(e.currentTarget, c);
+          p.onChange?.(e);
+        },
+      }}
+      type="text"
+      kind="color"
+      set={text(value, (el) => {
+        input = el;
+        // filled by the form: the picker shows it too
+        el.addEventListener("filled", () => {
+          value.value = el.value;
+        });
+      })}
+      before={
+        <input
+          type="color"
+          aria-label={`${words.pick}, ${p.label}`}
+          disabled={p.disabled}
+          value={() => hexColor(value.value) ?? "#000000"}
+          onInput={(e) => put(input, e.currentTarget.value)}
+        />
+      }
+      below={
+        swatches && (
+          <div class="swatches" role="group" aria-label={p.label}>
+            {swatches.map((c) => (
+              <button
+                type="button"
+                style={`--swatch:${c}`}
+                aria-label={c}
+                aria-pressed={() => (hexColor(value.value) === hexColor(c) ? "true" : "false")}
+                onClick={() => put(input, c)}
+              />
+            ))}
+          </div>
+        )
+      }
+    />
+  );
+}
+
 /** A password, with a button that shows it. Give autocomplete: "current-password", or "new-password" where one is made. */
 export function PasswordField({ value, ...p }: TextFieldProps) {
   const words = { ...INPUT_WORDS, ...p.words },

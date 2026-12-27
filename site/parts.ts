@@ -290,6 +290,48 @@ export const PART_PAGES: PartPage[] = [
     shapes: ["slides"],
     size: "Carousel, viewImages",
   },
+  {
+    id: "tree",
+    title: "树、排序、分栏",
+    names: "Tree, SortList, Split",
+    brief: "一层套一层、拖动排序、可拖动分栏",
+    about:
+      "文件夹那样一层套一层的东西，可以打开时再去取；拖动排出新的顺序；两栏之间的线能拖。都能只用方向键完成。",
+    files: ["components/tree", "components/sort"],
+    shapes: ["tree", "sort"],
+    size: "Tree",
+  },
+  {
+    id: "time",
+    title: "时间线和二维码",
+    names: "Timeline, QrCode",
+    brief: "按先后发生的事，给手机扫的码",
+    about: "按先后列出发生过的事；把网址画成二维码，不请求任何服务。",
+    files: ["components/time"],
+    shapes: ["time"],
+    size: "Timeline, QrCode",
+  },
+  {
+    id: "pie",
+    title: "饼图和环图",
+    names: "PieChart",
+    brief: "一个整体分成的几份",
+    about: "一个整体分成的几份，最多六份，旁边总写着数字和百分比。要比大小，用横着的柱图更清楚。",
+    files: ["components/pie"],
+    shapes: ["pie", "chart"],
+    size: "PieChart",
+  },
+  {
+    id: "tags",
+    title: "标签和颜色",
+    names: "TagsField, ColorField",
+    brief: "一格里填好几个词，选颜色",
+    about:
+      "一格里填好几个短词，粘贴一串会自动分开；颜色可以打字、用系统自己的取色器，或点一个准备好的。",
+    files: ["components/tags", "components/input"],
+    shapes: ["tags"],
+    size: "TagsField",
+  },
 ];
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */
@@ -399,5 +441,15 @@ const STATES: Record<string, string> = {
   "it gives under the finger": "按下反馈",
   "a row to push through": "轮播",
   "the next one looks in": "露出下一张",
+  "things within things": "一层套一层",
+  "put in another order": "拖动排序",
+  "two parts with a line that moves": "两栏",
+  "one after another": "按先后",
+  "an address for a phone": "二维码",
+  "parts of a whole": "饼图",
+  "a ring with the sum in it": "环图",
+  "nothing in it yet": "还没有数",
+  "words put in": "标签",
+  "a colour": "颜色",
 };
 export const stateName = (name: string) => STATES[name] ?? name;

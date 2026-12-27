@@ -116,6 +116,8 @@ export {
   PasswordField,
   SearchField,
   TimeField,
+  ColorField,
+  hexColor,
   type DateFieldProps,
   type InputProps,
   type NumberFieldProps,
@@ -158,6 +160,12 @@ export {
   type SwipeAction,
 } from "./components/touch";
 export { Carousel, viewImages, type ViewImage } from "./components/slides";
+export { Tree, type TreeItem } from "./components/tree";
+export { SortList, Split } from "./components/sort";
+export { QrCode, Timeline, type TimelineItem } from "./components/time";
+export { qrCode } from "./qr";
+export { PieChart, type PiePart } from "./components/pie";
+export { TagsField } from "./components/tags";
 export { Avatar, Divider, initials, Item, Kbd, List } from "./components/item";
 export {
   CARD_WORDS,
@@ -167,6 +175,7 @@ export {
   INPUT_WORDS,
   SHELL_WORDS,
   TOUCH_WORDS,
+  TREE_WORDS,
   WAY_WORDS,
   type CardWords,
   type DialogWords,
@@ -175,6 +184,7 @@ export {
   type InputWords,
   type ShellWords,
   type TouchWords,
+  type TreeWords,
   type WayWords,
 } from "./words";
 export {
