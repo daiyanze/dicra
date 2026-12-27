@@ -15,10 +15,10 @@ gzip, minified, for production, in bytes:
 
 | Framework | alone | + the table | + filters in it | + all five |
 | --- | ---: | ---: | ---: | ---: |
-| React 19.3.1 | 65,865 | +16,384 | +21,438 | +24,098 |
-| Preact 11.3.0 | 5,646 | +17,416 | +22,637 | +25,096 |
-| Vue 3.5.48 | 25,873 | +17,840 | +22,884 | +25,684 |
-| Svelte 5.63.0 | 23,783 | +21,962 | +26,909 | +29,809 |
-| none, dicra by itself | | 12,906 | 17,871 | 20,252 |
+| React 19.3.1 | 65,865 | +14,830 | +20,100 | +22,834 |
+| Preact 11.3.0 | 5,646 | +15,902 | +21,282 | +23,871 |
+| Vue 3.5.48 | 25,873 | +16,291 | +21,540 | +24,421 |
+| Svelte 5.63.0 | 23,783 | +20,361 | +25,585 | +28,395 |
+| none, dicra by itself | | 12,529 | 17,751 | 20,123 |
 
-The style sheets come on top: `shapes/all.css` and one theme, about 10 KB. Svelte's own number alone is that of a page with one small component; the parts use more of it.
+Not counted: 1.6 KB more on a page whose table came as HTML from a server (it is loaded then). The style sheets come on top: `shapes/all.css` and one theme, about 10 KB. Svelte's own number alone is that of a page with one small component; the parts use more of it.

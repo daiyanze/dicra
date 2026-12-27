@@ -7,7 +7,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sveltePlugin } from "../examples/frameworks/svelte/plugin";
-import { shortPlugin } from "./short";
+import { shortPlugin, takeover } from "./short";
 
 const src = join(import.meta.dir, "../src"),
   kept = join(import.meta.dir, "../size.json");
@@ -20,7 +20,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
   },
   "router, loader": { router: ["startRouter"], data: ["createLoader"] },
   liveData: { live: ["liveData"] },
-  hydrate: { render: ["hydrate"] },
+  hydrate: { hydrate: ["hydrate"] },
   forms: { forms: ["handleSubmit", "syncQuery"] },
   createSelect: { "headless/select": ["createSelect"] },
   "createSelect, from index": { index: ["createSelect"] },
@@ -112,7 +112,8 @@ try {
       target: "browser",
       minify: true,
       external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"],
-      plugins: [sveltePlugin(), short],
+      jsx: { runtime: "automatic", importSource: "dicra", development: false },
+      plugins: [sveltePlugin(), short, takeover],
     });
     now[name] = gz(await out.outputs[0].text());
   }

@@ -272,13 +272,14 @@ export function TableFilter<R>({
   placeholder?: string;
 }) {
   const value = table.filter(column),
-    c = table.all.find((x) => x.key === column)!;
+    c = table.all.find((x) => x.key === column)!,
+    words = { ...FILTER_WORDS, ...table.words };
   const p = {
     value,
     id,
-    words: table.words,
+    words,
     hideLabel,
-    label: hideLabel ? table.words.filter(c.label || c.key) : c.label || c.key,
+    label: hideLabel ? words.filter(c.label || c.key) : c.label || c.key,
   };
   if (c.filter === "number") return <NumberRange {...p} />;
   if (c.filter === "date") return <DateRange {...p} />;
@@ -303,7 +304,7 @@ export function TableFilter<R>({
       option={(i: Item) => (
         <>
           <span>{i.label}</span>
-          {i.count ? <small>{i.count.toLocaleString(table.words.locale)}</small> : null}
+          {i.count ? <small>{i.count.toLocaleString(words.locale)}</small> : null}
         </>
       )}
     />

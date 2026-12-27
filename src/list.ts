@@ -18,7 +18,7 @@
  * A row's effects and onCleanup end when it leaves the list. Moving uses moveBefore where the browser has it, which
  * keeps an iframe, a playing video and the focus alive; elsewhere the focus is put back after the move.
  */
-import { warn } from "./dev";
+import { DEV, warn } from "./dev";
 import { type Child, clear, type Node_, nodes, plan, read, refilled } from "./jsx-runtime";
 import { currentOwner, fx, Owner, type ReadSignal, type Signal, signal, untrack } from "./reactive";
 
@@ -126,11 +126,11 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
       for (let i = start; i < newEnd; i++) {
         const k = key ? key(list[i]) : list[i],
           o = at.get(k);
-        if (seen.has(k))
+        if (DEV && seen.has(k))
           warn(
             `<For> got the key ${String(k)} twice. Rows with the same key are drawn, but cannot be told apart: give a key that is different for every row.`,
           );
-        seen.add(k);
+        if (DEV) seen.add(k);
         if (o === undefined) from.push(-1);
         else {
           from.push(o);

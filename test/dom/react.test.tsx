@@ -772,3 +772,63 @@ test("dicra/react: cells of rows that did not change are not drawn again, and a 
   root.unmount();
   expect(el.innerHTML).toBe("");
 });
+
+test("a server's HTML is taken over once the file for it has come: the same elements, what changed meanwhile, the page's own cells; ended before that, nothing is drawn", async () => {
+  const { DataTable } = await import("../../src/react");
+  const table = await import("../../src/frameworks/parts");
+  const { writePart } = await import("../../src/frameworks/core");
+  const { renderToString } = await import("../../src/server");
+  const { hydrateRoot } = await import("react-dom/client");
+  interface Row {
+    id: string;
+    n: number;
+  }
+  const rows: Row[] = [
+      { id: "a", n: 2 },
+      { id: "b", n: 1 },
+    ],
+    columns = [
+      { key: "id", label: "Id" },
+      { key: "n", label: "N", type: "num" as const },
+    ],
+    cells = { n: (r: Row) => h("b", null, r.n) },
+    props = { label: "Rows", rows, columns, rowKey: (r: Row) => r.id, cells };
+  const written = `<div style="display:contents">${writePart(table.DataTable as never, props, renderToString)}</div>`;
+  const page = () => {
+    const el = box();
+    el.innerHTML = written;
+    return el;
+  };
+  const wrong: unknown[] = [],
+    el = page(),
+    had = el.querySelector("tbody tr");
+  expect(had !== null).toBe(true);
+  const root = hydrateRoot(el, h(DataTable<Row>, props), {
+    onRecoverableError: (e) => wrong.push(e),
+  });
+  await tick();
+  await tick();
+  expect(wrong).toEqual([]);
+  expect(el.querySelector("tbody tr")).toBe(had);
+  expect([...el.querySelectorAll("tbody b")].map((b) => b.textContent)).toEqual(["2", "1"]);
+  click([...el.querySelectorAll("thead button")].find((b) => b.textContent!.includes("N"))!);
+  await tick();
+  const order = [...el.querySelectorAll("tbody b")].map((b) => b.textContent);
+  expect(order).toEqual(["1", "2"]);
+  root.unmount();
+
+  const { mountPart } = await import("../../src/frameworks/core");
+  const host = { changed() {}, failed: (e: unknown) => wrong.push(e) };
+  const late = page().firstElementChild!,
+    row = late.querySelector("tbody tr"),
+    part = mountPart(late, table.DataTable as never, props, host);
+  part.set({ ...props, rows: [rows[0]!, { id: "c", n: 3 }] });
+  const early = page().firstElementChild!;
+  mountPart(early, table.DataTable as never, props, host).stop();
+  await tick();
+  expect(late.querySelector("tbody tr")).toBe(row);
+  expect(late.querySelector("table")!.textContent).toContain("c");
+  expect(early.childNodes.length).toBe(0);
+  part.stop();
+  expect(wrong).toEqual([]);
+});

@@ -24,7 +24,7 @@ import {
   type Source,
   type View,
 } from "../data/view";
-import { oops, peekAt, warn } from "../dev";
+import { DEV, oops, peekAt, warn } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 import { appUrl } from "../platform";
 import {
@@ -39,7 +39,7 @@ import {
   type Signal,
 } from "../reactive";
 import { setQuery } from "../url";
-import { FILTER_WORDS, type FilterWords } from "../words";
+import type { FilterWords } from "../words";
 
 export interface Column<R> extends DataColumn<R> {
   label: string;
@@ -85,8 +85,11 @@ export interface TableWords extends FilterWords {
   details: string;
 }
 const n = (x: number) => x.toLocaleString("en-US");
-const WORDS: TableWords = {
-  ...FILTER_WORDS,
+/** Those of the filters are with the filters, unless they are given. */
+export type WordsOfTable = Omit<TableWords, keyof FilterWords> &
+  Partial<FilterWords> & { loading: string };
+const WORDS: WordsOfTable = {
+  loading: "Loading",
   rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"),
   page: (p, of) => `${n(p)} / ${n(of)}`,
   selected: (x, max) => (max ? `${n(x)} of at most ${n(max)} selected` : `${n(x)} selected`),
@@ -207,7 +210,7 @@ export interface Table<R, A extends Page<R> = Page<R>> {
 
   readonly all: readonly Column<R>[];
   readonly options: TableOptions<R, A>;
-  readonly words: TableWords;
+  readonly words: WordsOfTable;
 }
 
 let made = 0;
@@ -322,7 +325,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     const done = (page: A) => {
       if (stop.signal.aborted) return;
       const first = page.rows[0];
-      if (first)
+      if (DEV && first)
         for (const c of all)
           if (!c.value && !c.cell && !c.live && !(c.key in (first as object)))
             warn(

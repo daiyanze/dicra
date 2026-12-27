@@ -11,7 +11,7 @@
  * The view in an address: ?order=users&dir=asc&page=2&f.name=pdf&f.users=100..5000&f.kind=a&f.kind=b. Pages count
  * from 1; a range leaves either end empty; a day can be given in part (2026, 2026-12).
  */
-import { oops, peekAt, warn } from "../dev";
+import { DEV, oops, peekAt, warn } from "../dev";
 
 /** text: words the value holds. number, date: a smallest and a largest value. choice: one of the values there are. */
 export type FilterKind = "text" | "number" | "date" | "choice";
@@ -217,7 +217,7 @@ export function localSource<R>(
   /** The column's value for every row; words in lower case, so that a and A stand together. */
   const column = (c: DataColumn<R>) => {
     let all = values.get(c.key);
-    if (!all && !c.value && of!.length && !(c.key in (of![0] as object)))
+    if (DEV && !all && !c.value && of!.length && !(c.key in (of![0] as object)))
       warn(
         `column "${c.key}" cannot be sorted or filtered: a row has no field of that name. Give it value: (r) => ..., or sort: false.`,
       );
@@ -265,12 +265,16 @@ export function localSource<R>(
       choices = {};
       for (const c of columns)
         if (c.filter === "choice") {
-          const n = new Map<string, number>();
+          const n = new Map<string, [string, number]>();
           for (const r of of!) {
             const x = valueOf(c, r);
-            if (!blank(x)) n.set(String(x), (n.get(String(x)) ?? 0) + 1);
+            if (blank(x)) continue;
+            const s = String(x),
+              had = n.get(s);
+            if (had) had[1]++;
+            else n.set(s, [s, 1]);
           }
-          choices[c.key] = [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+          choices[c.key] = [...n.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
         }
     }
     const key = JSON.stringify([v.sort, v.filter]);

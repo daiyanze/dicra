@@ -10,7 +10,7 @@
 import { Catch, jsx, type Child } from "../jsx-runtime";
 import { context } from "../parts";
 import { batch, computed, drawnFirst, effect, onCleanup, signal, untrack } from "../reactive";
-import { hydrate, render } from "../render";
+import { render } from "../render";
 
 /** An element in the component that the framework fills: with of(args), in whatever way it draws. */
 export interface Place {
@@ -166,12 +166,20 @@ export function mountPart<P extends object>(
   const changed = () => {
     if (on) host.changed();
   };
-  const stop = (el.firstChild ? hydrate : render)(
-    el,
-    tree(component, props, { places, changed, free: host.reuse ? [] : null }, (e) => {
-      if (on) host.failed(e);
-    }),
-  );
+  const drawn = tree(component, props, { places, changed, free: host.reuse ? [] : null }, (e) => {
+    if (on) host.failed(e);
+  });
+  let stop = () => {};
+  const begin = (by: typeof render) => {
+    if (on) stop = by(el, drawn);
+  };
+  // what takes over a server's HTML is another file, asked for only when there is some. If it does not come, the part is drawn
+  if (el.firstChild)
+    import("../hydrate").then(
+      (m) => begin(m.hydrate),
+      () => begin(render),
+    );
+  else begin(render);
   return {
     set,
     places,

@@ -95,8 +95,10 @@ export function short(file: string, t: string, of: Map<string, number>): string 
         /export const oops = .*;/,
         `export const oops = (n: number) => new Error(\`\${NAME}: error \${n}, ${PAGE}\`);`,
       )
+      .replace("export const DEV = true;", "export const DEV = false;")
       .replace(/export function warn[\s\S]*?\n}\n/, "export const warn = () => {};\n");
-    if (out.includes("msg")) throw new Error("scripts/short.ts does not know src/dev.ts any more");
+    if (out.includes("msg") || out.includes("true;"))
+      throw new Error("scripts/short.ts does not know src/dev.ts any more");
     return out;
   }
   let out = "",
@@ -108,7 +110,8 @@ export function short(file: string, t: string, of: Map<string, number>): string 
     out += t.slice(i, c.from) + (c.error ? `oops(${n})` : "void 0");
     i = c.to;
   }
-  return out + t.slice(i);
+  // written out here: not every bundler carries a constant from one file into another
+  return (out + t.slice(i)).replace("import { DEV, ", "import { ").replace(/\bDEV\b/g, "false");
 }
 
 /** For bundles that are measured as an app's production build has them. */
@@ -128,6 +131,16 @@ export async function shortPlugin(): Promise<BunPlugin> {
     },
   };
 }
+
+/** For the sizes. Not counted: what only a page with a server's HTML asks for, by import(). */
+export const takeover: BunPlugin = {
+  name: "takeover",
+  setup(b) {
+    b.onResolve({ filter: /\/hydrate$/ }, (a) =>
+      a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
+    );
+  },
+};
 
 if (import.meta.main && process.argv.includes("--write")) {
   const had = await numbers(),

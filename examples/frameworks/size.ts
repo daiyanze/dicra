@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { VUE } from "./build";
-import { shortPlugin } from "../../scripts/short";
+import { shortPlugin, takeover } from "../../scripts/short";
 import { sveltePlugin } from "./svelte/plugin";
 
 const at = (f: string) => JSON.stringify(join(import.meta.dir, f));
@@ -37,7 +37,8 @@ const size = async (code: string) => {
     entrypoints: [entry],
     target: "browser",
     minify: true,
-    plugins: [sveltePlugin(), await shortPlugin()],
+    plugins: [sveltePlugin(), await shortPlugin(), takeover],
+    jsx: { development: false },
     define: { ...VUE, "process.env.NODE_ENV": '"production"' },
     conditions: ["production"],
   });

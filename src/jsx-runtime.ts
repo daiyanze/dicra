@@ -32,7 +32,7 @@
  *
  * The same components also write HTML on a server and take that HTML over in the browser: server.ts, hydrate.ts.
  */
-import { oops, peekAt, warn } from "./dev";
+import { DEV, oops, peekAt, warn } from "./dev";
 import { Raw } from "./html";
 import { currentOwner, fx, Owner, Source, untrack } from "./reactive";
 
@@ -437,14 +437,14 @@ export function dress(
       listenTo(el, k, v);
       continue;
     }
-    if (k === "className" || k === "htmlFor")
+    if (DEV && (k === "className" || k === "htmlFor"))
       warn(
         `<${type} ${k}=...> is React's name. dicra uses the HTML name: ${k === "className" ? "class" : "for"}.`,
       );
     if (typeof v === "string") {
       if (fresh && (v || k !== "class")) el.setAttribute(k, v);
     } else if (isLive(v)) {
-      if (k[0] === "o" && k[1] === "n" && k.length > 2)
+      if (DEV && k[0] === "o" && k[1] === "n" && k.length > 2)
         warn(
           `<${type} ${k}={...}> is set as an attribute, so nothing listens. Write it as on${k[2].toUpperCase()}${k.slice(3)} (onClick, onKeyDown, onInput ...).`,
         );
@@ -472,7 +472,7 @@ export function dress(
 export function jsx(type: string | Comp, props: Props, key?: unknown): Node_ {
   // the compiler hands key over apart from the other props: a component (<For>) gets it back among them
   if (typeof type === "function") return call(type, key === undefined ? props : { ...props, key });
-  if (key !== undefined)
+  if (DEV && key !== undefined)
     warn(
       `<${type} key={...}> does nothing: a .map() is drawn again as a whole. To keep rows, write <For each={rows} key={(r) => r.id}>{(r) => <${type}>...</${type}>}</For>.`,
     );
@@ -491,11 +491,11 @@ export function jsx(type: string | Comp, props: Props, key?: unknown): Node_ {
     else if (c instanceof Element) el.appendChild(c);
     else for (const n of nodes(c)) el.appendChild(n);
   });
-  if (type === "table" && [...el.children].some((c) => c.tagName === "TR"))
+  if (DEV && type === "table" && [...el.children].some((c) => c.tagName === "TR"))
     warn(
       "<tr> put straight into <table>. JSX does not add <tbody> the way HTML does, and code that looks for tbody tr (row keys, styles) will miss the rows: write <table><tbody><tr>...</tr></tbody></table>.",
     );
-  if (ns === SVG && type !== "foreignObject")
+  if (DEV && ns === SVG && type !== "foreignObject")
     for (const c of el.children)
       if (c.namespaceURI !== SVG) {
         const t = c.localName;
