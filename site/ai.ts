@@ -1,5 +1,5 @@
 /** A component's page as Markdown, to hand to an AI: how it is used, what it takes, and the code of its states. */
-import type { Export, SiteData } from "./model";
+import { FRAMEWORKS, type Export, type SiteData } from "./model";
 import type { PartPage } from "./parts";
 import { blocks } from "./words";
 
@@ -25,6 +25,7 @@ export function pageForAI(p: PartPage, d: SiteData, exports: readonly (readonly 
     ...p.files.filter((f) => d.heads[f]).map((f) => `## ${f}\n\n${comment(d.heads[f])}`),
     "## API", ...exports.map(([name, e]) => told(name, e)),
     ...(states.length ? ["## Examples", ...states.map(([name, c]) => `### ${stateName(name)} (${name})\n\n${fence(c.code)}${c.uses ? `\n\nIt uses:\n\n${fence(c.uses)}` : ""}`)] : []),
+    ...(d.uses[p.id] ? ["## In other frameworks", `The same part as a component of the framework. Rules: ${d.repo}/blob/main/FRAMEWORKS.md`, ...FRAMEWORKS.map((f) => `### ${f.label}\n\n\`\`\`${f.end}\n${d.uses[p.id][f.id]}\n\`\`\``)] : []),
     ...(vars.length ? [`## CSS variables\n\nUnset, each falls back on a global one.\n\n${vars.map((v) => `- \`${v}\``).join("\n")}`] : []),
   ].join("\n\n")}\n`;
 }

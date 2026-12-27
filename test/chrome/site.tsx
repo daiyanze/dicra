@@ -54,6 +54,13 @@ test("the documentation: components, exports, and a version next to the one befo
   await until("no rows", () => /No orders yet/.test(doc().querySelector("#try .specimen")!.textContent!) && /localSource\(\[\]/.test(doc().querySelector("#try .code")!.textContent!));
   all("button").find((b) => b.textContent === "看 Markdown")!.click();
   await until("the page as Markdown", () => doc().querySelector(".d-ai pre")!.textContent!.startsWith("# 数据表格: DataTable"));
+  // the framework one writes in is chosen once, for every page
+  const use = () => all(".use .code pre").at(-1)!.textContent!;
+  expect(use().includes(`from "dicra/react"`)).toBe(true);
+  all(".use .seg button").find((b) => b.textContent === "Vue")!.click();
+  await until("the sample in Vue", () => use().includes("<template #detail="));
+  await go("/frameworks", "用在 React、Vue 里");
+  expect(use().includes("<BarChart") && all(".use .code pre").slice(1).every((p) => p.textContent!.includes(`from "dicra/vue"`))).toBe(true);
   await go("/button", "按钮");
   expect(all(".plate").length > 4 && all(".members tbody tr").length > 4 && all("#try .code pre")[0].textContent!.includes("<Button")).toBe(true);
   // the palette was made before the app was drawn

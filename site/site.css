@@ -202,6 +202,8 @@ body{margin:0;background:light-dark(#f5f5f6,#0f0f10)}
 .docs .doc-sec h2{display:flex;align-items:baseline;gap:12px}
 .docs .doc-sec>p,.docs .look-sec>p{margin:6px 0 16px;color:var(--ui-muted)}
 .doc-sec .tray{height:auto}
+.tray.use{height:auto;margin-bottom:16px}
+.use-pick{position:sticky;top:76px;z-index:3;margin-top:32px;width:fit-content}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 20px;margin-top:20px;font-size:15px}
 .docs .steps li{padding-top:12px;border-top:var(--ui-rule)}
 .steps b{display:block;font-weight:600}

@@ -71,7 +71,7 @@ How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the
 
 | | Props beside the obvious |
 | --- | --- |
-| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
 | `TextFilter`, `NumberRange`, `DateRange`, `MultiSelect` | `value` and `onChange` with a `Filter`: `{ text }`, `{ min, max }`, `{ from, to }`, `{ in: [...] }`, `{}` for none |
 | `Autocomplete` | `value` and `onChange` with a string |
 | `Chips` | `items`, `onRemove`, `onClear` |
@@ -85,14 +85,18 @@ In Vue and Svelte the names are the same, and written as those have them:
 | --- | --- | --- |
 | `value`, `onChange` | `v-model` | `bind:value` |
 | `selected`, `onSelect` | `v-model:selected`, `@select` | `bind:selected`, `onSelect` |
+| `expanded`, `onExpand` | `v-model:expanded`, `@expand` | `bind:expanded`, `onExpand` |
 | `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` | `cells={{ status }}`, a snippet |
+| `detail={(r) => ...}` | `<template #detail="row">` | `{#snippet detail(row)}` in the table |
 | `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
 | `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` | `onRemove`, `onClear` |
 
 ## Rules
 
-- **What the page draws goes in `cells`, `tools`, `banner`, `empty` and `option`**, not in a column's `cell`: that one gives text. Those parts stay in the page's own
+- **What the page draws goes in `cells`, `detail`, `tools`, `banner`, `empty` and `option`**, not in a column's `cell`: that one gives text. Those parts stay in the page's own
   tree, with its context and its error boundary.
+- **`detail` gives each row a button** that opens what it draws under the row. It is drawn when the row opens. `expand={{ one: true, can: (r) => r.lines.length > 0, label: (r) => `Lines of order ${r.id}` }}`
+  says how, and `expanded` holds the keys of the open rows. Not together with `virtual`.
 - **`columns` and the settings are better constants.** Written in the component they work too: the table compares their words and numbers. When one of them changes
   (another label, another `size`), the table is drawn anew and begins at its first page, without its filters; picked rows stay only when the page holds them in `selected`.
 - **A function in `columns` that reads the page's state** is asked again only when its row changes. Use `cells` for what follows the page.
@@ -105,7 +109,7 @@ In Vue and Svelte the names are the same, and written as those have them:
 
 Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Three things are not:
 
-- What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `tools`, `banner` and `empty` are left out.
+- What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `detail`, `tools`, `banner` and `empty` are left out.
 - A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
 - With `url`, an address that asks for another view than the first is only known in the browser: the table is drawn again there.
 

@@ -8,7 +8,7 @@
  *     <template #cell-status="row"><Status :order="row" /></template>
  *   </DataTable>
  *
- * Slots (#cell-<column>, #tools, #banner, #empty, #option) stay in the page's own tree: they have what it provides, and errors of a dicra part go to its
+ * Slots (#cell-<column>, #detail, #tools, #banner, #empty, #option) stay in the page's own tree: they have what it provides, and errors of a dicra part go to its
  * onErrorCaptured. toVue() makes such a component of any dicra component; <Slot> in it is a place that Vue fills.
  */
 import { defineComponent, getCurrentInstance, h, isProxy, onBeforeUnmount, onMounted, onUpdated, shallowRef, Teleport, triggerRef, watch, type VNode } from "vue";
@@ -88,9 +88,11 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
 type Vue<P, S = object> = new (props: P) => { $props: P; $slots: S };
 type Model<P, V = Filter> = Omit<P, "value" | "onChange"> & { modelValue?: V; "onUpdate:modelValue"?: (value: V) => void };
 
-export type DataTableProps<Row> = parts.TableSettings<Row> & parts.TableRows<Row> & { "onUpdate:selected"?: (rows: Row[]) => void };
+export type DataTableProps<Row> = parts.TableSettings<Row> & parts.TableRows<Row> & { "onUpdate:selected"?: (rows: Row[]) => void; "onUpdate:expanded"?: (keys: (string | number)[]) => void };
 export interface DataTableSlots<Row> {
   [cell: `cell-${string}`]: (row: Row) => unknown;
+  /** What is under a row once it is opened: each row gets a button. */
+  detail?: (row: Row) => unknown;
   /** Beside the Columns menu, over the table. */
   tools?: () => unknown;
   /** A row over the others that is none of them. */
@@ -115,9 +117,9 @@ const CHART = { label: String, hideLabel: flag, data: Array, x: [String, Functio
 export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
   props: {
     label: String, rows: Array, source: Function, version: [String, Number], columns: Array, rowKey: Function, sort: Object, size: Number, sizes: Array, url: { type: [Boolean, String], default: undefined },
-    select: { type: [Boolean, Object], default: undefined }, selected: Array, at: Object, pause: Number, chooser: flag, chips: flag, filters: String, pinFirst: flag, narrow: String, virtual: Object, words: Object,
+    select: { type: [Boolean, Object], default: undefined }, selected: Array, expand: Object, expanded: Array, at: Object, pause: Number, chooser: flag, chips: flag, filters: String, pinFirst: flag, narrow: String, virtual: Object, words: Object,
   },
-  emits: ["select"], models: { selected: "select" }, slots: ["tools", "banner", "empty"],
+  emits: ["select", "expand"], models: { selected: "select", expanded: "expand" }, slots: ["detail", "tools", "banner", "empty"],
 }) as unknown as new <Row>(props: DataTableProps<Row>) => { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> };
 export const TextFilter = /* @__PURE__ */ toVue(parts.TextFilter, { props: /* @__PURE__ */ and(FIELD, { placeholder: String }), model: "value" }) as unknown as Vue<TextFilterProps>;
 export const NumberRange = /* @__PURE__ */ toVue(parts.NumberRange, { props: FIELD, model: "value" }) as unknown as Vue<NumberRangeProps>;

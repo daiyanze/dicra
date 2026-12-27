@@ -2,7 +2,7 @@
 <script lang="ts">
   import { DataTable } from "../frameworks/parts";
   import Dicra from "./Dicra.svelte";
-  let { selected = $bindable(), ...rest }: any = $props();
+  let { selected = $bindable(), expanded = $bindable(), ...rest }: any = $props();
 </script>
 
-<Dicra of={DataTable} {...rest} bind:selected />
+<Dicra of={DataTable} {...rest} bind:selected bind:expanded />

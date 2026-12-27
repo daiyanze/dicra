@@ -15,7 +15,7 @@ export { toast } from "./ui/toast";
 export { startSelectMenus } from "./ui/select";
 export { createSelect, type Select, type SelectItem, type SelectOptions } from "./headless/select";
 export { answerPage, localSource, pageOf, passes, remoteSource, viewFromUrl, viewToUrl, type DataColumn, type Filter, type FilterKind, type Page as RowsPage, type Sort, type Source, type View } from "./data/view";
-export { cellOf, createTable, type Column, type PickOptions, type Table, type TableOptions, type TableStatus, type TableWords } from "./headless/table";
+export { cellOf, createTable, type Column, type ExpandOptions, type PickOptions, type Table, type TableOptions, type TableStatus, type TableWords } from "./headless/table";
 export { Autocomplete, Chips, DateRange, FilterChips, filterText, MultiSelect, NumberRange, TableFilter, TextFilter } from "./components/filters";
 export { createAutocomplete, createMultiSelect, type FindOptions } from "./headless/combobox";
 export { addDays, createDateRange, today, type DateRangeOptions } from "./headless/daterange";

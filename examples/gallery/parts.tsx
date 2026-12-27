@@ -105,6 +105,7 @@ export const PARTS: Part[] = [
   { id: "table", title: "DataTable", states: [
     { name: "rows to pick, filters, chips, columns to choose", wide: true, draw: () => <Orders label="Orders" options={{ select: true, sizes: [5, 10, 25], sort: { key: "day", dir: "desc" } }} chooser chips /> },
     { name: "two at most, a row over the others", wide: true, draw: () => <Orders label="Orders to compare" options={{ select: { max: 2, label: (r) => `Compare order ${r.id}` } }} filters="none" banner={<b>Prices without tax</b>} /> },
+    { name: "rows that open", wide: true, draw: () => <Orders label="Orders with their lines" options={{ select: true, expand: { value: signal(new Set([2])), label: (r) => `Lines of order ${r.id}` } }} filters="none" detail={(r) => <Facts items={[["Order", r.value.id], ["Placed", r.value.day], ["Note", r.value.note || "None"]]} />} /> },
     { name: "waiting for the first rows", wide: true, draw: () => <Orders label="Orders, waiting" source={never} filters="none" /> },
     { name: "no rows", wide: true, draw: () => <Orders label="Orders, none" source={localSource([], columns)} filters="none" empty="No orders yet." /> },
     { name: "the server failed", wide: true, draw: () => <Orders label="Orders, failed" source={away} filters="none" /> },

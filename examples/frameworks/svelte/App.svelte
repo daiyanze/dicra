@@ -3,7 +3,7 @@
   import { setContext } from "svelte";
   import type { Filter } from "dicra";
   import { DataTable, Dicra, LineChart, MultiSelect, NumberRange, TextFilter } from "dicra/svelte";
-  import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
+  import { byId, columns, filtered, Fragile, months, oldest, open, series, start, statuses, type Order } from "../sample";
   import Status from "./Status.svelte";
 
   let rows = $state(start()), name = $state<Filter>({}), total = $state<Filter>({}), status = $state<Filter>({}), picked = $state.raw<Order[]>([]), mood = $state("calm"), shipped = $state(0), shown = $state(true), broken = $state(false);
@@ -15,6 +15,7 @@
 </script>
 
 {#snippet statusCell(order: Order)}<Status {order} onship={() => { shipped++; }} />{/snippet}
+{#snippet detail(order: Order)}<p class="note">{order.customer}: {order.note || "no note"}, {mood} <input aria-label="Reply" /></p>{/snippet}
 
 <h1>Svelte</h1>
 <div class="bar">
@@ -26,5 +27,5 @@
 {#if shown}
   <div class="bar"><TextFilter label="Customer" bind:value={name} /><NumberRange label="Total" bind:value={total} /><MultiSelect label="Status" items={statuses} bind:value={status} /></div>
   <LineChart label="Sales a month" data={sales} x="month" {series} height={160} />
-  <DataTable label="Orders" rows={visible} {columns} rowKey={byId} sort={oldest} size={8} select bind:selected={picked} cells={{ status: statusCell }} />
+  <DataTable label="Orders" rows={visible} {columns} rowKey={byId} sort={oldest} size={8} select bind:selected={picked} cells={{ status: statusCell }} expand={open} {detail} />
 {/if}

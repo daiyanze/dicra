@@ -195,6 +195,9 @@ function Orders({ orders }: { orders: Order[] }) {
 - A server that answers in another shape: a source of your own, `async (view, signal) => ({ rows, matched, page, choices })`, pages from 1 (`examples/extensions/board.ts`).
 - A choice column of a server that takes one value: `one: true` beside `filter: "choice"`.
 - A link to one row of the list: `at: { key: id, index: rank - 1 }` opens the page it is on, marks it and brings it into view.
+- More to show of a row than fits in it: `<DataTable table={table} label="Orders" detail={(row) => <Lines of={() => row.value.lines} />} />`. Each row gets a button; `row` is a signal, and what is
+  drawn stays when the row changes. In `createTable`: `expand: { one: true, can: (r) => r.lines.length > 0, label: (r) => `Lines of order ${r.id}` }`; `value`, a `signal<ReadonlySet<string | number>>(new Set([5]))`, opens
+  some at first. What is read from the server goes in `<Wait>` in there: it is asked when the row opens. Not with `virtualRows`. In your own markup: `table.expander(row)`.
 - A row over the others that is none of them (a sponsor, sums): `<DataTable banner={...}>`. Text that must not break: `nowrap: true` on the column; days and numbers have it.
 - `chooser` adds the Columns menu, `hidden: true` starts a column left out. `narrow="cards"` turns rows into cards in a narrow place. `sizes: [25, 50, 100]` lets the reader choose.
 - Thousands of rows on one page: `size: Infinity` with `rows={virtualRows({ rowHeight: 36 })}`. Pages are the better default.
@@ -409,7 +412,7 @@ startRouter({
 
 `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips` and the charts as components of that framework: write them as any other there, not with signals. Props
 and rules: FRAMEWORKS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
-and by name in `src/vue.ts`.
+and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
 
 ## Where the app runs
 

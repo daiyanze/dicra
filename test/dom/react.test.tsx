@@ -231,6 +231,25 @@ for (const f of FRAMEWORKS) {
     p.end();
   });
 
+  test(`${f.name}: the page holds which rows are open, and what it draws under them follows it`, async () => {
+    const p = await page(f, { open: [2] as (string | number)[], unit: "$", more: true, rows: ROWS }, (s, set) => h(ui.DataTable<Row>, {
+      label: "Orders", rows: s.rows, rowKey: (r) => r.id, columns: [{ key: "name", label: "Name" }], expand: { one: true, can: (r) => r.id !== 3, label: (r) => `More of ${r.name}` },
+      expanded: s.open, onExpand: (open) => set({ open }), detail: s.more ? (r) => h("i", null, `${s.unit}${r.total}`) : undefined,
+    }));
+    const under = () => p.$$(".tbl-detail i").map((x) => x.textContent), table = p.$(".tbl"), first = p.$(".tbl-detail i");
+    expect(under()).toEqual(["$5"]);
+    expect(p.$$(".tbl-more button").map((b) => b.getAttribute("aria-label"))).toEqual(["More of Ada", "More of Bo"]);
+    await p.set({ unit: "€", rows: ROWS.map((r) => (r.id === 2 ? { ...r, total: 6 } : r)) });
+    expect([under(), p.$(".tbl-detail i") === first, p.$(".tbl") === table]).toEqual([["€6"], true, true]);
+    await p.click("[aria-label='More of Ada']");
+    expect([under(), p.state().open]).toEqual([["€3"], [1]]);
+    await p.set({ open: [] });
+    expect(under()).toEqual([]);
+    await p.set({ more: false });
+    expect(p.$$(".tbl-more").length).toBe(0);
+    p.end();
+  });
+
   test(`${f.name}: a source is asked once however often the page is drawn, and again for another version`, async () => {
     let asked = 0;
     const p = await page(f, { version: 1, by: 1 }, (s) => h(ui.DataTable<Row>, {

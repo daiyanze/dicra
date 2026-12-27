@@ -13,6 +13,7 @@ soft、quiet 和 ticket 三套主题。
 - 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
 - React、Preact、Vue 和 Svelte 的项目可以直接用 dicra 的表格、筛选和图表：`dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里有 `DataTable`、`TextFilter`、`NumberRange`、`DateRange`、`MultiSelect`、`Autocomplete`、`Chips` 和四种图表，写法和那个框架自己的组件一样，单元格里能放页面自己的组件。用法见 FRAMEWORKS.md。
 - 在服务器上写 HTML 时，`localSource` 的 `DataTable` 会写出表格的行，浏览器直接接过来。以前只写出“载入中”。四个框架的入口也一样，Next.js、Nuxt 和 SvelteKit 里可用。
+- `DataTable` 新增 `detail`：每一行多一个按钮，按下去在行下面展开更多内容。怎么展开写在 `TableOptions` 的 `expand`（`ExpandOptions`）里：一次只开一行、哪些行能开、一开始开着哪些。`Table` 因此多了 `expanded`、`expand` 和 `expander`，`TableWords` 多了 `details`。四个框架的入口里也有，写法见 FRAMEWORKS.md。
 - `Column` 新增 `live`：单元格只画一次，行的数据变了也留着，适合放输入框或打开的菜单。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 

@@ -1,5 +1,9 @@
 <script lang="ts">
   import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicra/svelte";
+  import Sales from "./uses/charts.svelte";
+  import FindOrders from "./uses/filters.svelte";
+  import Orders from "./uses/table.svelte";
+  import { months, orders as sampleOrders } from "../../shared/uses";
 
   interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
   let orders = $state<Order[]>([
@@ -11,7 +15,7 @@
     { key: "total", label: "Total", align: "end", cell: (r) => `$${r.total.toFixed(2)}` },
     { key: "paid", label: "Paid" },
   ];
-  let name = $state<Filter>({}), kind = $state<Filter>({}), picked = $state.raw<Order[]>([]);
+  let name = $state<Filter>({}), kind = $state<Filter>({}), picked = $state.raw<Order[]>([]), open = $state<(string | number)[]>([1]);
   const rows = $derived(orders.filter((r) => r.customer.toLowerCase().includes((name.text ?? "").toLowerCase())));
 </script>
 
@@ -20,6 +24,8 @@
 <TextFilter label="Name" bind:value={name} />
 <MultiSelect label="Kind" bind:value={kind} items={[{ value: "a", label: "First" }]}>{#snippet option(item)}<i>{item.label.toUpperCase()}</i>{/snippet}</MultiSelect>
 <LineChart label="Sales a day" data={rows} x="day" series={[{ key: "total", label: "Sales" }]} />
-<DataTable label="Orders" {rows} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ paid }}>
+<DataTable label="Orders" {rows} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ paid }} bind:expanded={open} expand={{ one: true, label: (r) => `Day of order ${r.id}` }}>
+  {#snippet detail(row)}<p>{row.day}</p>{/snippet}
   {#snippet tools()}{picked[0]?.customer}{/snippet}
 </DataTable>
+<Orders orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales {months} loading={false} />

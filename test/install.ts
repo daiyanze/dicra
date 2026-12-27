@@ -47,7 +47,7 @@ try {
       const server = Bun.serve({ port: 0, fetch: (r) => { const p = new URL(r.url).pathname; return p === "/favicon.ico" ? new Response(null, { status: 404 }) : new Response(Bun.file(join(dist, p === "/" ? "index.html" : p))); } });
       try {
         const page = await run(cwd, process.env.CHROME ?? "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", `--user-data-dir=${join(tmp, `${app}-profile`)}`, "--virtual-time-budget=3000", "--dump-dom", server.url.href);
-        for (const has of ["$25.50", "Sales a day", "cht-plot", ">paid in full</strong>"]) if (!page.includes(has)) throw new Error(`the page lacks ${has}: ${page.slice(0, 1500)}`);
+        for (const has of ["$25.50", "Sales a day", "cht-plot", ">paid in full</strong>", "<p>1 found</p>", "Sales by channel", ">open</strong>"]) if (!page.includes(has)) throw new Error(`the page lacks ${has}: ${page.slice(0, 1500)}`);
       } finally { server.stop(true); }
     })),
   ]);

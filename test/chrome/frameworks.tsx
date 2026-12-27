@@ -54,6 +54,20 @@ for (const name of ["react", "preact", "vue", "svelte", "react-server", "preact-
   await until("a changed row", () => rows()[0].textContent!.includes("Changed"));
   // what the framework drew in the row stays, with its state
   expect(cell(0) === kept && kept.textContent!.endsWith("×1")).toBe(true);
+  // a row that opens: what is in it is the framework's, keeps what is typed when the row changes, and goes when another opens
+  const opener = (row: number) => rows().filter((r) => !r.matches(".tbl-detail"))[row].querySelector<HTMLButtonElement>(".tbl-more button")!, notes = () => $$(".tbl-detail .note");
+  expect(opener(0).getAttribute("aria-label")).toBe("Note of order 1");
+  opener(0).click();
+  await until("what is under the row, with the context", () => notes().length === 1 && notes()[0].textContent!.startsWith("Changed: ") && notes()[0].textContent!.includes("glad"));
+  const reply = notes()[0].querySelector("input")!;
+  reply.value = "soon";
+  press("Change");
+  await new Promise((r) => setTimeout(r, 50));
+  expect(notes()[0].querySelector("input") === reply && reply.isConnected && reply.value === "soon").toBe(true);
+  opener(1).click();
+  await until("the other row, and only that one", () => notes().length === 1 && !notes()[0].textContent!.startsWith("Changed"));
+  opener(1).click();
+  await until("none open", () => !notes().length && !$$(".tbl-detail").length);
   press("Add");
   await until("a new row", () => said().startsWith("301") && rows()[0].textContent!.includes("New customer") && cell(0).textContent === "open");
   rows()[1].querySelector("input")!.click();

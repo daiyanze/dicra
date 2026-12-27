@@ -100,7 +100,7 @@ test("what CHANGES.md asks to look at, and what the types say, is a list to tick
 
 test("a component's page for an AI has its props, its states and how it is used", async () => {
   const { api, code, heads, vars, sizes } = await readCheckout(root), p = PART_PAGES.find((x) => x.id === "table")!;
-  const md = pageForAI(p, { version: "next", repo: "R", api, code, heads, vars, sizes } as unknown as SiteData, [["DataTable", api.DataTable], ["createTable", api.createTable]], stateName);
+  const md = pageForAI(p, { version: "next", repo: "R", api, code, heads, vars, sizes, uses: { table: { react: "A", preact: "B", vue: "C", svelte: "D" } } } as unknown as SiteData, [["DataTable", api.DataTable], ["createTable", api.createTable]], stateName);
   expect(md).toStartWith("# 数据表格: DataTable\n");
   expect(md).toContain("### <DataTable>");
   expect(md).toContain('| `filters` | `"head" \\| "none"` | `"head"` |');

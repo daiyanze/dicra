@@ -10,6 +10,7 @@ import type { SiteData } from "./model";
 import { PartView } from "./part";
 import { PART_PAGES } from "./parts";
 import { themeParts, Themes } from "./themes";
+import { useParts, Uses } from "./uses";
 import moss from "./logo/moss-small.svg";
 
 setPlatform({ address: hashAddress() });
@@ -18,7 +19,7 @@ const path = signal(appUrl().pathname), root = document.documentElement;
 effect(() => { const { ui, theme, density } = look.value; root.dataset.ui = ui; root.dataset.density = density; if (theme) root.dataset.theme = theme; else delete root.dataset.theme; });
 
 /** The bar at the top. begins: the addresses under which each is marked. */
-const TOP = [{ href: "/framework", label: "框架", begins: ["/framework", "/rules", "/api"] }, { href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) }, { href: "/themes", label: "主题", begins: ["/themes"] }, { href: "/changes", label: "更改", begins: ["/changes"] }];
+const TOP = [{ href: "/framework", label: "框架", begins: ["/framework", "/frameworks", "/rules", "/api"] }, { href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) }, { href: "/themes", label: "主题", begins: ["/themes"] }, { href: "/changes", label: "更改", begins: ["/changes"] }];
 const PAGES = [{ href: "/", label: "首页" }, ...FRAME, { href: "/changes", label: "更改" }];
 const to = (group: string) => (l: { href: string; label: string }): PaletteItem => ({ group, label: l.label, run: () => { location.href = address.href(l.href); } });
 let names: PaletteItem[] = [];
@@ -63,6 +64,7 @@ startRouter({
   routes: [
     ["/", page("首页", (d) => <Start d={d} />)],
     ["/framework", page("框架", (d) => <Framework d={d} />)],
+    ["/frameworks", page("用在 React、Vue 里", (d) => <Doc at="/frameworks" title="用在 React、Vue 里" about="React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选和图表当自己的组件写。后半页是仓库里的 FRAMEWORKS.md（英文），讲全部参数、写法规则和服务端渲染。" md={d.docs.frameworks} d={d} parts={useParts}><Uses d={d} /></Doc>)],
     ["/changes", page("更改", (d) => (d.changes[0] ? <ChangeOne d={d} version={d.changes[0].version} /> : <Lost title="还没有更改" />))],
     ["/changes/:version", page((c) => `更改 ${versionName(c.params.version)}`, (d, c) => <ChangeOne d={d} version={c.params.version} />)],
     ["/api", page("全部接口", (d) => <ApiList d={d} />)],

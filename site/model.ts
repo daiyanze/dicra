@@ -34,6 +34,9 @@ export interface Change {
 }
 /** A state's own code, and the helpers of examples/gallery/parts.tsx it uses. */
 export interface Code { code: string; uses: string }
+/** Those that have dicra's parts as components of their own, and how a sample's file ends there. */
+export const FRAMEWORKS = [{ id: "react", label: "React", end: "tsx" }, { id: "preact", label: "Preact", end: "tsx" }, { id: "vue", label: "Vue", end: "vue" }, { id: "svelte", label: "Svelte", end: "svelte" }] as const;
+export type FrameworkId = (typeof FRAMEWORKS)[number]["id"];
 export interface SiteData {
   version: string; day: string; repo: string;
   api: Api;
@@ -45,7 +48,9 @@ export interface SiteData {
   vars: Record<string, string[]>;
   /** size.json: bytes of each part bundled alone, gzipped. */
   sizes: Record<string, number>;
-  docs: { agents: string; themes: string; changes: string };
+  docs: { agents: string; themes: string; changes: string; frameworks: string };
+  /** By part, then by framework: how it is written there. */
+  uses: Record<string, Record<FrameworkId, string>>;
   /** The newest first. */
   changes: Change[];
   /** The versions with a frame to look at: v/<version>/index.html */

@@ -7,7 +7,7 @@
  *   {#snippet status(row)}<Status order={row} />{/snippet}
  *   <DataTable label="Orders" {rows} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ status }} />
  *
- * Snippets (cells, tools, banner, empty, option) stay in the page's own tree: they have its context, and errors of a dicra part go to its
+ * Snippets (cells, detail, tools, banner, empty, option) stay in the page's own tree: they have its context, and errors of a dicra part go to its
  * <svelte:boundary>. <Dicra of={component} ... /> puts any dicra component in the page; <Slot> in it is a place that a snippet fills.
  */
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
@@ -38,6 +38,8 @@ type Made<P extends object, Bind extends string = ""> = SvelteComponent<P> & { $
 export type DataTableProps<Row> = parts.TableSettings<Row> & parts.TableRows<Row> & {
   /** What the page draws in the cells of a column, by the column's key. */
   cells?: { [column: string]: Snippet<[Row]> };
+  /** What is under a row once it is opened: each row gets a button. */
+  detail?: Snippet<[Row]>;
   /** Beside the Columns menu, over the table. */
   tools?: Snippet;
   /** A row over the others that is none of them. */
@@ -49,7 +51,7 @@ type Choices<Item extends SelectItem> = parts.ChoiceSettings & parts.ChoiceItems
 export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.FilterProps & Choices<Item> & { /** One at a time. */ one?: boolean };
 export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.FieldProps<string> & Choices<Item> & { /** Any text will do, the options are suggestions. */ free?: boolean };
 
-export const DataTable = DataTableFile as unknown as Of<"selected"> & (new <Row>(o: ComponentConstructorOptions<DataTableProps<Row>>) => Made<DataTableProps<Row>, "selected">)
+export const DataTable = DataTableFile as unknown as Of<"selected" | "expanded"> & (new <Row>(o: ComponentConstructorOptions<DataTableProps<Row>>) => Made<DataTableProps<Row>, "selected" | "expanded">)
   & (<Row>(this: void, inside: Inside, props: DataTableProps<Row>) => object);
 export const TextFilter = TextFilterFile as Component<parts.TextFilterProps, object, "value">;
 export const NumberRange = NumberRangeFile as Component<parts.NumberRangeProps, object, "value">;
@@ -67,7 +69,7 @@ export const BarChart = BarChartFile as unknown as Of & (new <Row>(o: ComponentC
   & (<Row>(this: void, inside: Inside, props: parts.BarChartProps<Row>) => object);
 export const Sparkline = SparklineFile as Component<parts.SparklineProps>;
 /** Any dicra component, with its own props beside of. It runs once, and reads its props as they are then: props.rows in a function follows them. */
-export const Dicra = DicraFile as unknown as Of<"value" | "selected"> & (new <P extends object>(o: ComponentConstructorOptions<{ of: (props: P) => Child } & P>) => Made<{ of: (props: P) => Child } & P, "value" | "selected">)
+export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded"> & (new <P extends object>(o: ComponentConstructorOptions<{ of: (props: P) => Child } & P>) => Made<{ of: (props: P) => Child } & P, "value" | "selected" | "expanded">)
   & (<P extends object>(this: void, inside: Inside, props: { of: (props: P) => Child } & P) => object);
 
 export { Slot } from "./frameworks/core";
