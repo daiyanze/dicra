@@ -73,7 +73,7 @@ export const Uses = ({ d }: { d: SiteData }) => (
   <>
     <h2 id="install">安装</h2>
     <Tray bare class="use">
-      <Code>{`npm install dicra\n\n// 在入口文件里载入一次样式\nimport "dicra/shapes/all.css";\nimport "dicra/themes/soft.css";\nimport "dicra/filters"; // 表格的列有筛选时才要`}</Code>
+      <Code>{`npm install dicra\n\n// 在入口文件里载入一次样式\nimport "dicra/shapes/data.css";\nimport "dicra/themes/soft.css";\nimport "dicra/filters"; // 表格的列有筛选时才要`}</Code>
     </Tray>
     <p>
       只有用到的部分会进你的包。单独一个表格，不算框架自己，gzip 后是{" "}
