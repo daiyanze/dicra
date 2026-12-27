@@ -24,7 +24,7 @@ import {
   type Filter,
 } from "dicra";
 import { COLUMNS, money, ROWS } from "./orders";
-import { AGENTS, VERSUS } from "./bench";
+import { AGENTS, figures, VERSUS } from "./bench";
 import { tasks } from "./changes";
 import { Bar, Code, kb, Seg, Tray, Two } from "./lib";
 import type { SiteData } from "./model";
@@ -442,11 +442,12 @@ export function Start({ d }: { d: SiteData }) {
             <Cart />
           </Tray>
           <div class="says">
-            <h3>和 Preact 比</h3>
+            <h3>和 React、Preact、Vue 比</h3>
             <Versus />
             <p class="small">
-              js-framework-benchmark，2026-12-22，Preact 11 hooks 写法，中位数。机器有噪声，差 15%
-              以内不算差距。<a href="/framework#bench">看全部数字</a>
+              同样的页面各写一份，2026-12-27，Chrome
+              159，中位数，算到排版完成。机器有噪声，只差几个百分点不算差距。
+              <a href="/framework#bench">看全部数字</a>
             </p>
           </div>
         </div>
@@ -551,24 +552,27 @@ const Versus = () => (
     <thead>
       <tr>
         <th>做什么</th>
-        <th>dicra</th>
-        <th>Preact</th>
+        {["dicra", "React", "Preact", "Vue"].map((name) => (
+          <th>{name}</th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {VERSUS.map(([t, a, b, u]) => (
-        <tr>
-          <th>{t}</th>
-          {[a, b].map((v) => (
-            <td>
-              <Bar n={v} max={Math.max(a, b)} />
-              <span>
-                {v.toLocaleString("en-US")} {u}
-              </span>
-            </td>
-          ))}
-        </tr>
-      ))}
+      {VERSUS.map(([line, label]) => {
+        const four = figures(line).slice(0, 4),
+          max = Math.max(...four.map(Number));
+        return (
+          <tr>
+            <th>{label}</th>
+            {four.map((v) => (
+              <td>
+                <Bar n={Number(v)} max={max} />
+                {v}
+              </td>
+            ))}
+          </tr>
+        );
+      })}
     </tbody>
   </table>
 );

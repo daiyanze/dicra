@@ -1,11 +1,30 @@
 /** The layer under the components: each part of the framework in a few words, with something to press where there is something to see, and its code. */
 import { Button, Field, For, Form, signal, toast, action, type Child, type Values } from "dicra";
 import { Cart } from "./home";
-import { BENCH } from "./bench";
+import { BUNDLES, figures, type Line, MEMORY, ORDERS, ROWS, WHOLE } from "./bench";
 import { COMPILED, SETTINGS, SOURCE } from "./compiled";
 import { Code, kb, Page, Tray, Two } from "./lib";
 import type { SiteData } from "./model";
 import { Touched } from "./touch";
+
+/** Lines of the measurements under one heading; the least of the four frameworks stands out, the page by hand is there to compare with. */
+const Measured = ({ title, lines }: { title: string; lines: readonly Line[] }) => (
+  <tbody>
+    <tr>
+      <th class="of" colspan={6} scope="rowgroup">
+        {title}
+      </th>
+    </tr>
+    {lines.map((line) => (
+      <tr>
+        <th scope="row">{line[0]}</th>
+        {figures(line).map((x, i) => (
+          <td data-best={i < 4 && Number(x) === Math.min(...line.slice(1, 5).map(Number))}>{x}</td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+);
 
 const Sec = ({
   id,
@@ -291,8 +310,9 @@ export const Framework = ({ d }: { d: SiteData }) => (
     <section class="doc-sec">
       <h2 id="bench">速度</h2>
       <p>
-        js-framework-benchmark，从点下去到画完，毫秒，越小越好。2026-12-22，Preact 11，Chrome 159，8
-        次取中位数。云上的 4 核机器有噪声，差 15% 以内不算差距。
+        同样的两个页面用 dicra、React 19.3.1、Preact 11.3.0、Vue 3.5.48
+        和手写原生各写一份，每一步之后核对过表格内容相同。毫秒，算到排版完成，不含绘制，越小越好，粗体是四个框架里最小的。2026-12-27，Chrome
+        159，云上的 4 核机器，中位数。机器有噪声，只差几个百分点不算差距。
       </p>
       <div class="scroll" tabindex="0" role="region" aria-label="速度对比">
         <table class="bench">
@@ -300,23 +320,23 @@ export const Framework = ({ d }: { d: SiteData }) => (
             <tr>
               <th>做什么</th>
               <th>dicra</th>
-              <th>Preact，手工调过</th>
-              <th>Preact，hooks</th>
-              <th>Preact，signals</th>
+              <th>React</th>
+              <th>Preact</th>
+              <th>Vue</th>
+              <th>手写原生</th>
             </tr>
           </thead>
-          <tbody>
-            {BENCH.map(([t, ...v]) => (
-              <tr>
-                <th>{t}</th>
-                {v.map((x) => (
-                  <td data-best={x === Math.min(...v)}>{x.toLocaleString("en-US")}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
+          <Measured title="表格增删改，毫秒" lines={ROWS} />
+          <Measured title="订单页（2 万条，每页 200 行），毫秒" lines={ORDERS} />
+          <Measured title="全部步骤合起来，手写原生为 1" lines={WHOLE} />
+          <Measured title="内存，MB" lines={[MEMORY]} />
+          <Measured title="打包后（gzip），KB" lines={BUNDLES} />
         </table>
       </div>
+      <p>
+        没测的：<code>{"<DataTable>"}</code>（这次的表格行都是各自手写的）、Chrome
+        以外的浏览器、真手机和下载速度。测法和只算脚本的时间在仓库的 bench/README.md。
+      </p>
     </section>
   </Page>
 );

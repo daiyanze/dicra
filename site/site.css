@@ -823,7 +823,7 @@ body {
   font-size: 14px;
 }
 .vs td {
-  width: 36%;
+  width: 17%;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -1358,7 +1358,12 @@ body {
 .bench th:first-child {
   white-space: nowrap;
 }
-.bench [data-best="true"] {
+.bench .of {
+  padding-top: 24px;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+.bench [data-best=""] {
   font-weight: 600;
 }
 .members {
@@ -1812,8 +1817,17 @@ body {
   .layer {
     padding: 20px 18px;
   }
+  .vs :is(th, td) {
+    padding-right: 10px;
+  }
+  .docs .bench {
+    font-size: 13px;
+  }
+  .bench :is(th, td):not(:first-child) {
+    padding-left: 8px;
+  }
   .vs td {
-    width: 32%;
+    width: 16%;
   }
   .vs th {
     white-space: normal;
