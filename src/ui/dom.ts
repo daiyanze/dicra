@@ -3,16 +3,7 @@ import { onCleanup } from "../reactive";
 
 /** The index a list key moves to among n items (wrapping), or null for any other key. */
 export function stepKey(key: string, at: number, n: number): number | null {
-  const to =
-    key === "ArrowDown"
-      ? at + 1
-      : key === "ArrowUp"
-        ? at - 1
-        : key === "Home"
-          ? 0
-          : key === "End"
-            ? n - 1
-            : null;
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: n - 1 }[key] ?? null;
   return to === null || !n ? null : (to + n) % n;
 }
 

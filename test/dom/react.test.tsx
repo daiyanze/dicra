@@ -7,6 +7,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 const { Catch, onCleanup, render, signal } = await import("../../src/index");
+await import("../../src/filters");
 const { ReactPart, toReact } = await import("../../examples/react/bridge");
 const { Component, createElement: h, StrictMode, useEffect, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
@@ -686,3 +687,148 @@ for (const f of FRAMEWORKS) {
     p.end();
   });
 }
+
+test("dicra/react: cells of rows that did not change are not drawn again, and a new page takes over the places of the old", async () => {
+  const { DataTable } = await import("../../src/react");
+  interface Item {
+    id: number;
+    name: string;
+  }
+  const all: Item[] = Array.from({ length: 30 }, (_, i) => ({ id: i, name: `n${i}` })),
+    columns = [
+      { key: "id", label: "Id" },
+      { key: "name", label: "Name" },
+    ],
+    rowKey = (r: Item) => r.id;
+  const drew: number[] = [],
+    hit: string[] = [];
+  const Cell = ({ row }: { row: Item }) => {
+    const [n, set] = useState(0);
+    return h(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          set(n + 1);
+          hit.push(row.name);
+        },
+      },
+      `${row.name}:${n}`,
+    );
+  };
+  let setRows!: (rows: Item[]) => void;
+  const cells = {
+    name: (row: Item) => {
+      drew.push(row.id);
+      return h(Cell, { row });
+    },
+  };
+  const App = () => {
+    const [rows, set] = useState(all);
+    setRows = set;
+    return h(DataTable<Item>, { label: "Items", rows, columns, rowKey, size: 5, cells });
+  };
+  const el = box(),
+    root = createRoot(el);
+  root.render(h(StrictMode, null, h(App)));
+  await tick();
+  const texts = () => [...el.querySelectorAll("tbody td button")].map((b) => b.textContent),
+    places = () => [...el.querySelectorAll("tbody td > span")],
+    next = async () => {
+      click([...el.querySelectorAll("button")].find((b) => b.textContent === "Next")!);
+      await tick();
+    };
+  click(el.querySelector("tbody td button"));
+  await tick();
+  expect(texts()).toEqual(["n0:1", "n1:0", "n2:0", "n3:0", "n4:0"]);
+  const first = places();
+  await next();
+  await next();
+  // what a cell kept does not come along with the element
+  expect(texts()).toEqual(["n10:0", "n11:0", "n12:0", "n13:0", "n14:0"]);
+  expect(places().every((x) => first.includes(x))).toBe(true);
+  hit.length = 0;
+  click(el.querySelector("tbody td button"));
+  await tick();
+  expect(hit).toEqual(["n10"]);
+  // one row changes: the page was drawn again, so each is asked once, and none a second time but the one
+  const clicked = texts();
+  expect(clicked[0]).toBe("n10:1");
+  setRows(all.map((r) => (r.id === 11 ? { ...r, name: "new" } : r)));
+  await tick();
+  expect(texts()).toEqual(["n10:1", "new:0", "n12:0", "n13:0", "n14:0"]);
+  // another order brings two other rows: those are drawn, the three that stay are not
+  const byId = () => click([...el.querySelectorAll("button")].find((b) => b.textContent === "Id")!);
+  setRows(all.slice(0, 7));
+  await tick();
+  byId();
+  await tick();
+  expect(texts()).toEqual(["n0:0", "n1:0", "n2:0", "n3:0", "n4:0"]);
+  drew.length = 0;
+  byId();
+  await tick();
+  expect(texts()).toEqual(["n6:0", "n5:0", "n4:0", "n3:0", "n2:0"]);
+  expect([...new Set(drew)].sort()).toEqual([5, 6]);
+  root.unmount();
+  expect(el.innerHTML).toBe("");
+});
+
+test("a server's HTML is taken over once the file for it has come: the same elements, what changed meanwhile, the page's own cells; ended before that, nothing is drawn", async () => {
+  const { DataTable } = await import("../../src/react");
+  const table = await import("../../src/frameworks/parts");
+  const { writePart } = await import("../../src/frameworks/core");
+  const { renderToString } = await import("../../src/server");
+  const { hydrateRoot } = await import("react-dom/client");
+  interface Row {
+    id: string;
+    n: number;
+  }
+  const rows: Row[] = [
+      { id: "a", n: 2 },
+      { id: "b", n: 1 },
+    ],
+    columns = [
+      { key: "id", label: "Id" },
+      { key: "n", label: "N", type: "num" as const },
+    ],
+    cells = { n: (r: Row) => h("b", null, r.n) },
+    props = { label: "Rows", rows, columns, rowKey: (r: Row) => r.id, cells };
+  const written = `<div style="display:contents">${writePart(table.DataTable as never, props, renderToString)}</div>`;
+  const page = () => {
+    const el = box();
+    el.innerHTML = written;
+    return el;
+  };
+  const wrong: unknown[] = [],
+    el = page(),
+    had = el.querySelector("tbody tr");
+  expect(had !== null).toBe(true);
+  const root = hydrateRoot(el, h(DataTable<Row>, props), {
+    onRecoverableError: (e) => wrong.push(e),
+  });
+  await tick();
+  await tick();
+  expect(wrong).toEqual([]);
+  expect(el.querySelector("tbody tr")).toBe(had);
+  expect([...el.querySelectorAll("tbody b")].map((b) => b.textContent)).toEqual(["2", "1"]);
+  click([...el.querySelectorAll("thead button")].find((b) => b.textContent!.includes("N"))!);
+  await tick();
+  const order = [...el.querySelectorAll("tbody b")].map((b) => b.textContent);
+  expect(order).toEqual(["1", "2"]);
+  root.unmount();
+
+  const { mountPart } = await import("../../src/frameworks/core");
+  const host = { changed() {}, failed: (e: unknown) => wrong.push(e) };
+  const late = page().firstElementChild!,
+    row = late.querySelector("tbody tr"),
+    part = mountPart(late, table.DataTable as never, props, host);
+  part.set({ ...props, rows: [rows[0]!, { id: "c", n: 3 }] });
+  const early = page().firstElementChild!;
+  mountPart(early, table.DataTable as never, props, host).stop();
+  await tick();
+  expect(late.querySelector("tbody tr")).toBe(row);
+  expect(late.querySelector("table")!.textContent).toContain("c");
+  expect(early.childNodes.length).toBe(0);
+  part.stop();
+  expect(wrong).toEqual([]);
+});

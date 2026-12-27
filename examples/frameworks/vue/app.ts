@@ -1,4 +1,5 @@
 /** The same page in Vue. The template is compiled in the browser here (build.ts takes the Vue that can); a .vue file has the same one. */
+import "dicra/filters";
 import {
   computed,
   createApp,

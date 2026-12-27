@@ -1,5 +1,5 @@
 /**
- * What each part adds to a page: bundled alone (a framework that dicra has a layer for stays out), minified, gzipped. bun run size compares with size.json and prints the
+ * What each part adds to a page in production (its messages are numbers there: short.ts): bundled alone (a framework that dicra has a layer for stays out), minified, gzipped. bun run size compares with size.json and prints the
  * change; --write keeps the new numbers (commit them: the pull request then shows the change); --check fails when size.json is out of
  * date, which CI runs. The numbers belong to one version of Bun (package.json, packageManager): another minifies differently.
  */
@@ -7,6 +7,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sveltePlugin } from "../examples/frameworks/svelte/plugin";
+import { shortPlugin, takeover } from "./short";
 
 const src = join(import.meta.dir, "../src"),
   kept = join(import.meta.dir, "../size.json");
@@ -19,7 +20,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
   },
   "router, loader": { router: ["startRouter"], data: ["createLoader"] },
   liveData: { live: ["liveData"] },
-  hydrate: { render: ["hydrate"] },
+  hydrate: { hydrate: ["hydrate"] },
   forms: { forms: ["handleSubmit", "syncQuery"] },
   createSelect: { "headless/select": ["createSelect"] },
   "createSelect, from index": { index: ["createSelect"] },
@@ -28,6 +29,12 @@ const PARTS: Record<string, Record<string, string[]>> = {
     "headless/table": ["createTable"],
     "data/view": ["remoteSource"],
     "components/table": ["DataTable"],
+  },
+  "<DataTable>, remoteSource, dicra/filters": {
+    "headless/table": ["createTable"],
+    "data/view": ["remoteSource"],
+    "components/table": ["DataTable"],
+    filters: [],
   },
   virtualRows: { "headless/virtual": ["virtualRows"] },
   "MultiSelect, NumberRange, TextFilter": {
@@ -49,6 +56,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
   answerPage: { "data/view": ["answerPage"] },
   palette: { "ui/palette": ["createPalette"] },
   "in React: DataTable": { react: ["DataTable"] },
+  "in React: DataTable, dicra/filters": { react: ["DataTable"], filters: [] },
   "in React: all of dicra/react": { react: ["*"] },
   "in Preact: DataTable": { preact: ["DataTable"] },
   "in Vue: DataTable": { vue: ["DataTable"] },
@@ -80,6 +88,7 @@ const CSS = [
   "themes/ticket.css",
 ];
 
+const short = await shortPlugin();
 const gz = (s: string | Uint8Array<ArrayBuffer>) =>
   Bun.gzipSync(typeof s === "string" ? Buffer.from(s) : s, { level: 9 }).length;
 const tmp = await mkdtemp(join(tmpdir(), "size-")),
@@ -103,7 +112,8 @@ try {
       target: "browser",
       minify: true,
       external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"],
-      plugins: [sveltePlugin()],
+      jsx: { runtime: "automatic", importSource: "dicra", development: false },
+      plugins: [sveltePlugin(), short, takeover],
     });
     now[name] = gz(await out.outputs[0].text());
   }

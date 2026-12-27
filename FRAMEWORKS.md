@@ -17,6 +17,7 @@ npm install dicra
 ```tsx
 import "dicra/shapes/all.css";
 import "dicra/themes/soft.css";
+import "dicra/filters";                                       // once in the app, when a column has a filter
 import { useState } from "react";
 import { DataTable, type TableColumn } from "dicra/react";   // or "dicra/preact"
 
@@ -105,12 +106,18 @@ In Vue and Svelte the names are the same, and written as those have them:
 - **Without `value` a field keeps its own**, and `onChange` still tells.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
+## Filters in the table
+
+A column with `filter`, or `chips`, needs `import "dicra/filters";` once in the app, in every framework: where the style sheets are imported, or in the file with the table (in Next.js,
+Nuxt and SvelteKit there, so that the server has it too). Without filters leave it out: the table is then 5 KB smaller. Fields of your own beside the table (`TextFilter` ...) do not need it.
+
 ## On a server
 
-Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Three things are not:
+Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Except:
 
 - What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `detail`, `tools`, `banner` and `empty` are left out.
 - A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
+- The part of dicra that takes the HTML over is a file of its own, loaded when there is such HTML: the table can be read at once, and used when that has come.
 - With `url`, an address that asks for another view than the first is only known in the browser: the table is drawn again there.
 
 In React's StrictMode, which is for development, parts are drawn twice, so the server's elements do not stay there.

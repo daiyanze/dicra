@@ -69,6 +69,8 @@ something. Use `<For>` when a row holds a field, focus, a menu or a player, or w
 - `r` and `i` are **signals**, because the item and its place can change while the row stays: read them in a function,
   `{() => r.value.name}`. `{r.value.name}` is read once and goes stale. The id (the key) never changes, so once is right.
 - `each` is a signal of a list or a function, `each={() => rows.value.filter(...)}`, not a plain array that changes.
+- `reuse` on `<For>`: when none of its rows is in the next list (another page), the rows there take the new items instead of being made again. Only when every part of a row
+  reads `r.value` in a function, the id too, and no row holds a field or a menu.
 - `key` belongs on `<For>` and is a function. A `key` on a tag does nothing.
 - Change the list by writing a new one (`rows.value = rows.value.map(...)`): `rows.value.push(x)` tells nobody.
 - One of many (the open row, the picked row): `const isOpen = selector(openId)` outside the list, `class={() => ({ on: isOpen(id) })}`
@@ -157,6 +159,7 @@ A list page is `createTable()` and `<DataTable>`. Do not write paging, sorting, 
 are sorted or filtered.
 
 ```tsx
+import "dicra/filters";                                              // once in the app, when a column has a filter
 import { createTable, DataTable, localSource, type Column } from "dicra";
 
 interface Order { id: number; customer: string; status: string; total: number; day: string }
@@ -180,6 +183,8 @@ function Orders({ orders }: { orders: Order[] }) {
   `cell` and no such field needs `value`, or `sort: false`.
 - A cell that keeps something of its own (a field, an open menu): `live: (row) => <Note text={() => row.value.note} />` instead of `cell`. It is drawn once and stays when its row
   changes; `row` is a signal.
+- A column with `filter`, or `chips`, needs `import "dicra/filters";` once, in the entry file (and in the server's, when it writes the table as HTML). A table without
+  filters does without it and is 5 KB smaller. `<TableFilter>`, `<TextFilter>` and the like, put on the page by hand with `filters="none"`, do not need it.
 - `columns` stands outside the component, one constant for the table, the source and the server.
 - Rows on a server: `source: remoteSource<Order>("/api/orders", load)` with the app's `load`. The server answers `{ rows, matched, page, choices }`; when it holds the
   rows, `answerPage(rows, columns, url.searchParams)` is that answer. The rest of the page stays as it is. In SQL read the view with `viewFromUrl(params, columns)`.
@@ -363,6 +368,7 @@ A list and a page for one of its rows. `index.html`:
 ```tsx
 import "dicra/shapes/all.css";           // the shapes, then the theme
 import "dicra/themes/soft.css";
+import "dicra/filters";                  // the filters under the names of the table's columns
 import { Card, createLoader, createTable, DataTable, Facts, HttpError, notFound, pageSignal, PageHead, remoteSource, render, Shell, signal, startRouter, type Child, type Column, type PageCtx } from "dicra";
 
 interface Book { id: number; title: string; genre: string; pages: number; day: string }
@@ -468,6 +474,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - The package is not `src/` but what `bun run package` compiles from it into dist/npm. After a change to imports between files, to exports or to package.json, run `bun run test:package`.
 - `bun run format` lays the code out (Biome, biome.json) and CI fails when it was not run. A comment on a member stands on a line of its own above it: at the end of the line before, the formatter gives it to
   that one.
+- After a new or changed message in `oops()`, `bun scripts/short.ts --write` and commit ERRORS.md: production builds show its number (`error 12`), and `warn()` is left out there. A check that only leads to a warning starts with `DEV &&` (src/dev.ts), and is left out too.
 - After a change in src/, `bun run size --write` and commit size.json: CI fails when it is out of date.
 
 ## CSS

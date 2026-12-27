@@ -1,4 +1,5 @@
 /** What each app in this folder draws with the installed dicra: a table, a filter over it and a chart. */
+import "dicra/filters";
 import { createTable, DataTable, LineChart, localSource, render, signal, TextFilter, type Column, type Filter } from "dicra";
 
 interface Order { id: number; customer: string; total: number; day: string }

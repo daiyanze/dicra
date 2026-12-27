@@ -2,6 +2,7 @@
  * The data table over 100,000 made-up orders. ?n=1000 makes fewer; ?kind= picks how they come:
  * local (default), virtual (all on one page), server (a pretend one that takes 400 ms), failing, empty, cards.
  */
+import "dicra/filters";
 import {
   answerPage,
   appUrl,

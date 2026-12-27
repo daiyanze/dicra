@@ -10,7 +10,7 @@ It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
 Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, the short list of what to write and the
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
-([src/dev.ts](src/dev.ts)).
+([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
 The table, the filter fields and the charts also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md).
 
@@ -23,7 +23,7 @@ Poor fit: real-time collaboration, large editors, apps where most of the screen 
 Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.6 KB. A bundler only keeps the parts a
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 5.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
 project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts
@@ -42,7 +42,7 @@ The files are in `src/`.
 | `markdown.ts`, `docs.ts` | `markdown(text)` gives `{ meta, title, html, toc }`: front matter, headings with ids, lists, tables, code, quotes and GitHub alerts (`> [!TIP]`), everything else escaped. `docs.ts` (build time) turns a folder like `docs/guide/<lang>/01-start.md` into served `.md` files and an `index.json` of pages, with `{{name}}` filled in from the code (an unknown name fails the build); `docHref()` turns `./02-x.md` links into page addresses |
 | `jsx-runtime.ts` | JSX into real DOM nodes, no diffing: `class` as a string, object or list, `onClick`-style listeners, `ref`, typed attributes (a typo is a type error); a function or signal as an attribute or child redraws only that part; SVG and MathML; `<Catch>` keeps an error to its part; `<Html html>` / `raw()` for trusted HTML strings |
 | `list.ts` | `<For each key>`: only rows that are new, gone or out of order are touched, the rest keep elements, focus and text being typed |
-| `server.ts`, `render.ts` | `renderToString()` writes the same components as HTML in a Worker or a build; `hydrate()` takes that HTML over in the browser, with what was typed meanwhile; `render()` draws from scratch; `dataTag()` / `readData()` carry the data |
+| `server.ts`, `hydrate.ts`, `render.ts` | `renderToString()` writes the same components as HTML in a Worker or a build; `hydrate()` takes that HTML over in the browser, with what was typed meanwhile; `render()` draws from scratch; `dataTag()` / `readData()` carry the data |
 | `parts.ts` | `context()` (a value for every component below), `<Portal>` (drawn in the body: dialogs, menus), `<Wait for={promise}>` (a fallback until it is there); `renderToStream()` in `server.ts` sends the page up to a `<Wait>` and goes on when its data is in |
 | `hot.ts`, `debug.ts` | while developing only, dropped from the built site: a saved page is drawn again without a reload (address, scroll, data and typed text stay; the page's signals start over), and `uiTrace()` in the console says which write made which parts run |
 | `pages.ts`, `fsroutes.ts` | pages by file: `pages/day/[day].tsx` is `/day/:day`; `fsroutes.ts` writes the routes module from the folder at build time, `pageRoute()` loads each file when first opened, a page file can export `reads`, `loading`, `error`; `notFound()` from a page draws the app's notFound page |
@@ -57,7 +57,7 @@ The files are in `src/`.
 | `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. Its shape is `shapes/select.css`; `bun run dev examples/themes` shows it in every theme. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `data/view.ts` | the rules of a data table, with no DOM, for the page and a Worker: `localSource()` (rows at hand, sorted orders remembered), `remoteSource()` (a server that pages), `answerPage()` (that server's answer), the view in an address |
 | `headless/table.ts` | `createTable()`: order, pages, filters, chosen columns, picked rows, loading and errors, with no looks |
-| `components/table.tsx`, `headless/virtual.tsx` | `<DataTable>`: the table drawn, with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
+| `components/table.tsx`, `filters.ts`, `headless/virtual.tsx` | `<DataTable>`: the table drawn (`import "dicra/filters"` when its columns have filters), with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
 | `components/filters.tsx` | the fields a list is filtered with: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`; `<TableFilter>` is the one that suits a table's column, `<FilterChips>` shows those that are on, `<Chips>` anything else that was chosen. `bun run dev examples/filters` shows them |
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |

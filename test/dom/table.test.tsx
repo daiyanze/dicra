@@ -6,6 +6,7 @@ GlobalRegistrator.register({ url: "http://localhost/" });
 const { createTable, DataTable, localSource, render, setQuery, signal, virtualRows } = await import(
   "../../src/index"
 );
+await import("../../src/filters");
 type Column<T> = import("../../src/index").Column<T>;
 type Options<T> = import("../../src/index").TableOptions<T>;
 type Page = import("../../src/index").RowsPage<R>;
@@ -97,6 +98,46 @@ test("a real table: the first cell heads its row, the order is said on the heade
   stop();
 });
 
+test("another page of text is written into the rows that are there: what is picked, marked and called by a name goes with the row", async () => {
+  const { all, table, names, button, stop } = await make({
+    select: { label: (r) => `Pick ${r.name}` },
+    at: { key: 12 },
+    size: 10,
+  });
+  const rows = () => all("tbody tr:has([type=checkbox])"),
+    boxes = () => all("tbody [type=checkbox]") as HTMLInputElement[],
+    was = rows();
+  boxes()[2].click();
+  const first = names()[2];
+  button("Next").click();
+  expect(rows()).toEqual(was);
+  expect(rows().every((r, i) => r === was[i])).toBe(true);
+  expect([names().length, boxes().some((b) => b.checked), was[2].dataset.selected]).toEqual([
+    10,
+    false,
+    undefined,
+  ]);
+  expect(boxes().map((b) => b.getAttribute("aria-label"))).toEqual(names().map((x) => `Pick ${x}`));
+  boxes()[2].click();
+  expect([...table.selected.value.values()].map((r) => r.name)).toEqual([first, names()[2]]);
+  // the last page is shorter
+  button("Next").click();
+  expect([rows().length, rows()[0] === was[0]]).toEqual([5, true]);
+  button("Previous").click();
+  button("Previous").click();
+  expect([rows().length, names()[2], boxes()[2].checked, was[2].dataset.selected]).toEqual([
+    10,
+    first,
+    true,
+    "",
+  ]);
+  const here = names().indexOf("row 12");
+  expect(all("[aria-current]").length).toBe(here < 0 ? 0 : 1);
+  while (!names().includes("row 12")) button("Next").click();
+  expect(all("[aria-current]").map((x) => x.querySelector("th")!.textContent)).toEqual(["row 12"]);
+  stop();
+});
+
 test("sorting: numbers start with the most, a second press turns it, and it starts again at page 1", async () => {
   const { table, names, button, stop } = await make(
     { url: true, sort: { key: "name", dir: "asc" } },
@@ -120,6 +161,9 @@ test("filters: typed, chosen, cleared; none match is not the same as nothing the
     "?f.name=row+2&f.n=..79",
   ]);
   const kind = all("thead .fld-btn")[0];
+  // drawn when it opens
+  expect(all("[role=option]").length).toBe(0);
+  kind.click();
   expect(all("[role=option]").map((x) => x.textContent)).toEqual(["even13", "odd12"]);
   all("[role=option]")[1].click();
   expect([kind.textContent, location.search]).toEqual(["odd", "?f.name=row+2&f.n=..79&f.kind=odd"]);
@@ -339,6 +383,9 @@ test("what else the answer says is in table.answer; a choice column that takes o
     [...el.querySelectorAll<HTMLElement>("[role=option]")].find((x) =>
       x.textContent!.startsWith(text),
     )!;
+  // the filters were drawn again with the columns
+  await wait();
+  el.querySelector<HTMLElement>("thead .fld-btn")!.click();
   option("even").click();
   await wait();
   expect([table.view.value.filter.kind, table.matched.value]).toEqual([{ in: ["even"] }, 13]);
@@ -498,4 +545,40 @@ test("one row open at a time; not with rows of one height", async () => {
       <DataTable table={t} label="Rows" rows={virtualRows({ rowHeight: 30 })} detail={() => "x"} />
     )),
   ).toThrow("does not go with rows={virtualRows()}");
+});
+
+test("a row that changes keeps its cells, and only the text that is another is written", async () => {
+  const rows = signal(ROWS);
+  const cols: Column<R>[] = [
+    { key: "name", label: "Name" },
+    { key: "n", label: "Number", align: "end" },
+    { key: "kind", label: "Kind", cell: (r) => (r.kind === "odd" ? <b>odd</b> : r.kind) },
+    { key: "id", label: "Id", cell: (r) => r.id },
+  ];
+  const t = await make({
+    columns: cols,
+    source: localSource(() => rows.value, cols),
+    select: true,
+  });
+  const row = () => t.all("tbody tr")[1],
+    texts = () => [...row().children].slice(1).map((c) => c.textContent);
+  const tr = row(),
+    cells = [...tr.children],
+    name = cells[1].firstChild;
+  expect(texts()).toEqual(["row 1", "99", "odd", "1"]);
+  rows.value = ROWS.map((r) => (r.id === 1 ? { ...r, n: 5, kind: "none" } : r));
+  await wait();
+  expect(row()).toBe(tr);
+  expect([...tr.children]).toEqual(cells);
+  expect(cells[1].firstChild).toBe(name);
+  expect(texts()).toEqual(["row 1", "5", "none", "1"]);
+  // from text to an element and back
+  rows.value = ROWS;
+  await wait();
+  expect(cells[3].innerHTML).toBe("<b>odd</b>");
+  t.table.showColumn("n", false);
+  expect(texts()).toEqual(["row 1", "odd", "1"]);
+  t.table.showColumn("n", true);
+  expect(texts()).toEqual(["row 1", "99", "odd", "1"]);
+  expect(row().children[2].getAttribute("data-align")).toBe("end");
 });

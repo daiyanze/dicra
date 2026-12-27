@@ -73,9 +73,12 @@ test("examples/extensions: pick across the lists, keep the filter in another win
   $('a[href="/items"]').click();
   await until("the list", () => rows().length === 25);
   for (let i = 0; i < 2; i++) {
-    const first = rows()[0];
+    const first = rows()[0].textContent;
     [...doc().querySelectorAll("button")].find((b) => b.textContent === "Next")!.click();
-    await until("the next page", () => rows()[0] !== first && !$(".tbl[data-status=refreshing]"));
+    await until(
+      "the next page",
+      () => rows()[0].textContent !== first && !$(".tbl[data-status=refreshing]"),
+    );
   }
   const row = rows()[20].querySelector("a")!,
     name = row.textContent;

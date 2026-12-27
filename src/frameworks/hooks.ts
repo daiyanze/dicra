@@ -18,6 +18,7 @@ export interface Hooks {
 /** What is in the element is dicra's: this one object says so at every render, and leaves the server's HTML where it is. */
 const KEEP = { __html: "" };
 
+/** reuse: see Host in core.ts. */
 export function layer({
   createElement: h,
   Fragment,
@@ -26,11 +27,13 @@ export function layer({
   useLayoutEffect,
   useRef,
   useState,
-}: Hooks) {
+  reuse,
+}: Hooks & { reuse?: boolean }) {
   return <P extends object>(component: (props: P) => Child) =>
     function DicraPart(given: P): Any {
       const box = useRef<HTMLElement | null>(null),
         part = useRef<Part<P> | null>(null),
+        set = useRef<P | null>(null),
         [, draw] = useState(0),
         [failed, fail] = useState<{ error: unknown } | null>(null);
       if (failed) throw failed.error;
@@ -41,6 +44,7 @@ export function layer({
         const now = (part.current = mountPart(box.current!, component, given, {
           changed: () => draw((n) => n + 1),
           failed: (error) => fail({ error }),
+          reuse,
         }));
         return () => {
           part.current = null;
@@ -53,6 +57,7 @@ export function layer({
         const now = part.current;
         if (!now) return;
         now.set(given);
+        set.current = given;
         if (now.places.size) draw((n) => n + 1);
       }, [given]);
       return h(
@@ -65,9 +70,19 @@ export function layer({
           dangerouslySetInnerHTML:
             server && write ? { __html: writePart(component, given, write) } : KEEP,
         }),
-        [...(part.current?.places.values() ?? [])].map((p) =>
-          h(Fragment, { key: p.key }, createPortal(h(Fragment, null, p.of(p.args as never)), p.el)),
-        ),
+        [...(part.current?.places.values() ?? [])].map((p) => {
+          // the same piece again for a place that did not change: the framework then passes it by
+          if (!p.drew || p.drew.given !== set.current)
+            p.drew = {
+              given: set.current,
+              piece: h(
+                Fragment,
+                { key: p.key },
+                createPortal(h(Fragment, null, p.of(p.args as never)), p.el),
+              ),
+            };
+          return p.drew.piece;
+        }),
       );
     };
 }

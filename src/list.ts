@@ -18,13 +18,18 @@
  * A row's effects and onCleanup end when it leaves the list. Moving uses moveBefore where the browser has it, which
  * keeps an iframe, a playing video and the focus alive; elsewhere the focus is put back after the move.
  */
-import { warn } from "./dev";
+import { DEV, warn } from "./dev";
 import { type Child, clear, type Node_, nodes, plan, read, refilled } from "./jsx-runtime";
 import { currentOwner, fx, Owner, type ReadSignal, type Signal, signal, untrack } from "./reactive";
 
 export interface ForProps<T> {
   each: ReadSignal<readonly T[]> | (() => readonly T[]);
   key?: (item: T) => unknown;
+  /**
+   * When no row of the list is in the next one (another page), the rows on screen take the new items instead of being made again: several times faster. Only
+   * for rows that read all of their item in functions, also what never changes for a key, and that keep nothing of the reader's: no field, no open menu.
+   */
+  reuse?: boolean;
   children: (item: ReadSignal<T>, index: ReadSignal<number>) => Child;
 }
 
@@ -50,7 +55,7 @@ export function For<T>(props: ForProps<T>): Node_ {
 }
 
 /** Keeps the rows before end in step with the list. first: draws each row the first time, from what is there. */
-export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, first?: Draw) {
+export function forRows<T>({ each, key, reuse, children }: ForProps<T>, end: Node_, first?: Draw) {
   const up = currentOwner(),
     wantsIndex = children.length > 1;
   let rows: Row<T>[] = [];
@@ -104,7 +109,13 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
       n = list.length,
       m = old.length,
       parent = end.parentNode!;
-    const same = (r: Row<T>, x: T) => Object.is(r.key, key ? key(x) : x);
+    const keyOf = (x: T) => (key ? key(x) : x);
+    const same = (r: Row<T>, x: T) => Object.is(r.key, keyOf(x));
+    if (reuse && m && n) {
+      const had = new Set(old.map((r) => r.key));
+      if (!list.some((x) => had.has(keyOf(x))))
+        for (let i = 0; i < m && i < n; i++) old[i].key = keyOf(list[i]);
+    }
     let start = 0,
       oldEnd = m,
       newEnd = n;
@@ -124,13 +135,13 @@ export function forRows<T>({ each, key, children }: ForProps<T>, end: Node_, fir
       for (let i = start; i < oldEnd; i++) if (!at.has(old[i].key)) at.set(old[i].key, i);
       let last = -1;
       for (let i = start; i < newEnd; i++) {
-        const k = key ? key(list[i]) : list[i],
+        const k = keyOf(list[i]),
           o = at.get(k);
-        if (seen.has(k))
+        if (DEV && seen.has(k))
           warn(
             `<For> got the key ${String(k)} twice. Rows with the same key are drawn, but cannot be told apart: give a key that is different for every row.`,
           );
-        seen.add(k);
+        if (DEV) seen.add(k);
         if (o === undefined) from.push(-1);
         else {
           from.push(o);

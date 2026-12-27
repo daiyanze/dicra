@@ -5,6 +5,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 GlobalRegistrator.register({ url: "http://localhost/" });
 const { computed, createApp, h, reactive, onErrorCaptured, ref } = await import("vue");
 const ui = await import("../../src/vue");
+await import("../../src/filters");
 type Filter = import("../../src/index").Filter;
 type Component = import("vue").Component;
 afterAll(async () => {

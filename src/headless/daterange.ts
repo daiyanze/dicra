@@ -71,6 +71,15 @@ export function weeksOf(month: string, weekStart = 1): string[][] {
 export const spanText = (f: Filter) =>
   !f.from && !f.to ? "" : f.from === f.to ? f.from! : `${f.from || "…"} – ${f.to || "…"}`;
 
+/** Making a format takes the browser long: each is made once for the page. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+function formatFor(locale: string | undefined, f: Intl.DateTimeFormatOptions) {
+  const key = `${locale} ${JSON.stringify(f)}`;
+  let made = formats.get(key);
+  if (!made) formats.set(key, (made = new Intl.DateTimeFormat(locale, { ...f, timeZone: "UTC" })));
+  return made;
+}
+
 export interface DateRangeOptions {
   id: string;
   value: Signal<Filter>;
@@ -112,7 +121,7 @@ export function createDateRange(o: DateRangeOptions): DateRange {
   const month = computed(() => `${(focus.value || "2000-01").slice(0, 7)}-01`),
     weeks = computed(() => (open.value ? weeksOf(month.value, words.weekStart) : []));
   const name = (day: string, f: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(words.locale, { ...f, timeZone: "UTC" }).format(at(day));
+    formatFor(words.locale, f).format(at(day));
   const usable = (d: string) => (!o.min || d >= o.min) && (!o.max || d <= o.max);
   let button!: HTMLButtonElement,
     panel!: HTMLElement,
@@ -173,13 +182,9 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     const first = !!from && d.startsWith(from) && (from.length === 10 || d === iso(at(from))),
       last = to.length === 10 && d === to;
     if (first && last) return "only";
-    return first
-      ? "start"
-      : last
-        ? "end"
-        : d >= from && (!to || d.slice(0, to.length) <= to)
-          ? "in"
-          : undefined;
+    if (first) return "start";
+    if (last) return "end";
+    return d >= from && (!to || d.slice(0, to.length) <= to) ? "in" : undefined;
   };
   const inputs: Partial<Record<"from" | "to", HTMLInputElement>> = {};
   /** What the two fields say, taken when both can be read. */
@@ -203,10 +208,12 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     weeks,
     title: computed(() => name(month.value, { month: "long", year: "numeric" })),
     // 2024-01-01 was a Monday
-    weekdays: Array.from({ length: 7 }, (_, i) => {
-      const d = addDays("2024-01-01", (i + words.weekStart + 6) % 7);
-      return [name(d, { weekday: "short" }), name(d, { weekday: "long" })] as const;
-    }),
+    get weekdays() {
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = addDays("2024-01-01", (i + words.weekStart + 6) % 7);
+        return [name(d, { weekday: "short" }), name(d, { weekday: "long" })] as const;
+      });
+    },
     label: { id: `${o.id}-label`, for: o.id },
     trigger: {
       id: o.id,
@@ -273,24 +280,18 @@ export function createDateRange(o: DateRangeOptions): DateRange {
           k = e.key,
           week = (at(d).getUTCDay() - words.weekStart + 7) % 7,
           months = e.shiftKey ? 12 : 1;
-        const to =
-          k === "ArrowLeft"
-            ? addDays(d, -1)
-            : k === "ArrowRight"
-              ? addDays(d, 1)
-              : k === "ArrowUp"
-                ? addDays(d, -7)
-                : k === "ArrowDown"
-                  ? addDays(d, 7)
-                  : k === "Home"
-                    ? addDays(d, -week)
-                    : k === "End"
-                      ? addDays(d, 6 - week)
-                      : k === "PageUp"
-                        ? addMonths(d, -months)
-                        : k === "PageDown"
-                          ? addMonths(d, months)
-                          : "";
+        const to = (
+          {
+            ArrowLeft: () => addDays(d, -1),
+            ArrowRight: () => addDays(d, 1),
+            ArrowUp: () => addDays(d, -7),
+            ArrowDown: () => addDays(d, 7),
+            Home: () => addDays(d, -week),
+            End: () => addDays(d, 6 - week),
+            PageUp: () => addMonths(d, -months),
+            PageDown: () => addMonths(d, months),
+          } as Record<string, () => string>
+        )[k]?.();
         if (!to) return;
         e.preventDefault();
         go(to);
@@ -312,13 +313,9 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     turn: (n) => ({
       type: "button",
       "aria-label":
-        n === -1
-          ? words.previousMonth
-          : n === 1
-            ? words.nextMonth
-            : n < 0
-              ? words.previousYear
-              : words.nextYear,
+        n < 0
+          ? words[n === -1 ? "previousMonth" : "previousYear"]
+          : words[n === 1 ? "nextMonth" : "nextYear"],
       onClick: () => go(addMonths(focus.peek(), n)),
     }),
     shortcut: (n) => ({

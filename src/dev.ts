@@ -8,6 +8,9 @@
 /** The name every message starts with: the one place in the code that says it. */
 export const NAME = "dicra";
 
+/** Written before a check that only leads to a warning: production builds leave out both (scripts/short.ts). */
+export const DEV = true;
+
 export const oops = (msg: string) => new Error(`${NAME}: ${msg}`);
 
 const said = new Set<string>();

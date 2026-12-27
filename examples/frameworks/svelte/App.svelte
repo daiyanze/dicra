@@ -1,5 +1,6 @@
 <!-- The same page in Svelte 5. -->
 <script lang="ts">
+  import "dicra/filters";
   import { setContext } from "svelte";
   import type { Filter } from "dicra";
   import { DataTable, Dicra, LineChart, MultiSelect, NumberRange, TextFilter } from "dicra/svelte";

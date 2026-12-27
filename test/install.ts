@@ -67,6 +67,22 @@ try {
       );
       if (!out.includes("Save</button>")) throw new Error(out);
     }),
+    check("for production an error is a number, and the parts still fit together", async () => {
+      const code = `import { Button, DataTable, createTable } from "dicra"; import "dicra/filters"; import { renderToString } from "dicra/server"; import { writePart } from "dicra/frameworks/core"; import { DataTable as T } from "dicra/react"; import { createElement as h } from "react"; import { renderToString as r } from "react-dom/server";
+        const columns = [{ key: "id", label: "Id", filter: "date" }];
+        console.log(renderToString(() => Button({ children: "Save" })), r(h(T, { label: "Rows", rows: [{ id: "2026-12-01" }], columns, rowKey: (x) => x.id })));
+        try { createTable({ columns }); } catch (e) { console.log(e.message); }`;
+      const out = await run(
+        join(here, "react"),
+        "node",
+        "--conditions=production",
+        "--input-type=module",
+        "-e",
+        code,
+      );
+      for (const has of ["Save</button>", ">2026-12-01</th>", "dicra: error 20, https"])
+        if (!out.includes(has)) throw new Error(`${has} is not in ${out.slice(0, 1500)}`);
+    }),
     ...Object.entries(APPS).map(([app, checks]) =>
       check(`${app}: types${app === "strict" ? "" : ", build, page"}`, async () => {
         const cwd = join(here, app);
@@ -74,6 +90,11 @@ try {
         if (app === "strict") return;
         const dist = join(tmp, app);
         await run(cwd, process.execPath, "x", "vite", "build", "--outDir", dist, "--emptyOutDir");
+        let code = "";
+        for (const f of new Bun.Glob("**/*.js").scanSync(dist))
+          code += await Bun.file(join(dist, f)).text();
+        if (code.includes("Give the column value") || !code.includes("ERRORS.md"))
+          throw new Error("the production build has dicra's messages in words, not as numbers");
         const server = Bun.serve({
           port: 0,
           fetch: (r) => {

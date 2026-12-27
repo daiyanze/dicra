@@ -38,6 +38,9 @@ interface Reader {
   notify(): void;
 }
 
+/** The reads of a reader that has none yet: never written to. An array that starts with its first value takes a tenth of the room of one that grows into it. */
+const NONE: never[] = [];
+
 let current: Reader | null = null;
 let batching = 0;
 /** Goes up with every write anywhere: a computed read twice in between need not look at its sources again. */
@@ -75,13 +78,18 @@ function track(s: Source) {
   const r = current;
   if (!r) return;
   const i = r.at;
-  if (!r.old && r.deps[i] === s) r.vers[i] = s.ver;
+  if (i < r.deps.length && r.deps[i] === s) r.vers[i] = s.ver;
   else {
     // read twice in a row: once is enough
     if (i && r.deps[i - 1] === s) return;
-    r.old ??= r.deps.splice(i);
-    r.deps[i] = s;
-    r.vers[i] = s.ver;
+    if (i < r.deps.length) r.old = r.deps.splice(i);
+    if (i) {
+      r.deps[i] = s;
+      r.vers[i] = s.ver;
+    } else {
+      r.deps = [s];
+      r.vers = [s.ver];
+    }
     s.watch(r);
   }
   r.at = i + 1;
@@ -146,8 +154,8 @@ class Sig<T> extends Source implements Signal<T> {
 }
 
 class Computed<T> extends Source implements Reader, ReadSignal<T> {
-  deps: Source[] = [];
-  vers: number[] = [];
+  deps: Source[] = NONE;
+  vers: number[] = NONE;
   at = 0;
   old: Source[] | null = null;
   private v: T | undefined;
@@ -246,7 +254,8 @@ export class Owner {
     this.up = up;
   }
   add(k: Owner | (() => void)) {
-    (this.kids ??= []).push(k);
+    if (this.kids) this.kids.push(k);
+    else this.kids = [k];
   }
   stop() {
     const kids = this.kids;
@@ -272,8 +281,8 @@ let owner: Owner | null = null;
 export const currentOwner = () => owner;
 
 class Fx extends Owner implements Reader {
-  deps: Source[] = [];
-  vers: number[] = [];
+  deps: Source[] = NONE;
+  vers: number[] = NONE;
   at = 0;
   old: Source[] | null = null;
   id = ++made;
@@ -298,14 +307,14 @@ class Fx extends Owner implements Reader {
     if (this.stopped) return;
     this.stopped = true;
     for (const s of this.deps) s.unwatch(this);
-    this.deps = [];
+    this.deps = NONE;
     super.stop();
   }
 }
 
 /** End of a write or a batch: run what it marked, until nothing is left. */
 function settle() {
-  if (batching > 1) {
+  if (batching > 1 || !queue.length) {
     batching--;
     return;
   }
@@ -487,6 +496,21 @@ export function selector<T>(s: ReadSignal<T>): (key: T) => boolean {
     if (!current) return Object.is(s.peek(), key);
     let k = keys.get(key);
     if (!k) keys.set(key, (k = new Pick(Object.is(now, key), keys, key)));
+    return k.value;
+  };
+}
+
+/** The same for a set or a map: const isPicked = members(picked), then isPicked(row.id) in each row. Picking one redraws one. */
+export function members<K>(s: ReadSignal<{ has(key: K): boolean }>): (key: K) => boolean {
+  const keys = new Map<K, Pick<K>>();
+  effect(() => {
+    const now = s.value;
+    for (const [key, k] of keys) k.value = now.has(key);
+  });
+  return (key) => {
+    if (!current) return s.peek().has(key);
+    let k = keys.get(key);
+    if (!k) keys.set(key, (k = new Pick(s.peek().has(key), keys, key)));
     return k.value;
   };
 }

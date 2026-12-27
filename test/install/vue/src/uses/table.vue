@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "dicra/filters";
 import { ref } from "vue";
 import { DataTable, type TableColumn } from "dicra/vue";
 

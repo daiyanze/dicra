@@ -24,21 +24,23 @@ import {
   type Source,
   type View,
 } from "../data/view";
-import { oops, peekAt, warn } from "../dev";
+import { DEV, oops, peekAt, warn } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 import { appUrl } from "../platform";
 import {
   computed,
   drawnFirst,
   effect,
+  members,
   onCleanup,
   signal,
+  Source as Changing,
   untrack,
   type ReadSignal,
   type Signal,
 } from "../reactive";
 import { setQuery } from "../url";
-import { FILTER_WORDS, type FilterWords } from "../words";
+import type { FilterWords } from "../words";
 
 export interface Column<R> extends DataColumn<R> {
   label: string;
@@ -84,8 +86,11 @@ export interface TableWords extends FilterWords {
   details: string;
 }
 const n = (x: number) => x.toLocaleString("en-US");
-const WORDS: TableWords = {
-  ...FILTER_WORDS,
+/** Those of the filters are with the filters, unless they are given. */
+export type WordsOfTable = Omit<TableWords, keyof FilterWords> &
+  Partial<FilterWords> & { loading: string };
+const WORDS: WordsOfTable = {
+  loading: "Loading",
   rows: (a, b, of) => (of ? `${n(a)}–${n(b)} of ${n(of)}` : "0 rows"),
   page: (p, of) => `${n(p)} / ${n(of)}`,
   selected: (x, max) => (max ? `${n(x)} of at most ${n(max)} selected` : `${n(x)} selected`),
@@ -196,9 +201,10 @@ export interface Table<R, A extends Page<R> = Page<R>> {
   head(c: Column<R>): Tag<"th">;
   sortButton(c: Column<R>): Tag<"button">;
   cell(c: Column<R>): Tag<"td">;
-  row(r: R): Tag<"tr">;
+  /** For a row, or for its signal from <For>: what is set then follows it. */
+  row(r: R | ReadSignal<R>): Tag<"tr">;
   /** The checkbox of a row, and the one that picks the page. */
-  pick(r: R): Tag<"input">;
+  pick(r: R | ReadSignal<R>): Tag<"input">;
   pickPage: Tag<"input">;
   /** The button that opens a row; null for one with nothing to open. What it opens has the id of its aria-controls. */
   expander(r: R): Tag<"button"> | null;
@@ -206,10 +212,13 @@ export interface Table<R, A extends Page<R> = Page<R>> {
 
   readonly all: readonly Column<R>[];
   readonly options: TableOptions<R, A>;
-  readonly words: TableWords;
+  readonly words: WordsOfTable;
 }
 
 let made = 0;
+/** The row, of a row or its signal. */
+const now = <R>(r: R | ReadSignal<R>) =>
+  r instanceof Changing ? (r as unknown as ReadSignal<R>).value : (r as R);
 
 export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A>): Table<R, A> {
   const { columns: all, key } = o,
@@ -289,17 +298,12 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
   const pages = computed(() => pageOf(matched.value, 1, view.value.size).pages);
   const filtered = computed(() => Object.keys(view.value.filter).length > 0);
   const columns = computed(() => all.filter((c) => shown.value.has(c.key)));
-  const status = computed<TableStatus>(() =>
-    error.value
-      ? "error"
-      : !got.value
-        ? "loading"
-        : busy.value
-          ? "refreshing"
-          : got.value.page.matched
-            ? "ready"
-            : "empty",
-  );
+  const status = computed<TableStatus>(() => {
+    if (error.value) return "error";
+    if (!got.value) return "loading";
+    if (busy.value) return "refreshing";
+    return got.value.page.matched ? "ready" : "empty";
+  });
 
   // effects wait there: the rows at hand are in the first drawing
   if (o.source.atHand && drawnFirst())
@@ -321,7 +325,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     const done = (page: A) => {
       if (stop.signal.aborted) return;
       const first = page.rows[0];
-      if (first)
+      if (DEV && first)
         for (const c of all)
           if (!c.value && !c.cell && !c.live && !(c.key in (first as object)))
             warn(
@@ -435,6 +439,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     next: () => view.value.page + 1,
     last: () => pages.value,
   };
+  const isPicked = members(selected),
+    isOpen = members(expanded);
   const pickedHere = () => rows.value.filter((r) => selected.value.has(key(r))).length;
 
   return {
@@ -510,22 +516,22 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
       "data-nowrap": !!(c.nowrap || c.align || c.filter === "date"),
     }),
     row: (r) => {
-      const k = key(r);
+      const k = () => key(now(r));
       return {
-        "data-selected": () => selected.value.has(k),
-        "data-open": () => expanded.value.has(k),
-        "aria-current": k === o.at?.key ? "true" : undefined,
+        "data-selected": () => isPicked(k()),
+        "data-open": () => isOpen(k()),
+        "aria-current": o.at && (() => (k() === o.at!.key ? "true" : undefined)),
       };
     },
     pick: (r) => {
-      const k = key(r);
+      const k = () => key(now(r));
       return {
         type: "checkbox",
-        "aria-label": pickName?.(r) ?? words.pick,
-        checked: () => selected.value.has(k),
-        disabled: () => selected.value.size >= max && !selected.value.has(k),
+        "aria-label": pickName ? () => pickName(now(r)) ?? words.pick : words.pick,
+        checked: () => isPicked(k()),
+        disabled: max < Infinity && (() => selected.value.size >= max && !isPicked(k())),
         onChange: (e) =>
-          pickAll([rows.peek().find((x) => key(x) === k) ?? r], e.currentTarget.checked),
+          pickAll([rows.peek().find((x) => key(x) === k()) ?? now(r)], e.currentTarget.checked),
       };
     },
     pickPage: {
@@ -541,7 +547,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     expander: (r) => {
       if (can && !can(r)) return null;
       const k = key(r),
-        open = () => expanded.value.has(k);
+        open = () => isOpen(k);
       return {
         type: "button",
         "aria-label": openName?.(r) ?? words.details,

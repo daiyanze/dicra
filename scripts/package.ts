@@ -3,6 +3,7 @@
  * the package has the same files compiled, JavaScript with the types beside it, so that no app has to compile or check dicra's own code. Node reads it as it is.
  */
 import { cp, mkdir, rm } from "node:fs/promises";
+import { numbers, short } from "./short";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = join(import.meta.dir, ".."),
@@ -14,6 +15,7 @@ const root = join(import.meta.dir, ".."),
     "AGENTS.md",
     "COMPONENTS.md",
     "CHANGES.md",
+    "ERRORS.md",
     "ORIGIN.md",
   ];
 
@@ -22,19 +24,44 @@ export async function writePackage(out = join(root, "dist/npm")) {
     src = join(root, "src");
   await rm(out, { recursive: true, force: true });
   await mkdir(lib, { recursive: true });
-  const tsc = Bun.spawn(
-    [
-      process.execPath,
-      "x",
-      "tsc",
-      "-p",
-      join(root, "scripts/package.tsconfig.json"),
-      "--outDir",
-      lib,
-    ],
-    { cwd: root, stdout: "inherit", stderr: "inherit" },
+  const tsc = async (...args: string[]) => {
+    const p = Bun.spawn([process.execPath, "x", "tsc", ...args], {
+      cwd: root,
+      stdout: "inherit",
+      stderr: "inherit",
+    });
+    if (await p.exited) throw new Error("the package does not compile");
+  };
+  await tsc("-p", join(root, "scripts/package.tsconfig.json"), "--outDir", lib);
+
+  // the same once more for production, with numbers for messages
+  const work = join(root, "dist/short"),
+    of = await numbers();
+  await rm(work, { recursive: true, force: true });
+  await cp(src, join(work, "src"), { recursive: true });
+  // its own package.json: "dicra/jsx-runtime" and "#html" are then the files in there, and not those of this repository
+  await cp(join(root, "package.json"), join(work, "package.json"));
+  for (const f of new Bun.Glob("**/*.{ts,tsx}").scanSync(src))
+    await Bun.write(
+      join(work, "src", f),
+      short(join(src, f), await Bun.file(join(src, f)).text(), of),
+    );
+  await Bun.write(
+    join(work, "tsconfig.json"),
+    JSON.stringify({
+      extends: "../../scripts/package.tsconfig.json",
+      compilerOptions: {
+        declaration: false,
+        noCheck: true,
+        rootDir: "src",
+        outDir: join(lib, "short"),
+      },
+      include: ["src"],
+    }),
   );
-  if (await tsc.exited) throw new Error("the package does not compile");
+  await tsc("-p", join(work, "tsconfig.json"));
+  for (const f of new Bun.Glob("**/*.svelte").scanSync(src))
+    await cp(join(src, f), join(lib, "short", f));
 
   // Node wants the whole file name, and so do an app's types with "moduleResolution": "nodenext"
   const made = new Set([...new Bun.Glob("**/*.js").scanSync(lib)].map((f) => join(lib, f)));
@@ -43,7 +70,10 @@ export async function writePackage(out = join(root, "dist/npm")) {
   for (const f of new Bun.Glob("**/*.{js,d.ts,svelte}").scanSync(lib)) {
     const file = join(lib, f),
       text = await Bun.file(file).text(),
-      up = relative(dirname(file), join(lib, "jsx-runtime.js"));
+      up = relative(
+        dirname(file),
+        join(lib, f.startsWith("short") ? "short" : "", "jsx-runtime.js"),
+      );
     await Bun.write(
       file,
       text.replace(
@@ -65,18 +95,28 @@ export async function writePackage(out = join(root, "dist/npm")) {
     packageManager: _p,
     ...about
   } = await Bun.file(join(root, "package.json")).json();
-  const both = (path: string) => ({ types: `./lib/${path}.d.ts`, default: `./lib/${path}.js` });
+  const js = (path: string) => ({
+    production: `./lib/short/${path}.js`,
+    default: `./lib/${path}.js`,
+  });
+  const both = (path: string) => ({ types: `./lib/${path}.d.ts`, ...js(path) });
   await Bun.write(
     join(out, "package.json"),
     JSON.stringify(
       {
         ...about,
-        sideEffects: ["*.css", "./lib/debug.js"],
+        sideEffects: [
+          "*.css",
+          "./lib/debug.js",
+          "./lib/filters.js",
+          "./lib/short/debug.js",
+          "./lib/short/filters.js",
+        ],
         files: ["lib", ...TEXTS],
         imports: {
           "#html": {
             browser: "./lib/frameworks/html.browser.js",
-            default: "./lib/frameworks/html.js",
+            ...js("frameworks/html"),
           },
         },
         exports: {
@@ -87,8 +127,8 @@ export async function writePackage(out = join(root, "dist/npm")) {
           // Vite leaves a package that says "svelte" to Svelte's own plugin
           "./svelte": {
             types: "./lib/svelte.d.ts",
-            svelte: "./lib/svelte.js",
-            default: "./lib/svelte.js",
+            svelte: js("svelte"),
+            ...js("svelte"),
           },
           "./*": both("*"),
         },

@@ -11,7 +11,7 @@
  * The view in an address: ?order=users&dir=asc&page=2&f.name=pdf&f.users=100..5000&f.kind=a&f.kind=b. Pages count
  * from 1; a range leaves either end empty; a day can be given in part (2026, 2026-12).
  */
-import { oops, peekAt, warn } from "../dev";
+import { DEV, oops, peekAt, warn } from "../dev";
 
 /** text: words the value holds. number, date: a smallest and a largest value. choice: one of the values there are. */
 export type FilterKind = "text" | "number" | "date" | "choice";
@@ -195,6 +195,20 @@ export function passes(kind: FilterKind, f: Filter): (v: Value) => boolean {
   };
 }
 
+/** The values of a column and how many rows have each, the commonest first. */
+function count<R>(c: DataColumn<R>, rows: readonly R[]) {
+  const n = new Map<string, [string, number]>();
+  for (const r of rows) {
+    const x = valueOf(c, r);
+    if (blank(x)) continue;
+    const s = String(x),
+      had = n.get(s);
+    if (had) had[1]++;
+    else n.set(s, [s, 1]);
+  }
+  return [...n.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+}
+
 /**
  * Rows that are all at hand: an array, or a function (a signal read in it) when they change. What was sorted is
  * remembered, so another page is only cut out and another filter does not sort again. Write a new array instead of changing the old one.
@@ -217,7 +231,7 @@ export function localSource<R>(
   /** The column's value for every row; words in lower case, so that a and A stand together. */
   const column = (c: DataColumn<R>) => {
     let all = values.get(c.key);
-    if (!all && !c.value && of!.length && !(c.key in (of![0] as object)))
+    if (DEV && !all && !c.value && of!.length && !(c.key in (of![0] as object)))
       warn(
         `column "${c.key}" cannot be sorted or filtered: a row has no field of that name. Give it value: (r) => ..., or sort: false.`,
       );
@@ -236,7 +250,8 @@ export function localSource<R>(
       key = c ? `${sort.dir} ${sort.key}` : "";
     const had = orders.get(key);
     if (had) return had;
-    const at = Uint32Array.from(of!, (_, i) => i);
+    const at = new Uint32Array(of!.length);
+    for (let i = 0; i < at.length; i++) at[i] = i;
     if (c) {
       const v = column(c),
         s = sort.dir === "asc" ? 1 : -1;
@@ -262,15 +277,15 @@ export function localSource<R>(
       last = { key: "", at: new Uint32Array(0) };
     }
     if (!choices) {
+      // counted when somebody looks: that is when the list of a filter opens
       choices = {};
       for (const c of columns)
         if (c.filter === "choice") {
-          const n = new Map<string, number>();
-          for (const r of of!) {
-            const x = valueOf(c, r);
-            if (!blank(x)) n.set(String(x), (n.get(String(x)) ?? 0) + 1);
-          }
-          choices[c.key] = [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+          let counted: [string, number][] | undefined;
+          Object.defineProperty(choices, c.key, {
+            enumerable: true,
+            get: () => (counted ??= count(c, now)),
+          });
         }
     }
     const key = JSON.stringify([v.sort, v.filter]);
