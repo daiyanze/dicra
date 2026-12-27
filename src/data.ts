@@ -26,7 +26,8 @@ export interface Loader {
   clear(url?: string): void;
 }
 
-const aborted = (s: AbortSignal) => s.reason instanceof Error ? s.reason : new DOMException("The page was left", "AbortError");
+const aborted = (s: AbortSignal) =>
+  s.reason instanceof Error ? s.reason : new DOMException("The page was left", "AbortError");
 
 /** p, unless signal aborts first: then an AbortError. p itself goes on. */
 function until<T>(p: Promise<T>, signal: AbortSignal | null | undefined): Promise<T> {
@@ -35,7 +36,16 @@ function until<T>(p: Promise<T>, signal: AbortSignal | null | undefined): Promis
   return new Promise<T>((ok, no) => {
     const stop = () => no(aborted(signal));
     signal.addEventListener("abort", stop, { once: true });
-    p.then((v) => { signal.removeEventListener("abort", stop); ok(v); }, (e) => { signal.removeEventListener("abort", stop); no(e); });
+    p.then(
+      (v) => {
+        signal.removeEventListener("abort", stop);
+        ok(v);
+      },
+      (e) => {
+        signal.removeEventListener("abort", stop);
+        no(e);
+      },
+    );
   });
 }
 
@@ -49,7 +59,8 @@ export interface LoaderOptions {
 
 export function createLoader(opts: LoaderOptions = {}): Loader {
   const get = opts.fetch ?? ((url: string) => net.fetch(url));
-  const now = opts.now ?? Date.now, maxAge = opts.maxAge ?? Infinity;
+  const now = opts.now ?? Date.now,
+    maxAge = opts.maxAge ?? Infinity;
   /** each answer with the time its read began */
   const cache = new Map<string, { p: Promise<unknown>; at: number }>();
   function load<T>(url: string, o: { signal?: AbortSignal | null } = {}): Promise<T> {
@@ -60,17 +71,27 @@ export function createLoader(opts: LoaderOptions = {}): Loader {
     if (had && now() - had.at < maxAge) return had.p as Promise<T>;
     const entry = {
       at: now(),
-      p: get(url).then((r) => answerOf<unknown>(r, url)).catch((e) => {
-        if (cache.get(url) === entry) cache.delete(url);
-        throw e;
-      }),
+      p: get(url)
+        .then((r) => answerOf<unknown>(r, url))
+        .catch((e) => {
+          if (cache.get(url) === entry) cache.delete(url);
+          throw e;
+        }),
     };
     cache.set(url, entry);
     return entry.p as Promise<T>;
   }
   return {
     load,
-    prefetch(urls) { for (const u of urls) read(u).catch(() => { /* reported when the page itself asks */ }); },
-    clear(url) { for (const k of [...cache.keys()]) if (url === undefined || k === url || k.startsWith(`${url}?`)) cache.delete(k); },
+    prefetch(urls) {
+      for (const u of urls)
+        read(u).catch(() => {
+          /* reported when the page itself asks */
+        });
+    },
+    clear(url) {
+      for (const k of [...cache.keys()])
+        if (url === undefined || k === url || k.startsWith(`${url}?`)) cache.delete(k);
+    },
   };
 }

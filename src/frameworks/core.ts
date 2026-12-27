@@ -13,35 +13,71 @@ import { batch, computed, drawnFirst, effect, onCleanup, signal, untrack } from 
 import { hydrate, render } from "../render";
 
 /** An element in the component that the framework fills: with of(args), in whatever way it draws. */
-export interface Place { key: number; el: HTMLElement; of: (args: never) => unknown; args: unknown }
+export interface Place {
+  key: number;
+  el: HTMLElement;
+  of: (args: never) => unknown;
+  args: unknown;
+}
 export interface Host {
   /** Other places, or others in them: draw them again. */
   changed: () => void;
   /** An error in the component, at once or later in an effect: for the framework's own error boundary. */
   failed: (error: unknown) => void;
 }
-export interface Part<P> { set: (next: P) => void; stop: () => void; readonly places: ReadonlyMap<number, Place> }
+export interface Part<P> {
+  set: (next: P) => void;
+  stop: () => void;
+  readonly places: ReadonlyMap<number, Place>;
+}
 
 /** The same value, or a list of the same things: rows={all.filter(...)} makes a new list at every render. */
-const same = (a: unknown, b: unknown) => Object.is(a, b) || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => Object.is(x, b[i])));
+const same = (a: unknown, b: unknown) =>
+  Object.is(a, b) ||
+  (Array.isArray(a) &&
+    Array.isArray(b) &&
+    a.length === b.length &&
+    a.every((x, i) => Object.is(x, b[i])));
 
 /** What the framework gave, as signals: read props.rows in a function and that part follows it. */
 function liveProps<P extends object>(first: P): [props: P, set: (next: Partial<P>) => void] {
-  const sets = new Map<string, (v: unknown) => void>(), held = {} as P;
+  const sets = new Map<string, (v: unknown) => void>(),
+    held = {} as P;
   const add = (k: string, first: unknown) => {
     // a new function comes at every render: the component gets one that stays and calls the newest. A part that calls it while it draws follows it
-    const newest = signal(first, same), stays = (...args: unknown[]) => (newest.value as (...args: unknown[]) => unknown)(...args);
+    const newest = signal(first, same),
+      stays = (...args: unknown[]) => (newest.value as (...args: unknown[]) => unknown)(...args);
     const shown = signal(typeof first === "function" ? stays : first, same);
-    sets.set(k, (v) => { newest.value = v; shown.value = typeof v === "function" ? stays : v; });
-    Object.defineProperty(held, k, { enumerable: true, configurable: true, get: () => shown.value });
+    sets.set(k, (v) => {
+      newest.value = v;
+      shown.value = typeof v === "function" ? stays : v;
+    });
+    Object.defineProperty(held, k, {
+      enumerable: true,
+      configurable: true,
+      get: () => shown.value,
+    });
   };
-  const set = (next: Partial<P>) => batch(() => {
-    for (const [k, v] of Object.entries(next)) { const to = sets.get(k); if (to) to(v); else add(k, v); }
-    for (const [k, to] of sets) if (!(k in next)) to(undefined);
-  });
+  const set = (next: Partial<P>) =>
+    batch(() => {
+      for (const [k, v] of Object.entries(next)) {
+        const to = sets.get(k);
+        if (to) to(v);
+        else add(k, v);
+      }
+      for (const [k, to] of sets) if (!(k in next)) to(undefined);
+    });
   set(first);
   // one that is not given yet is followed too
-  return [new Proxy(held, { get(_, k) { if (typeof k === "string" && !sets.has(k)) add(k, undefined); return held[k as keyof P]; } }), set];
+  return [
+    new Proxy(held, {
+      get(_, k) {
+        if (typeof k === "string" && !sets.has(k)) add(k, undefined);
+        return held[k as keyof P];
+      },
+    }),
+    set,
+  ];
 }
 
 const Around = context<{ places: Map<number, Place>; changed: () => void } | null>(null);
@@ -52,53 +88,135 @@ let made = 0;
  * what the framework drew stays and gets the new one. text stands there in a server's HTML, where the framework cannot fill it.
  */
 export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text?: Child }): Node {
-  const host = Around.use(), key = ++made;
+  const host = Around.use(),
+    key = ++made;
   let el!: HTMLElement;
-  const place = jsx("span", { style: "display:contents", ref: (x) => { el = x as HTMLElement; }, children: drawnFirst() ? p.text : null });
+  const place = jsx("span", {
+    style: "display:contents",
+    ref: (x) => {
+      el = x as HTMLElement;
+    },
+    children: drawnFirst() ? p.text : null,
+  });
   effect(() => {
     if (host && !host.places.has(key)) el.replaceChildren();
-    host?.places.set(key, { key, el, of: p.of, args: typeof p.args === "function" ? (p.args as () => A)() : p.args });
+    host?.places.set(key, {
+      key,
+      el,
+      of: p.of,
+      args: typeof p.args === "function" ? (p.args as () => A)() : p.args,
+    });
     host?.changed();
   });
-  onCleanup(() => { if (host?.places.delete(key)) host.changed(); });
+  onCleanup(() => {
+    if (host?.places.delete(key)) host.changed();
+  });
   return place;
 }
 
 /** The same on a server and in the browser: the HTML of one is taken over by the other. */
-const tree = <P extends object>(component: (props: P) => Child, props: P, around: { places: Map<number, Place>; changed: () => void } | null, failed: (e: unknown) => void) => () => Catch({
-  children: () => Around({ value: around, children: () => jsx(component as never, props as never) }),
-  fallback: (e) => { failed(e); return null; },
-});
+const tree =
+  <P extends object>(
+    component: (props: P) => Child,
+    props: P,
+    around: { places: Map<number, Place>; changed: () => void } | null,
+    failed: (e: unknown) => void,
+  ) =>
+  () =>
+    Catch({
+      children: () =>
+        Around({ value: around, children: () => jsx(component as never, props as never) }),
+      fallback: (e) => {
+        failed(e);
+        return null;
+      },
+    });
 
-export const writePart = <P extends object>(component: (props: P) => Child, props: P, write: (fn: () => Child) => string) => write(tree(component, liveProps(props)[0], null, () => {}));
+export const writePart = <P extends object>(
+  component: (props: P) => Child,
+  props: P,
+  write: (fn: () => Child) => string,
+) => write(tree(component, liveProps(props)[0], null, () => {}));
 
-export function mountPart<P extends object>(el: Element, component: (props: P) => Child, first: P, host: Host): Part<P> {
-  const [props, set] = liveProps(first), places = new Map<number, Place>();
+export function mountPart<P extends object>(
+  el: Element,
+  component: (props: P) => Child,
+  first: P,
+  host: Host,
+): Part<P> {
+  const [props, set] = liveProps(first),
+    places = new Map<number, Place>();
   let on = true;
-  const changed = () => { if (on) host.changed(); };
-  const stop = (el.firstChild ? hydrate : render)(el, tree(component, props, { places, changed }, (e) => { if (on) host.failed(e); }));
-  return { set, places, stop() { on = false; stop(); el.replaceChildren(); } };
+  const changed = () => {
+    if (on) host.changed();
+  };
+  const stop = (el.firstChild ? hydrate : render)(
+    el,
+    tree(component, props, { places, changed }, (e) => {
+      if (on) host.failed(e);
+    }),
+  );
+  return {
+    set,
+    places,
+    stop() {
+      on = false;
+      stop();
+      el.replaceChildren();
+    },
+  };
 }
 
-const plain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null);
+const plain = (v: unknown): v is Record<string, unknown> =>
+  !!v &&
+  typeof v === "object" &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null);
 /** The same words and numbers all the way down. Any function is like any other: one written in the page is new at every render. */
-export const alike = (a: unknown, b: unknown): boolean => Object.is(a, b) || (typeof a === "function" && typeof b === "function")
-  || (Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((v, i) => alike(v, b[i])) : plain(a) && plain(b) && [...Object.keys(a), ...Object.keys(b)].every((k) => alike(a[k], b[k])));
+export const alike = (a: unknown, b: unknown): boolean =>
+  Object.is(a, b) ||
+  (typeof a === "function" && typeof b === "function") ||
+  (Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((v, i) => alike(v, b[i]))
+    : plain(a) &&
+      plain(b) &&
+      [...Object.keys(a), ...Object.keys(b)].every((k) => alike(a[k], b[k])));
 /** v with each function in it replaced by one that stays and calls the newest. */
 function newest<T>(v: T, read: () => T, follow: boolean): T {
-  if (typeof v === "function") { const call = (args: unknown[]) => (read() as (...args: unknown[]) => unknown)(...args); return ((...args: unknown[]) => (follow ? call(args) : untrack(() => call(args)))) as T; }
+  if (typeof v === "function") {
+    const call = (args: unknown[]) => (read() as (...args: unknown[]) => unknown)(...args);
+    return ((...args: unknown[]) => (follow ? call(args) : untrack(() => call(args)))) as T;
+  }
   const at = (k: string | number) => (read() as Record<string | number, unknown> | undefined)?.[k];
   if (Array.isArray(v)) return v.map((x: unknown, i) => newest(x, () => at(i), follow)) as T;
-  return plain(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, newest(x, () => at(k), follow)])) as T : v;
+  return plain(v)
+    ? (Object.fromEntries(
+        Object.entries(v).map(([k, x]) => [k, newest(x, () => at(k), follow)]),
+      ) as T)
+    : v;
 }
 /**
  * A part whose component reads these props once: when a word or a number in them changes, it is drawn anew. Functions in them may change at
  * every render: the newest is called. follow: and what called one is worked out again when it changes.
  */
-export function drawn<P extends object, K extends keyof P>(p: P, names: readonly K[], draw: (now: Pick<P, K>) => Child, follow = false): Child {
+export function drawn<P extends object, K extends keyof P>(
+  p: P,
+  names: readonly K[],
+  draw: (now: Pick<P, K>) => Child,
+  follow = false,
+): Child {
   let was: Pick<P, K> | undefined;
-  const now = computed(() => { const next = Object.fromEntries(names.map((k) => [k, p[k]])) as Pick<P, K>; return was && alike(was, next) ? was : (was = next); });
-  return () => { const v = now.value; return untrack(() => draw(Object.fromEntries(names.map((k) => [k, newest(v[k], () => p[k], follow)])) as Pick<P, K>)); };
+  const now = computed(() => {
+    const next = Object.fromEntries(names.map((k) => [k, p[k]])) as Pick<P, K>;
+    return was && alike(was, next) ? was : (was = next);
+  });
+  return () => {
+    const v = now.value;
+    return untrack(() =>
+      draw(
+        Object.fromEntries(names.map((k) => [k, newest(v[k], () => p[k], follow)])) as Pick<P, K>,
+      ),
+    );
+  };
 }
 
 /**
@@ -107,13 +225,20 @@ export function drawn<P extends object, K extends keyof P>(p: P, names: readonly
  */
 export function copier() {
   const copies = new WeakMap<object, Record<string, unknown>>();
-  return <T,>(v: T): T => {
+  return <T>(v: T): T => {
     if (!Array.isArray(v)) return v;
     return v.map((x: unknown) => {
       // neither of them follows what is in an object of a class
       if (!plain(x)) return x;
-      const next = { ...x } as Record<string, unknown>, had = copies.get(x), keys = Object.keys(next);
-      if (had && keys.length === Object.keys(had).length && keys.every((k) => Object.is(next[k], had[k]))) return had;
+      const next = { ...x } as Record<string, unknown>,
+        had = copies.get(x),
+        keys = Object.keys(next);
+      if (
+        had &&
+        keys.length === Object.keys(had).length &&
+        keys.every((k) => Object.is(next[k], had[k]))
+      )
+        return had;
       copies.set(x, next);
       return next;
     }) as T;

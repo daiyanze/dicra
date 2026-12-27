@@ -54,99 +54,352 @@ export interface DataTableProps<R> {
 
 let made = 0;
 
-export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", banner, detail, empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
-  const { status, columns, words, view, matched, options: { select, key, sizes, at } } = table, cards = narrow === "cards", max = typeof select === "object" ? select.max : undefined;
-  if (detail && rows) throw oops("<DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).");
-  const lead = Number(!!select) + Number(!!detail), all = () => columns.value.length + lead;
+export function DataTable<R>({
+  table,
+  label,
+  tools,
+  chooser,
+  chips,
+  filters: where = "head",
+  banner,
+  detail,
+  empty,
+  pinFirst = true,
+  narrow,
+  rows,
+}: DataTableProps<R>) {
+  const {
+      status,
+      columns,
+      words,
+      view,
+      matched,
+      options: { select, key, sizes, at },
+    } = table,
+    cards = narrow === "cards",
+    max = typeof select === "object" ? select.max : undefined;
+  if (detail && rows)
+    throw oops(
+      "<DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).",
+    );
+  const lead = Number(!!select) + Number(!!detail),
+    all = () => columns.value.length + lead;
   const filters = where === "head" && table.all.some((c) => c.filter);
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
   const role = (name: string) => (cards ? { role: name } : {});
 
   let page = view.peek().page;
-  onMount(() => { effect(() => { const to = view.value.page; if (to !== page) { page = to; box.scrollTop = 0; } }); });
-
-  // the row a link came for: once, with the first rows
-  if (at) onMount(() => {
-    let found = false;
+  onMount(() => {
     effect(() => {
-      const i = table.rows.value.findIndex((r) => key(r) === at.key);
-      if (found || !table.answer.value) return;
-      found = true;
-      if (i >= 0) queueMicrotask(() => { if (rows) box.scrollTop = i * rows.rowHeight - box.clientHeight / 2; else box.querySelector("tr[aria-current]")?.scrollIntoView({ block: "center" }); });
+      const to = view.value.page;
+      if (to !== page) {
+        page = to;
+        box.scrollTop = 0;
+      }
     });
   });
 
-  const Head = ({ c }: { c: Column<R> }) => <th {...table.head(c)} {...role("columnheader")}>{c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}</th>;
+  // the row a link came for: once, with the first rows
+  if (at)
+    onMount(() => {
+      let found = false;
+      effect(() => {
+        const i = table.rows.value.findIndex((r) => key(r) === at.key);
+        if (found || !table.answer.value) return;
+        found = true;
+        if (i >= 0)
+          queueMicrotask(() => {
+            if (rows) box.scrollTop = i * rows.rowHeight - box.clientHeight / 2;
+            else box.querySelector("tr[aria-current]")?.scrollIntoView({ block: "center" });
+          });
+      });
+    });
+
+  const Head = ({ c }: { c: Column<R> }) => (
+    <th {...table.head(c)} {...role("columnheader")}>
+      {c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}
+    </th>
+  );
   const line = (r: ReadSignal<R>, place?: () => number, some?: ReadSignal<boolean>) => (
-    <tr {...table.row(r.value)} {...role("row")} aria-rowindex={place && (() => place() + 2 + Number(filters))}>
-      {detail ? <td class="tbl-more" {...role("cell")}>{() => (some!.value ? <button {...untrack(() => table.expander(r.peek()))} /> : null)}</td> : null}
-      {select ? <td class="tbl-pick" {...role("cell")}><input {...table.pick(r.value)} /></td> : null}
+    <tr
+      {...table.row(r.value)}
+      {...role("row")}
+      aria-rowindex={place && (() => place() + 2 + Number(filters))}
+    >
+      {detail ? (
+        <td class="tbl-more" {...role("cell")}>
+          {() => (some!.value ? <button {...untrack(() => table.expander(r.peek()))} /> : null)}
+        </td>
+      ) : null}
+      {select ? (
+        <td class="tbl-pick" {...role("cell")}>
+          <input {...table.pick(r.value)} />
+        </td>
+      ) : null}
       {() => {
         // one part for all the cells of a row, unless some of them stay when it changes
-        const list = columns.value, stay = list.some((c) => c.live), x = stay ? null : r.value;
-        const shows = (c: Column<R>) => (stay ? c.live ? c.live(r) : () => cellOf(c, r.value) : cellOf(c, x!));
-        return list.map((c, i) => i
-          ? <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>{shows(c)}</td>
-          : <th scope="row" {...table.cell(c)} {...role("rowheader")}>{shows(c)}</th>);
+        const list = columns.value,
+          stay = list.some((c) => c.live),
+          x = stay ? null : r.value;
+        const shows = (c: Column<R>) =>
+          stay ? (c.live ? c.live(r) : () => cellOf(c, r.value)) : cellOf(c, x!);
+        return list.map((c, i) =>
+          i ? (
+            <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>
+              {shows(c)}
+            </td>
+          ) : (
+            <th scope="row" {...table.cell(c)} {...role("rowheader")}>
+              {shows(c)}
+            </th>
+          ),
+        );
       }}
     </tr>
   );
   // the row and what is under it are two rows of the table, and one of the list
-  const row = !detail ? line : (r: ReadSignal<R>) => {
-    // worked out as words, so that a row that changes keeps its button and what is open
-    const some = computed(() => !!table.expander(r.value)), id = computed(() => (table.expander(r.value)?.["aria-controls"] as (() => string | undefined) | undefined)?.());
-    return <>{line(r, undefined, some)}{() => id.value && <tr class="tbl-detail" id={id.value} {...role("row")}><td colspan={all} {...role("cell")}><div>{untrack(() => detail(r))}</div></td></tr>}</>;
-  };
-  const Skeleton = () => <>{Array.from({ length: Math.min(view.peek().size, 8) }, () => <tr aria-hidden="true" class="tbl-wait">{detail ? <td class="tbl-more" /> : null}{select ? <td class="tbl-pick" /> : null}{columns.peek().map(() => <td><span /></td>)}</tr>)}</>;
+  const row = !detail
+    ? line
+    : (r: ReadSignal<R>) => {
+        // worked out as words, so that a row that changes keeps its button and what is open
+        const some = computed(() => !!table.expander(r.value)),
+          id = computed(() =>
+            (
+              table.expander(r.value)?.["aria-controls"] as (() => string | undefined) | undefined
+            )?.(),
+          );
+        return (
+          <>
+            {line(r, undefined, some)}
+            {() =>
+              id.value && (
+                <tr class="tbl-detail" id={id.value} {...role("row")}>
+                  <td colspan={all} {...role("cell")}>
+                    <div>{untrack(() => detail(r))}</div>
+                  </td>
+                </tr>
+              )
+            }
+          </>
+        );
+      };
+  const Skeleton = () => (
+    <>
+      {Array.from({ length: Math.min(view.peek().size, 8) }, () => (
+        <tr aria-hidden="true" class="tbl-wait">
+          {detail ? <td class="tbl-more" /> : null}
+          {select ? <td class="tbl-pick" /> : null}
+          {columns.peek().map(() => (
+            <td>
+              <span />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
+  );
 
   const Chooser = () => {
     const id = `tbl-cols-${++made}`;
     let button!: HTMLButtonElement, panel!: HTMLDivElement;
-    onMount(() => { const p = popover({ button, panel, fixed: true }); onCleanup(() => p.close()); });
-    return <>
-      <button type="button" aria-haspopup="true" aria-controls={id} ref={(el) => { button = el; }}>{words.columns}</button>
-      <div id={id} class="tbl-cols" role="group" aria-label={words.columns} hidden ref={(el) => { panel = el; }}>
-        {table.all.map((c) => { const on = () => columns.value.includes(c); return <label><input type="checkbox" checked={on} disabled={() => on() && columns.value.length === 1} onChange={(e) => table.showColumn(c.key, e.currentTarget.checked)} />{c.label || c.key}</label>; })}
-      </div>
-    </>;
+    onMount(() => {
+      const p = popover({ button, panel, fixed: true });
+      onCleanup(() => p.close());
+    });
+    return (
+      <>
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-controls={id}
+          ref={(el) => {
+            button = el;
+          }}
+        >
+          {words.columns}
+        </button>
+        <div
+          id={id}
+          class="tbl-cols"
+          role="group"
+          aria-label={words.columns}
+          hidden
+          ref={(el) => {
+            panel = el;
+          }}
+        >
+          {table.all.map((c) => {
+            const on = () => columns.value.includes(c);
+            return (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={() => on() && columns.value.length === 1}
+                  onChange={(e) => table.showColumn(c.key, e.currentTarget.checked)}
+                />
+                {c.label || c.key}
+              </label>
+            );
+          })}
+        </div>
+      </>
+    );
   };
 
   const says = () => {
     if (status.value === "loading") return words.loading;
     if (status.value === "error" && !table.rows.value.length) return "";
-    const p = pageOf(matched.value, view.value.page, view.value.size), k = table.selected.value.size;
+    const p = pageOf(matched.value, view.value.page, view.value.size),
+      k = table.selected.value.size;
     return words.rows(p.from + 1, p.to, matched.value) + (k ? ` · ${words.selected(k, max)}` : "");
   };
   return (
     <div class="tbl" data-status={status} data-narrow={narrow} data-pin={pinFirst}>
-      {tools || chooser ? <div class="tbl-tools"><div>{tools}</div>{chooser ? <Chooser /> : null}</div> : null}
+      {tools || chooser ? (
+        <div class="tbl-tools">
+          <div>{tools}</div>
+          {chooser ? <Chooser /> : null}
+        </div>
+      ) : null}
       {chips ? <FilterChips table={table} /> : null}
-      {() => table.error.value && <div class="tbl-error" role="alert"><span>{words.failed} {table.error.value.message}</span><button type="button" onClick={table.retry}>{words.retry}</button></div>}
-      <div class="tbl-box" data-scroll role="region" aria-label={label} tabindex="0" ref={(el) => { box = el; }}>
-        <table {...role("table")} aria-label={label} aria-busy={() => status.value === "loading" || status.value === "refreshing"} data-virtual={!!rows} data-lead={lead || undefined}
-          aria-rowcount={rows && (() => matched.value + 1 + Number(filters))} style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}>
+      {() =>
+        table.error.value && (
+          <div class="tbl-error" role="alert">
+            <span>
+              {words.failed} {table.error.value.message}
+            </span>
+            <button type="button" onClick={table.retry}>
+              {words.retry}
+            </button>
+          </div>
+        )
+      }
+      <div
+        class="tbl-box"
+        data-scroll
+        role="region"
+        aria-label={label}
+        tabindex="0"
+        ref={(el) => {
+          box = el;
+        }}
+      >
+        <table
+          {...role("table")}
+          aria-label={label}
+          aria-busy={() => status.value === "loading" || status.value === "refreshing"}
+          data-virtual={!!rows}
+          data-lead={lead || undefined}
+          aria-rowcount={rows && (() => matched.value + 1 + Number(filters))}
+          style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}
+        >
           <thead {...role("rowgroup")}>
-            <tr {...role("row")}>{detail ? <th class="tbl-more" scope="col" {...role("columnheader")}><span class="ui-sr">{words.details}</span></th> : null}{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}>{max ? <span class="ui-sr">{words.pick}</span> : <input {...table.pickPage} />}</th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
-            {filters ? <tr class="tbl-filters" {...role("row")}>{detail ? <td class="tbl-more" {...role("cell")} /> : null}{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <TableFilter table={table} column={c.key} hideLabel placeholder={cards ? c.label : undefined} /> : null}</td>)}</tr> : null}
+            <tr {...role("row")}>
+              {detail ? (
+                <th class="tbl-more" scope="col" {...role("columnheader")}>
+                  <span class="ui-sr">{words.details}</span>
+                </th>
+              ) : null}
+              {select ? (
+                <th class="tbl-pick" scope="col" {...role("columnheader")}>
+                  {max ? <span class="ui-sr">{words.pick}</span> : <input {...table.pickPage} />}
+                </th>
+              ) : null}
+              {() => columns.value.map((c) => <Head c={c} />)}
+            </tr>
+            {filters ? (
+              <tr class="tbl-filters" {...role("row")}>
+                {detail ? <td class="tbl-more" {...role("cell")} /> : null}
+                {select ? <td class="tbl-pick" {...role("cell")} /> : null}
+                {() =>
+                  columns.value.map((c) => (
+                    <td {...table.cell(c)} {...role("cell")}>
+                      {c.filter ? (
+                        <TableFilter
+                          table={table}
+                          column={c.key}
+                          hideLabel
+                          placeholder={cards ? c.label : undefined}
+                        />
+                      ) : null}
+                    </td>
+                  ))
+                }
+              </tr>
+            ) : null}
           </thead>
-          {banner ? <tbody class="tbl-banner" {...role("rowgroup")}>{() => { const b = typeof banner === "function" ? banner() : banner; return b ? <tr {...role("row")}><td colspan={all()} {...role("cell")}>{b}</td></tr> : null; }}</tbody> : null}
+          {banner ? (
+            <tbody class="tbl-banner" {...role("rowgroup")}>
+              {() => {
+                const b = typeof banner === "function" ? banner() : banner;
+                return b ? (
+                  <tr {...role("row")}>
+                    <td colspan={all()} {...role("cell")}>
+                      {b}
+                    </td>
+                  </tr>
+                ) : null;
+              }}
+            </tbody>
+          ) : null}
           <tbody {...role("rowgroup")}>
             {() => (status.value === "loading" ? <Skeleton /> : null)}
-            {rows ? rows.draw(table, row) : <For each={table.rows} key={key}>{(r) => row(r)}</For>}
+            {rows ? (
+              rows.draw(table, row)
+            ) : (
+              <For each={table.rows} key={key}>
+                {(r) => row(r)}
+              </For>
+            )}
           </tbody>
         </table>
-        {() => status.value === "empty" && <div class="tbl-none">{table.filtered.value ? <>{words.none} <button type="button" onClick={table.clearFilters}>{words.clearFilters}</button></> : empty ?? words.empty}</div>}
+        {() =>
+          status.value === "empty" && (
+            <div class="tbl-none">
+              {table.filtered.value ? (
+                <>
+                  {words.none}{" "}
+                  <button type="button" onClick={table.clearFilters}>
+                    {words.clearFilters}
+                  </button>
+                </>
+              ) : (
+                (empty ?? words.empty)
+              )}
+            </div>
+          )
+        }
       </div>
       <div class="tbl-bar">
         <span role="status">{says}</span>
-        {sizes ? <label>{words.size} <select onChange={(e) => table.setSize(Number(e.currentTarget.value))}>{() => [...new Set([...sizes, view.value.size])].sort((a, b) => a - b).map((k) => <option value={k} selected={k === view.value.size}>{k}</option>)}</select></label> : null}
+        {sizes ? (
+          <label>
+            {words.size}{" "}
+            <select onChange={(e) => table.setSize(Number(e.currentTarget.value))}>
+              {() =>
+                [...new Set([...sizes, view.value.size])]
+                  .sort((a, b) => a - b)
+                  .map((k) => (
+                    <option value={k} selected={k === view.value.size}>
+                      {k}
+                    </option>
+                  ))
+              }
+            </select>
+          </label>
+        ) : null}
         <span class="tbl-turn" hidden={() => table.pages.value < 2}>
-          <button {...table.turn("first")} aria-label={words.first}>«</button>
+          <button {...table.turn("first")} aria-label={words.first}>
+            «
+          </button>
           <button {...table.turn("previous")}>{words.previous}</button>
           <span>{() => words.page(view.value.page, table.pages.value)}</span>
           <button {...table.turn("next")}>{words.next}</button>
-          <button {...table.turn("last")} aria-label={words.last}>»</button>
+          <button {...table.turn("last")} aria-label={words.last}>
+            »
+          </button>
         </span>
       </div>
     </div>

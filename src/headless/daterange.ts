@@ -19,30 +19,57 @@ import { FILTER_WORDS, type FilterWords } from "../words";
 type Tag<K extends keyof HTMLElementTagNameMap> = Omit<JSX.IntrinsicElements[K], "children">;
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
-const iso = (d: Date) => `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-const at = (s: string) => { const [y, m = 1, d = 1] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const iso = (d: Date) =>
+  `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const at = (s: string) => {
+  const [y, m = 1, d = 1] = s.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+};
 /** The day n days later. */
-export const addDays = (day: string, n: number) => { const d = at(day); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+export const addDays = (day: string, n: number) => {
+  const d = at(day);
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+};
 /** The same day n months later, or the last one of a shorter month. */
-export const addMonths = (day: string, n: number) => { const d = at(day), to = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0)); to.setUTCDate(Math.min(d.getUTCDate(), to.getUTCDate())); return iso(to); };
+export const addMonths = (day: string, n: number) => {
+  const d = at(day),
+    to = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0));
+  to.setUTCDate(Math.min(d.getUTCDate(), to.getUTCDate()));
+  return iso(to);
+};
 /** Today where the reader is. */
-export const today = () => { const d = new Date(); return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+export const today = () => {
+  const d = new Date();
+  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 /** What was typed as a day or a part of one (2026/2/3 is 2026-02-03); "" for nothing, null when it is none. */
 export function typedDay(s: string): string | null {
   if (!s.trim()) return "";
   const m = /^(\d{4})(?:[-/.](\d{1,2})(?:[-/.](\d{1,2}))?)?$/.exec(s.trim());
   if (!m) return null;
-  const day = [m[1], m[2], m[3]].filter(Boolean).map((x) => x.padStart(2, "0")).join("-");
+  const day = [m[1], m[2], m[3]]
+    .filter(Boolean)
+    .map((x) => x.padStart(2, "0"))
+    .join("-");
   return iso(at(day)).startsWith(day) ? day : null;
 }
 /** The days of a month in weeks, with those of the months beside it that fill the first and the last. */
 export function weeksOf(month: string, weekStart = 1): string[][] {
-  const first = `${month.slice(0, 7)}-01`, lead = (at(first).getUTCDay() - weekStart + 7) % 7, out: string[][] = [];
-  for (let d = addDays(first, -lead); !out.length || d.slice(0, 7) === first.slice(0, 7); d = addDays(d, 7)) out.push(Array.from({ length: 7 }, (_, i) => addDays(d, i)));
+  const first = `${month.slice(0, 7)}-01`,
+    lead = (at(first).getUTCDay() - weekStart + 7) % 7,
+    out: string[][] = [];
+  for (
+    let d = addDays(first, -lead);
+    !out.length || d.slice(0, 7) === first.slice(0, 7);
+    d = addDays(d, 7)
+  )
+    out.push(Array.from({ length: 7 }, (_, i) => addDays(d, i)));
   return out;
 }
 /** A span in a few words: "2026-12-01 – …" */
-export const spanText = (f: Filter) => (!f.from && !f.to ? "" : f.from === f.to ? f.from! : `${f.from || "…"} – ${f.to || "…"}`);
+export const spanText = (f: Filter) =>
+  !f.from && !f.to ? "" : f.from === f.to ? f.from! : `${f.from || "…"} – ${f.to || "…"}`;
 
 export interface DateRangeOptions {
   id: string;
@@ -77,16 +104,28 @@ export interface DateRange {
 }
 
 export function createDateRange(o: DateRangeOptions): DateRange {
-  const words = { ...FILTER_WORDS, ...o.words }, open = signal(false), start = signal(""), over = signal(""), focus = signal("");
-  const month = computed(() => `${(focus.value || "2000-01").slice(0, 7)}-01`), weeks = computed(() => (open.value ? weeksOf(month.value, words.weekStart) : []));
-  const name = (day: string, f: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(words.locale, { ...f, timeZone: "UTC" }).format(at(day));
+  const words = { ...FILTER_WORDS, ...o.words },
+    open = signal(false),
+    start = signal(""),
+    over = signal(""),
+    focus = signal("");
+  const month = computed(() => `${(focus.value || "2000-01").slice(0, 7)}-01`),
+    weeks = computed(() => (open.value ? weeksOf(month.value, words.weekStart) : []));
+  const name = (day: string, f: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(words.locale, { ...f, timeZone: "UTC" }).format(at(day));
   const usable = (d: string) => (!o.min || d >= o.min) && (!o.max || d <= o.max);
-  let button!: HTMLButtonElement, panel!: HTMLElement, table!: HTMLElement, box: Popover | undefined;
+  let button!: HTMLButtonElement,
+    panel!: HTMLElement,
+    table!: HTMLElement,
+    box: Popover | undefined;
   onMount(() => {
     box = popover({
-      button, panel, fixed: true,
+      button,
+      panel,
+      fixed: true,
       onOpen() {
-        const { from, to } = o.value.peek(), near = to || from || (o.max && o.max < today() ? o.max : today());
+        const { from, to } = o.value.peek(),
+          near = to || from || (o.max && o.max < today() ? o.max : today());
         start.value = over.value = "";
         // a day given in part stands for its first
         focus.value = iso(at(near));
@@ -94,62 +133,164 @@ export function createDateRange(o: DateRangeOptions): DateRange {
         box!.place();
         toDay();
       },
-      onClose() { open.value = false; },
+      onClose() {
+        open.value = false;
+      },
     });
     onCleanup(() => box!.close());
   });
-  const toDay = () => table.querySelector<HTMLElement>(`[data-day="${focus.peek()}"]`)?.focus({ preventScroll: true });
-  const take = (f: Filter) => { const { from, to } = f; o.value.value = { ...(from && { from }), ...(to && { to }) }; box!.close(true); };
+  const toDay = () =>
+    table
+      .querySelector<HTMLElement>(`[data-day="${focus.peek()}"]`)
+      ?.focus({ preventScroll: true });
+  const take = (f: Filter) => {
+    const { from, to } = f;
+    o.value.value = { ...(from && { from }), ...(to && { to }) };
+    box!.close(true);
+  };
   function pick(d: string) {
     if (!usable(d)) return;
     const a = start.peek();
     focus.value = d;
-    if (!a) { start.value = over.value = d; toDay(); } else take(a < d ? { from: a, to: d } : { from: d, to: a });
+    if (!a) {
+      start.value = over.value = d;
+      toDay();
+    } else take(a < d ? { from: a, to: d } : { from: d, to: a });
   }
   function go(to: string) {
     focus.value = o.min && to < o.min ? o.min : o.max && to > o.max ? o.max : to;
     if (start.peek()) over.value = focus.peek();
   }
   const mark = (d: string) => {
-    const a = start.value, b = over.value || a, { from = "", to = "" } = a ? (a < b ? { from: a, to: b } : { from: b, to: a }) : o.value.value;
+    const a = start.value,
+      b = over.value || a,
+      { from = "", to = "" } = a
+        ? a < b
+          ? { from: a, to: b }
+          : { from: b, to: a }
+        : o.value.value;
     if (!from && !to) return undefined;
-    const first = !!from && d.startsWith(from) && (from.length === 10 || d === iso(at(from))), last = to.length === 10 && d === to;
+    const first = !!from && d.startsWith(from) && (from.length === 10 || d === iso(at(from))),
+      last = to.length === 10 && d === to;
     if (first && last) return "only";
-    return first ? "start" : last ? "end" : d >= from && (!to || d.slice(0, to.length) <= to) ? "in" : undefined;
+    return first
+      ? "start"
+      : last
+        ? "end"
+        : d >= from && (!to || d.slice(0, to.length) <= to)
+          ? "in"
+          : undefined;
   };
   const inputs: Partial<Record<"from" | "to", HTMLInputElement>> = {};
   /** What the two fields say, taken when both can be read. */
   function typed(e: KeyboardEvent) {
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault();
-    const [a, b] = (["from", "to"] as const).map((k) => { const d = typedDay(inputs[k]!.value); inputs[k]!.setAttribute("aria-invalid", String(d === null)); return d; });
-    if (a === null || b === null) { (a === null ? inputs.from : inputs.to)!.focus(); return; }
+    const [a, b] = (["from", "to"] as const).map((k) => {
+      const d = typedDay(inputs[k]!.value);
+      inputs[k]!.setAttribute("aria-invalid", String(d === null));
+      return d;
+    });
+    if (a === null || b === null) {
+      (a === null ? inputs.from : inputs.to)!.focus();
+      return;
+    }
     take(a && b && a > b ? { from: b, to: a } : { from: a, to: b });
   }
   return {
-    open, month, weeks, title: computed(() => name(month.value, { month: "long", year: "numeric" })),
+    open,
+    month,
+    weeks,
+    title: computed(() => name(month.value, { month: "long", year: "numeric" })),
     // 2024-01-01 was a Monday
-    weekdays: Array.from({ length: 7 }, (_, i) => { const d = addDays("2024-01-01", (i + words.weekStart + 6) % 7); return [name(d, { weekday: "short" }), name(d, { weekday: "long" })] as const; }),
+    weekdays: Array.from({ length: 7 }, (_, i) => {
+      const d = addDays("2024-01-01", (i + words.weekStart + 6) % 7);
+      return [name(d, { weekday: "short" }), name(d, { weekday: "long" })] as const;
+    }),
     label: { id: `${o.id}-label`, for: o.id },
     trigger: {
-      id: o.id, type: "button", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": `${o.id}-panel`,
-      "data-state": () => (open.value ? "open" : "closed"), "data-empty": () => !spanText(o.value.value), ref: (el) => { button = el; },
-      onKeyDown: (e) => { if (e.key === "ArrowDown") { e.preventDefault(); box!.open(); } },
+      id: o.id,
+      type: "button",
+      "aria-haspopup": "dialog",
+      "aria-expanded": "false",
+      "aria-controls": `${o.id}-panel`,
+      "data-state": () => (open.value ? "open" : "closed"),
+      "data-empty": () => !spanText(o.value.value),
+      ref: (el) => {
+        button = el;
+      },
+      onKeyDown: (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          box!.open();
+        }
+      },
     },
-    panel: { id: `${o.id}-panel`, role: "dialog", "aria-labelledby": `${o.id}-label`, hidden: true, ref: (el) => { panel = el; },
-      onFocusOut: (e) => { const to = e.relatedTarget as Node | null; if (to && !panel.contains(to) && to !== button) box!.close(); } },
+    panel: {
+      id: `${o.id}-panel`,
+      role: "dialog",
+      "aria-labelledby": `${o.id}-label`,
+      hidden: true,
+      ref: (el) => {
+        panel = el;
+      },
+      onFocusOut: (e) => {
+        const to = e.relatedTarget as Node | null;
+        if (to && !panel.contains(to) && to !== button) box!.close();
+      },
+    },
     input: (end) => ({
-      type: "text", inputmode: "numeric", autocomplete: "off", maxlength: 10, placeholder: words[end], "aria-label": words[end], ref: (el) => { inputs[end] = el; }, onKeyDown: typed,
-      value: () => { void open.value; const a = start.value, b = over.value; return a ? (end === "from" ? (a < b ? a : b) : a < b ? b : a) : (o.value.value[end] ?? ""); },
+      type: "text",
+      inputmode: "numeric",
+      autocomplete: "off",
+      maxlength: 10,
+      placeholder: words[end],
+      "aria-label": words[end],
+      ref: (el) => {
+        inputs[end] = el;
+      },
+      onKeyDown: typed,
+      value: () => {
+        void open.value;
+        const a = start.value,
+          b = over.value;
+        return a ? (end === "from" ? (a < b ? a : b) : a < b ? b : a) : (o.value.value[end] ?? "");
+      },
       onInput: (e) => e.currentTarget.removeAttribute("aria-invalid"),
     }),
     grid: {
-      role: "grid", "aria-label": () => name(month.value, { month: "long", year: "numeric" }), ref: (el) => { table = el; },
-      onPointerOver: (e) => { const d = (e.target as HTMLElement).closest<HTMLElement>("[data-day]")?.dataset.day; if (d && start.peek()) over.value = d; },
+      role: "grid",
+      "aria-label": () => name(month.value, { month: "long", year: "numeric" }),
+      ref: (el) => {
+        table = el;
+      },
+      onPointerOver: (e) => {
+        const d = (e.target as HTMLElement).closest<HTMLElement>("[data-day]")?.dataset.day;
+        if (d && start.peek()) over.value = d;
+      },
       onKeyDown: (e) => {
-        const d = focus.peek(), k = e.key, week = (at(d).getUTCDay() - words.weekStart + 7) % 7, months = e.shiftKey ? 12 : 1;
-        const to = k === "ArrowLeft" ? addDays(d, -1) : k === "ArrowRight" ? addDays(d, 1) : k === "ArrowUp" ? addDays(d, -7) : k === "ArrowDown" ? addDays(d, 7)
-          : k === "Home" ? addDays(d, -week) : k === "End" ? addDays(d, 6 - week) : k === "PageUp" ? addMonths(d, -months) : k === "PageDown" ? addMonths(d, months) : "";
+        const d = focus.peek(),
+          k = e.key,
+          week = (at(d).getUTCDay() - words.weekStart + 7) % 7,
+          months = e.shiftKey ? 12 : 1;
+        const to =
+          k === "ArrowLeft"
+            ? addDays(d, -1)
+            : k === "ArrowRight"
+              ? addDays(d, 1)
+              : k === "ArrowUp"
+                ? addDays(d, -7)
+                : k === "ArrowDown"
+                  ? addDays(d, 7)
+                  : k === "Home"
+                    ? addDays(d, -week)
+                    : k === "End"
+                      ? addDays(d, 6 - week)
+                      : k === "PageUp"
+                        ? addMonths(d, -months)
+                        : k === "PageDown"
+                          ? addMonths(d, months)
+                          : "";
         if (!to) return;
         e.preventDefault();
         go(to);
@@ -158,11 +299,31 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     },
     cell: (d) => ({ role: "gridcell", "aria-selected": () => mark(d) !== undefined }),
     day: (d) => ({
-      type: "button", "data-day": d, "aria-label": name(d, { weekday: "long", year: "numeric", month: "long", day: "numeric" }), "aria-disabled": usable(d) ? undefined : "true",
-      "aria-current": d === today() ? "date" : undefined, "data-out": () => d.slice(0, 7) !== month.value.slice(0, 7), "data-mark": () => mark(d), tabindex: () => (d === focus.value ? 0 : -1),
+      type: "button",
+      "data-day": d,
+      "aria-label": name(d, { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+      "aria-disabled": usable(d) ? undefined : "true",
+      "aria-current": d === today() ? "date" : undefined,
+      "data-out": () => d.slice(0, 7) !== month.value.slice(0, 7),
+      "data-mark": () => mark(d),
+      tabindex: () => (d === focus.value ? 0 : -1),
       onClick: () => pick(d),
     }),
-    turn: (n) => ({ type: "button", "aria-label": n === -1 ? words.previousMonth : n === 1 ? words.nextMonth : n < 0 ? words.previousYear : words.nextYear, onClick: () => go(addMonths(focus.peek(), n)) }),
-    shortcut: (n) => ({ type: "button", onClick: () => take(n === null ? {} : { from: addDays(today(), 1 - n), to: today() }) }),
+    turn: (n) => ({
+      type: "button",
+      "aria-label":
+        n === -1
+          ? words.previousMonth
+          : n === 1
+            ? words.nextMonth
+            : n < 0
+              ? words.previousYear
+              : words.nextYear,
+      onClick: () => go(addMonths(focus.peek(), n)),
+    }),
+    shortcut: (n) => ({
+      type: "button",
+      onClick: () => take(n === null ? {} : { from: addDays(today(), 1 - n), to: today() }),
+    }),
   };
 }

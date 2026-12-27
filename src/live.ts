@@ -19,18 +19,51 @@ export interface LiveData<T> {
   /** Ask again: after a change on the server, or a failure. Clear the loader's answer first. */
   reload(): void;
 }
-export function liveData<T>(load: (url: string, o: { signal: AbortSignal }) => Promise<T>, url: () => string, first?: T): LiveData<T> {
-  const data = signal(first), busy = signal(false), error = signal<Error | null>(null), again = signal(0);
+export function liveData<T>(
+  load: (url: string, o: { signal: AbortSignal }) => Promise<T>,
+  url: () => string,
+  first?: T,
+): LiveData<T> {
+  const data = signal(first),
+    busy = signal(false),
+    error = signal<Error | null>(null),
+    again = signal(0);
   let skip = first !== undefined;
   effect(() => {
     again.value;
     const at = url();
-    if (skip) { skip = false; return; }
-    const ctl = new AbortController(), left = () => ctl.signal.aborted;
+    if (skip) {
+      skip = false;
+      return;
+    }
+    const ctl = new AbortController(),
+      left = () => ctl.signal.aborted;
     onCleanup(() => ctl.abort());
-    untrack(() => { busy.value = true; });
-    load(at, { signal: ctl.signal }).then((v) => { if (!left()) { data.value = v; error.value = null; } }, (e: unknown) => { if (!left()) error.value = e instanceof Error ? e : new Error(String(e)); })
-      .finally(() => { if (!left()) busy.value = false; });
+    untrack(() => {
+      busy.value = true;
+    });
+    load(at, { signal: ctl.signal })
+      .then(
+        (v) => {
+          if (!left()) {
+            data.value = v;
+            error.value = null;
+          }
+        },
+        (e: unknown) => {
+          if (!left()) error.value = e instanceof Error ? e : new Error(String(e));
+        },
+      )
+      .finally(() => {
+        if (!left()) busy.value = false;
+      });
   });
-  return { data, busy, error, reload: () => { again.value++; } };
+  return {
+    data,
+    busy,
+    error,
+    reload: () => {
+      again.value++;
+    },
+  };
 }

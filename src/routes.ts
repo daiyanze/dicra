@@ -9,8 +9,14 @@
  * Parts are decoded. The first route that matches wins; none matching gives null.
  */
 export type Params = Record<string, string>;
-export interface Route<R> { pattern: string; page: R }
-export interface Match<R> { page: R; params: Params }
+export interface Route<R> {
+  pattern: string;
+  page: R;
+}
+export interface Match<R> {
+  page: R;
+  params: Params;
+}
 
 const cache = new Map<string, { re: RegExp; names: string[] }>();
 
@@ -18,12 +24,16 @@ export function compile(pattern: string) {
   let hit = cache.get(pattern);
   if (hit) return hit;
   const names: string[] = [];
-  const src = pattern.replace(/\/+$/, "").split("/").map((seg) => {
-    const m = seg.match(/^:(\w+)(?:\((.+)\))?$/);
-    if (!m) return seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    names.push(m[1]);
-    return `(${m[2] ?? "[^/]+"})`;
-  }).join("/");
+  const src = pattern
+    .replace(/\/+$/, "")
+    .split("/")
+    .map((seg) => {
+      const m = seg.match(/^:(\w+)(?:\((.+)\))?$/);
+      if (!m) return seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      names.push(m[1]);
+      return `(${m[2] ?? "[^/]+"})`;
+    })
+    .join("/");
   hit = { re: new RegExp(`^${src || ""}/?$`), names };
   cache.set(pattern, hit);
   return hit;
@@ -36,7 +46,11 @@ export function matchRoute<R>(routes: readonly Route<R>[], pathname: string): Ma
     if (!m) continue;
     const params: Params = {};
     names.forEach((n, i) => {
-      try { params[n] = decodeURIComponent(m[i + 1]); } catch { params[n] = m[i + 1]; }
+      try {
+        params[n] = decodeURIComponent(m[i + 1]);
+      } catch {
+        params[n] = m[i + 1];
+      }
     });
     return { page: r.page, params };
   }

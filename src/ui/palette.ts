@@ -32,7 +32,14 @@ export interface PaletteOptions {
   max?: number;
 }
 
-export interface Palette { open(): void; close(refocus?: boolean): void; toggle(): void; isOpen(): boolean; redraw(): void; query(): string }
+export interface Palette {
+  open(): void;
+  close(refocus?: boolean): void;
+  toggle(): void;
+  isOpen(): boolean;
+  redraw(): void;
+  query(): string;
+}
 
 /**
  * Where one of the names matches q (already lower case): 0 at the start, 1 inside, -1 not at all.
@@ -44,9 +51,17 @@ export function rank(names: string[], q: string) {
 }
 
 /** The items that match q, best first, by rank() over namesOf(item) (default: its label). */
-export function filterRanked<T extends { label: string }>(all: T[], q: string, namesOf: (it: T) => string[] = (it) => [it.label]) {
+export function filterRanked<T extends { label: string }>(
+  all: T[],
+  q: string,
+  namesOf: (it: T) => string[] = (it) => [it.label],
+) {
   const lq = q.toLowerCase();
-  return all.map((it) => [rank(namesOf(it), lq), it] as const).filter(([r]) => r >= 0).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+  return all
+    .map((it) => [rank(namesOf(it), lq), it] as const)
+    .filter(([r]) => r >= 0)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, it]) => it);
 }
 
 export function createPalette(o: PaletteOptions): Palette {
@@ -58,23 +73,31 @@ export function createPalette(o: PaletteOptions): Palette {
   root.innerHTML = `<div class="pal-box" role="dialog" aria-modal="true" aria-label="Command palette">
 <input type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${ph}" aria-label="${ph}">
 <div class="pal-list" id="pal-list" role="listbox"></div></div>`;
-  const input = root.querySelector("input")!, list = root.querySelector<HTMLElement>(".pal-list")!;
-  let shown: PaletteItem[] = [], at = 0, back: HTMLElement | null = null;
+  const input = root.querySelector("input")!,
+    list = root.querySelector<HTMLElement>(".pal-list")!;
+  let shown: PaletteItem[] = [],
+    at = 0,
+    back: HTMLElement | null = null;
 
   function draw() {
     shown = o.items(input.value.trim()).slice(0, max);
     at = 0;
     let group = "";
-    list.innerHTML = shown.map((it, i) => {
-      const head = it.group !== group ? `<div class="pal-group">${esc((group = it.group))}</div>` : "";
-      const name = `<span${it.data ? ' translate="no"' : ""}>${esc(it.label)}</span>${it.tail ? ` <b translate="no">${esc(it.tail)}</b>` : ""}`;
-      return `${head}<div class="pal-item" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === 0}"><span class="pal-name">${name}</span>${it.hint ? `<kbd translate="no">${esc(it.hint)}</kbd>` : ""}</div>`;
-    }).join("");
+    list.innerHTML = shown
+      .map((it, i) => {
+        const head =
+          it.group !== group ? `<div class="pal-group">${esc((group = it.group))}</div>` : "";
+        const name = `<span${it.data ? ' translate="no"' : ""}>${esc(it.label)}</span>${it.tail ? ` <b translate="no">${esc(it.tail)}</b>` : ""}`;
+        return `${head}<div class="pal-item" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === 0}"><span class="pal-name">${name}</span>${it.hint ? `<kbd translate="no">${esc(it.hint)}</kbd>` : ""}</div>`;
+      })
+      .join("");
     input.setAttribute("aria-activedescendant", shown.length ? "pal-0" : "");
   }
   function move(to: number) {
     at = to;
-    list.querySelectorAll(".pal-item").forEach((el, i) => el.setAttribute("aria-selected", String(i === at)));
+    list
+      .querySelectorAll(".pal-item")
+      .forEach((el, i) => el.setAttribute("aria-selected", String(i === at)));
     list.querySelector(`#pal-${at}`)?.scrollIntoView({ block: "nearest" });
     input.setAttribute("aria-activedescendant", `pal-${at}`);
   }
@@ -93,7 +116,8 @@ export function createPalette(o: PaletteOptions): Palette {
     if (root.hidden) return;
     root.hidden = true;
     root.remove();
-    if (refocus) (back?.isConnected ? back : o.home ?? document.body).focus({ preventScroll: true });
+    if (refocus)
+      (back?.isConnected ? back : (o.home ?? document.body)).focus({ preventScroll: true });
   }
   function run(i: number) {
     const it = shown[i];
@@ -105,11 +129,21 @@ export function createPalette(o: PaletteOptions): Palette {
   input.addEventListener("keydown", (e) => {
     if (e.isComposing) return;
     // Home and End move the caret while there is text
-    const to = input.value && (e.key === "Home" || e.key === "End") ? null : stepKey(e.key, at, shown.length);
-    if (to !== null) { e.preventDefault(); move(to); }
-    else if (e.key === "Enter") { e.preventDefault(); run(at); }
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
-    else if (e.key === "Tab") e.preventDefault();
+    const to =
+      input.value && (e.key === "Home" || e.key === "End")
+        ? null
+        : stepKey(e.key, at, shown.length);
+    if (to !== null) {
+      e.preventDefault();
+      move(to);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      run(at);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    } else if (e.key === "Tab") e.preventDefault();
   });
   list.addEventListener("pointermove", (e) => {
     const el = (e.target as Element).closest<HTMLElement>(".pal-item");
@@ -122,13 +156,21 @@ export function createPalette(o: PaletteOptions): Palette {
   // Closed by the click, not by the press before it: with the backdrop gone at the press, the click that follows
   // would land on the page under it. The press must start there too: selecting text may end beside the box.
   let pressed: EventTarget | null = null;
-  root.addEventListener("pointerdown", (e) => { pressed = e.target; });
-  root.addEventListener("click", (e) => { if (e.target === root && pressed === root) close(); });
+  root.addEventListener("pointerdown", (e) => {
+    pressed = e.target;
+  });
+  root.addEventListener("click", (e) => {
+    if (e.target === root && pressed === root) close();
+  });
 
   return {
-    open, close, isOpen: () => !root.hidden,
+    open,
+    close,
+    isOpen: () => !root.hidden,
     toggle: () => (root.hidden ? open() : close()),
-    redraw: () => { if (!root.hidden) draw(); },
+    redraw: () => {
+      if (!root.hidden) draw();
+    },
     query: () => input.value.trim(),
   };
 }

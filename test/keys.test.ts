@@ -4,10 +4,13 @@ import { afterAll, expect, test } from "bun:test";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 const { startKeys, rowWalker, typing } = await import("../src/ui/keys");
-afterAll(async () => { await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
 
 const ran: string[] = [];
-let paused = false, goShown: boolean[] = [];
+let paused = false,
+  goShown: boolean[] = [];
 startKeys({
   mod: { k: () => ran.push("palette"), b: () => false },
   keys: { "/": () => ran.push("search"), j: () => ran.push("down") },
@@ -20,7 +23,10 @@ const press = (key: string, o: KeyboardEventInit = {}, target: EventTarget = doc
   target.dispatchEvent(e);
   return e;
 };
-const reset = () => { ran.length = 0; goShown = []; };
+const reset = () => {
+  ran.length = 0;
+  goShown = [];
+};
 
 test("Ctrl or Cmd plus a key runs its handler and stops the browser's own; returning false lets it through", () => {
   reset();
@@ -66,12 +72,15 @@ test("keys are left alone while typing in a field, and while paused; mod keys st
 
 test("rowWalker marks rows down and up within the table and follows the marked row's link", () => {
   const box = document.createElement("div");
-  box.innerHTML = '<table><tbody><tr><td><a href="#a">a</a></td></tr><tr><td><a href="#b">b</a></td></tr></tbody></table>';
+  box.innerHTML =
+    '<table><tbody><tr><td><a href="#a">a</a></td></tr><tr><td><a href="#b">b</a></td></tr></tbody></table>';
   document.body.append(box);
   // happy-dom does no layout: every row counts as shown
-  for (const r of box.querySelectorAll("tr")) Object.defineProperty(r, "offsetParent", { get: () => box });
+  for (const r of box.querySelectorAll("tr"))
+    Object.defineProperty(r, "offsetParent", { get: () => box });
   const rows = rowWalker(() => box);
-  const marked = () => [...box.querySelectorAll("tr")].findIndex((r) => r.classList.contains("kcur"));
+  const marked = () =>
+    [...box.querySelectorAll("tr")].findIndex((r) => r.classList.contains("kcur"));
   expect(rows.open()).toBe(false);
   rows.next();
   expect(marked()).toBe(0);
@@ -81,7 +90,10 @@ test("rowWalker marks rows down and up within the table and follows the marked r
   rows.prev();
   expect(marked()).toBe(0);
   let went = "";
-  box.querySelector("a")!.addEventListener("click", (e) => { e.preventDefault(); went = "a"; });
+  box.querySelector("a")!.addEventListener("click", (e) => {
+    e.preventDefault();
+    went = "a";
+  });
   expect(rows.open()).toBe(true);
   expect(went).toBe("a");
 });

@@ -31,9 +31,18 @@ export class HttpError extends Error {
 export async function answerOf<T>(r: Response, url: string): Promise<T> {
   if (r.ok) return (r.status === 204 ? null : await r.json()) as T;
   let body: unknown = null;
-  try { body = await r.json(); } catch { /* not JSON: the status says enough */ }
-  const b = body as { error?: unknown; message?: unknown } | null, said = b?.error ?? b?.message;
-  throw new HttpError(r.status, typeof said === "string" && said ? said : `${url}: HTTP ${r.status}`, body);
+  try {
+    body = await r.json();
+  } catch {
+    /* not JSON: the status says enough */
+  }
+  const b = body as { error?: unknown; message?: unknown } | null,
+    said = b?.error ?? b?.message;
+  throw new HttpError(
+    r.status,
+    typeof said === "string" && said ? said : `${url}: HTTP ${r.status}`,
+    body,
+  );
 }
 
 export interface SendOptions {
@@ -45,9 +54,19 @@ export interface SendOptions {
 export type Send = <T = unknown>(url: string, body?: unknown, o?: SendOptions) => Promise<T>;
 
 /** Sends JSON and reads JSON. `loader` is the app's, for `clears`. */
-export function createSender(o: { loader?: Pick<Loader, "clear">; fetch?: Net["fetch"] } = {}): Send {
-  return async <T>(url: string, body: unknown = {}, { method = "POST", clears = [] }: SendOptions = {}) => {
-    const r = await (o.fetch ?? net.fetch)(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export function createSender(
+  o: { loader?: Pick<Loader, "clear">; fetch?: Net["fetch"] } = {},
+): Send {
+  return async <T>(
+    url: string,
+    body: unknown = {},
+    { method = "POST", clears = [] }: SendOptions = {},
+  ) => {
+    const r = await (o.fetch ?? net.fetch)(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
     const out = await answerOf<T>(r, url);
     for (const c of clears) o.loader?.clear(c);
     return out;
@@ -71,11 +90,18 @@ export interface ActionOptions<A extends unknown[], T> {
   failed?: (error: unknown, ...args: A) => string | void;
 }
 
-export function action<A extends unknown[], T>(fn: (...args: A) => Promise<T> | T, o: ActionOptions<A, T> = {}): Action<A, T> {
-  const busy = signal(false), error = signal<string | null>(null);
+export function action<A extends unknown[], T>(
+  fn: (...args: A) => Promise<T> | T,
+  o: ActionOptions<A, T> = {},
+): Action<A, T> {
+  const busy = signal(false),
+    error = signal<string | null>(null);
   return {
-    busy, error,
-    clear: () => { error.value = null; },
+    busy,
+    error,
+    clear: () => {
+      error.value = null;
+    },
     async run(...args) {
       if (busy.peek()) return undefined;
       busy.value = true;
@@ -86,7 +112,12 @@ export function action<A extends unknown[], T>(fn: (...args: A) => Promise<T> | 
         return out;
       } catch (e) {
         // fetch() says only "Failed to fetch" when there is no connection
-        const own = e instanceof TypeError ? "No connection. Try again." : e instanceof Error ? e.message : String(e);
+        const own =
+          e instanceof TypeError
+            ? "No connection. Try again."
+            : e instanceof Error
+              ? e.message
+              : String(e);
         error.value = o.failed?.(e, ...args) || own;
         return undefined;
       } finally {

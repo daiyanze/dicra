@@ -7,32 +7,95 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { hashAddress } from "./hash-address";
 
 GlobalRegistrator.register({ url: "file:///android_asset/index.html" });
-const { address, appUrl, createLoader, createSender, openExternal, setParam, setPlatform, setQuery, startRouter, syncQuery, themeButton, watchExternal } = await import("../src/index");
+const {
+  address,
+  appUrl,
+  createLoader,
+  createSender,
+  openExternal,
+  setParam,
+  setPlatform,
+  setQuery,
+  startRouter,
+  syncQuery,
+  themeButton,
+  watchExternal,
+} = await import("../src/index");
 
-const kept = new Map<string, string>(), asked: [string, string][] = [], opened: string[] = [], hit: string[] = [];
+const kept = new Map<string, string>(),
+  asked: [string, string][] = [],
+  opened: string[] = [],
+  hit: string[] = [];
 const outlet = document.createElement("main");
-let back = () => {}, router: ReturnType<typeof startRouter>, draws = 0;
-const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
-const draw = (s: string) => { draws++; outlet.innerHTML = s; };
-const click = async (sel: string) => { const e = new MouseEvent("click", { bubbles: true, cancelable: true }); document.querySelector(sel)!.dispatchEvent(e); await settle(); return e.defaultPrevented; };
+let back = () => {},
+  router: ReturnType<typeof startRouter>,
+  draws = 0;
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+};
+const draw = (s: string) => {
+  draws++;
+  outlet.innerHTML = s;
+};
+const click = async (sel: string) => {
+  const e = new MouseEvent("click", { bubbles: true, cancelable: true });
+  document.querySelector(sel)!.dispatchEvent(e);
+  await settle();
+  return e.defaultPrevented;
+};
 
 beforeAll(async () => {
   back = setPlatform({
     address: hashAddress(),
-    store: { get: (k) => kept.get(k) ?? null, set: (k, v) => { if (v === null) kept.delete(k); else kept.set(k, v); } },
-    net: { fetch: async (url, init) => { asked.push([url, init?.method ?? "GET"]); return new Response(JSON.stringify("ok")); } },
-    external: { open: (url) => { opened.push(url); } },
+    store: {
+      get: (k) => kept.get(k) ?? null,
+      set: (k, v) => {
+        if (v === null) kept.delete(k);
+        else kept.set(k, v);
+      },
+    },
+    net: {
+      fetch: async (url, init) => {
+        asked.push([url, init?.method ?? "GET"]);
+        return new Response(JSON.stringify("ok"));
+      },
+    },
+    external: {
+      open: (url) => {
+        opened.push(url);
+      },
+    },
   });
   document.body.append(outlet);
-  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { hit.push(this.id); }; // this window's own, gone with it
+  HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+    hit.push(this.id);
+  }; // this window's own, gone with it
   watchExternal();
-  router = startRouter({ outlet, routes: [
-    ["/", () => draw(`<a id="go" href="/item/7?tab=a">7</a><a id="out" href="https://other.test/x">out</a>`)],
-    ["/item/:id", ({ params, query }) => draw(`<p>item ${params.id} ${query.get("tab")}</p><a id="part" href="#two">two</a><h2 id="two">Two</h2>`)],
-  ] });
+  router = startRouter({
+    outlet,
+    routes: [
+      [
+        "/",
+        () =>
+          draw(
+            `<a id="go" href="/item/7?tab=a">7</a><a id="out" href="https://other.test/x">out</a>`,
+          ),
+      ],
+      [
+        "/item/:id",
+        ({ params, query }) =>
+          draw(
+            `<p>item ${params.id} ${query.get("tab")}</p><a id="part" href="#two">two</a><h2 id="two">Two</h2>`,
+          ),
+      ],
+    ],
+  });
   await settle();
 });
-afterAll(async () => { back(); await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  back();
+  await GlobalRegistrator.unregister();
+});
 
 test("links are written from the app's root and lead to its pages; the file on disk stays the page", async () => {
   expect(document.querySelector("#go")!.getAttribute("href")).toBe("#/item/7?tab=a");
@@ -58,7 +121,8 @@ test("queries and forms write the app's address", () => {
   const form = document.createElement("form");
   form.innerHTML = `<input name="q">`;
   document.body.append(form);
-  const stop = syncQuery(form), box = form.querySelector("input")!;
+  const stop = syncQuery(form),
+    box = form.querySelector("input")!;
   expect(box.value).toBe("x y");
   box.value = "z";
   box.dispatchEvent(new Event("input", { bubbles: true }));
@@ -78,11 +142,16 @@ test("another site opens the platform's way, from a link and from code", async (
 test("reads and saves use the platform's network, the theme its store", async () => {
   expect(await createLoader().load<string>("/data/a.json")).toBe("ok");
   await createSender()("/api/save", {});
-  expect(asked).toEqual([["/data/a.json", "GET"], ["/api/save", "POST"]]);
+  expect(asked).toEqual([
+    ["/data/a.json", "GET"],
+    ["/api/save", "POST"],
+  ]);
   themeButton(null)();
   expect(["light", "dark"]).toContain(kept.get("theme")!);
 });
 
 test("base is for a folder of a web site: with another address it says so", () => {
-  expect(() => startRouter({ outlet, routes: [], base: "/app" })).toThrow("dicra: startRouter({ base })");
+  expect(() => startRouter({ outlet, routes: [], base: "/app" })).toThrow(
+    "dicra: startRouter({ base })",
+  );
 });

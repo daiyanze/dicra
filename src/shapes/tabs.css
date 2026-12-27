@@ -1,28 +1,154 @@
 /* The shape of <Tabs> and <LinkTabs> (components/tabs.tsx): .tabs > .tabs-list > button or a, .tabs-panel. */
-:where([data-ui]){--tabs-bg:initial;--tabs-bg-on:initial;--tabs-edge-on:initial;--tabs-fg-on:initial;--tabs-gap:initial;--tabs-h:initial;--tabs-hover:initial;--tabs-line:initial;--tabs-line-w:initial;--tabs-pad:initial;--tabs-pill:initial;--tabs-pill-shadow:initial;--tabs-r:initial;--tabs-rule:initial;--tabs-slide:initial;--tabs-w:initial;--tabs-weight-on:initial}
-.tabs{min-width:0;color:var(--ui-fg);font:var(--ui-weight) var(--ui-text-md)/var(--ui-leading) var(--ui-font)}
-.tabs-list{position:relative;isolation:isolate;display:flex;box-sizing:border-box;width:var(--tabs-w,auto);max-width:100%;gap:var(--tabs-gap,var(--ui-space-1));padding:var(--tabs-pad,0);overflow-x:auto;scrollbar-width:none;border-bottom:var(--tabs-rule,var(--ui-rule));border-radius:var(--tabs-r,0);background:var(--tabs-bg,none)}
-.tabs-list>*{box-sizing:border-box;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;flex:none;min-height:calc(var(--tabs-h,var(--ui-control-h))*var(--ui-density,1));padding:0 var(--ui-space-3);border:0;border-bottom:var(--tabs-line-w,2px) solid transparent;border-radius:var(--tabs-r,var(--ui-r-sm) var(--ui-r-sm) 0 0);background:none;color:var(--ui-muted);font:inherit;cursor:pointer}
-.tabs-list>:hover:not(:disabled){background:var(--tabs-hover,var(--ui-hover));color:var(--ui-fg)}
-.tabs-list>:is([aria-selected=true],[aria-current]){border-bottom-color:var(--tabs-line,var(--ui-accent));background:var(--tabs-bg-on,none);color:var(--tabs-fg-on,var(--ui-fg));font-weight:var(--tabs-weight-on,var(--ui-strong))}
-/* --tabs-pill: a ground for the chosen one. It slides there with --tabs-slide:"". A browser without anchor positioning draws it in place. */
-@supports (anchor-scope:--a){
- .tabs-list{anchor-scope:--tabs-on}
- .tabs-list>:is([aria-selected=true],[aria-current]){anchor-name:--tabs-on}
- .tabs-list::before{content:var(--tabs-slide,none);position:absolute;z-index:-1;position-anchor:--tabs-on;inset:anchor(top) anchor(right) anchor(bottom) anchor(left);border-radius:var(--tabs-r,0);background:var(--tabs-pill,none);box-shadow:var(--tabs-pill-shadow,none);transition:inset var(--ui-slow) var(--ui-spring)}
- .tabs-list:not(:has(>:is([aria-selected=true],[aria-current])))::before{content:none}
+:where([data-ui]) {
+  --tabs-bg: initial;
+  --tabs-bg-on: initial;
+  --tabs-edge-on: initial;
+  --tabs-fg-on: initial;
+  --tabs-gap: initial;
+  --tabs-h: initial;
+  --tabs-hover: initial;
+  --tabs-line: initial;
+  --tabs-line-w: initial;
+  --tabs-pad: initial;
+  --tabs-pill: initial;
+  --tabs-pill-shadow: initial;
+  --tabs-r: initial;
+  --tabs-rule: initial;
+  --tabs-slide: initial;
+  --tabs-w: initial;
+  --tabs-weight-on: initial;
 }
-@supports not (anchor-scope:--a){.tabs-list>:is([aria-selected=true],[aria-current]){background:var(--tabs-pill,var(--tabs-bg-on,none));box-shadow:var(--tabs-pill-shadow,none)}}
-@media (prefers-reduced-motion:reduce){.tabs-list::before{transition:none}}
-.tabs-list button:disabled{opacity:.5;cursor:default}
-.tabs :is(.tabs-list>*,.tabs-panel):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
-.tabs-panel{padding-top:var(--ui-space-4)}
-.tabs-panel>:first-child{margin-top:0}
-.tabs-panel[hidden]{display:none}
+.tabs {
+  min-width: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.tabs-list {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  box-sizing: border-box;
+  width: var(--tabs-w, auto);
+  max-width: 100%;
+  gap: var(--tabs-gap, var(--ui-space-1));
+  padding: var(--tabs-pad, 0);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: var(--tabs-rule, var(--ui-rule));
+  border-radius: var(--tabs-r, 0);
+  background: var(--tabs-bg, none);
+}
+.tabs-list > * {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+  flex: none;
+  min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1));
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-bottom: var(--tabs-line-w, 2px) solid transparent;
+  border-radius: var(--tabs-r, var(--ui-r-sm) var(--ui-r-sm) 0 0);
+  background: none;
+  color: var(--ui-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.tabs-list > :hover:not(:disabled) {
+  background: var(--tabs-hover, var(--ui-hover));
+  color: var(--ui-fg);
+}
+.tabs-list > :is([aria-selected="true"], [aria-current]) {
+  border-bottom-color: var(--tabs-line, var(--ui-accent));
+  background: var(--tabs-bg-on, none);
+  color: var(--tabs-fg-on, var(--ui-fg));
+  font-weight: var(--tabs-weight-on, var(--ui-strong));
+}
+/* --tabs-pill: a ground for the chosen one. It slides there with --tabs-slide:"". A browser without anchor positioning draws it in place. */
+@supports (anchor-scope: --a) {
+  .tabs-list {
+    anchor-scope: --tabs-on;
+  }
+  .tabs-list > :is([aria-selected="true"], [aria-current]) {
+    anchor-name: --tabs-on;
+  }
+  .tabs-list::before {
+    content: var(--tabs-slide, none);
+    position: absolute;
+    z-index: -1;
+    position-anchor: --tabs-on;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    border-radius: var(--tabs-r, 0);
+    background: var(--tabs-pill, none);
+    box-shadow: var(--tabs-pill-shadow, none);
+    transition: inset var(--ui-slow) var(--ui-spring);
+  }
+  .tabs-list:not(:has(> :is([aria-selected="true"], [aria-current])))::before {
+    content: none;
+  }
+}
+@supports not (anchor-scope: --a) {
+  .tabs-list > :is([aria-selected="true"], [aria-current]) {
+    background: var(--tabs-pill, var(--tabs-bg-on, none));
+    box-shadow: var(--tabs-pill-shadow, none);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs-list::before {
+    transition: none;
+  }
+}
+.tabs-list button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tabs :is(.tabs-list > *, .tabs-panel):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.tabs-panel {
+  padding-top: var(--ui-space-4);
+}
+.tabs-panel > :first-child {
+  margin-top: 0;
+}
+.tabs-panel[hidden] {
+  display: none;
+}
 /* a choice within a tab */
-.tabs-list[data-kind=group]{border-bottom:0}
-.tabs-list[data-kind=group]>*{min-height:calc(var(--tabs-h,var(--ui-control-h))*var(--ui-density,1)*.875);padding:0 var(--ui-space-2);border:1px solid transparent;border-radius:var(--tabs-r,var(--ui-r-md));font-size:var(--ui-text-sm)}
-.tabs-list[data-kind=group]>[aria-current]{border-color:var(--tabs-edge-on,var(--ui-line));background:var(--tabs-bg-on,var(--ui-selected));color:var(--tabs-fg-on,var(--ui-fg))}
-@supports not (anchor-scope:--a){.tabs-list[data-kind=group]>[aria-current]{background:var(--tabs-pill,var(--tabs-bg-on,var(--ui-selected)))}}
-@media (pointer:coarse){.tabs-list>*{box-sizing:border-box;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;min-height:44px}}
-@media (forced-colors:active){.tabs-list>:is([aria-selected=true],[aria-current]){border-bottom-color:Highlight}}
+.tabs-list[data-kind="group"] {
+  border-bottom: 0;
+}
+.tabs-list[data-kind="group"] > * {
+  min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1) * 0.875);
+  padding: 0 var(--ui-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--tabs-r, var(--ui-r-md));
+  font-size: var(--ui-text-sm);
+}
+.tabs-list[data-kind="group"] > [aria-current] {
+  border-color: var(--tabs-edge-on, var(--ui-line));
+  background: var(--tabs-bg-on, var(--ui-selected));
+  color: var(--tabs-fg-on, var(--ui-fg));
+}
+@supports not (anchor-scope: --a) {
+  .tabs-list[data-kind="group"] > [aria-current] {
+    background: var(--tabs-pill, var(--tabs-bg-on, var(--ui-selected)));
+  }
+}
+@media (pointer: coarse) {
+  .tabs-list > * {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    text-decoration: none;
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .tabs-list > :is([aria-selected="true"], [aria-current]) {
+    border-bottom-color: Highlight;
+  }
+}

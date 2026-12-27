@@ -20,7 +20,9 @@ import { join } from "node:path";
 import { frontMatter, ORDER, type DocEntry } from "./markdown";
 export { docHref, type DocEntry } from "./markdown";
 
-export interface DocFile extends DocEntry { text: string }
+export interface DocFile extends DocEntry {
+  text: string;
+}
 
 /** "01-start.md" is start, "2026-12-22-start.md" too; null when the file is not a page (not .md, or a name starting with _ or .). */
 export function slugOf(file: string): string | null {
@@ -38,23 +40,42 @@ export function fillVars(text: string, vars: Record<string, string | number>, fi
 }
 
 /** Every page of one language folder, in file order, filled in. */
-export async function readDocs(dir: string, vars: Record<string, string | number> = {}): Promise<DocFile[]> {
+export async function readDocs(
+  dir: string,
+  vars: Record<string, string | number> = {},
+): Promise<DocFile[]> {
   const files = (await readdir(dir)).filter((f) => slugOf(f) !== null).sort();
   const seen = new Set<string>();
-  return Promise.all(files.map(async (f) => {
-    const slug = slugOf(f)!;
-    if (seen.has(slug)) throw new Error(`${join(dir, f)}: another file is also ${slug}`);
-    seen.add(slug);
-    const text = fillVars(await readFile(join(dir, f), "utf8"), vars, join(dir, f));
-    const { meta } = frontMatter(text);
-    if (!meta.title) throw new Error(`${join(dir, f)}: the front matter has no title`);
-    return { slug, file: f, text, title: meta.title, group: meta.group ?? "", description: meta.description ?? "" };
-  }));
+  return Promise.all(
+    files.map(async (f) => {
+      const slug = slugOf(f)!;
+      if (seen.has(slug)) throw new Error(`${join(dir, f)}: another file is also ${slug}`);
+      seen.add(slug);
+      const text = fillVars(await readFile(join(dir, f), "utf8"), vars, join(dir, f));
+      const { meta } = frontMatter(text);
+      if (!meta.title) throw new Error(`${join(dir, f)}: the front matter has no title`);
+      return {
+        slug,
+        file: f,
+        text,
+        title: meta.title,
+        group: meta.group ?? "",
+        description: meta.description ?? "",
+      };
+    }),
+  );
 }
 
 /** Every language folder under src into out. Returns the pages of each language. */
-export async function writeDocs(o: { src: string; out: string; vars?: Record<string, string | number> }): Promise<Record<string, DocEntry[]>> {
-  const langs = (await readdir(o.src, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+export async function writeDocs(o: {
+  src: string;
+  out: string;
+  vars?: Record<string, string | number>;
+}): Promise<Record<string, DocEntry[]>> {
+  const langs = (await readdir(o.src, { withFileTypes: true }))
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
   const all: Record<string, DocEntry[]> = {};
   for (const lang of langs) {
     const docs = await readDocs(join(o.src, lang), o.vars);
@@ -65,4 +86,3 @@ export async function writeDocs(o: { src: string; out: string; vars?: Record<str
   }
   return all;
 }
-

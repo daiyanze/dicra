@@ -18,22 +18,56 @@ export interface Hooks {
 /** What is in the element is dicra's: this one object says so at every render, and leaves the server's HTML where it is. */
 const KEEP = { __html: "" };
 
-export function layer({ createElement: h, Fragment, createPortal, useEffect, useLayoutEffect, useRef, useState }: Hooks) {
-  return <P extends object>(component: (props: P) => Child) => function DicraPart(given: P): Any {
-    const box = useRef<HTMLElement | null>(null), part = useRef<Part<P> | null>(null), [, draw] = useState(0), [failed, fail] = useState<{ error: unknown } | null>(null);
-    if (failed) throw failed.error;
-    // on a server React 18 warns of the other one, and neither runs
-    const server = typeof document === "undefined", useDrawn = server ? useEffect : useLayoutEffect;
-    useDrawn(() => {
-      const now = (part.current = mountPart(box.current!, component, given, { changed: () => draw((n) => n + 1), failed: (error) => fail({ error }) }));
-      return () => { part.current = null; now.stop(); };
-      // once: what changes comes in by the effect below
-    }, []);
-    // given is the same object when only the places changed
-    useDrawn(() => { const now = part.current; if (!now) return; now.set(given); if (now.places.size) draw((n) => n + 1); }, [given]);
-    return h(Fragment, null, h("div", {
-      ref: box, style: { display: "contents" }, suppressHydrationWarning: true, dangerouslySetInnerHTML: server && write ? { __html: writePart(component, given, write) } : KEEP,
-    }),
-      [...(part.current?.places.values() ?? [])].map((p) => h(Fragment, { key: p.key }, createPortal(h(Fragment, null, p.of(p.args as never)), p.el))));
-  };
+export function layer({
+  createElement: h,
+  Fragment,
+  createPortal,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+}: Hooks) {
+  return <P extends object>(component: (props: P) => Child) =>
+    function DicraPart(given: P): Any {
+      const box = useRef<HTMLElement | null>(null),
+        part = useRef<Part<P> | null>(null),
+        [, draw] = useState(0),
+        [failed, fail] = useState<{ error: unknown } | null>(null);
+      if (failed) throw failed.error;
+      // on a server React 18 warns of the other one, and neither runs
+      const server = typeof document === "undefined",
+        useDrawn = server ? useEffect : useLayoutEffect;
+      useDrawn(() => {
+        const now = (part.current = mountPart(box.current!, component, given, {
+          changed: () => draw((n) => n + 1),
+          failed: (error) => fail({ error }),
+        }));
+        return () => {
+          part.current = null;
+          now.stop();
+        };
+        // once: what changes comes in by the effect below
+      }, []);
+      // given is the same object when only the places changed
+      useDrawn(() => {
+        const now = part.current;
+        if (!now) return;
+        now.set(given);
+        if (now.places.size) draw((n) => n + 1);
+      }, [given]);
+      return h(
+        Fragment,
+        null,
+        h("div", {
+          ref: box,
+          style: { display: "contents" },
+          suppressHydrationWarning: true,
+          dangerouslySetInnerHTML:
+            server && write ? { __html: writePart(component, given, write) } : KEEP,
+        }),
+        [...(part.current?.places.values() ?? [])].map((p) =>
+          h(Fragment, { key: p.key }, createPortal(h(Fragment, null, p.of(p.args as never)), p.el)),
+        ),
+      );
+    };
 }

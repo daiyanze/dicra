@@ -6,4 +6,13 @@
   let n = $state(0);
 </script>
 
-<button type="button" data-mood={mood?.() ?? "no context"} onclick={() => { n++; onship(); }}>{order.status}{n ? ` ×${n}` : ""}</button>
+<button
+  type="button"
+  data-mood={mood?.() ?? "no context"}
+  onclick={() => {
+    n++;
+    onship();
+  }}
+>
+  {order.status}{n ? ` ×${n}` : ""}
+</button>

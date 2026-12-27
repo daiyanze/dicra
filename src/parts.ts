@@ -7,7 +7,10 @@ import { type Child, clear, Fragment, type Node_, nodes, plan } from "./jsx-runt
 import { currentOwner, effect, onCleanup, Owner, signal, untrack } from "./reactive";
 
 const inside = (name: string, c: unknown) => {
-  if (typeof c !== "function") throw oops(`<${name}> needs a function as its child, <${name} ...>{() => <Page />}</${name}>: without it the child is drawn before <${name}> can do anything for it.`);
+  if (typeof c !== "function")
+    throw oops(
+      `<${name}> needs a function as its child, <${name} ...>{() => <Page />}</${name}>: without it the child is drawn before <${name}> can do anything for it.`,
+    );
 };
 
 /**
@@ -24,10 +27,16 @@ const inside = (name: string, c: unknown) => {
 export function context<T>(initial: T) {
   const Give = (p: { value: T; children: () => Child }): Node_ => {
     inside("a context", p.children);
-    return Fragment({ children: () => { (currentOwner()!.gives ??= new Map()).set(Give, p.value); return p.children(); } });
+    return Fragment({
+      children: () => {
+        (currentOwner()!.gives ??= new Map()).set(Give, p.value);
+        return p.children();
+      },
+    });
   };
   Give.use = (): T => {
-    for (let o: Owner | null = currentOwner(); o; o = o.up) if (o.gives?.has(Give)) return o.gives.get(Give) as T;
+    for (let o: Owner | null = currentOwner(); o; o = o.up)
+      if (o.gives?.has(Give)) return o.gives.get(Give) as T;
     return initial;
   };
   return Give;
@@ -42,11 +51,17 @@ export function context<T>(initial: T) {
  */
 export function Portal(p: { to?: Element; children: () => Child }): Node_ {
   inside("Portal", p.children);
-  effect(() => untrack(() => {
-    const start = document.createTextNode(""), end = document.createTextNode("");
-    onCleanup(() => { clear(start, end); end.remove(); });
-    (p.to ?? document.body).append(start, ...nodes(p.children()), end);
-  }));
+  effect(() =>
+    untrack(() => {
+      const start = document.createTextNode(""),
+        end = document.createTextNode("");
+      onCleanup(() => {
+        clear(start, end);
+        end.remove();
+      });
+      (p.to ?? document.body).append(start, ...nodes(p.children()), end);
+    }),
+  );
   return Fragment({});
 }
 
@@ -59,16 +74,32 @@ export function Portal(p: { to?: Element; children: () => Child }): Node_ {
  * A promise that fails is an error of this part: <Catch> around it shows it. renderToStream (server.ts) sends what comes
  * before it and goes on when the value is there; renderToString writes the fallback.
  */
-export function Wait<T>(p: { for: T | Promise<T>; fallback?: Child; children: (v: T) => Child }): Node_ {
+export function Wait<T>(p: {
+  for: T | Promise<T>;
+  fallback?: Child;
+  children: (v: T) => Child;
+}): Node_ {
   inside("Wait", p.children);
-  const v = p.for, late = v instanceof Promise;
-  if (late && plan.wait) return Fragment({ children: plan.wait(v, p.children as (v: unknown) => Child, p.fallback) });
+  const v = p.for,
+    late = v instanceof Promise;
+  if (late && plan.wait)
+    return Fragment({ children: plan.wait(v, p.children as (v: unknown) => Child, p.fallback) });
   const got = signal<{ v?: T; e?: unknown } | null>(late ? null : { v });
-  if (late) v.then((v) => { got.value = { v }; }, (e) => { got.value = { e }; });
-  return Fragment({ children: () => {
-    const g = got.value;
-    if (!g) return p.fallback;
-    if ("e" in g) throw g.e;
-    return p.children(g.v as T);
-  } });
+  if (late)
+    v.then(
+      (v) => {
+        got.value = { v };
+      },
+      (e) => {
+        got.value = { e };
+      },
+    );
+  return Fragment({
+    children: () => {
+      const g = got.value;
+      if (!g) return p.fallback;
+      if ("e" in g) throw g.e;
+      return p.children(g.v as T);
+    },
+  });
 }

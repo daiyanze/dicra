@@ -32,7 +32,9 @@ export const routeDef = (r: RouteEntry): RouteDef => (typeof r === "function" ? 
 /** A page whose code failed to download: usually a new version was deployed while the tab was open. */
 export class ChunkError extends Error {
   constructor(cause: unknown) {
-    super(`This page could not be downloaded (${cause}). The site may have been updated: reload to get the new version.`);
+    super(
+      `This page could not be downloaded (${cause}). The site may have been updated: reload to get the new version.`,
+    );
     this.name = "ChunkError";
   }
 }
@@ -45,7 +47,11 @@ export type LazyPage = Page & { preload: () => Promise<unknown> };
  */
 export function lazy<M, K extends keyof M>(load: () => Promise<M>, name: K): LazyPage {
   let mod: Promise<M> | null = null;
-  const preload = () => (mod ??= load().catch((e) => { mod = null; throw new ChunkError(e); }));
+  const preload = () =>
+    (mod ??= load().catch((e) => {
+      mod = null;
+      throw new ChunkError(e);
+    }));
   const page = (async (ctx: PageCtx) => {
     const m = await preload();
     // left while its code was downloading: draw nothing
@@ -77,15 +83,22 @@ export const defineFeature = (f: Feature) => f;
  * not a page that silently never shows.
  */
 export function combine(features: Feature[]) {
-  const routes: [string, RouteEntry][] = [], go: Record<string, () => void> = {};
+  const routes: [string, RouteEntry][] = [],
+    go: Record<string, () => void> = {};
   const owner = new Map<string, string>();
   const claim = (what: string, by: string) => {
     if (owner.has(what)) throw new Error(`${what} is claimed by both ${owner.get(what)} and ${by}`);
     owner.set(what, by);
   };
   for (const f of features) {
-    for (const r of f.routes ?? []) { claim(`route ${r[0]}`, f.name); routes.push(r); }
-    for (const [k, run] of Object.entries(f.go ?? {})) { claim(`key g ${k}`, f.name); go[k] = run; }
+    for (const r of f.routes ?? []) {
+      claim(`route ${r[0]}`, f.name);
+      routes.push(r);
+    }
+    for (const [k, run] of Object.entries(f.go ?? {})) {
+      claim(`key g ${k}`, f.name);
+      go[k] = run;
+    }
   }
   return {
     routes,

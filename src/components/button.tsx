@@ -12,7 +12,8 @@
 import { oops } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 
-export interface ButtonProps extends Omit<JSX.IntrinsicElements["button"], "class" | "children" | "disabled"> {
+export interface ButtonProps
+  extends Omit<JSX.IntrinsicElements["button"], "class" | "children" | "disabled"> {
   /** main: the one thing to do here. danger: it takes something away. quiet: no box until it is pointed at. Default: an ordinary one. */
   kind?: "main" | "danger" | "quiet";
   size?: "small";
@@ -28,15 +29,64 @@ export interface ButtonProps extends Omit<JSX.IntrinsicElements["button"], "clas
   children?: Child;
 }
 
-export function Button({ kind, size, icon, label, busy, href, disabled, onClick, children, ...rest }: ButtonProps) {
+export function Button({
+  kind,
+  size,
+  icon,
+  label,
+  busy,
+  href,
+  disabled,
+  onClick,
+  children,
+  ...rest
+}: ButtonProps) {
   const bare = children === undefined || children === null || children === false || children === "";
-  if (bare && !label) throw oops(`<Button> shows no text, so a screen reader has nothing to say. Give it label="Close", or a text between its tags.`);
-  const look = { class: "btn", "data-kind": kind, "data-size": size, "data-bare": bare, "aria-label": label }, inner = <>{icon && <span class="btn-icon" aria-hidden="true">{icon}</span>}{children}</>;
-  if (href !== undefined) return <a {...look} href={href}>{inner}</a>;
-  return <button type="button" {...rest} {...look} disabled={disabled} aria-busy={busy} aria-disabled={busy}
-    onClick={(e) => {
-      // Safari leaves the focus where it was when a button is pressed: a dialog it opens could not give it back
-      if (e.detail) e.currentTarget.focus({ preventScroll: true });
-      if (busy?.()) { e.preventDefault(); e.stopImmediatePropagation(); } else onClick?.(e);
-    }}>{inner}</button>;
+  if (bare && !label)
+    throw oops(
+      `<Button> shows no text, so a screen reader has nothing to say. Give it label="Close", or a text between its tags.`,
+    );
+  const look = {
+      class: "btn",
+      "data-kind": kind,
+      "data-size": size,
+      "data-bare": bare,
+      "aria-label": label,
+    },
+    inner = (
+      <>
+        {icon && (
+          <span class="btn-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        {children}
+      </>
+    );
+  if (href !== undefined)
+    return (
+      <a {...look} href={href}>
+        {inner}
+      </a>
+    );
+  return (
+    <button
+      type="button"
+      {...rest}
+      {...look}
+      disabled={disabled}
+      aria-busy={busy}
+      aria-disabled={busy}
+      onClick={(e) => {
+        // Safari leaves the focus where it was when a button is pressed: a dialog it opens could not give it back
+        if (e.detail) e.currentTarget.focus({ preventScroll: true });
+        if (busy?.()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        } else onClick?.(e);
+      }}
+    >
+      {inner}
+    </button>
+  );
 }

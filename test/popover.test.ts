@@ -4,13 +4,18 @@ import { afterAll, expect, test } from "bun:test";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 const { popover, dropdown } = await import("../src/ui/popover");
-afterAll(async () => { await GlobalRegistrator.unregister(); });
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
 
-const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+const key = (el: Element, k: string) =>
+  el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
 const press = (el: Element) => el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 
 function make(items = ["Apple", "Banana", "Cherry"]) {
-  const box = document.createElement("div"), button = document.createElement("button"), panel = document.createElement("div");
+  const box = document.createElement("div"),
+    button = document.createElement("button"),
+    panel = document.createElement("div");
   panel.innerHTML = items.map((t) => `<button type="button">${t}</button>`).join("");
   box.append(button, panel);
   document.body.append(box);
@@ -51,9 +56,17 @@ test("Escape closes it, gives the focus back to the button and goes no further",
 
 test("it listens to the document only while open", () => {
   const { button, panel } = make();
-  const added: string[] = [], was = document.addEventListener.bind(document), wasOff = document.removeEventListener.bind(document);
-  document.addEventListener = ((t: string, ...r: unknown[]) => { added.push("+" + t); return (was as (...a: unknown[]) => void)(t, ...r); }) as typeof document.addEventListener;
-  document.removeEventListener = ((t: string, ...r: unknown[]) => { added.push("-" + t); return (wasOff as (...a: unknown[]) => void)(t, ...r); }) as typeof document.removeEventListener;
+  const added: string[] = [],
+    was = document.addEventListener.bind(document),
+    wasOff = document.removeEventListener.bind(document);
+  document.addEventListener = ((t: string, ...r: unknown[]) => {
+    added.push("+" + t);
+    return (was as (...a: unknown[]) => void)(t, ...r);
+  }) as typeof document.addEventListener;
+  document.removeEventListener = ((t: string, ...r: unknown[]) => {
+    added.push("-" + t);
+    return (wasOff as (...a: unknown[]) => void)(t, ...r);
+  }) as typeof document.removeEventListener;
   const p = popover({ button, panel });
   expect(added).toEqual([]);
   p.open();

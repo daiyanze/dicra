@@ -11,7 +11,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicra */
 import type { Filter } from "../data/view";
-import { createAutocomplete, createMultiSelect, type FindOptions, type FindState } from "../headless/combobox";
+import {
+  createAutocomplete,
+  createMultiSelect,
+  type FindOptions,
+  type FindState,
+} from "../headless/combobox";
 import { createDateRange, spanText } from "../headless/daterange";
 import { createNumberRange } from "../headless/numberrange";
 import type { SelectItem } from "../headless/select";
@@ -31,24 +36,81 @@ interface FieldProps {
   words?: Partial<FilterWords>;
 }
 const idFor = (p: FieldProps) => p.id ?? `fld-${++made}`;
-const Name = ({ p, children, ...set }: { p: FieldProps; children?: Child } & Record<string, unknown>) => <label {...set} class={{ "ui-sr": p.hideLabel }}>{p.label}</label>;
+const Name = ({
+  p,
+  children,
+  ...set
+}: { p: FieldProps; children?: Child } & Record<string, unknown>) => (
+  <label {...set} class={{ "ui-sr": p.hideLabel }}>
+    {p.label}
+  </label>
+);
 
 export function TextFilter(p: FieldProps & { value: Signal<Filter>; placeholder?: string }) {
   const id = idFor(p);
-  return <div class="fld">
-    <Name p={p} for={id} />
-    <input id={id} type="search" autocomplete="off" placeholder={p.placeholder} onInput={(e) => { const text = e.currentTarget.value; p.value.value = text ? { text } : {}; }}
-      ref={(el) => { effect(() => { const t = p.value.value.text ?? ""; if (el.value !== t) el.value = t; }); }} />
-  </div>;
+  return (
+    <div class="fld">
+      <Name p={p} for={id} />
+      <input
+        id={id}
+        type="search"
+        autocomplete="off"
+        placeholder={p.placeholder}
+        onInput={(e) => {
+          const text = e.currentTarget.value;
+          p.value.value = text ? { text } : {};
+        }}
+        ref={(el) => {
+          effect(() => {
+            const t = p.value.value.text ?? "";
+            if (el.value !== t) el.value = t;
+          });
+        }}
+      />
+    </div>
+  );
 }
 
 export function NumberRange(p: FieldProps & { value: Signal<Filter> }) {
-  const r = createNumberRange(p), id = idFor(p);
-  return <div class="fld" role="group" aria-labelledby={id}><span id={id} class={{ "fld-label": true, "ui-sr": p.hideLabel }}>{p.label}</span><span class="fld-pair"><input {...r.input("min")} /><input {...r.input("max")} /></span></div>;
+  const r = createNumberRange(p),
+    id = idFor(p);
+  return (
+    <div class="fld" role="group" aria-labelledby={id}>
+      <span id={id} class={{ "fld-label": true, "ui-sr": p.hideLabel }}>
+        {p.label}
+      </span>
+      <span class="fld-pair">
+        <input {...r.input("min")} />
+        <input {...r.input("max")} />
+      </span>
+    </div>
+  );
 }
 
-const Says = ({ state, words, shown, total }: { state: ReadSignal<FindState>; words: FilterWords; shown: ReadSignal<readonly unknown[]>; total: ReadSignal<number> }) => (
-  <div class="cmb-says" role="status">{() => state.value === "loading" ? words.loading : state.value === "error" ? words.searchFailed : state.value === "none" ? words.noMatch : total.value > shown.value.length ? words.more(shown.value.length, total.value) : null}</div>
+const Says = ({
+  state,
+  words,
+  shown,
+  total,
+}: {
+  state: ReadSignal<FindState>;
+  words: FilterWords;
+  shown: ReadSignal<readonly unknown[]>;
+  total: ReadSignal<number>;
+}) => (
+  <div class="cmb-says" role="status">
+    {() =>
+      state.value === "loading"
+        ? words.loading
+        : state.value === "error"
+          ? words.searchFailed
+          : state.value === "none"
+            ? words.noMatch
+            : total.value > shown.value.length
+              ? words.more(shown.value.length, total.value)
+              : null
+    }
+  </div>
 );
 
 type Choices<T extends SelectItem> = Omit<FindOptions<T>, "id"> & {
@@ -56,72 +118,196 @@ type Choices<T extends SelectItem> = Omit<FindOptions<T>, "id"> & {
   option?: (item: T) => Child;
 };
 
-export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<Filter>; placeholder?: string;
-  /** one at a time */ one?: boolean }) {
-  const words = { ...FILTER_WORDS, ...p.words }, now = computed(() => p.value.value.in ?? []);
-  const set = (list: readonly string[]) => { p.value.value = list.length ? { in: list } : {}; };
-  const value: Signal<readonly string[]> = { get value() { return now.value; }, set value(v) { set(v); }, peek: () => p.value.peek().in ?? [], subscribe: now.subscribe.bind(now) };
+export function MultiSelect<T extends SelectItem>(
+  p: FieldProps &
+    Choices<T> & {
+      value: Signal<Filter>;
+      placeholder?: string;
+      /** one at a time */ one?: boolean;
+    },
+) {
+  const words = { ...FILTER_WORDS, ...p.words },
+    now = computed(() => p.value.value.in ?? []);
+  const set = (list: readonly string[]) => {
+    p.value.value = list.length ? { in: list } : {};
+  };
+  const value: Signal<readonly string[]> = {
+    get value() {
+      return now.value;
+    },
+    set value(v) {
+      set(v);
+    },
+    peek: () => p.value.peek().in ?? [],
+    subscribe: now.subscribe.bind(now),
+  };
   const m = createMultiSelect({ ...p, id: idFor(p), value });
-  return <div class="fld">
-    <Name p={p} {...m.label} />
-    <button {...m.trigger} class="fld-btn" aria-labelledby={`${m.label.id} ${m.trigger.id}`}><span>{() => { const s = m.selected.value; return s.length ? s[0].label + (s.length > 1 ? ` +${s.length - 1}` : "") : p.placeholder ?? words.all; }}</span></button>
-    <div {...m.panel} class="cmb">
-      <input {...m.input} placeholder={words.search} aria-label={`${p.label}, ${words.search}`} />
-      <div {...m.list}>{() => m.shown.value.map((i) => <div {...m.option(i)}>{p.option?.(i) ?? i.label}</div>)}</div>
-      <Says {...m} words={words} />
-      <button type="button" class="cmb-clear" hidden={() => !now.value.length} onClick={m.clear}>{words.clear}</button>
-    </div>
-  </div>;
-}
-
-export function Autocomplete<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<string>; placeholder?: string;
-  /** any text will do: the options are suggestions */ free?: boolean }) {
-  const words = { ...FILTER_WORDS, ...p.words }, a = createAutocomplete({ ...p, id: idFor(p) });
-  return <div class="fld">
-    <Name p={p} {...a.label} />
-    <input {...a.input} placeholder={p.placeholder} />
-    <div {...a.panel} class="cmb">
-      <div {...a.list}>{() => a.shown.value.map((i) => <div {...a.option(i)}>{p.option?.(i) ?? i.label}</div>)}</div>
-      <Says {...a} words={words} />
-    </div>
-  </div>;
-}
-
-export function DateRange(p: FieldProps & { value: Signal<Filter>;
-  /** The first and the last day that can be picked. */ min?: string; max?: string }) {
-  const words = { ...FILTER_WORDS, ...p.words }, d = createDateRange({ ...p, id: idFor(p) });
-  return <div class="fld">
-    <Name p={p} {...d.label} />
-    <button {...d.trigger} class="fld-btn" aria-labelledby={`${d.label.id} ${d.trigger.id}`}><span>{() => spanText(p.value.value) || words.anyDate}</span></button>
-    <div {...d.panel} class="date">
-      <div class="date-side">{words.spans.map(([name, n]) => <button {...d.shortcut(n)}>{name}</button>)}<button {...d.shortcut(null)}>{words.anyDate}</button></div>
-      <div>
-        <div class="fld-pair"><input {...d.input("from")} /><input {...d.input("to")} /></div>
-        <div class="date-head"><button {...d.turn(-12)}>«</button><button {...d.turn(-1)}>‹</button><b aria-live="polite">{d.title}</b><button {...d.turn(1)}>›</button><button {...d.turn(12)}>»</button></div>
-        <table {...d.grid}>
-          <thead><tr>{d.weekdays.map(([short, long]) => <th scope="col" abbr={long}>{short}</th>)}</tr></thead>
-          <tbody>{() => d.weeks.value.map((w) => <tr>{w.map((x) => <td {...d.cell(x)}><button {...d.day(x)}>{Number(x.slice(8))}</button></td>)}</tr>)}</tbody>
-        </table>
+  return (
+    <div class="fld">
+      <Name p={p} {...m.label} />
+      <button {...m.trigger} class="fld-btn" aria-labelledby={`${m.label.id} ${m.trigger.id}`}>
+        <span>
+          {() => {
+            const s = m.selected.value;
+            return s.length
+              ? s[0].label + (s.length > 1 ? ` +${s.length - 1}` : "")
+              : (p.placeholder ?? words.all);
+          }}
+        </span>
+      </button>
+      <div {...m.panel} class="cmb">
+        <input {...m.input} placeholder={words.search} aria-label={`${p.label}, ${words.search}`} />
+        <div {...m.list}>
+          {() => m.shown.value.map((i) => <div {...m.option(i)}>{p.option?.(i) ?? i.label}</div>)}
+        </div>
+        <Says {...m} words={words} />
+        <button type="button" class="cmb-clear" hidden={() => !now.value.length} onClick={m.clear}>
+          {words.clear}
+        </button>
       </div>
     </div>
-  </div>;
+  );
+}
+
+export function Autocomplete<T extends SelectItem>(
+  p: FieldProps &
+    Choices<T> & {
+      value: Signal<string>;
+      placeholder?: string;
+      /** any text will do: the options are suggestions */ free?: boolean;
+    },
+) {
+  const words = { ...FILTER_WORDS, ...p.words },
+    a = createAutocomplete({ ...p, id: idFor(p) });
+  return (
+    <div class="fld">
+      <Name p={p} {...a.label} />
+      <input {...a.input} placeholder={p.placeholder} />
+      <div {...a.panel} class="cmb">
+        <div {...a.list}>
+          {() => a.shown.value.map((i) => <div {...a.option(i)}>{p.option?.(i) ?? i.label}</div>)}
+        </div>
+        <Says {...a} words={words} />
+      </div>
+    </div>
+  );
+}
+
+export function DateRange(
+  p: FieldProps & {
+    value: Signal<Filter>;
+    /** The first and the last day that can be picked. */ min?: string;
+    max?: string;
+  },
+) {
+  const words = { ...FILTER_WORDS, ...p.words },
+    d = createDateRange({ ...p, id: idFor(p) });
+  return (
+    <div class="fld">
+      <Name p={p} {...d.label} />
+      <button {...d.trigger} class="fld-btn" aria-labelledby={`${d.label.id} ${d.trigger.id}`}>
+        <span>{() => spanText(p.value.value) || words.anyDate}</span>
+      </button>
+      <div {...d.panel} class="date">
+        <div class="date-side">
+          {words.spans.map(([name, n]) => (
+            <button {...d.shortcut(n)}>{name}</button>
+          ))}
+          <button {...d.shortcut(null)}>{words.anyDate}</button>
+        </div>
+        <div>
+          <div class="fld-pair">
+            <input {...d.input("from")} />
+            <input {...d.input("to")} />
+          </div>
+          <div class="date-head">
+            <button {...d.turn(-12)}>«</button>
+            <button {...d.turn(-1)}>‹</button>
+            <b aria-live="polite">{d.title}</b>
+            <button {...d.turn(1)}>›</button>
+            <button {...d.turn(12)}>»</button>
+          </div>
+          <table {...d.grid}>
+            <thead>
+              <tr>
+                {d.weekdays.map(([short, long]) => (
+                  <th scope="col" abbr={long}>
+                    {short}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {() =>
+                d.weeks.value.map((w) => (
+                  <tr>
+                    {w.map((x) => (
+                      <td {...d.cell(x)}>
+                        <button {...d.day(x)}>{Number(x.slice(8))}</button>
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** The filter of a table's column, wherever it stands: the field that suits what the column filters on. */
-export function TableFilter<R>({ table, column, hideLabel, id, placeholder }: { table: Table<R>; column: string; hideLabel?: boolean; id?: string; placeholder?: string }) {
-  const value = table.filter(column), c = table.all.find((x) => x.key === column)!;
-  const p = { value, id, words: table.words, hideLabel, label: hideLabel ? table.words.filter(c.label || c.key) : c.label || c.key };
+export function TableFilter<R>({
+  table,
+  column,
+  hideLabel,
+  id,
+  placeholder,
+}: {
+  table: Table<R>;
+  column: string;
+  hideLabel?: boolean;
+  id?: string;
+  placeholder?: string;
+}) {
+  const value = table.filter(column),
+    c = table.all.find((x) => x.key === column)!;
+  const p = {
+    value,
+    id,
+    words: table.words,
+    hideLabel,
+    label: hideLabel ? table.words.filter(c.label || c.key) : c.label || c.key,
+  };
   if (c.filter === "number") return <NumberRange {...p} />;
   if (c.filter === "date") return <DateRange {...p} />;
   if (c.filter === "text") return <TextFilter {...p} placeholder={placeholder} />;
   type Item = SelectItem & { count: number };
   const name = (v: string) => c.choice?.(v) ?? v;
   const items = computed(() => {
-    const list = table.choices(column), now = value.value.in ?? [];
+    const list = table.choices(column),
+      now = value.value.in ?? [];
     // one in the address may not be among them, or they are not there yet
-    return [...list, ...now.filter((v) => !list.some(([x]) => x === v)).map((v) => [v, 0] as const)].map(([v, count]): Item => ({ value: v, label: name(v), count }));
+    return [
+      ...list,
+      ...now.filter((v) => !list.some(([x]) => x === v)).map((v) => [v, 0] as const),
+    ].map(([v, count]): Item => ({ value: v, label: name(v), count }));
   });
-  return <MultiSelect {...p} one={c.one} placeholder={placeholder} items={() => items.value} option={(i: Item) => <><span>{i.label}</span>{i.count ? <small>{i.count.toLocaleString(table.words.locale)}</small> : null}</>} />;
+  return (
+    <MultiSelect
+      {...p}
+      one={c.one}
+      placeholder={placeholder}
+      items={() => items.value}
+      option={(i: Item) => (
+        <>
+          <span>{i.label}</span>
+          {i.count ? <small>{i.count.toLocaleString(table.words.locale)}</small> : null}
+        </>
+      )}
+    />
+  );
 }
 
 /** What a filter asks for, in a few words. */
@@ -129,11 +315,21 @@ export function filterText<R>(c: Column<R>, f: Filter): string {
   if (f.in) return f.in.map((v) => c.choice?.(v) ?? v).join(", ");
   if (f.text !== undefined) return f.text;
   if (f.from || f.to) return spanText(f);
-  return f.min !== undefined && f.max !== undefined ? `${f.min} – ${f.max}` : f.min !== undefined ? `≥ ${f.min}` : `≤ ${f.max}`;
+  return f.min !== undefined && f.max !== undefined
+    ? `${f.min} – ${f.max}`
+    : f.min !== undefined
+      ? `≥ ${f.min}`
+      : `≤ ${f.max}`;
 }
 
 /** Things somebody chose, each with a button that takes it out: picked rows, tags, the filters that are on. */
-export function Chips({ label, items, remove, clear, words: own }: {
+export function Chips({
+  label,
+  items,
+  remove,
+  clear,
+  words: own,
+}: {
   /** What they are, for screen readers: "Extensions to compare" */
   label?: string;
   items: () => readonly { value: string | number; label: string }[];
@@ -142,7 +338,8 @@ export function Chips({ label, items, remove, clear, words: own }: {
   clear?: () => void;
   words?: Partial<FilterWords>;
 }) {
-  const words = { ...FILTER_WORDS, ...own }, on = computed(items);
+  const words = { ...FILTER_WORDS, ...own },
+    on = computed(items);
   let box!: HTMLElement;
   /** Takes one out and puts the focus on the one that takes its place. */
   const off = (value: string | number) => {
@@ -151,12 +348,57 @@ export function Chips({ label, items, remove, clear, words: own }: {
     const left = box.querySelectorAll<HTMLElement>("button");
     (left[Math.min(i, left.length - 1)] ?? box).focus();
   };
-  return <div class="chips" role="group" aria-label={label} tabindex="-1" hidden={() => !on.value.length} ref={(el) => { box = el; }}>
-    {() => [...on.value.map((x) => <span class="chip"><span>{x.label}</span><button type="button" aria-label={words.remove(x.label)} onClick={() => off(x.value)}>×</button></span>),
-      clear && on.value.length > 1 ? <button type="button" class="chips-all" onClick={() => { clear(); box.focus(); }}>{words.clearAll}</button> : null]}
-  </div>;
+  return (
+    <div
+      class="chips"
+      role="group"
+      aria-label={label}
+      tabindex="-1"
+      hidden={() => !on.value.length}
+      ref={(el) => {
+        box = el;
+      }}
+    >
+      {() => [
+        ...on.value.map((x) => (
+          <span class="chip">
+            <span>{x.label}</span>
+            <button type="button" aria-label={words.remove(x.label)} onClick={() => off(x.value)}>
+              ×
+            </button>
+          </span>
+        )),
+        clear && on.value.length > 1 ? (
+          <button
+            type="button"
+            class="chips-all"
+            onClick={() => {
+              clear();
+              box.focus();
+            }}
+          >
+            {words.clearAll}
+          </button>
+        ) : null,
+      ]}
+    </div>
+  );
 }
 
 /** The filters that are on, each with a button that takes it off. */
-export const FilterChips = <R,>({ table }: { table: Table<R> }) => <Chips words={table.words} clear={table.clearFilters} remove={(k) => table.setFilter(String(k), null)}
-  items={() => { const { filter } = table.view.value; return table.all.filter((c) => filter[c.key]).map((c) => ({ value: c.key, label: `${c.label || c.key}: ${filterText(c, filter[c.key])}` })); }} />;
+export const FilterChips = <R,>({ table }: { table: Table<R> }) => (
+  <Chips
+    words={table.words}
+    clear={table.clearFilters}
+    remove={(k) => table.setFilter(String(k), null)}
+    items={() => {
+      const { filter } = table.view.value;
+      return table.all
+        .filter((c) => filter[c.key])
+        .map((c) => ({
+          value: c.key,
+          label: `${c.label || c.key}: ${filterText(c, filter[c.key])}`,
+        }));
+    }}
+  />
+);

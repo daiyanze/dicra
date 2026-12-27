@@ -11,7 +11,20 @@
  * Slots (#cell-<column>, #detail, #tools, #banner, #empty, #option) stay in the page's own tree: they have what it provides, and errors of a dicra part go to its
  * onErrorCaptured. toVue() makes such a component of any dicra component; <Slot> in it is a place that Vue fills.
  */
-import { defineComponent, getCurrentInstance, h, isProxy, onBeforeUnmount, onMounted, onUpdated, shallowRef, Teleport, triggerRef, watch, type VNode } from "vue";
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  isProxy,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  shallowRef,
+  Teleport,
+  triggerRef,
+  watch,
+  type VNode,
+} from "vue";
 import type { Child } from "./jsx-runtime";
 import type { Filter } from "./data/view";
 import type { SelectItem } from "./headless/select";
@@ -45,40 +58,84 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
   return defineComponent({
     inheritAttrs: false,
     props: { ...o.props, ...(model ? { modelValue: null } : {}) } as Record<string, null>,
-    emits: [...emits, ...asks, ...(model ? ["update:modelValue"] : []), ...Object.keys(models).map((k) => `update:${k}`)],
+    emits: [
+      ...emits,
+      ...asks,
+      ...(model ? ["update:modelValue"] : []),
+      ...Object.keys(models).map((k) => `update:${k}`),
+    ],
     setup(props, { emit, slots }) {
-      const box = shallowRef<HTMLElement>(), part = shallowRef<Part<object>>(), failed = shallowRef<{ error: unknown }>(), copy = copier();
-      const handlers: Record<string, unknown> = {}, listens = getCurrentInstance()?.vnode.props;
+      const box = shallowRef<HTMLElement>(),
+        part = shallowRef<Part<object>>(),
+        failed = shallowRef<{ error: unknown }>(),
+        copy = copier();
+      const handlers: Record<string, unknown> = {},
+        listens = getCurrentInstance()?.vnode.props;
       for (const e of [...emits, ...asks.filter((e) => listens?.[`on${big(e)}`])]) {
         const also = Object.keys(models).find((k) => models[k] === e);
-        handlers[`on${big(e)}`] = (...args: unknown[]) => { if (also) emit(`update:${also}`, ...args); emit(e, ...args); };
+        handlers[`on${big(e)}`] = (...args: unknown[]) => {
+          if (also) emit(`update:${also}`, ...args);
+          emit(e, ...args);
+        };
       }
       // a copy: the page may change it in place, and the part would not see that its own had changed
       if (model) handlers.onChange = (v: unknown) => emit("update:modelValue", structuredClone(v));
 
       /** What is read here Vue follows: also a row or a filter changed in place. */
-      const snap = (v: unknown): unknown => (Array.isArray(v) ? (isProxy(v) || isProxy(v[0]) ? copy(v) : v)
-        : isProxy(v) ? Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, Array.isArray(x) ? [...(x as unknown[])] : snap(x)])) : v);
+      const snap = (v: unknown): unknown =>
+        Array.isArray(v)
+          ? isProxy(v) || isProxy(v[0])
+            ? copy(v)
+            : v
+          : isProxy(v)
+            ? Object.fromEntries(
+                Object.entries(v as object).map(([k, x]) => [
+                  k,
+                  Array.isArray(x) ? [...(x as unknown[])] : snap(x),
+                ]),
+              )
+            : v;
       let filled = "";
       const names = () => Object.keys(slots).sort().join();
       const now = () => {
         const out = { ...handlers };
-        for (const [k, v] of Object.entries(props)) if (v !== undefined) out[k === "modelValue" ? model! : k] = snap(v);
+        for (const [k, v] of Object.entries(props))
+          if (v !== undefined) out[k === "modelValue" ? model! : k] = snap(v);
         filled = names();
         const cells = Object.keys(slots).filter((k) => k.startsWith("cell-"));
-        if (cells.length) out.cells = Object.fromEntries(cells.map((k) => [k.slice(5), (row: unknown) => slots[k]?.(row)]));
+        if (cells.length)
+          out.cells = Object.fromEntries(
+            cells.map((k) => [k.slice(5), (row: unknown) => slots[k]?.(row)]),
+          );
         for (const k of named) if (slots[k]) out[k] = (of: unknown) => slots[k]?.(of);
         return out;
       };
-      onMounted(() => { part.value = mountPart<object>(box.value!, component as never, now(), { changed: () => triggerRef(part), failed: (error) => { failed.value = { error }; } }); });
+      onMounted(() => {
+        part.value = mountPart<object>(box.value!, component as never, now(), {
+          changed: () => triggerRef(part),
+          failed: (error) => {
+            failed.value = { error };
+          },
+        });
+      });
       watch(now, (next) => part.value?.set(next), { flush: "post" });
       // a slot under v-if came or went: Vue tells of it only by drawing again
-      onUpdated(() => { if (names() !== filled) part.value?.set(now()); });
+      onUpdated(() => {
+        if (names() !== filled) part.value?.set(now());
+      });
       onBeforeUnmount(() => part.value?.stop());
       return () => {
         if (failed.value) throw failed.value.error;
-        const html = typeof document === "undefined" && write ? { innerHTML: writePart(component as never, now(), write) } : {};
-        return [h("div", { ref: box, style: "display:contents", ...html }), ...[...(part.value?.places.values() ?? [])].map((p) => h(Teleport, { key: p.key, to: p.el }, p.of(p.args as never) as VNode[]))];
+        const html =
+          typeof document === "undefined" && write
+            ? { innerHTML: writePart(component as never, now(), write) }
+            : {};
+        return [
+          h("div", { ref: box, style: "display:contents", ...html }),
+          ...[...(part.value?.places.values() ?? [])].map((p) =>
+            h(Teleport, { key: p.key, to: p.el }, p.of(p.args as never) as VNode[]),
+          ),
+        ];
       };
     },
   });
@@ -86,9 +143,16 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
 
 /** A Vue component for templates and TSX: its props with the listeners, and its slots. */
 type Vue<P, S = object> = new (props: P) => { $props: P; $slots: S };
-type Model<P, V = Filter> = Omit<P, "value" | "onChange"> & { modelValue?: V; "onUpdate:modelValue"?: (value: V) => void };
+type Model<P, V = Filter> = Omit<P, "value" | "onChange"> & {
+  modelValue?: V;
+  "onUpdate:modelValue"?: (value: V) => void;
+};
 
-export type DataTableProps<Row> = parts.TableSettings<Row> & parts.TableRows<Row> & { "onUpdate:selected"?: (rows: Row[]) => void; "onUpdate:expanded"?: (keys: (string | number)[]) => void };
+export type DataTableProps<Row> = parts.TableSettings<Row> &
+  parts.TableRows<Row> & {
+    "onUpdate:selected"?: (rows: Row[]) => void;
+    "onUpdate:expanded"?: (keys: (string | number)[]) => void;
+  };
 export interface DataTableSlots<Row> {
   [cell: `cell-${string}`]: (row: Row) => unknown;
   /** What is under a row once it is opened: each row gets a button. */
@@ -104,39 +168,143 @@ export type TextFilterProps = Model<parts.TextFilterProps>;
 export type NumberRangeProps = Model<parts.NumberRangeProps>;
 export type DateRangeProps = Model<parts.DateRangeProps>;
 type Choices<Item extends SelectItem> = parts.ChoiceSettings & parts.ChoiceItems<Item>;
-export type MultiSelectProps<Item extends SelectItem = SelectItem> = NumberRangeProps & Choices<Item> & {
-  /** One at a time. */ one?: boolean };
-export type AutocompleteProps<Item extends SelectItem = SelectItem> = Model<parts.FieldProps<string>, string> & Choices<Item> & {
-  /** Any text will do, the options are suggestions. */ free?: boolean };
+export type MultiSelectProps<Item extends SelectItem = SelectItem> = NumberRangeProps &
+  Choices<Item> & {
+    /** One at a time. */ one?: boolean;
+  };
+export type AutocompleteProps<Item extends SelectItem = SelectItem> = Model<
+  parts.FieldProps<string>,
+  string
+> &
+  Choices<Item> & {
+    /** Any text will do, the options are suggestions. */ free?: boolean;
+  };
 export interface OptionSlots<Item> {
-  /** What an option shows: its label. */ option?: (item: Item) => unknown }
+  /** What an option shows: its label. */ option?: (item: Item) => unknown;
+}
 
 /** Props of several. A call marked pure, and not {...a}: a bundler keeps that, and with it a part nobody uses. */
 const and = <A extends object, B extends object>(a: A, b: B): A & B => ({ ...a, ...b });
-const FIELD = { label: String, hideLabel: flag, id: String, words: Object }, CHOICE = /* @__PURE__ */ and(FIELD, { items: Array, search: Function, placeholder: String, limit: Number, pause: Number });
-const CHART = { label: String, hideLabel: flag, data: Array, x: [String, Function], xName: String, series: Array, height: Number, format: Function, xLabel: Function, busy: flag, words: Object };
+const FIELD = { label: String, hideLabel: flag, id: String, words: Object },
+  CHOICE = /* @__PURE__ */ and(FIELD, {
+    items: Array,
+    search: Function,
+    placeholder: String,
+    limit: Number,
+    pause: Number,
+  });
+const CHART = {
+  label: String,
+  hideLabel: flag,
+  data: Array,
+  x: [String, Function],
+  xName: String,
+  series: Array,
+  height: Number,
+  format: Function,
+  xLabel: Function,
+  busy: flag,
+  words: Object,
+};
 
 // marked pure: a page that takes one of them does not carry the others
 export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
   props: {
-    label: String, rows: Array, source: Function, version: [String, Number], columns: Array, rowKey: Function, sort: Object, size: Number, sizes: Array, url: { type: [Boolean, String], default: undefined },
-    select: { type: [Boolean, Object], default: undefined }, selected: Array, expand: Object, expanded: Array, at: Object, pause: Number, chooser: flag, chips: flag, filters: String, pinFirst: flag, narrow: String, virtual: Object, words: Object,
+    label: String,
+    rows: Array,
+    source: Function,
+    version: [String, Number],
+    columns: Array,
+    rowKey: Function,
+    sort: Object,
+    size: Number,
+    sizes: Array,
+    url: { type: [Boolean, String], default: undefined },
+    select: { type: [Boolean, Object], default: undefined },
+    selected: Array,
+    expand: Object,
+    expanded: Array,
+    at: Object,
+    pause: Number,
+    chooser: flag,
+    chips: flag,
+    filters: String,
+    pinFirst: flag,
+    narrow: String,
+    virtual: Object,
+    words: Object,
   },
-  emits: ["select", "expand"], models: { selected: "select", expanded: "expand" }, slots: ["detail", "tools", "banner", "empty"],
-}) as unknown as new <Row>(props: DataTableProps<Row>) => { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> };
-export const TextFilter = /* @__PURE__ */ toVue(parts.TextFilter, { props: /* @__PURE__ */ and(FIELD, { placeholder: String }), model: "value" }) as unknown as Vue<TextFilterProps>;
-export const NumberRange = /* @__PURE__ */ toVue(parts.NumberRange, { props: FIELD, model: "value" }) as unknown as Vue<NumberRangeProps>;
-export const DateRange = /* @__PURE__ */ toVue(parts.DateRange, { props: /* @__PURE__ */ and(FIELD, { min: String, max: String }), model: "value" }) as unknown as Vue<DateRangeProps>;
-export const MultiSelect = /* @__PURE__ */ toVue(parts.MultiSelect, { props: /* @__PURE__ */ and(CHOICE, { one: flag }), model: "value", slots: ["option"] }) as unknown as
-  new <Item extends SelectItem>(props: MultiSelectProps<Item>) => { $props: MultiSelectProps<Item>; $slots: OptionSlots<Item> };
-export const Autocomplete = /* @__PURE__ */ toVue(parts.Autocomplete, { props: /* @__PURE__ */ and(CHOICE, { free: flag }), model: "value", slots: ["option"] }) as unknown as
-  new <Item extends SelectItem>(props: AutocompleteProps<Item>) => { $props: AutocompleteProps<Item>; $slots: OptionSlots<Item> };
-export const Chips = /* @__PURE__ */ toVue(parts.Chips, { props: { label: String, items: Array, words: Object }, emits: ["remove"], asks: ["clear"] }) as unknown as Vue<parts.ChipsProps>;
-export const LineChart = /* @__PURE__ */ toVue(parts.LineChart, { props: /* @__PURE__ */ and(CHART, { smooth: flag, fit: flag }) }) as unknown as new <Row>(props: parts.LineChartProps<Row>) => { $props: parts.LineChartProps<Row> };
-export const AreaChart = /* @__PURE__ */ toVue(parts.AreaChart, { props: /* @__PURE__ */ and(CHART, { smooth: flag, stacked: flag }) }) as unknown as new <Row>(props: parts.AreaChartProps<Row>) => { $props: parts.AreaChartProps<Row> };
-export const BarChart = /* @__PURE__ */ toVue(parts.BarChart, { props: /* @__PURE__ */ and(CHART, { stacked: flag, across: flag }) }) as unknown as new <Row>(props: parts.BarChartProps<Row>) => { $props: parts.BarChartProps<Row> };
-export const Sparkline = /* @__PURE__ */ toVue(parts.Sparkline, { props: { label: String, values: Array, area: flag, smooth: flag, color: Number, format: Function, words: Object } }) as unknown as Vue<parts.SparklineProps>;
+  emits: ["select", "expand"],
+  models: { selected: "select", expanded: "expand" },
+  slots: ["detail", "tools", "banner", "empty"],
+}) as unknown as new <Row>(
+  props: DataTableProps<Row>,
+) => { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> };
+export const TextFilter = /* @__PURE__ */ toVue(parts.TextFilter, {
+  props: /* @__PURE__ */ and(FIELD, { placeholder: String }),
+  model: "value",
+}) as unknown as Vue<TextFilterProps>;
+export const NumberRange = /* @__PURE__ */ toVue(parts.NumberRange, {
+  props: FIELD,
+  model: "value",
+}) as unknown as Vue<NumberRangeProps>;
+export const DateRange = /* @__PURE__ */ toVue(parts.DateRange, {
+  props: /* @__PURE__ */ and(FIELD, { min: String, max: String }),
+  model: "value",
+}) as unknown as Vue<DateRangeProps>;
+export const MultiSelect = /* @__PURE__ */ toVue(parts.MultiSelect, {
+  props: /* @__PURE__ */ and(CHOICE, { one: flag }),
+  model: "value",
+  slots: ["option"],
+}) as unknown as new <Item extends SelectItem>(
+  props: MultiSelectProps<Item>,
+) => { $props: MultiSelectProps<Item>; $slots: OptionSlots<Item> };
+export const Autocomplete = /* @__PURE__ */ toVue(parts.Autocomplete, {
+  props: /* @__PURE__ */ and(CHOICE, { free: flag }),
+  model: "value",
+  slots: ["option"],
+}) as unknown as new <Item extends SelectItem>(
+  props: AutocompleteProps<Item>,
+) => { $props: AutocompleteProps<Item>; $slots: OptionSlots<Item> };
+export const Chips = /* @__PURE__ */ toVue(parts.Chips, {
+  props: { label: String, items: Array, words: Object },
+  emits: ["remove"],
+  asks: ["clear"],
+}) as unknown as Vue<parts.ChipsProps>;
+export const LineChart = /* @__PURE__ */ toVue(parts.LineChart, {
+  props: /* @__PURE__ */ and(CHART, { smooth: flag, fit: flag }),
+}) as unknown as new <Row>(
+  props: parts.LineChartProps<Row>,
+) => { $props: parts.LineChartProps<Row> };
+export const AreaChart = /* @__PURE__ */ toVue(parts.AreaChart, {
+  props: /* @__PURE__ */ and(CHART, { smooth: flag, stacked: flag }),
+}) as unknown as new <Row>(
+  props: parts.AreaChartProps<Row>,
+) => { $props: parts.AreaChartProps<Row> };
+export const BarChart = /* @__PURE__ */ toVue(parts.BarChart, {
+  props: /* @__PURE__ */ and(CHART, { stacked: flag, across: flag }),
+}) as unknown as new <Row>(
+  props: parts.BarChartProps<Row>,
+) => { $props: parts.BarChartProps<Row> };
+export const Sparkline = /* @__PURE__ */ toVue(parts.Sparkline, {
+  props: {
+    label: String,
+    values: Array,
+    area: flag,
+    smooth: flag,
+    color: Number,
+    format: Function,
+    words: Object,
+  },
+}) as unknown as Vue<parts.SparklineProps>;
 
 export { Slot } from "./frameworks/core";
-export type { AreaChartProps, BarChartProps, ChipsProps, LineChartProps, SparklineProps, TableColumn } from "./frameworks/parts";
+export type {
+  AreaChartProps,
+  BarChartProps,
+  ChipsProps,
+  LineChartProps,
+  SparklineProps,
+  TableColumn,
+} from "./frameworks/parts";
 export type { Filter, Sort } from "./data/view";
