@@ -21,6 +21,7 @@ This page is for every task. Then read only the pages for what you build; each h
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |
+| A page inside a native app (React Native, a WebView): `startWebview`, `tellApp`, `onApp` | [agents/webview.md](agents/webview.md) |
 | To change dicra itself | [agents/dicra.md](agents/dicra.md) |
 
 `components/table` and the like on those pages is `src/components/table.tsx` in the repository and `lib/components/table.d.ts` in the installed package.
@@ -237,6 +238,7 @@ The browser's own `location`, `history`, `localStorage`, `fetch` and `window.ope
 - Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
 - The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
 - Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.
+- In a native app's WebView: `startWebview()` first (agents/webview.md). With no server behind the page and no app round it: `setPlatform({ address: hashAddress() })`.
 - `setPlatform({ net })`, or any other of its parts, goes before `startRouter()`, and only where there is no web server behind the page. A web app does not call it.
 - No inline scripts, no `eval`: an extension's page refuses them. The theme's first script is also a file, ui/theme-boot.js.
 

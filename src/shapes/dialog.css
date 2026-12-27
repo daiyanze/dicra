@@ -12,10 +12,12 @@
   --dlg-w: initial;
 }
 .dlg {
+  --dlg-foot: max(var(--safe-bottom), var(--safe-keyboard));
   box-sizing: border-box;
+  inset-block: var(--safe-top) var(--dlg-foot);
   width: min(var(--dlg-w, 440px), 100vw - 32px);
   max-width: none;
-  max-height: min(100dvh - 32px, var(--dlg-max-h, 640px));
+  max-height: min(100dvh - 32px - var(--safe-top) - var(--dlg-foot), var(--dlg-max-h, 640px));
   padding: 0;
   border: var(--ui-edge);
   border-radius: var(--dlg-r, var(--ui-r-lg));
@@ -71,7 +73,7 @@
   --dlg-from: 32px 0;
   --dlg-grow: 1;
   width: min(var(--dlg-side-w, 480px), 100vw - 32px);
-  height: calc(100dvh - 2 * var(--dlg-gap, 0px));
+  height: calc(100dvh - 2 * var(--dlg-gap, 0px) - var(--safe-top) - var(--dlg-foot));
   max-height: none;
   margin: var(--dlg-gap, 0px) var(--dlg-gap, 0px) var(--dlg-gap, 0px) auto;
   border-radius: var(--dlg-side-r, 0);

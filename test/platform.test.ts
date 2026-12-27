@@ -4,7 +4,6 @@
  */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { hashAddress } from "./hash-address";
 
 GlobalRegistrator.register({ url: "file:///android_asset/index.html" });
 const {
@@ -12,6 +11,7 @@ const {
   appUrl,
   createLoader,
   createSender,
+  hashAddress,
   openExternal,
   setParam,
   setPlatform,

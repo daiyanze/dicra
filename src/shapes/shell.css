@@ -10,8 +10,8 @@
 }
 .shell {
   display: grid;
-  grid-template-columns: var(--shell-w, 220px) minmax(0, 1fr);
-  height: 100dvh;
+  grid-template-columns: calc(var(--shell-w, 220px) + var(--safe-left)) minmax(0, 1fr);
+  height: calc(100dvh - var(--safe-keyboard));
   background: var(--ui-bg);
   color: var(--ui-fg);
   font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
@@ -20,7 +20,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding: var(--ui-space-3);
+  padding: calc(var(--ui-space-3) + var(--safe-top)) var(--ui-space-3)
+    calc(var(--ui-space-3) + var(--safe-bottom)) calc(var(--ui-space-3) + var(--safe-left));
   border: 0;
   border-right: var(--shell-border, var(--ui-rule));
   background: var(--shell-bg, var(--ui-surface));
@@ -97,8 +98,10 @@
 .shell-page {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   min-width: 0;
   min-height: 0;
+  padding: var(--safe-top) var(--safe-right) 0 0;
 }
 .shell-page > main {
   position: relative;
@@ -107,6 +110,7 @@
   overflow-y: auto;
   box-sizing: border-box;
   padding: var(--shell-pad, var(--ui-space-5));
+  padding-bottom: calc(var(--shell-pad, var(--ui-space-5)) + var(--safe-bottom));
 }
 .shell-bar {
   display: flex;
@@ -133,6 +137,9 @@
   .shell {
     --shell-pad: var(--ui-space-4);
     grid-template-columns: minmax(0, 1fr);
+  }
+  .shell-page {
+    padding-left: var(--safe-left);
   }
   .shell .shell-bar,
   .shell-menu {

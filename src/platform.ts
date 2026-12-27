@@ -1,7 +1,7 @@
 /**
  * What dicra needs from the place it runs in: an address, a store, the network, a way to open another site. Everything else in
  * dicra goes through here, so an app can run where there is no web server behind it (an extension's page, a webview in a
- * native app) by handing in its own. Only the web is written; it is what is there when nobody says otherwise.
+ * native app) by handing in its own. The web is what is there when nobody says otherwise; webview.ts hands in what a native app needs.
  *
  *   setPlatform({ net: { fetch: (url, init) => fetch(new URL(url, "https://api.example.com"), init) } });   // before startRouter()
  *
@@ -65,6 +65,28 @@ export const webAddress = (base = "", serverPaths?: RegExp): Address => {
       return stripBase(path, base) + url.search + url.hash;
     },
     anchors: true,
+  };
+};
+
+/** An address kept after the #, for pages with no server behind them: files in an app or an extension, a folder of static files. */
+export const hashAddress = (): Address => {
+  const href = (to: string) => (to.startsWith("/") && !to.startsWith("//") ? `#${to}` : to),
+    read = () => (location.hash.startsWith("#/") ? location.hash.slice(1) : "/");
+  return {
+    read,
+    push: (to) => history.pushState(null, "", href(to)),
+    replace: (to) => history.replaceState(history.state, "", href(to)),
+    onChange: (fn) => {
+      addEventListener("popstate", fn);
+      return () => removeEventListener("popstate", fn);
+    },
+    href,
+    inside(url) {
+      if (url.href.split("#")[0] !== location.href.split("#")[0]) return null;
+      // "#/terms" is a page; "#part" a part of the one on screen
+      return url.hash.startsWith("#/") ? url.hash.slice(1) : `${read().split("#")[0]}${url.hash}`;
+    },
+    anchors: false,
   };
 };
 

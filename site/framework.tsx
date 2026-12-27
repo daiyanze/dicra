@@ -285,8 +285,8 @@ export const Framework = ({ d }: { d: SiteData }) => (
     <Sec
       id="platform"
       title="换个平台"
-      about="地址、小量存储、网络、打开外站都经过一处。浏览器扩展或 webview 换成自己的就行，这份文档站点就把地址放在 # 后面。"
-      code={`setPlatform({\n  address: hashAddress(),\n  store: extensionStore,\n});`}
+      about="地址、小量存储、网络、打开外站都经过一处。没有服务器的页面把地址放在 # 后面，这份文档站点就是。放进 React Native 等应用的 WebView 时用 dicra/webview ，返回键、刘海和键盘它都管。"
+      code={`// 没有服务器的页面\nsetPlatform({ address: hashAddress() });\n\n// 应用的 WebView 里\nimport { startWebview, tellApp } from "dicra/webview";\nstartWebview();\ntellApp("share", { url });`}
     />
     <section class="doc-sec">
       <h2 id="bench">速度</h2>

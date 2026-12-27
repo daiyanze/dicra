@@ -22,7 +22,7 @@
 .pal-box {
   box-sizing: border-box;
   width: min(560px, 100%);
-  max-height: min(460px, 70vh);
+  max-height: min(460px, 70vh, 86vh - 16px - var(--safe-keyboard));
   display: flex;
   flex-direction: column;
   overflow: hidden;

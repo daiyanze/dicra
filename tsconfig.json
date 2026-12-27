@@ -13,5 +13,5 @@
     "jsxImportSource": "dicra"
   },
   "include": ["src", "test", "bench", "examples", "scripts", "site"],
-  "exclude": ["bench/agents/out", "test/install"]
+  "exclude": ["bench/agents/out", "test/install", "examples/react-native/native"]
 }
