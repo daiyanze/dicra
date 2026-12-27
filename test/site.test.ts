@@ -4,7 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pageForAI } from "../site/ai";
-import { AGENTS, BENCH, BUNDLE } from "../site/bench";
+import { AGENTS, BUNDLES, type Line, MEMORY, ORDERS, ROWS, WHOLE } from "../site/bench";
 import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words } from "../site/words";
@@ -227,27 +227,28 @@ test("a component's page for an AI has its props, its states and how it is used"
   expect((md.match(/^```/gm) ?? []).length % 2).toBe(0);
 });
 
-test("the measurements on the pages are those of README.md", async () => {
-  const table = (await Bun.file(join(root, "README.md")).text()).split("## Next to Preact")[1],
-    row = (name: string) =>
-      new RegExp(`^\\| ${name} \\|(.*)\\|$`, "m")
-        .exec(table)![1]
-        .split("|")
-        .map((c) => Number.parseFloat(c.replaceAll(",", "")));
-  const names = [
-    "create 1,000 rows",
-    "replace 1,000 rows",
-    "change every 10th row",
-    "select a row",
-    "swap two rows",
-    "remove a row",
-    "create 10,000 rows",
-    "append 1,000 rows",
-    "clear 1,000 rows",
-  ];
-  expect(BENCH.map(([, ...ms]) => ms)).toEqual(names.map(row) as never);
-  expect(Object.values(BUNDLE)).toEqual(row("bundle, gzipped"));
-  expect(table).toContain(
+test("the measurements on the pages are those of bench/README.md and README.md", async () => {
+  // a table by its caption: the numbers of each line, the page by hand last as on the pages, without the scripts alone in brackets
+  const text = await Bun.file(join(root, "bench/README.md")).text(),
+    table = (caption: string) =>
+      text
+        .split(caption)[1]
+        .trim()
+        .split("\n\n")[0]
+        .split("\n")
+        .slice(2)
+        .map((l) => {
+          const [hand, ...rest] = l.split("|").slice(2, -1).map(Number.parseFloat);
+          return [...rest, hand];
+        });
+  const numbers = (lines: readonly Line[]) => lines.map(([, ...v]) => v as number[]);
+  expect(numbers([...ROWS, WHOLE[0], BUNDLES[0], MEMORY])).toEqual(
+    table("The keyed table (`rows`):"),
+  );
+  expect(numbers([...ORDERS, WHOLE[1], BUNDLES[1]])).toEqual(
+    table("The page of orders (`orders`):"),
+  );
+  expect(await Bun.file(join(root, "README.md")).text()).toContain(
     `dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`,
   );
 });

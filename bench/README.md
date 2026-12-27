@@ -84,3 +84,31 @@ cd webdriver-ts && node dist/benchmarkRunner.js --headless --framework keyed/dic
 
 Results land in `webdriver-ts/results/*.json`. Compare only numbers of one run on one machine: another machine, or
 another load on it, moves them all.
+
+### What it gave next to Preact
+
+js-framework-benchmark, 2026-12-22, Preact 11.0, headless Chrome 159 with that benchmark's CPU slowdown, median of 8, on a
+4-core cloud machine. Milliseconds from click to paint, and in brackets the JavaScript part of them. The machine is noisy:
+differences under about 15% in the first number say nothing.
+
+| | dicra | Preact, classes tuned by hand | Preact, hooks | Preact, signals |
+| --- | --- | --- | --- | --- |
+| create 1,000 rows | 91 (22) | 97 (24) | 87 (22) | 97 (30) |
+| replace 1,000 rows | 91 (24) | 97 (29) | 98 (29) | 108 (38) |
+| change every 10th row | 77 (3) | 80 (9) | 107 (42) | 75 (4) |
+| select a row | 15 (2) | 17 (5) | 97 (72) | 28 (9) |
+| swap two rows | 102 (3) | 99 (7) | 149 (61) | 105 (11) |
+| remove a row | 67 (1) | 60 (3) | 106 (27) | 61 (4) |
+| create 10,000 rows | 1,254 (207) | 1,151 (193) | 1,224 (219) | 1,378 (285) |
+| append 1,000 rows | 125 (23) | 103 (22) | 118 (31) | 149 (38) |
+| clear 1,000 rows | 53 (45) | 53 (43) | 55 (47) | 102 (92) |
+| the whole, 1.00 = best at every line | 1.06 (1.01) | 1.05 (1.59) | 1.48 (4.35) | 1.28 (2.16) |
+| bundle, gzipped | 6.6 KB | 6.7 KB | 6.3 KB | 9.1 KB |
+| memory with 1,000 rows (MB) | 3.0 | 3.5 | 3.3 | 4.9 |
+| memory after filling and clearing five times (MB) | 0.9 | 0.8 | 0.8 | 8.9 |
+
+The two lines where dicra was behind were run again against the hand-tuned classes, 12 times each: append 1,000 rows 99 to 103, create
+10,000 rows 1,148 to 1,129. That is the noise of the machine, not a gap.
+
+"Tuned by hand" has a `shouldComponentUpdate` in its rows; the hooks one is written plainly, without `memo`. dicra's is written the
+plain way too, with `<For>` and `selector`.
