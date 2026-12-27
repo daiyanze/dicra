@@ -1,0 +1,43 @@
+<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect. svelte.ts has the ready ones. -->
+<script lang="ts" generics="P extends object">
+  import { onMount, untrack } from "svelte";
+  import { write } from "#html";
+  import type { Child } from "../jsx-runtime";
+  import { copier, mountPart, writePart, type Part, type Place } from "../frameworks/core";
+
+  let { of: component, value = $bindable(), selected = $bindable(), ...rest }: { of: (props: P) => Child; value?: unknown; selected?: unknown } & Omit<P, "value" | "selected"> = $props();
+  let around: HTMLElement, part = $state.raw<Part<P>>(), places = $state.raw<Place[]>([]), failed = $state.raw<{ error: unknown }>();
+  const copy = copier();
+
+  /** Read here, so that Svelte follows it: also what is changed in place. */
+  const snap = (v: unknown): unknown => (Array.isArray(v) ? copy(v) : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) ? [...x] : snap(x)])) : v);
+  const now = () => {
+    const out: Record<string, unknown> = {}, own = rest as Record<string, any>;
+    for (const [k, v] of Object.entries(own)) out[k] = snap(v);
+    if (value !== undefined) out.value = snap(value);
+    if (selected !== undefined) out.selected = snap(selected);
+    // a copy: the page may change it in place, and the part would not see that its own had changed
+    out.onChange = (v: unknown) => { value = structuredClone(v); own.onChange?.(value); };
+    out.onSelect = (v: unknown) => { selected = v; own.onSelect?.(v); };
+    return out as P;
+  };
+  // on a server with the part's HTML in it. In the browser that HTML stays: Svelte leaves {@html} as the server wrote it
+  const html = `<div style="display:contents">${typeof document === "undefined" && write ? untrack(() => writePart(component, now(), write!)) : ""}</div>`;
+
+  onMount(() => {
+    const mine = mountPart(around.firstElementChild!, component, untrack(now), { changed: () => { if (part) places = [...part.places.values()]; }, failed: (error) => { failed = { error }; } });
+    part = mine;
+    places = [...mine.places.values()];
+    return () => mine.stop();
+  });
+  $effect(() => { const next = now(); untrack(() => part?.set(next)); });
+  $effect(() => { if (failed) throw failed.error; });
+  /** Svelte draws it here, with the context of here, and it is moved to where the component wants it. */
+  const into = (p: Place) => (el: HTMLElement) => { p.el.append(el); };
+</script>
+
+<div bind:this={around} style="display:contents">
+  <!-- svelte-ignore hydration_html_changed -->
+  {@html html}
+</div>
+{#each places as p (p.key)}<span style="display:contents" {@attach into(p)}>{@render (p.of as any)(p.args)}</span>{/each}

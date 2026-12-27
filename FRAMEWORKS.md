@@ -1,4 +1,4 @@
-# dicra in React, Preact and Vue
+# dicra in React, Preact, Vue and Svelte
 
 dicra is a framework by itself. Its table, filter fields and charts also come as components of other frameworks, in the same package: a page stays as it is, and takes
 only these parts from dicra.
@@ -12,6 +12,7 @@ npm install dicra
 | `dicra/react` | React 18 and 19, also in Next.js (App Router): the file says `"use client"` |
 | `dicra/preact` | Preact 10 and 11 |
 | `dicra/vue` | Vue 3.3 and later, also in Nuxt 4 |
+| `dicra/svelte` | Svelte 5.29 and later, also in SvelteKit 3 |
 
 ```tsx
 import "dicra/shapes/all.css";
@@ -50,6 +51,20 @@ const name = ref<Filter>({}), picked = ref<Order[]>([]);
 </template>
 ```
 
+```svelte
+<script lang="ts">
+  import { DataTable, TextFilter, type Filter } from "dicra/svelte";
+  let name = $state<Filter>({}), picked = $state.raw<Order[]>([]);
+</script>
+
+{#snippet status(row: Order)}<Status order={row} />{/snippet}
+
+<TextFilter label="Customer" bind:value={name} />
+<DataTable label="Orders" rows={orders} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ status }}>
+  {#snippet tools()}{#if picked.length}<Ship orders={picked} />{/if}{/snippet}
+</DataTable>
+```
+
 How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the page's body gives it the theme's colours and text too.
 
 ## The components
@@ -64,15 +79,15 @@ How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the
 
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
-In Vue the names are the same, and written as Vue has them:
+In Vue and Svelte the names are the same, and written as those have them:
 
-| React, Preact | Vue |
-| --- | --- |
-| `value`, `onChange` | `v-model` |
-| `selected`, `onSelect` | `v-model:selected`, `@select` |
-| `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` |
-| `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` |
-| `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` |
+| React, Preact | Vue | Svelte |
+| --- | --- | --- |
+| `value`, `onChange` | `v-model` | `bind:value` |
+| `selected`, `onSelect` | `v-model:selected`, `@select` | `bind:selected`, `onSelect` |
+| `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` | `cells={{ status }}`, a snippet |
+| `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
+| `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` | `onRemove`, `onClear` |
 
 ## Rules
 
@@ -82,13 +97,13 @@ In Vue the names are the same, and written as Vue has them:
   (another label, another `size`), the table is drawn anew and begins at its first page, without its filters; picked rows stay only when the page holds them in `selected`.
 - **A function in `columns` that reads the page's state** is asked again only when its row changes. Use `cells` for what follows the page.
 - **Handlers need no `useCallback`.** A new list with the same rows in it counts as the same list.
-- **Rows changed in place** (`rows.value[0].name = "x"`) are followed in Vue, one level deep. Handlers and slots there get a copy of the row: find yours by its id.
+- **Rows changed in place** (`rows.value[0].name = "x"`) are followed in Vue and Svelte, one level deep. Handlers and slots there get a copy of the row: find yours by its id.
 - **Without `value` a field keeps its own**, and `onChange` still tells.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
 ## On a server
 
-Rows, fields and charts are in the HTML that Next.js, Nuxt or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Three things are not:
+Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Three things are not:
 
 - What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `tools`, `banner` and `empty` are left out.
 - A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
@@ -98,7 +113,7 @@ In React's StrictMode, which is for development, parts are drawn twice, so the s
 
 ## Components of your own
 
-A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. It runs once, `() => props.rows` in it follows the page, and
+A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. In Svelte: `<Dicra of={component} left={3} />`. It runs once, `() => props.rows` in it follows the page, and
 `<Slot of={props.cell} args={row} />` is a place the page fills.
 
 ```tsx
@@ -112,4 +127,4 @@ export const Stock = toReact((props: { left: number }) => <Badge>{() => `${props
 
 ## Not yet
 
-- Not tried: other server frameworks than Next.js and Nuxt, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.
+- Not tried: other server frameworks than Next.js, Nuxt and SvelteKit, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.

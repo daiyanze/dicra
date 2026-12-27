@@ -22,11 +22,12 @@ import { alike, drawn, Slot } from "./core";
 
 /** What the framework draws, or a function that gives it. */
 export type Piece<N> = N | (() => N);
-const call = (v: unknown) => (typeof v === "function" ? (v as () => unknown)() : v);
+// given: Svelte hands a snippet more than its arguments
+const call = (v: unknown, given: unknown[]) => (typeof v === "function" ? (v as (...given: unknown[]) => unknown)(...given) : v);
 /** A place for it, and nothing while there is nothing to draw. */
 function piece(read: () => unknown, otherwise?: Child): () => Child {
   const some = computed(() => { const v = read(); return v !== undefined && v !== null && v !== false && v !== ""; });
-  return () => (some.value ? <Slot of={() => untrack(() => call(read()))} args={null} /> : otherwise);
+  return () => (some.value ? <Slot of={(...given: unknown[]) => untrack(() => call(read(), given))} args={undefined} /> : otherwise);
 }
 
 /**
@@ -45,7 +46,7 @@ function held<V, H = V>(p: { value: () => V | undefined; tell: (v: V) => void; n
 // ---------------------------------------------------------------- the table
 
 /** A column of a table. What a component of the page draws in its cells goes in cells; cell here gives text. */
-export type TableColumn<R> = Omit<Column<R>, "cell"> & { cell?: (row: R) => string | number | null | undefined };
+export type TableColumn<R> = Omit<Column<R>, "cell" | "live"> & { cell?: (row: R) => string | number | null | undefined };
 export interface TableSettings<R> {
   /** What the table lists, for screen readers: "Orders" */
   label: string;

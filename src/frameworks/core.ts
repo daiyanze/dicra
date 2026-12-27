@@ -1,5 +1,5 @@
 /**
- * What the layers over other frameworks share: react.ts, preact.ts, vue.ts. No framework is named here.
+ * What the layers over other frameworks share: react.ts, preact.ts, vue.ts, svelte.ts. No framework is named here.
  *
  *   const part = mountPart(el, DataTable, { rows }, { changed, failed });   draws a dicra component into el
  *   part.set({ rows: newRows });                                           new props: only what reads them is drawn again
@@ -102,7 +102,7 @@ export function drawn<P extends object, K extends keyof P>(p: P, names: readonly
 }
 
 /**
- * For frameworks that change data in place such as Vue: reads the rows, so that the framework sees them read, and gives plain copies. A
+ * For frameworks that change data in place (Vue, Svelte): reads the rows, so that the framework sees them read, and gives plain copies. A
  * row that did not change keeps its copy, so only the others are drawn again.
  */
 export function copier() {
@@ -110,7 +110,8 @@ export function copier() {
   return <T,>(v: T): T => {
     if (!Array.isArray(v)) return v;
     return v.map((x: unknown) => {
-      if (!x || typeof x !== "object" || Array.isArray(x) || x instanceof Date) return x;
+      // neither of them follows what is in an object of a class
+      if (!plain(x)) return x;
       const next = { ...x } as Record<string, unknown>, had = copies.get(x), keys = Object.keys(next);
       if (had && keys.length === Object.keys(had).length && keys.every((k) => Object.is(next[k], had[k]))) return had;
       copies.set(x, next);
