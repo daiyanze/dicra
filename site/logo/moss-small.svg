@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>dicra</title>
-<path stroke="#b4552d" stroke-width="3.4" d="M12.7 33.45V52"/>
-<path fill="#b4552d" d="M11 33.5A6.4 6.4 0 0 1 23.8 33.5Z"/>
-<path fill="#d9824f" d="M14.97 33.5A4.42 4.42 0 0 1 23.8 33.5Z"/>
-<path stroke="#b4552d" stroke-width="3.4" d="M26.2 16.95V52"/>
-<path fill="#b4552d" d="M24.5 17A8 8 0 0 1 40.5 17Z"/>
-<path fill="#d9824f" d="M29.46 17A5.52 5.52 0 0 1 40.5 17Z"/>
-<path stroke="#b4552d" stroke-width="3.4" d="M43.7 26.95V52"/>
-<path fill="#b4552d" d="M42 27A7 7 0 0 1 56 27Z"/>
-<path fill="#d9824f" d="M46.34 27A4.83 4.83 0 0 1 56 27Z"/>
+<path fill="none" stroke="#4f8430" stroke-width="3.2" d="M20.5 44Q19.5 35.75 13.5 27.5"/>
+<path fill="none" stroke="#4f8430" stroke-width="3.2" d="M31.5 40Q30.5 26.25 30 12.5"/>
+<path fill="none" stroke="#4f8430" stroke-width="3.2" d="M42.5 42Q42.5 32.25 48.5 22.5"/>
+<circle cx="13.5" cy="27.5" r="5.4" fill="#f3b340"/>
+<circle cx="30" cy="12.5" r="7" fill="#f3b340"/>
+<circle cx="48.5" cy="22.5" r="6" fill="#f3b340"/>
 <path fill="#4f8430" d="M5.5 60A26.5 26.5 0 0 1 58.5 60Z"/>
 <path fill="#9ccb55" d="M25.64 60A16.43 16.43 0 0 1 58.5 60Z"/>
 </svg>
