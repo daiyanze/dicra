@@ -1,0 +1,82 @@
+/* The shapes of components/time.tsx: .time > li > .time-dot, .time-head, .time-note; .qr. */
+:where([data-ui]) {
+  --qr-r: initial;
+  --time-dot: initial;
+  --time-line: initial;
+}
+.time {
+  margin: 0;
+  padding: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+  list-style: none;
+}
+.time > li {
+  position: relative;
+  padding: 0 0 var(--ui-space-5) 34px;
+}
+.time > li:last-child {
+  padding-bottom: 0;
+}
+.time > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(1lh + 2px);
+  bottom: -2px;
+  left: 11px;
+  width: 1px;
+  background: var(--time-line, var(--ui-line));
+}
+.time-dot {
+  --tone: var(--ui-muted);
+  position: absolute;
+  top: calc(0.5lh - 5px);
+  left: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--time-dot, var(--tone));
+}
+.time > li[data-tone="good"] .time-dot {
+  --tone: var(--ui-good);
+}
+.time > li[data-tone="warn"] .time-dot {
+  --tone: var(--ui-warn);
+}
+.time > li[data-tone="bad"] .time-dot {
+  --tone: var(--ui-bad);
+}
+.time-dot[data-icon] {
+  top: calc(0.5lh - 12px);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: none;
+  color: var(--tone);
+}
+.time-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ui-space-3);
+  font-weight: var(--ui-strong);
+}
+.time-head small {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight);
+}
+.time-note {
+  color: var(--ui-muted);
+}
+.qr {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--qr-r, var(--ui-r-sm));
+  background: #fff;
+  fill: #000;
+  forced-color-adjust: none;
+}

@@ -1,6 +1,6 @@
-# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>
+# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>
 
-Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`, `components/tags`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { DateField, NumberField, PasswordField, RadioGroup, SearchField, Segmented, signal } from "dicra";
@@ -31,6 +31,9 @@ const view = signal("list"), q = signal(""), seats = signal<number | null>(2), d
 <Rating name="stars" label="How was it?" />      <Rating label="Rated" value={4.3} />  // a number: only shown
 <CodeField label="The code we sent you" onFull={(code) => check.run(code)} />          // length={6}; letters: letters too
 
+<TagsField name="labels" label="Labels" value={labels} suggest={["urgent", "gift"]} />    // labels = signal<string[]>([]); words of the reader's own
+<ColorField name="color" label="Colour" swatches={["#3a7d44", "#c9a66b"]} />           // "#3a7d44"
+
 const photos = signal<File[]>([]);
 <FileField label="Photos" value={photos} accept="image/*" multiple maxSize={5e6} />
 const save = action((v: Values) => {
@@ -42,3 +45,4 @@ const save = action((v: Values) => {
 
 - Files are in no form's values: the action reads the signal. What is too large or of another kind is left out, and said under the field.
 - A `<Slider>` with two ends in a form has two names: `name="price"` gives `price-min` and `price-max`. For an exact number `<NumberField>` is better.
+- `<TagsField>` is for words no list holds; to choose from a list of yours: `<MultiSelect>`. `check={(t) => !t.includes("@") && "An address has an @"}` turns one away.

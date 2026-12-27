@@ -1,6 +1,6 @@
-# Charts: <LineChart>, <AreaChart>, <BarChart>, <Sparkline>
+# Charts: <PieChart>, <LineChart>, <AreaChart>, <BarChart>, <Sparkline>
 
-Every prop with its type and a comment: `components/charts`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/charts`, `components/pie`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { AreaChart, BarChart, LineChart, Sparkline } from "dicra";
@@ -11,11 +11,12 @@ const days = [{ day: "2026-12-01", orders: 340, returns: 12 }, { day: "2026-12-0
 <AreaChart label="Sales by channel" data={() => rows.value} x="month" stacked series={[...]} />       // a function: drawn again when rows change
 <BarChart label="Sales by country" data={countries} x="name" across series={[{ key: "sales", label: "Sales" }]} />
 <Sparkline label="Users, last 30 days" values={[3, 5, 4, 8]} />                                       // in a table cell or beside a number
+<PieChart label="Sales by channel" data={[{ name: "Shop", value: 620 }, { name: "Web", value: 380 }]} ring />     // two to six parts of one whole; ring: the sum in the middle
 ```
 
 - One row for each place along the chart, one entry in `series` for each line. `key` is a field or a function of the row. `label` is always given.
 - **Which one**: change over time is `LineChart`; parts of a whole over time `AreaChart stacked`; amounts side by side `BarChart`, with `across` for long names
-  and rankings (sort the rows yourself). One number is no chart: write the number, with a `Sparkline` beside it.
+  and rankings (sort the rows yourself). `PieChart` only for two to six parts of one whole; more parts, or sizes to compare, are bars. One number is no chart: write the number, with a `Sparkline` beside it.
 - Numbers are numbers, not text. No number is `null`, never 0: a line has a gap there.
 - `x` as `2026-12`, `2026-12-05`, `2026-12-05T10:00Z`, a Date or a number stands at its value, so days that are missing leave their room. The rows run from the
   oldest to the newest; an answer that is newest first goes in as `data={rows.toReversed()}`. Bars stand side by side whatever x is.

@@ -26,6 +26,7 @@
   - 图片：`Carousel`、`viewImages()`（全屏看图，双指放大）。
   - `data-press` 让自己的元素有按下反馈；`dicra/webview` 的 `buzz()` 让手机轻震一下。
 - `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
+- 新增 `Tree`（树，可以打开时再取）、`SortList`（拖动排序）、`Split`（可拖动分栏）、`Timeline`、`QrCode`（函数是 `qrCode`，不请求外部服务）、`PieChart`（饼图和环图）、`TagsField`（标签输入）、`ColorField`（颜色）。
 - `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
 - 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
 - `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。

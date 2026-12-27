@@ -4,6 +4,14 @@
  */
 import "dicra/filters";
 import {
+  ColorField,
+  PieChart,
+  QrCode,
+  SortList,
+  Split,
+  TagsField,
+  Timeline,
+  Tree,
   Carousel,
   choose,
   Fab,
@@ -1163,7 +1171,7 @@ export const PARTS: Part[] = [
         ),
       },
       {
-        name: "nothing yet",
+        name: "nothing in it yet",
         draw: () => (
           <Empty title="No orders yet" actions={<Button kind="main">New order</Button>}>
             They show here as they come in.
@@ -1578,6 +1586,108 @@ export const PARTS: Part[] = [
       },
     ],
   },
+  {
+    id: "tree",
+    title: "Tree, SortList, Split",
+    states: [
+      { name: "things within things", draw: () => <Files /> },
+      { name: "put in another order", draw: () => <Stops /> },
+      {
+        name: "two parts with a line that moves",
+        wide: true,
+        draw: () => (
+          <div style="height:200px;border:var(--ui-rule)">
+            <Split
+              label="Letters and the letter"
+              at={signal(35)}
+              start={
+                <List>
+                  {["Ada", "Chen Wei", "Grace"].map((x) => (
+                    <Item title={x} />
+                  ))}
+                </List>
+              }
+              end={
+                <p style="padding:0 16px">The line between them is moved, or the arrows do it.</p>
+              }
+            />
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: "time",
+    title: "Timeline, QrCode",
+    states: [
+      {
+        name: "one after another",
+        draw: () => (
+          <Timeline
+            label="Order 1042"
+            items={[
+              { title: "Delivered", time: "3 Dec, 11:20", tone: "good" },
+              { title: "Nobody at home", time: "2 Dec, 16:05", note: "Left with a neighbour" },
+              { title: "Packed", time: "1 Dec, 09:14", note: "By Chen Wei" },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "an address for a phone",
+        draw: () => (
+          <QrCode label="Order 1042 on your phone" text="https://dicra.dev/orders/1042" />
+        ),
+      },
+    ],
+  },
+  {
+    id: "pie",
+    title: "PieChart",
+    states: [
+      {
+        name: "parts of a whole",
+        draw: () => <PieChart label="Orders by channel" data={CHANNELS} />,
+      },
+      {
+        name: "a ring with the sum in it",
+        draw: () => <PieChart ring label="Orders by channel" data={CHANNELS} />,
+      },
+      {
+        name: "nothing in it yet",
+        draw: () => (
+          <PieChart ring label="Orders today" data={CHANNELS.map((p) => ({ ...p, value: 0 }))} />
+        ),
+      },
+    ],
+  },
+  {
+    id: "tags",
+    title: "TagsField, ColorField",
+    states: [
+      {
+        name: "words put in",
+        draw: () => (
+          <TagsField
+            label="Labels"
+            hint="Enter or a comma after each"
+            value={signal(["urgent", "gift"])}
+            suggest={["urgent", "gift", "abroad", "paid"]}
+          />
+        ),
+      },
+      {
+        name: "a colour",
+        draw: () => (
+          <ColorField
+            label="Colour of the shop"
+            value={signal("#3a7d44")}
+            swatches={["#3a7d44", "#c9a66b", "#5b7b9a", "#a65d57", "#18181b"]}
+          />
+        ),
+      },
+    ],
+  },
 ];
 
 function OrderMenu() {
@@ -1818,5 +1928,48 @@ function Photos() {
         Over the whole screen
       </Button>
     </>
+  );
+}
+
+const CHANNELS = [
+  { name: "Shop", value: 620 },
+  { name: "Web", value: 380 },
+  { name: "Phone", value: 140 },
+  { name: "Fair", value: 60 },
+];
+function Files() {
+  return (
+    <Tree
+      label="Files"
+      value={signal("src/tree.tsx")}
+      open={signal<readonly string[]>(["src"])}
+      items={[
+        {
+          id: "src",
+          label: "src",
+          end: 3,
+          items: [
+            { id: "src/themes", label: "themes", items: [] },
+            { id: "src/index.ts", label: "index.ts" },
+            { id: "src/tree.tsx", label: "tree.tsx" },
+          ],
+        },
+        {
+          id: "docs",
+          label: "docs, asked for when opened",
+          items: () =>
+            new Promise((ok) => setTimeout(() => ok([{ id: "docs/a.md", label: "a.md" }]), 700)),
+        },
+        { id: "README.md", label: "README.md" },
+      ]}
+    />
+  );
+}
+function Stops() {
+  const stops = signal(["Pick up", "Weigh", "Pack", "Send"].map((title, id) => ({ id, title })));
+  return (
+    <SortList label="Steps" items={stops} id={(s) => s.id} name={(s) => s.title}>
+      {(s) => () => s.value.title}
+    </SortList>
   );
 }

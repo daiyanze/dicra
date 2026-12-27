@@ -1,0 +1,158 @@
+/* The shapes of components/sort.tsx: .sort > li > .sort-grip, div; .split > div, .split-line, div. */
+:where([data-ui]) {
+  --sort-gap: initial;
+  --sort-lift: initial;
+  --sort-r: initial;
+  --split-line: initial;
+}
+.sort {
+  display: grid;
+  gap: var(--sort-gap, 2px);
+  margin: 0;
+  padding: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+  list-style: none;
+}
+.sort > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--sort-r, var(--ui-r-md));
+  background: var(--ui-surface);
+}
+.sort[data-moving] > li {
+  transition: translate var(--ui-fast) var(--ui-ease);
+}
+.sort > li[data-lifted] {
+  z-index: 1;
+  background: var(--ui-raised);
+  box-shadow: var(--sort-lift, var(--ui-shadow-over));
+  transition: none;
+}
+.sort > li > div {
+  flex: 1;
+  padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-2) 0;
+  min-width: 0;
+}
+.sort-grip {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ui-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.sort[data-moving],
+.sort[data-moving] .sort-grip {
+  cursor: grabbing;
+  user-select: none;
+}
+.sort-grip i {
+  width: 10px;
+  height: 15px;
+  background: radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 5px 5px;
+}
+.sort-grip:hover {
+  color: var(--ui-fg);
+}
+.sort-grip:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split)) auto minmax(0, 1fr);
+  height: 100%;
+}
+.split[data-down] {
+  grid-template-rows: minmax(0, var(--split)) auto minmax(0, 1fr);
+  grid-template-columns: none;
+}
+.split > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.split > .split-line {
+  position: relative;
+  width: 1px;
+  overflow: visible;
+  background: var(--split-line, var(--ui-line));
+  cursor: col-resize;
+  touch-action: none;
+}
+.split[data-down] > .split-line {
+  width: auto;
+  height: 1px;
+  cursor: row-resize;
+}
+/* wider to take hold of than to look at */
+.split-line::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 -6px;
+}
+.split[data-down] > .split-line::before {
+  inset: -6px 0;
+}
+.split-line::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--ui-muted);
+  translate: -50% -50%;
+}
+.split[data-down] > .split-line::after {
+  width: 28px;
+  height: 4px;
+}
+.split-line:focus {
+  outline: none;
+}
+.split-line:is(:hover, :active, :focus-visible) {
+  background: var(--ui-focus);
+}
+.split-line:is(:hover, :active, :focus-visible)::after {
+  background: var(--ui-focus);
+}
+@media (pointer: coarse) {
+  .sort-grip {
+    width: 44px;
+    min-height: 44px;
+  }
+  .split-line::before {
+    inset: 0 -16px;
+  }
+  .split[data-down] > .split-line::before {
+    inset: -16px 0;
+  }
+}
+@media (max-width: 620px) {
+  .split:not([data-down]) {
+    display: block;
+    height: auto;
+  }
+  .split:not([data-down]) > .split-line {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sort[data-moving] > li {
+    transition: none;
+  }
+}

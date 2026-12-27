@@ -117,6 +117,8 @@ export const FORM_WORDS: FormWords = { save: "Save" };
 
 /** The words of the fields in components/input.tsx, for a screen reader or on their small buttons. */
 export interface InputWords {
+  /** the button that opens the system's picker of a colour */
+  pick: string;
   increase: string;
   decrease: string;
   show: string;
@@ -125,6 +127,7 @@ export interface InputWords {
   calendar: string;
 }
 export const INPUT_WORDS: InputWords = {
+  pick: "Pick",
   increase: "Increase",
   decrease: "Decrease",
   show: "Show",
@@ -210,4 +213,23 @@ export const TOUCH_WORDS: TouchWords = {
   before: "Previous",
   next: "Next",
   pictures: "Pictures",
+};
+
+/** The words of <Tree> and <SortList>. */
+export interface TreeWords {
+  loading: string;
+  failed: string;
+  again: string;
+  empty: string;
+  /** the grip of a thing in a list */
+  move: (name: string, n: number, of: number) => string;
+  moved: (name: string, n: number, of: number) => string;
+}
+export const TREE_WORDS: TreeWords = {
+  loading: "Loading",
+  failed: "Could not load it.",
+  again: "Try again",
+  empty: "Nothing in it",
+  move: (name, n, of) => `Move ${name}, ${n} of ${of}. Use the arrow keys`,
+  moved: (name, n, of) => `${name} is now ${n} of ${of}`,
 };
