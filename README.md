@@ -198,6 +198,8 @@ differences under about 15% in the first number say nothing. How to run it: [ben
 | clear 1,000 rows | 53 (45) | 53 (43) | 55 (47) | 102 (92) |
 | the whole, 1.00 = best at every line | 1.06 (1.01) | 1.05 (1.59) | 1.48 (4.35) | 1.28 (2.16) |
 | bundle, gzipped | 6.6 KB | 6.7 KB | 6.3 KB | 9.1 KB |
+
+A second, newer comparison also has React and Vue, and a page of orders: [bench/README.md](bench/README.md#next-to-react-preact-and-vue).
 | memory with 1,000 rows (MB) | 3.0 | 3.5 | 3.3 | 4.9 |
 | memory after filling and clearing five times (MB) | 0.9 | 0.8 | 0.8 | 8.9 |
 
