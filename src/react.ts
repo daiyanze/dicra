@@ -34,6 +34,7 @@ export const toReact = /* @__PURE__ */ layer({
   useLayoutEffect,
   useRef,
   useState,
+  reuse: true,
 }) as <P extends object>(component: (props: P) => Child) => (props: P) => ReactNode;
 
 // marked pure: a page that takes one of them does not carry the others

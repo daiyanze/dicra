@@ -111,8 +111,15 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     focus = signal("");
   const month = computed(() => `${(focus.value || "2000-01").slice(0, 7)}-01`),
     weeks = computed(() => (open.value ? weeksOf(month.value, words.weekStart) : []));
-  const name = (day: string, f: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(words.locale, { ...f, timeZone: "UTC" }).format(at(day));
+  // making a format takes the browser longer than anything else in a table's first drawing: each is made once
+  const formats = new Map<string, Intl.DateTimeFormat>();
+  const name = (day: string, f: Intl.DateTimeFormatOptions) => {
+    const key = JSON.stringify(f);
+    let made = formats.get(key);
+    if (!made)
+      formats.set(key, (made = new Intl.DateTimeFormat(words.locale, { ...f, timeZone: "UTC" })));
+    return made.format(at(day));
+  };
   const usable = (d: string) => (!o.min || d >= o.min) && (!o.max || d <= o.max);
   let button!: HTMLButtonElement,
     panel!: HTMLElement,

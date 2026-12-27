@@ -18,12 +18,16 @@ export interface Place {
   el: HTMLElement;
   of: (args: never) => unknown;
   args: unknown;
+  /** What the framework drew there last, and for which props: a layer may keep it. */
+  drew?: { given: unknown; piece: unknown };
 }
 export interface Host {
   /** Other places, or others in them: draw them again. */
   changed: () => void;
   /** An error in the component, at once or later in an effect: for the framework's own error boundary. */
   failed: (error: unknown) => void;
+  /** Places take over the elements of those that are gone: for React, to which a new element to draw in is dear. */
+  reuse?: boolean;
 }
 export interface Part<P> {
   set: (next: P) => void;
@@ -80,7 +84,13 @@ function liveProps<P extends object>(first: P): [props: P, set: (next: Partial<P
   ];
 }
 
-const Around = context<{ places: Map<number, Place>; changed: () => void } | null>(null);
+interface Around {
+  places: Map<number, Place>;
+  changed: () => void;
+  /** Elements of places that are gone, to be used again: React puts some 130 listeners on each element it draws into, once. */
+  free: HTMLElement[] | null;
+}
+const Around = context<Around | null>(null);
 let made = 0;
 
 /**
@@ -90,16 +100,20 @@ let made = 0;
 export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text?: Child }): Node {
   const host = Around.use(),
     key = ++made;
-  let el!: HTMLElement;
-  const place = jsx("span", {
-    style: "display:contents",
-    ref: (x) => {
-      el = x as HTMLElement;
-    },
-    children: drawnFirst() ? p.text : null,
-  });
+  // one the framework has not emptied yet stays out
+  const again = host?.free?.[0]?.firstChild === null ? host.free.shift() : undefined;
+  let el = again!;
+  const place =
+    again ??
+    jsx("span", {
+      style: "display:contents",
+      ref: (x) => {
+        el = x as HTMLElement;
+      },
+      children: drawnFirst() ? p.text : null,
+    });
   effect(() => {
-    if (host && !host.places.has(key)) el.replaceChildren();
+    if (host && !again && !host.places.has(key)) el.replaceChildren();
     host?.places.set(key, {
       key,
       el,
@@ -109,7 +123,9 @@ export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text
     host?.changed();
   });
   onCleanup(() => {
-    if (host?.places.delete(key)) host.changed();
+    if (!host?.places.delete(key)) return;
+    host.free?.push(el);
+    host.changed();
   });
   return place;
 }
@@ -119,7 +135,7 @@ const tree =
   <P extends object>(
     component: (props: P) => Child,
     props: P,
-    around: { places: Map<number, Place>; changed: () => void } | null,
+    around: Around | null,
     failed: (e: unknown) => void,
   ) =>
   () =>
@@ -152,7 +168,7 @@ export function mountPart<P extends object>(
   };
   const stop = (el.firstChild ? hydrate : render)(
     el,
-    tree(component, props, { places, changed }, (e) => {
+    tree(component, props, { places, changed, free: host.reuse ? [] : null }, (e) => {
       if (on) host.failed(e);
     }),
   );

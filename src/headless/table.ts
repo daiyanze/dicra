@@ -31,6 +31,7 @@ import {
   computed,
   drawnFirst,
   effect,
+  members,
   onCleanup,
   signal,
   untrack,
@@ -435,6 +436,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     next: () => view.value.page + 1,
     last: () => pages.value,
   };
+  const isPicked = members(selected),
+    isOpen = members(expanded);
   const pickedHere = () => rows.value.filter((r) => selected.value.has(key(r))).length;
 
   return {
@@ -512,8 +515,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     row: (r) => {
       const k = key(r);
       return {
-        "data-selected": () => selected.value.has(k),
-        "data-open": () => expanded.value.has(k),
+        "data-selected": () => isPicked(k),
+        "data-open": () => isOpen(k),
         "aria-current": k === o.at?.key ? "true" : undefined,
       };
     },
@@ -522,8 +525,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
       return {
         type: "checkbox",
         "aria-label": pickName?.(r) ?? words.pick,
-        checked: () => selected.value.has(k),
-        disabled: () => selected.value.size >= max && !selected.value.has(k),
+        checked: () => isPicked(k),
+        disabled: max < Infinity && (() => selected.value.size >= max && !isPicked(k)),
         onChange: (e) =>
           pickAll([rows.peek().find((x) => key(x) === k) ?? r], e.currentTarget.checked),
       };
@@ -541,7 +544,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     expander: (r) => {
       if (can && !can(r)) return null;
       const k = key(r),
-        open = () => expanded.value.has(k);
+        open = () => isOpen(k);
       return {
         type: "button",
         "aria-label": openName?.(r) ?? words.details,

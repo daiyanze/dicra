@@ -23,7 +23,7 @@ Poor fit: real-time collaboration, large editors, apps where most of the screen 
 Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.2 KB; router and loader 3.6 KB. A bundler only keeps the parts a
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
 project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts

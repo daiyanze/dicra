@@ -3,6 +3,7 @@ import {
   batch,
   computed,
   effect,
+  members,
   onCleanup,
   openScope,
   scope,
@@ -246,6 +247,28 @@ test("selector: only the row that was picked and the one that is run again", () 
   open.value = 3;
   expect(runs).toEqual([1, 2, 2, 2]);
   expect(isOpen(3)).toBe(true);
+});
+
+test("members: only the rows that went in or out are run again", () => {
+  const picked = signal<ReadonlySet<number>>(new Set([1])),
+    isPicked = members(picked);
+  const runs = [0, 0, 0],
+    state: boolean[] = [];
+  const stops = runs.map((_, i) =>
+    effect(() => {
+      runs[i]++;
+      state[i] = isPicked(i);
+    }),
+  );
+  picked.value = new Set([1, 2]);
+  expect(runs).toEqual([1, 1, 2]);
+  expect(state).toEqual([false, true, true]);
+  picked.value = new Set([1, 2]);
+  expect(runs).toEqual([1, 1, 2]);
+  stops[1]();
+  picked.value = new Set();
+  expect(runs).toEqual([1, 1, 3]);
+  expect([isPicked(1), isPicked(2)]).toEqual([false, false]);
 });
 
 test("random graphs: every effect always ends on the right value, and runs at most once per change", () => {

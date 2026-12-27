@@ -499,3 +499,39 @@ test("one row open at a time; not with rows of one height", async () => {
     )),
   ).toThrow("does not go with rows={virtualRows()}");
 });
+
+test("a row that changes keeps its cells, and only the text that is another is written", async () => {
+  const rows = signal(ROWS);
+  const cols: Column<R>[] = [
+    { key: "name", label: "Name" },
+    { key: "n", label: "Number", align: "end" },
+    { key: "kind", label: "Kind", cell: (r) => (r.kind === "odd" ? <b>odd</b> : r.kind) },
+    { key: "id", label: "Id", cell: (r) => r.id },
+  ];
+  const t = await make({
+    columns: cols,
+    source: localSource(() => rows.value, cols),
+    select: true,
+  });
+  const row = () => t.all("tbody tr")[1],
+    texts = () => [...row().children].slice(1).map((c) => c.textContent);
+  const tr = row(),
+    cells = [...tr.children],
+    name = cells[1].firstChild;
+  expect(texts()).toEqual(["row 1", "99", "odd", "1"]);
+  rows.value = ROWS.map((r) => (r.id === 1 ? { ...r, n: 5, kind: "none" } : r));
+  await wait();
+  expect(row()).toBe(tr);
+  expect([...tr.children]).toEqual(cells);
+  expect(cells[1].firstChild).toBe(name);
+  expect(texts()).toEqual(["row 1", "5", "none", "1"]);
+  // from text to an element and back
+  rows.value = ROWS;
+  await wait();
+  expect(cells[3].innerHTML).toBe("<b>odd</b>");
+  t.table.showColumn("n", false);
+  expect(texts()).toEqual(["row 1", "odd", "1"]);
+  t.table.showColumn("n", true);
+  expect(texts()).toEqual(["row 1", "99", "odd", "1"]);
+  expect(row().children[2].getAttribute("data-align")).toBe("end");
+});

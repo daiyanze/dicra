@@ -18,10 +18,10 @@ import { popover } from "../ui/popover";
 import { FilterChips, TableFilter } from "./filters";
 import type { RowsPart } from "../headless/virtual";
 import { For } from "../list";
-import type { Child } from "../jsx-runtime";
+import { type Child, nodes, plan } from "../jsx-runtime";
 import { pageOf } from "../data/view";
 import { oops } from "../dev";
-import { computed, effect, onCleanup, onMount, untrack, type ReadSignal } from "../reactive";
+import { computed, effect, fx, onCleanup, onMount, untrack, type ReadSignal } from "../reactive";
 
 export interface DataTableProps<R> {
   table: Table<R>;
@@ -121,10 +121,54 @@ export function DataTable<R>({
       {c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}
     </th>
   );
+  const cell = (c: Column<R>, i: number, shows?: Child) =>
+    i ? (
+      <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>
+        {shows}
+      </td>
+    ) : (
+      <th scope="row" {...table.cell(c)} {...role("rowheader")}>
+        {shows}
+      </th>
+    );
+  // empty cells, copied for each row: a copy costs the browser far less than making them one by one
+  const blank = computed(() => {
+    const f = document.createDocumentFragment();
+    f.append(...columns.value.map((c, i) => cell(c, i) as Element));
+    return f;
+  });
+  /** Fills a row, and again when the row or the columns change: a cell whose text is the same is left alone. */
+  const fill = (tr: Element, r: ReadSignal<R>) => {
+    let cells: Element[] = [];
+    let shown: Child[] = [];
+    fx(() => {
+      const list = columns.value,
+        f = blank.value.cloneNode(true);
+      for (const x of cells) x.remove();
+      cells = [...f.childNodes] as Element[];
+      list.forEach((c, i) => {
+        if (c.live) cells[i].append(...untrack(() => nodes(c.live!(r))));
+      });
+      tr.append(f);
+      shown = [];
+      fx(() => {
+        const row = r.value;
+        list.forEach((c, i) => {
+          if (c.live) return;
+          const v = cellOf(c, row);
+          if (typeof v !== "string") cells[i].replaceChildren(...untrack(() => nodes(v)));
+          else if (v !== shown[i]) cells[i].textContent = v;
+          shown[i] = v;
+        });
+      });
+    });
+  };
   const line = (r: ReadSignal<R>, place?: () => number, some?: ReadSignal<boolean>) => (
     <tr
       {...table.row(r.value)}
+      {...(detail ? {} : { "data-open": undefined })}
       {...role("row")}
+      ref={plan.make ? undefined : (tr) => fill(tr, r)}
       aria-rowindex={place && (() => place() + 2 + Number(filters))}
     >
       {detail ? (
@@ -137,25 +181,16 @@ export function DataTable<R>({
           <input {...table.pick(r.value)} />
         </td>
       ) : null}
-      {() => {
-        // one part for all the cells of a row, unless some of them stay when it changes
-        const list = columns.value,
-          stay = list.some((c) => c.live),
-          x = stay ? null : r.value;
-        const shows = (c: Column<R>) =>
-          stay ? (c.live ? c.live(r) : () => cellOf(c, r.value)) : cellOf(c, x!);
-        return list.map((c, i) =>
-          i ? (
-            <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>
-              {shows(c)}
-            </td>
-          ) : (
-            <th scope="row" {...table.cell(c)} {...role("rowheader")}>
-              {shows(c)}
-            </th>
-          ),
-        );
-      }}
+      {plan.make &&
+        (() => {
+          // on a server, and where its HTML is taken over: one part for all the cells of a row, unless some of them stay when it changes
+          const list = columns.value,
+            stay = list.some((c) => c.live),
+            x = stay ? null : r.value;
+          const shows = (c: Column<R>) =>
+            stay ? (c.live ? c.live(r) : () => cellOf(c, r.value)) : cellOf(c, x!);
+          return list.map((c, i) => cell(c, i, shows(c)));
+        })}
     </tr>
   );
   // the row and what is under it are two rows of the table, and one of the list

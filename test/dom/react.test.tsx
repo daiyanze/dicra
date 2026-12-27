@@ -686,3 +686,88 @@ for (const f of FRAMEWORKS) {
     p.end();
   });
 }
+
+test("dicra/react: cells of rows that did not change are not drawn again, and a new page takes over the places of the old", async () => {
+  const { DataTable } = await import("../../src/react");
+  interface Item {
+    id: number;
+    name: string;
+  }
+  const all: Item[] = Array.from({ length: 30 }, (_, i) => ({ id: i, name: `n${i}` })),
+    columns = [
+      { key: "id", label: "Id" },
+      { key: "name", label: "Name" },
+    ],
+    rowKey = (r: Item) => r.id;
+  const drew: number[] = [],
+    hit: string[] = [];
+  const Cell = ({ row }: { row: Item }) => {
+    const [n, set] = useState(0);
+    return h(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          set(n + 1);
+          hit.push(row.name);
+        },
+      },
+      `${row.name}:${n}`,
+    );
+  };
+  let setRows!: (rows: Item[]) => void;
+  const cells = {
+    name: (row: Item) => {
+      drew.push(row.id);
+      return h(Cell, { row });
+    },
+  };
+  const App = () => {
+    const [rows, set] = useState(all);
+    setRows = set;
+    return h(DataTable<Item>, { label: "Items", rows, columns, rowKey, size: 5, cells });
+  };
+  const el = box(),
+    root = createRoot(el);
+  root.render(h(StrictMode, null, h(App)));
+  await tick();
+  const texts = () => [...el.querySelectorAll("tbody td button")].map((b) => b.textContent),
+    places = () => [...el.querySelectorAll("tbody td > span")],
+    next = async () => {
+      click([...el.querySelectorAll("button")].find((b) => b.textContent === "Next")!);
+      await tick();
+    };
+  click(el.querySelector("tbody td button"));
+  await tick();
+  expect(texts()).toEqual(["n0:1", "n1:0", "n2:0", "n3:0", "n4:0"]);
+  const first = places();
+  await next();
+  await next();
+  // what a cell kept does not come along with the element
+  expect(texts()).toEqual(["n10:0", "n11:0", "n12:0", "n13:0", "n14:0"]);
+  expect(places().every((x) => first.includes(x))).toBe(true);
+  hit.length = 0;
+  click(el.querySelector("tbody td button"));
+  await tick();
+  expect(hit).toEqual(["n10"]);
+  // one row changes: the page was drawn again, so each is asked once, and none a second time but the one
+  const clicked = texts();
+  expect(clicked[0]).toBe("n10:1");
+  setRows(all.map((r) => (r.id === 11 ? { ...r, name: "new" } : r)));
+  await tick();
+  expect(texts()).toEqual(["n10:1", "new:0", "n12:0", "n13:0", "n14:0"]);
+  // another order brings two other rows: those are drawn, the three that stay are not
+  const byId = () => click([...el.querySelectorAll("button")].find((b) => b.textContent === "Id")!);
+  setRows(all.slice(0, 7));
+  await tick();
+  byId();
+  await tick();
+  expect(texts()).toEqual(["n0:0", "n1:0", "n2:0", "n3:0", "n4:0"]);
+  drew.length = 0;
+  byId();
+  await tick();
+  expect(texts()).toEqual(["n6:0", "n5:0", "n4:0", "n3:0", "n2:0"]);
+  expect([...new Set(drew)].sort()).toEqual([5, 6]);
+  root.unmount();
+  expect(el.innerHTML).toBe("");
+});
