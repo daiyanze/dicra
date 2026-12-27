@@ -114,6 +114,7 @@ export const Item = ({
   href,
   onClick,
   on,
+  swipe,
 }: {
   title: Child;
   note?: Child;
@@ -124,6 +125,8 @@ export const Item = ({
   onClick?: () => void;
   /** The one that is on show beside the list. */
   on?: boolean | (() => boolean);
+  /** What a finger finds behind it: <SwipeActions>. */
+  swipe?: Child;
 }) => {
   const inside = (
       <>
@@ -149,6 +152,7 @@ export const Item = ({
       ) : (
         <div class="item">{inside}</div>
       )}
+      {swipe}
     </li>
   );
 };

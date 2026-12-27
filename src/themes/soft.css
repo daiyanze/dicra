@@ -101,6 +101,9 @@
   --alert-r: 16px;
   --pages-r: 99px;
   --mbar-r: 99px;
+  --fab-r: 20px;
+  --pad-r: 16px;
+  --wheel-r: 12px;
   --sel-list-r: 16px;
   --sel-list-pad: 6px;
   --sel-open-from: scale(0.96) translateY(-6px);

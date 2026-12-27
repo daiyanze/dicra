@@ -1,0 +1,138 @@
+/* The shapes of components/slides.tsx: .slides (a row to push through), .viewer (pictures over the screen, in a .dlg[data-side="full"]). */
+:where([data-ui]) {
+  --slides-dot: initial;
+  --slides-dot-on: initial;
+  --slides-gap: initial;
+}
+.slides {
+  min-width: 0;
+  color: var(--ui-fg);
+}
+.slides-row {
+  position: relative;
+  display: flex;
+  gap: var(--slides-gap, var(--ui-space-3));
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.slides-row::-webkit-scrollbar {
+  display: none;
+}
+.slides-row > * {
+  flex: 0 0 calc(100% * var(--slides-part));
+  box-sizing: border-box;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.slides-row:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.slides-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-1);
+}
+.slides-dots {
+  display: flex;
+  gap: 6px;
+  color: var(--ui-muted);
+  font: var(--ui-text-sm) / 1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+}
+.slides-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 7px;
+  background: var(--slides-dot, var(--ui-field-hover));
+  transition: width var(--ui-slow) var(--ui-ease);
+}
+.slides-dots i[data-on] {
+  width: 18px;
+  background: var(--slides-dot-on, var(--ui-fg));
+}
+.slides-arrow {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+.slides-arrow[data-back] {
+  rotate: -135deg;
+}
+/* over the screen: dark in either colour, as pictures are looked at */
+.dlg:has(.viewer) {
+  --slides-dot: #ffffff52;
+  --slides-dot-on: #fff;
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  background: #0b0b0c;
+  box-shadow: 0 0 0 100vmax #0b0b0c;
+  color: #fff;
+}
+.dlg:has(.viewer) .dlg-head {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  padding: var(--ui-space-3);
+}
+.dlg:has(.viewer) .dlg-head h2 {
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dlg:has(.viewer) .btn {
+  background: #ffffff1f;
+  color: #fff;
+}
+.dlg-body:has(> .viewer) {
+  padding: 0;
+  overflow: hidden;
+}
+.viewer,
+.viewer .slides {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.viewer .slides-row {
+  flex: 1;
+  min-height: 0;
+}
+.viewer .slides-row:has([data-large]) {
+  overflow: hidden;
+}
+.viewer .slides-foot {
+  padding: var(--ui-space-3);
+}
+.viewer-one {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: pan-x;
+}
+.viewer-one[data-large] {
+  cursor: grab;
+  touch-action: none;
+}
+.viewer-one img {
+  max-width: 100%;
+  max-height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slides-dots i {
+    transition: none;
+  }
+}

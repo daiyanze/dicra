@@ -3,7 +3,7 @@
  * The words are in dicra's src/webview.ts; one of your own is a line in `on`.
  */
 import { useCallback, useEffect, useRef } from "react";
-import { BackHandler, Linking, StyleSheet } from "react-native";
+import { BackHandler, Linking, Platform, StyleSheet, Vibration } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
@@ -17,7 +17,7 @@ const originOf = (url: string) => /^https?:\/\/[^/?#]+/i.exec(url)?.[0].toLowerC
 export interface DicraViewProps {
   /** Where the page is. Only pages of its origin are shown and listened to. */
   url: string;
-  /** What to do for each word of the page: { share: (data) => Share.share(data) }. "ready", "open" and "exit" are done here. */
+  /** What to do for each word of the page: { share: (data) => Share.share(data) }. "ready", "open" and "exit" are done here, and "buzz" on Android. */
   on?: Record<string, (data: unknown) => void>;
 }
 
@@ -66,6 +66,8 @@ export function DicraView({ url, on }: DicraViewProps) {
       edges();
     } else if (m.dicra === "open") openOutside((m.data as { url?: unknown } | undefined)?.url);
     else if (m.dicra === "exit") BackHandler.exitApp();
+    // expo-haptics knocks softer: put it in `on` as "buzz" when your app has it
+    else if (m.dicra === "buzz" && !on?.buzz && Platform.OS === "android") Vibration.vibrate(15);
     else if (on && Object.hasOwn(on, m.dicra)) on[m.dicra](m.data);
   };
   const gone = () => {

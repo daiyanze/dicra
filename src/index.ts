@@ -147,6 +147,17 @@ export {
 export { ContextMenu, HoverCard } from "./components/over";
 export { Menubar, Toolbar } from "./components/bars";
 export { CopyButton, copyText, Prose, Ratio, ScrollArea } from "./components/text";
+export { choose, Sheet, type ChooseOptions } from "./components/sheet";
+export { Wheel, Wheels, type WheelOption } from "./components/wheel";
+export { Fab, NavBar, Screen, TabBar } from "./components/appbar";
+export {
+  Keypad,
+  LoadMore,
+  PullRefresh,
+  SwipeActions,
+  type SwipeAction,
+} from "./components/touch";
+export { Carousel, viewImages, type ViewImage } from "./components/slides";
 export { Avatar, Divider, initials, Item, Kbd, List } from "./components/item";
 export {
   CARD_WORDS,
@@ -155,6 +166,7 @@ export {
   FORM_WORDS,
   INPUT_WORDS,
   SHELL_WORDS,
+  TOUCH_WORDS,
   WAY_WORDS,
   type CardWords,
   type DialogWords,
@@ -162,6 +174,7 @@ export {
   type FormWords,
   type InputWords,
   type ShellWords,
+  type TouchWords,
   type WayWords,
 } from "./words";
 export {

@@ -142,3 +142,9 @@ export function watchExternal(rel?: string) {
       });
   }).observe(document.body, { childList: true, subtree: true });
 }
+
+/** Of the links of a frame, the address the path is or begins with: the longest one. */
+export const nearest = (links: readonly { href: string }[], path: string) =>
+  links
+    .filter((l) => path === l.href || (l.href !== "/" && path.startsWith(`${l.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;

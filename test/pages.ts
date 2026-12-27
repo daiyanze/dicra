@@ -19,7 +19,11 @@ export async function serveTests(
     ask: (method: string, params: Record<string, unknown>) => Promise<string | null>;
   },
 ) {
-  const files = [...new Bun.Glob("{dom,chrome}/*.tsx").scanSync(here)].sort(),
+  // ONLY=chrome/touch,dom/touch: the files whose name begins so
+  const only = process.env.ONLY?.split(","),
+    files = [...new Bun.Glob("{dom,chrome}/*.tsx").scanSync(here)]
+      .filter((f) => !only || only.some((o) => f.startsWith(o)))
+      .sort(),
     entry = join(tmp, "all.ts");
   await Bun.write(
     entry,

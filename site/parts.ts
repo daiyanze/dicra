@@ -247,6 +247,49 @@ export const PART_PAGES: PartPage[] = [
     shapes: ["text"],
     size: "Prose, ScrollArea, Ratio, CopyButton",
   },
+  {
+    id: "phone",
+    title: "手机页面的框架",
+    names: "Screen, NavBar, TabBar, Fab",
+    brief: "顶部导航栏、底部标签栏、悬浮按钮",
+    about:
+      "应用在手机上的框架：上面是标题和返回，下面是几个主要去处，中间的页面自己滚动。都会避开刘海、底部横条和键盘。",
+    files: ["components/appbar"],
+    shapes: ["appbar"],
+    size: "Screen, NavBar, TabBar, Fab",
+  },
+  {
+    id: "sheet",
+    title: "底部弹层和选择",
+    names: "Sheet, choose, Wheel, Keypad",
+    brief: "从底部出来的面板、动作面板、滚轮、数字键盘",
+    about:
+      "从屏幕底部出来的面板，手指往下拉就关；几个动作里挑一个；用滚轮选；用数字键盘填金额或密码。",
+    files: ["components/sheet", "components/wheel", "components/touch"],
+    shapes: ["sheet", "wheel", "touch"],
+    size: "Sheet, choose",
+  },
+  {
+    id: "touch",
+    title: "下拉、触底、滑动",
+    names: "PullRefresh, LoadMore, SwipeActions",
+    brief: "下拉刷新、触底加载、滑动露出操作、按下反馈",
+    about:
+      "手指对列表做的几件事。每一件都另有键盘找得到的按钮，鼠标没法滑，所以滑动里的操作要在别处也放一份。",
+    files: ["components/touch"],
+    shapes: ["touch"],
+    size: "PullRefresh, LoadMore, SwipeActions",
+  },
+  {
+    id: "slides",
+    title: "轮播和看图",
+    names: "Carousel, viewImages",
+    brief: "一张张推过去，全屏看图",
+    about: "一排东西一张张推过去；图片全屏看，双指放大，往下拉关掉。不会自己动。",
+    files: ["components/slides"],
+    shapes: ["slides"],
+    size: "Carousel, viewImages",
+  },
 ];
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */
@@ -347,5 +390,14 @@ const STATES: Record<string, string> = {
   "text to take along": "复制",
   steps: "步骤",
   "steps under one another": "竖着的步骤",
+  "an app on a phone": "手机上的应用",
+  "a title too long for its bar": "标题太长",
+  "from the foot of the page": "从底部出来",
+  wheels: "滚轮",
+  "numbers to press": "数字键盘",
+  "pull it down, scroll on, push a row aside": "往下拉、往下滚、把一行推开",
+  "it gives under the finger": "按下反馈",
+  "a row to push through": "轮播",
+  "the next one looks in": "露出下一张",
 };
 export const stateName = (name: string) => STATES[name] ?? name;

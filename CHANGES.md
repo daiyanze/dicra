@@ -19,6 +19,13 @@
   - 输入：`Slider`（一个数或两头）、`TimeField`、`CodeField`（验证码）、`FileField`（选或拖文件，查类型和大小）、`Rating`。
   - 菜单和工具：`ContextMenu`（右键，手机上按住）、`Menubar`、`Toolbar`、`HoverCard`、`CopyButton`（函数是 `copyText`）。
   - 页面：`Steps`、`Prose`、`ScrollArea`、`Ratio`。
+- 新增手机组件（说明在 `agents/touch.md`）：
+  - 框架：`Screen`、`NavBar`、`TabBar`、`Fab`，会避开刘海、底部横条和键盘。
+  - 弹出和选择：`Sheet`（底部弹层，可以往下拉关掉）、`choose()`（动作面板）、`Wheel`/`Wheels`（滚轮）、`Keypad`（数字键盘）。
+  - 列表：`PullRefresh`、`LoadMore`、`SwipeActions`（`Item` 用 `swipe` 放）。
+  - 图片：`Carousel`、`viewImages()`（全屏看图，双指放大）。
+  - `data-press` 让自己的元素有按下反馈；`dicra/webview` 的 `buzz()` 让手机轻震一下。
+- `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
 - `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
 - 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
 - `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。

@@ -177,3 +177,37 @@ export const ENTRY_WORDS: EntryWords = {
   copied: "Copied",
   copyFailed: "Could not copy",
 };
+
+/** The words of what is made for a finger: components/appbar.tsx, components/touch.tsx, components/slides.tsx. */
+export interface TouchWords {
+  back: string;
+  places: string;
+  refresh: string;
+  loading: string;
+  more: string;
+  failed: string;
+  again: string;
+  end: string;
+  rub: string;
+  done: string;
+  slide: (n: number, of: number) => string;
+  before: string;
+  next: string;
+  pictures: string;
+}
+export const TOUCH_WORDS: TouchWords = {
+  back: "Back",
+  places: "Main",
+  refresh: "Refresh",
+  loading: "Loading",
+  more: "Load more",
+  failed: "Could not load more.",
+  again: "Try again",
+  end: "That is all.",
+  rub: "Delete the last one",
+  done: "Done",
+  slide: (n, of) => `${n} of ${of}`,
+  before: "Previous",
+  next: "Next",
+  pictures: "Pictures",
+};

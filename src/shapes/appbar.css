@@ -1,0 +1,161 @@
+/* The shapes of components/appbar.tsx: .screen (a page between bars), .navbar, .tabbar, .fab. */
+:where([data-ui]) {
+  --fab-r: initial;
+  --fab-size: initial;
+  --navbar-bg: initial;
+  --navbar-border: initial;
+  --screen-h: initial;
+  --tabbar-bg: initial;
+  --tabbar-border: initial;
+  --tabbar-on: initial;
+  --tabbar-on-bg: initial;
+  --tabbar-r: initial;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: var(--screen-h, calc(100dvh - var(--safe-keyboard)));
+  background: var(--ui-bg);
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.screen > main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.screen:not(:has(> .tabbar)) > main {
+  padding-bottom: var(--safe-bottom);
+}
+.navbar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  min-height: calc(52px + var(--safe-top));
+  padding: var(--safe-top) calc(var(--ui-space-2) + var(--safe-right)) 0
+    calc(var(--ui-space-2) + var(--safe-left));
+  border-bottom: var(--navbar-border, var(--ui-rule));
+  background: var(--navbar-bg, var(--ui-bg));
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.navbar h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--ui-text-lg);
+  font-weight: var(--ui-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navbar-end {
+  justify-self: end;
+}
+.navbar-back {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  border: solid;
+  border-width: 0 0 2px 2px;
+  rotate: 45deg;
+}
+.tabbar {
+  display: flex;
+  box-sizing: border-box;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  border-top: var(--tabbar-border, var(--ui-rule));
+  background: var(--tabbar-bg, var(--ui-bg));
+  color: var(--ui-muted);
+  font: 500 11px / 1.2 var(--ui-font);
+}
+/* with the keyboard up the places only take room */
+.screen:has(:is(input, textarea):focus) > .tabbar {
+  padding-bottom: 0;
+}
+.tabbar a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 56px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar a > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabbar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 26px;
+  padding: 0 14px;
+  border-radius: var(--tabbar-r, var(--ui-r-md));
+  font-size: 20px;
+}
+.tabbar-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.tabbar a[aria-current] {
+  color: var(--tabbar-on, var(--ui-fg));
+}
+.tabbar a[aria-current] .tabbar-icon {
+  background: var(--tabbar-on-bg, none);
+}
+.tabbar a:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.tabbar small {
+  position: absolute;
+  top: -3px;
+  left: calc(50% + 5px);
+  min-width: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--ui-bad);
+  color: var(--ui-bg);
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+.fab {
+  position: fixed;
+  z-index: 4;
+  right: calc(var(--ui-space-4) + var(--safe-right));
+  bottom: calc(var(--ui-space-4) + max(var(--safe-bottom), var(--safe-keyboard)));
+}
+.screen:has(> .tabbar) .fab {
+  bottom: calc(var(--ui-space-4) + 57px + max(var(--safe-bottom), var(--safe-keyboard)));
+}
+.fab .btn {
+  min-width: var(--fab-size, 56px);
+  height: var(--fab-size, 56px);
+  border-radius: var(--fab-r, var(--ui-r-lg));
+  box-shadow: var(--ui-shadow-over);
+  font-size: var(--ui-text-md);
+}
+.fab .btn-icon {
+  font-size: 24px;
+}
+.fab svg {
+  width: 24px;
+  height: 24px;
+}
