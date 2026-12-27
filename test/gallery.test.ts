@@ -9,6 +9,6 @@ test("every component that index.ts exports is in the gallery, and in AGENTS.md"
     .flatMap((m) => m[1].split(",").map((s) => s.trim())).filter((s) => /^[A-Z]/.test(s));
   const shown = await read("examples/gallery/parts.tsx") + await read("examples/gallery/app.tsx"), told = await read("AGENTS.md");
   expect(names.length).toBeGreaterThan(20);
-  expect(names.filter((n) => !shown.includes(`<${n} `) && !shown.includes(`<${n}>`))).toEqual([]);
+  expect(names.filter((n) => !new RegExp(`<${n}[\\s>]`).test(shown))).toEqual([]);
   expect(names.filter((n) => !told.includes(`<${n}`))).toEqual([]);
 });

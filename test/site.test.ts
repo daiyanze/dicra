@@ -14,7 +14,7 @@ const root = join(import.meta.dir, "..");
 test("every file of components, and every part of the gallery, is on a page", async () => {
   const paged = PART_PAGES.flatMap((p) => p.files), files = [...new Bun.Glob("*.tsx").scanSync(join(root, "src/components"))].map((f) => `components/${f.replace(".tsx", "")}`);
   expect(files.filter((f) => !paged.includes(f))).toEqual([]);
-  const parts = [...(await Bun.file(join(root, "examples/gallery/parts.tsx")).text()).matchAll(/^ {2}\{ id: "([\w-]+)"/gm)].map((m) => m[1]);
+  const parts = [...(await Bun.file(join(root, "examples/gallery/parts.tsx")).text()).matchAll(/^ {4}id: "([\w-]+)"/gm)].map((m) => m[1]);
   expect(parts.length).toBeGreaterThan(5);
   expect(parts.filter((id) => !PART_PAGES.some((p) => p.id === id))).toEqual([]);
 });

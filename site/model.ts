@@ -1,5 +1,6 @@
 /** What the build writes in data.json and the site reads. */
-export interface Member { type: string; optional?: true; /** What it is when left out. */ first?: string; doc?: string }
+export interface Member { type: string; optional?: true;
+  /** What it is when left out. */ first?: string; doc?: string }
 export interface Export {
   kind: "component" | "function" | "type" | "value";
   /** In src/, without its ending: "components/button" */
@@ -13,8 +14,10 @@ export interface Export {
 }
 export type Api = Record<string, Export>;
 
-export interface Line { what: "added" | "removed" | "changed"; name: string; was?: string; now?: string; /** Code written for the version before may have to change. */ care?: true }
-export interface ApiChange { name: string; what: Line["what"]; kind: Export["kind"]; file: string; care?: true; lines: Line[]; /** CHANGES.md says its name. */ told: boolean }
+export interface Line { what: "added" | "removed" | "changed"; name: string; was?: string; now?: string;
+  /** Code written for the version before may have to change. */ care?: true }
+export interface ApiChange { name: string; what: Line["what"]; kind: Export["kind"]; file: string; care?: true; lines: Line[];
+  /** CHANGES.md says its name. */ told: boolean }
 export interface SizeChange { name: string; was: number | null; now: number | null }
 
 /** One version next to the one before it. */

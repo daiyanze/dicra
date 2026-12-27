@@ -21,7 +21,7 @@ const values = (css: string) => {
 
 test.each(Object.keys(themes))("%s sets every global variable and only variables, in one rule; the default in two", (name) => {
   const css = themes[name], set = values(css), rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)];
-  expect(rules.map((r) => r[1].trim())).toEqual(name === "soft" ? [":where(:root),[data-ui=soft]", ":where(:root:not([data-ui])),[data-ui=soft]"] : [`[data-ui=${name}]`]);
+  expect(rules.map((r) => r[1].trim().replace(/\s+/g, " "))).toEqual(name === "soft" ? [`:where(:root), [data-ui="soft"]`, `:where(:root:not([data-ui])), [data-ui="soft"]`] : [`[data-ui="${name}"]`]);
   expect(rules.flatMap((r) => r[2].split(";")).filter((d) => d.trim() && !d.trim().startsWith("--"))).toEqual([]);
   // a theme named on <html> has the default's values for everything, and none of those for one component
   if (name === "soft") expect(rules.map((r) => [...r[2].matchAll(/(?:^|;)\s*(--[a-z]+-)/g)].some((m) => (m[1] === "--ui-") !== (r === rules[0])))).toEqual([false, false]);
@@ -41,8 +41,8 @@ test("shapes hold no colour of their own and use only variables THEMES.md names"
 
 test("a part of the page with its own theme drops what the theme around it set for one component", () => {
   for (const css of Object.values(shapes)) {
-    const own = used(css).filter((v) => parts.includes(v)), reset = /:where\(\[data-ui\]\)\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(reset.split(";").filter(Boolean)).toEqual(own.map((v) => `${v}:initial`));
+    const own = used(css).filter((v) => parts.includes(v)), reset = /:where\(\[data-ui\]\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(reset.split(";").map((d) => d.trim()).filter(Boolean)).toEqual(own.map((v) => `${v}: initial`));
   }
 });
 
@@ -56,7 +56,7 @@ const PAIRS: [string, string[], number][] = [
 ];
 test.each(Object.keys(themes).flatMap((t) => [[t, 0], [t, 1]] as const))("%s: text can be read (0 light, 1 dark: %d)", (name, at) => {
   const set = values(themes[name]), low: string[] = [];
-  const color = (v: string) => { const m = /^light-dark\((#[0-9a-f]{6}),(#[0-9a-f]{6})\)$/.exec(set[v]); if (!m) throw new Error(`${v} is not light-dark(#rrggbb,#rrggbb): ${set[v]}`); return m[at + 1]; };
+  const color = (v: string) => { const m = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/.exec(set[v]); if (!m) throw new Error(`${v} is not light-dark(#rrggbb, #rrggbb): ${set[v]}`); return m[at + 1]; };
   for (const [fg, on, least] of PAIRS) for (const b of on) { const c = contrast(color(fg), color(`--ui-${b}`)); if (c < least) low.push(`${fg} on ${b}: ${c.toFixed(2)}`); }
   expect(low).toEqual([]);
 });

@@ -128,7 +128,8 @@ export const AreaChart = <R,>(p: ChartProps<R> & { smooth?: boolean; stacked?: b
 export const BarChart = <R,>(p: ChartProps<R> & { stacked?: boolean; across?: boolean }) => <Chart p={p} kind={{ kind: "bar", stacked: p.stacked, across: p.across }} />;
 
 /** A line as small as a word, for a row of a table or beside a number. Its size: --spark-w and --spark-h. Say the last number in text beside it. */
-export function Sparkline(p: { /** What it shows, for screen readers. */ label: string; values: readonly (number | null)[] | (() => readonly (number | null)[]); area?: boolean; smooth?: boolean; color?: 1 | 2 | 3 | 4 | 5 | 6; format?: (n: number) => string; words?: Partial<ChartWords> }) {
+export function Sparkline(p: {
+  /** What it shows, for screen readers. */ label: string; values: readonly (number | null)[] | (() => readonly (number | null)[]); area?: boolean; smooth?: boolean; color?: 1 | 2 | 3 | 4 | 5 | 6; format?: (n: number) => string; words?: Partial<ChartWords> }) {
   const words = { ...CHART_WORDS, ...p.words }, say = p.format ?? ((n: number) => n.toLocaleString(words.locale)), draw = p.smooth ? smoothLine : straightLine;
   const list = computed(() => (typeof p.values === "function" ? p.values() : p.values)), has = computed(() => list.value.filter((v) => v !== null));
   const text = () => { const l = has.value; return l.length ? `${p.label}: ${words.spark(say(l[0]), say(l[l.length - 1]), say(Math.min(...l)), say(Math.max(...l)))}` : `${p.label}: ${words.nothing}`; };

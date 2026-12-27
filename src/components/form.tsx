@@ -80,7 +80,7 @@ export function Field({ name, label, hint, id = `${name}-${++made}`, type = "tex
   if (type === "checkbox" || type === "radio") throw oops(`<Field name="${name}" type="${type}">: a checkbox is <Check name="${name}" label="${label}" />, one of several is options={[{ value, label }]}.`);
   const set = { ...rest, id, name, "aria-describedby": hint ? `${id}-hint` : undefined } as Record<string, unknown>;
   return <div class="fld">
-    <label for={id}>{label}{rest.required && <span class="form-must" aria-hidden="true"> *</span>}</label>
+    <label for={id}>{label}{rest.required && <span class="form-must" aria-hidden="true">{" *"}</span>}</label>
     {options ? <select {...set}>{options.map((o) => <option value={o.value}>{o.label}</option>)}</select> : type === "textarea" ? <textarea {...set} rows={rows} /> : <input {...set} type={type} />}
     <small class="ui-error" data-error-for={name} />
     {hint && <span class="form-hint" id={`${id}-hint`}>{hint}</span>}

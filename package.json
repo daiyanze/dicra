@@ -3,14 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "description": "A front-end framework for data sites: signals, JSX straight to DOM, themeable components. No runtime dependencies.",
-  "keywords": ["frontend", "framework", "signals", "jsx", "components", "table", "charts", "typescript"],
+  "keywords": [
+    "frontend",
+    "framework",
+    "signals",
+    "jsx",
+    "components",
+    "table",
+    "charts",
+    "typescript"
+  ],
   "homepage": "https://daiyanze.github.io/dicra/",
-  "repository": { "type": "git", "url": "git+https://github.com/daiyanze/dicra.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daiyanze/dicra.git"
+  },
   "bugs": "https://github.com/daiyanze/dicra/issues",
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.5",
-  "sideEffects": ["*.css", "./src/debug.ts"],
+  "sideEffects": [
+    "*.css",
+    "./src/debug.ts"
+  ],
   "imports": {
     "#html": {
       "browser": "./src/frameworks/html.browser.ts",
@@ -28,6 +43,8 @@
   },
   "scripts": {
     "dev": "bun scripts/dev.ts",
+    "format": "biome format --write",
+    "format:check": "biome format",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:chrome": "bun test/chrome.ts",
@@ -37,7 +54,7 @@
     "site": "bun scripts/site.ts",
     "package": "bun scripts/package.ts",
     "test:package": "bun test/install.ts",
-    "check": "bun run typecheck && bun run test && bun run test:chrome && bun run test:package && bun run size --check"
+    "check": "bun run format:check && bun run typecheck && bun run test && bun run test:chrome && bun run test:package && bun run size --check"
   },
   "peerDependencies": {
     "preact": ">=10",
@@ -47,13 +64,24 @@
     "vue": ">=3.3"
   },
   "peerDependenciesMeta": {
-    "preact": { "optional": true },
-    "react": { "optional": true },
-    "react-dom": { "optional": true },
-    "svelte": { "optional": true },
-    "vue": { "optional": true }
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@happy-dom/global-registrator": "21.0.4",
     "@types/bun": "1.4.5",
     "@types/react": "19.3.4",

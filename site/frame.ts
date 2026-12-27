@@ -7,7 +7,8 @@
 import { render } from "dicra";
 import { PARTS } from "../examples/gallery/parts";
 
-export interface Print { part: string; title: string; state: string; wide: boolean; /** elements and text; places and sizes; colours and type */ is: [string, string, string] }
+export interface Print { part: string; title: string; state: string; wide: boolean;
+  /** elements and text; places and sizes; colours and type */ is: [string, string, string] }
 export type FrameSays = { from: "dicra-frame"; prints?: Print[]; height?: number };
 
 const ask = new URLSearchParams(location.hash.slice(1)), root = document.documentElement;

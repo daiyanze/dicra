@@ -176,14 +176,16 @@ export type ChoiceItems<T extends SelectItem> =
   | { items: readonly T[]; search?: undefined }
   /** Options on a server. signal aborts when more is typed. */
   | { search: (text: string, signal: AbortSignal) => Promise<readonly T[]>; items?: undefined };
-type ChoiceProps<T extends SelectItem, N> = ChoiceSettings & ChoiceItems<T> & { /** What an option shows: its label. */ option?: (item: T) => N };
+type ChoiceProps<T extends SelectItem, N> = ChoiceSettings & ChoiceItems<T> & {
+  /** What an option shows: its label. */ option?: (item: T) => N };
 const CHOICE = [...NAME, "placeholder", "option", "limit", "pause", "search"] as const;
 const choices = <T extends SelectItem>(p: ChoiceProps<T, unknown>, now: Pick<ChoiceProps<T, unknown>, "option" | "search">) => ({
   items: now.search ? undefined : () => p.items ?? [],
   option: now.option && ((item: T) => <Slot of={(...given: [T]) => now.option!(...given)} args={item} />),
 });
 
-export type MultiSelectProps<T extends SelectItem = SelectItem, N = never> = FilterProps & ChoiceProps<T, N> & { /** One at a time. */ one?: boolean };
+export type MultiSelectProps<T extends SelectItem = SelectItem, N = never> = FilterProps & ChoiceProps<T, N> & {
+  /** One at a time. */ one?: boolean };
 export function MultiSelect<T extends SelectItem>(p: MultiSelectProps<T, unknown>): Child {
   const value = filterOf(p);
   return drawn(p, [...CHOICE, "one"], (now) => <fields.MultiSelect<T> {...now} {...choices(p, now)} value={value} />);

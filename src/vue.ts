@@ -104,9 +104,12 @@ export type TextFilterProps = Model<parts.TextFilterProps>;
 export type NumberRangeProps = Model<parts.NumberRangeProps>;
 export type DateRangeProps = Model<parts.DateRangeProps>;
 type Choices<Item extends SelectItem> = parts.ChoiceSettings & parts.ChoiceItems<Item>;
-export type MultiSelectProps<Item extends SelectItem = SelectItem> = NumberRangeProps & Choices<Item> & { /** One at a time. */ one?: boolean };
-export type AutocompleteProps<Item extends SelectItem = SelectItem> = Model<parts.FieldProps<string>, string> & Choices<Item> & { /** Any text will do, the options are suggestions. */ free?: boolean };
-export interface OptionSlots<Item> { /** What an option shows: its label. */ option?: (item: Item) => unknown }
+export type MultiSelectProps<Item extends SelectItem = SelectItem> = NumberRangeProps & Choices<Item> & {
+  /** One at a time. */ one?: boolean };
+export type AutocompleteProps<Item extends SelectItem = SelectItem> = Model<parts.FieldProps<string>, string> & Choices<Item> & {
+  /** Any text will do, the options are suggestions. */ free?: boolean };
+export interface OptionSlots<Item> {
+  /** What an option shows: its label. */ option?: (item: Item) => unknown }
 
 /** Props of several. A call marked pure, and not {...a}: a bundler keeps that, and with it a part nobody uses. */
 const and = <A extends object, B extends object>(a: A, b: B): A & B => ({ ...a, ...b });

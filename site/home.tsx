@@ -33,7 +33,8 @@ const LAYERS: { name: string; about: string; items: [name: string, size: string 
   { name: "框架", about: "没有依赖，也能单独用", items: [["signal、JSX、<For>", "signals, JSX, <For>, <Catch>", "/framework#signal"], ["路由和读数据", "router, loader", "/framework#router"], ["表单检查", "forms", "/framework#form"], ["跟着条件重读", "liveData", "/framework#data"], ["服务端渲染后接管", "hydrate", "/framework#server"]] },
 ];
 
-const tile = (t: { name: string; /** What one does with it, for the choice above: press, type, open, read. */ kinds: string; wide?: boolean; children: Child }) => t;
+const tile = (t: { name: string;
+  /** What one does with it, for the choice above: press, type, open, read. */ kinds: string; wide?: boolean; children: Child }) => t;
 function Tiles() {
   const kind = signal(""), open = signal(false), tab = signal("day"), on = signal<Filter>({ in: ["paid", "open"] }), text = signal<Filter>({}), busy = signal(false);
   const all = [

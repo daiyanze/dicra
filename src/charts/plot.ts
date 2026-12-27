@@ -24,7 +24,8 @@ export interface PlotInput {
   format?: (n: number, short: boolean) => string;
   xLabel?: (x: X) => string;
 }
-export interface Bar { s: number; i: number; x: number; y: number; w: number; h: number; /** the side that is the end of the bar, and round */ end?: "up" | "down" | "right" | "left" }
+export interface Bar { s: number; i: number; x: number; y: number; w: number; h: number;
+  /** the side that is the end of the bar, and round */ end?: "up" | "down" | "right" | "left" }
 export interface Plot {
   /** The part the numbers are drawn in. */
   left: number; top: number; right: number; bottom: number;
@@ -36,7 +37,8 @@ export interface Plot {
   /** The middle of each place along the chart, and how much room one has. */
   at: number[];
   band: number;
-  lines: { s: number; line: string; area: string; /** numbers with none beside them */ alone: Pt[] }[];
+  lines: { s: number; line: string; area: string;
+    /** numbers with none beside them */ alone: Pt[] }[];
   bars: Bar[];
   /** The number at the end of each bar, when there is one series across. */
   tips: { i: number; x: number; y: number; text: string; before: boolean }[];

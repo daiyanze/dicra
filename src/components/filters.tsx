@@ -56,7 +56,8 @@ type Choices<T extends SelectItem> = Omit<FindOptions<T>, "id"> & {
   option?: (item: T) => Child;
 };
 
-export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<Filter>; placeholder?: string; /** one at a time */ one?: boolean }) {
+export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<Filter>; placeholder?: string;
+  /** one at a time */ one?: boolean }) {
   const words = { ...FILTER_WORDS, ...p.words }, now = computed(() => p.value.value.in ?? []);
   const set = (list: readonly string[]) => { p.value.value = list.length ? { in: list } : {}; };
   const value: Signal<readonly string[]> = { get value() { return now.value; }, set value(v) { set(v); }, peek: () => p.value.peek().in ?? [], subscribe: now.subscribe.bind(now) };
@@ -73,7 +74,8 @@ export function MultiSelect<T extends SelectItem>(p: FieldProps & Choices<T> & {
   </div>;
 }
 
-export function Autocomplete<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<string>; placeholder?: string; /** any text will do: the options are suggestions */ free?: boolean }) {
+export function Autocomplete<T extends SelectItem>(p: FieldProps & Choices<T> & { value: Signal<string>; placeholder?: string;
+  /** any text will do: the options are suggestions */ free?: boolean }) {
   const words = { ...FILTER_WORDS, ...p.words }, a = createAutocomplete({ ...p, id: idFor(p) });
   return <div class="fld">
     <Name p={p} {...a.label} />
@@ -85,7 +87,8 @@ export function Autocomplete<T extends SelectItem>(p: FieldProps & Choices<T> & 
   </div>;
 }
 
-export function DateRange(p: FieldProps & { value: Signal<Filter>; /** The first and the last day that can be picked. */ min?: string; max?: string }) {
+export function DateRange(p: FieldProps & { value: Signal<Filter>;
+  /** The first and the last day that can be picked. */ min?: string; max?: string }) {
   const words = { ...FILTER_WORDS, ...p.words }, d = createDateRange({ ...p, id: idFor(p) });
   return <div class="fld">
     <Name p={p} {...d.label} />

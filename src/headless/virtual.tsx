@@ -17,7 +17,8 @@ import type { Table } from "./table";
 /** Draws the rows of a table inside its <tbody>. row makes one; place is where it stands among all, from 0. */
 export type RowsPart = { rowHeight: number; draw: <R>(table: Table<R>, row: (r: ReadSignal<R>, place: () => number) => Child) => Child };
 
-export function virtualRows({ rowHeight, over = 8 }: { rowHeight: number; /** rows drawn beyond each edge */ over?: number }): RowsPart {
+export function virtualRows({ rowHeight, over = 8 }: { rowHeight: number;
+  /** rows drawn beyond each edge */ over?: number }): RowsPart {
   return {
     rowHeight,
     draw(table, row) {

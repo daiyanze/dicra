@@ -20,7 +20,8 @@ import { computed, effect, signal, untrack, type Signal } from "../reactive";
 export interface TabItem { value: string; label: Child; panel: () => Child; disabled?: boolean }
 let made = 0;
 
-export function Tabs({ label, value, items, id = `tabs-${++made}` }: { label: string; value: Signal<string>; items: readonly TabItem[]; /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string }) {
+export function Tabs({ label, value, items, id = `tabs-${++made}` }: { label: string; value: Signal<string>; items: readonly TabItem[];
+  /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string }) {
   const can = items.filter((t) => !t.disabled);
   if (!can.length) throw oops(`<Tabs label="${label}"> has no tab that can be opened. Give items at least one without disabled.`);
   const twice = items.find((t, i) => items.findIndex((x) => x.value === t.value) !== i);
@@ -48,9 +49,12 @@ export function Tabs({ label, value, items, id = `tabs-${++made}` }: { label: st
   </div>;
 }
 
-export interface LinkTab { value: string; label: Child; /** a function when it changes: one that takes the filters along */ href: string | (() => string) }
+export interface LinkTab { value: string; label: Child;
+  /** a function when it changes: one that takes the filters along */ href: string | (() => string) }
 /** Links that look like tabs: views of one thing, each with its address. The page draws only the one that is open. */
-export function LinkTabs({ label, now, items, kind }: { label: string; /** The value of the one on screen. */ now: string | (() => string); items: readonly LinkTab[]; /** "group": a row of small buttons, for a choice within a tab */ kind?: "group" }) {
+export function LinkTabs({ label, now, items, kind }: { label: string;
+  /** The value of the one on screen. */ now: string | (() => string); items: readonly LinkTab[];
+  /** "group": a row of small buttons, for a choice within a tab */ kind?: "group" }) {
   const on = typeof now === "function" ? now : () => now;
   return <nav class="tabs" aria-label={label}><div class="tabs-list" data-kind={kind}>{items.map((t) => <a href={t.href} aria-current={() => (on() === t.value ? "page" : undefined)}>{t.label}</a>)}</div></nav>;
 }

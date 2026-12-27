@@ -56,7 +56,7 @@ try {
     const out = await Bun.build({ entrypoints: [entry], target: "browser", minify: true, external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"], plugins: [sveltePlugin()] });
     now[name] = gz(await out.outputs[0].text());
   }
-  for (const f of CSS) now[f] = gz(await Bun.file(join(src, f)).bytes());
+  for (const f of CSS) now[f] = gz(await (await Bun.build({ entrypoints: [join(src, f)], minify: true })).outputs[0].text());
 } finally { await rm(tmp, { recursive: true, force: true }); }
 
 const was = (await Bun.file(kept).exists()) ? (await Bun.file(kept).json()) as Record<string, number> : {};

@@ -9,9 +9,17 @@ import { API, type Checker, type Project, type Symbol as Sym } from "typescript/
 import type { Api, Code, Export, Member } from "./model";
 
 const OPTIONAL = 1 << 24, ALIAS = 1 << 21, FUNCTION = 16, CLASS = 32, INTERFACE = 64, TYPE_ALIAS = 1 << 19, FULL_TEXT = 1;
-export interface Checkout { api: Api; code: Record<string, Record<string, Code>>; heads: Record<string, string>; vars: Record<string, string[]>; /** The names of its themes. */ looks: string[]; values: Record<string, string>; sizes: Record<string, number> }
+export interface Checkout { api: Api; code: Record<string, Record<string, Code>>; heads: Record<string, string>; vars: Record<string, string[]>;
+  /** The names of its themes. */ looks: string[]; values: Record<string, string>; sizes: Record<string, number> }
 
 const one = (s: string) => s.replace(/\s+/g, " ").trim();
+/** A type on one line, without what the formatter adds when it breaks one: a "|" in front, a comma or a semicolon at the end. */
+const oneType = (s: string) => one(s).replace(/(^|[=:(<] ?)\| /g, "$1").replace(/([(<\[]) /g, "$1").replace(/,? ([)\]>])/g, "$1").replace(/;? }/g, " }");
+/** A piece of a file as if it stood at the left edge: without the indent of the line it begins in, or of that many places. */
+const flush = (file: string, n: Node, indent?: number) => {
+  const text = n.getText(), start = n.end - text.length, by = indent ?? /^ */.exec(file.slice(file.lastIndexOf("\n", start - 1) + 1))![0].length;
+  return by ? text.replace(new RegExp(`\\n {1,${by}}`, "g"), "\n") : text;
+};
 /** The text of a comment without its stars. */
 const plain = (s: string) => s.replace(/^\/\*\*?|\*\/$/g, "").split("\n").map((l) => l.replace(/^\s*\* ?/, "")).join("\n").trim();
 const text = async (path: string) => { const f = Bun.file(path); return (await f.exists()) ? f.text() : ""; };
@@ -47,7 +55,7 @@ async function readApi(root: string, project: Project): Promise<Api> {
       if (!d || !file || file === "jsx-runtime.ts") { html ||= file === "jsx-runtime.ts"; continue; }
       const node = await d.resolve(project), written = node && /^(?:readonly\s+)?[\w$"'-]+\??\s*:\s*([\s\S]+?);?$/.exec(node.getText().trim());
       const doc = one(await p.getDocumentationComment(c));
-      out[p.name] = { type: written ? one(written[1]) : node && /[;)}]$/.test(node.getText()) && node.kind === SyntaxKind.MethodSignature ? one(node.getText()).replace(/;$/, "") : one(await c.typeToString(await c.getTypeOfSymbol(p), undefined, FULL_TEXT)),
+      out[p.name] = { type: written ? oneType(written[1]) : node && /[;)}]$/.test(node.getText()) && node.kind === SyntaxKind.MethodSignature ? oneType(node.getText()).replace(/;$/, "") : oneType(await c.typeToString(await c.getTypeOfSymbol(p), undefined, FULL_TEXT)),
         ...(p.flags & OPTIONAL ? { optional: true as const } : {}), ...(first[p.name] ? { first: first[p.name] } : {}), ...(doc ? { doc } : {}) };
     }
     return { members: out, ...(html ? { html: true as const } : {}) };
@@ -58,11 +66,11 @@ async function readApi(root: string, project: Project): Promise<Api> {
     let x: Export;
     if (s.flags & INTERFACE || s.flags & CLASS) {
       const m = await members(await c.getPropertiesOfType(await c.getDeclaredTypeOfSymbol(s)), {});
-      x = { ...base, kind: s.flags & CLASS ? "value" : "type", sig: one(node!.getText().replace(/^(export|declare)\s+/g, "").split("{")[0]), ...m };
-    } else if (s.flags & TYPE_ALIAS) x = { ...base, kind: "type", sig: one(node!.getText().replace(/^export\s+/, "").replace(/;$/, "")) };
+      x = { ...base, kind: s.flags & CLASS ? "value" : "type", sig: oneType(node!.getText().replace(/^(export|declare)\s+/g, "").split("{")[0]), ...m };
+    } else if (s.flags & TYPE_ALIAS) x = { ...base, kind: "type", sig: oneType(node!.getText().replace(/^export\s+/, "").replace(/;$/, "")) };
     else {
       const type = await c.getTypeOfSymbol(s), sigs = await c.getSignaturesOfType(type, 0), params = sigs[0] ? await sigs[0].getParameters() : [];
-      const sig = one(await c.typeToString(type, undefined, FULL_TEXT));
+      const sig = oneType(await c.typeToString(type, undefined, FULL_TEXT));
       if (/^[A-Z][a-z]/.test(e.name) && sigs.length && /(^components\/|^jsx-runtime$|^list$|^parts$)/.test(base.file) && params.length === 1)
         x = { ...base, kind: "component", sig: `<${e.name}>`, ...(await members(await c.getPropertiesOfType(await c.getTypeOfSymbol(params[0])), defaults(node))) };
       else x = { ...base, kind: sigs.length || s.flags & FUNCTION ? "function" : "value", sig };
@@ -82,8 +90,11 @@ async function readCode(root: string, project: Project): Promise<Record<string, 
     const m = /^(?:export\s+)?(?:const|function)\s+(\w+)/.exec(s.getText());
     if (!m) continue;
     if (m[1] === "PARTS") { const list = (n: Node): Node | undefined => (n.kind === SyntaxKind.ArrayLiteralExpression ? n : kids(n).map(list).find(Boolean)); parts = list(s); }
-    // "const a = 1, b = 2" gives two names to the same text
-    else if (s.kind === SyntaxKind.VariableStatement) for (const decl of kids(kids(s).find((n) => n.kind === SyntaxKind.VariableDeclarationList)!)) top.set(/^\w+/.exec(decl.getText())![0], { text: `const ${decl.getText()};`, at: decl.pos });
+    // "const a = 1, b = 2" gives two names to the same text. Of several each stands two places in, the first too, though its line does not
+    else if (s.kind === SyntaxKind.VariableStatement) {
+      const all = kids(kids(s).find((n) => n.kind === SyntaxKind.VariableDeclarationList)!);
+      for (const decl of all) top.set(/^\w+/.exec(decl.getText())![0], { text: `const ${flush(file.text, decl, all.length > 1 ? 2 : undefined)};`, at: decl.pos });
+    }
     else top.set(m[1], { text: s.getText(), at: s.pos });
   }
   const uses = (code: string, seen = new Set<string>()) => {
@@ -95,21 +106,21 @@ async function readCode(root: string, project: Project): Promise<Record<string, 
   for (const p of parts ? kids(parts) : []) {
     const states = (out[str(prop(p, "id"))] = {} as Record<string, Code>);
     for (const s of kids(prop(p, "states")!)) {
-      const code = prop(s, "draw")!.getText().replace(/^\(\) => /, "");
+      const drawn = kids(prop(s, "draw")!).at(-1)!, code = flush(file.text, drawn.kind === SyntaxKind.ParenthesizedExpression ? kids(drawn)[0] : drawn);
       states[str(prop(s, "name"))] = { code, uses: [...uses(code)].map((n) => top.get(n)!).sort((a, b) => a.at - b.at).map((x) => x.text).join("\n") };
     }
   }
   return out;
 }
 
-const values = (css: string) => Object.fromEntries([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1], m[2].trim()]));
+const values = (css: string) => Object.fromEntries([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1], one(m[2]).replace(/,(?! )/g, ", ")]));
 
 export async function readCheckout(root: string): Promise<Checkout> {
   const src = join(root, "src"), heads: Record<string, string> = {}, vars: Record<string, string[]> = {}, set: Record<string, string> = {};
   for (const f of [...new Bun.Glob("**/*.{ts,tsx}").scanSync(src)].sort()) { const m = /^\/\*\*[\s\S]*?\*\//.exec(await text(join(src, f))); if (m) heads[f.replace(/\.tsx?$/, "")] = plain(m[0]); }
   for (const f of (await readdir(join(src, "shapes"))).filter((f) => f !== "all.css").sort()) {
     // each shape lists its own variables in one rule: THEMES.md
-    vars[f.replace(".css", "")] = Object.keys(values(/:where\(\[data-ui\]\)\{([^}]*)\}/.exec(await text(join(src, "shapes", f)))?.[1] ?? ""));
+    vars[f.replace(".css", "")] = Object.keys(values(/:where\(\[data-ui\]\)\s*\{([^}]*)\}/.exec(await text(join(src, "shapes", f)))?.[1] ?? ""));
   }
   for (const v of Object.values(vars).flat()) set[v] = "组件变量";
   const looks = (await readdir(join(src, "themes"))).map((f) => f.replace(".css", "")).sort();

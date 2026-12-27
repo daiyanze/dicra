@@ -7,7 +7,8 @@ import type { ApiChange, Change, SiteData } from "./model";
 import { PART_PAGES, stateName } from "./parts";
 
 /** One thing to look at. key is what a tick is kept under: it has what changed in it, so a tick does not outlive the change it was for. */
-export interface Task { key: string; /** The component's page. */ part?: string; name: string; says: string[]; api?: ApiChange }
+export interface Task { key: string;
+  /** The component's page. */ part?: string; name: string; says: string[]; api?: ApiChange }
 const mark = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const pageOf = (name: string, file?: string) => PART_PAGES.find((p) => p.names.split(", ").includes(name) || p.also?.includes(name) || (file && p.files.includes(file)))?.id;
 /** What is known before the two versions are drawn: the points of CHANGES.md that ask for a look, and the exports whose types changed. */
@@ -27,7 +28,8 @@ function hear(el: HTMLIFrameElement, fn: (m: FrameSays) => void) {
 const worn = (c: Change) => (c.looks.includes(look.value.ui) ? look.value.ui : (c.looks[0] ?? look.value.ui));
 const src = (version: string, ui: string, more: Record<string, string>) => `./v/${version}/index.html#${new URLSearchParams({ ...look.peek(), ui, ...more })}`;
 
-export interface Found { print: Print; how: string; /** It shows in a narrow place only. */ narrow?: true }
+export interface Found { print: Print; how: string;
+  /** It shows in a narrow place only. */ narrow?: true }
 /** How wide the versions are drawn to be compared: a page, and a phone. */
 const WIDTHS = [1240, 360];
 const HOW = ["文字或结构", "位置或大小", "颜色或字体"];

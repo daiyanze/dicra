@@ -16,7 +16,8 @@ import { listen } from "../ui/dom";
 let made = 0;
 const FOCUS = "a[href],button,input,select,textarea,summary,[tabindex]";
 
-export function Tip({ text, id = `tip-${++made}`, children }: { text: Child; /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string; children: Child }) {
+export function Tip({ text, id = `tip-${++made}`, children }: { text: Child;
+  /** One of a kind on the page. Give it when the page is drawn on a server first. */ id?: string; children: Child }) {
   return <span class="tip-at" ref={(at) => onMount(() => {
     const tip = at.lastElementChild as HTMLElement, on = at.querySelector<HTMLElement>(FOCUS), top = typeof tip.showPopover === "function";
     if (!on || tip.contains(on)) return warn(`<Tip> has nothing in it that takes the focus, so the keyboard cannot reach its words. Put a button, a link or a field in it, or write the words on the page.`);

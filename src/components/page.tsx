@@ -14,7 +14,8 @@ import { effect, onCleanup, onMount } from "../reactive";
 /** What the document was called before a page named it, and the page that names it now. */
 let site = "", naming: object | undefined;
 /** The title of a page, once on it, with the way back and what can be done here. The child is a line under the title. It names the browser's tab too: "Order 1042 · Shop". */
-export const PageHead = ({ title, back, actions, tabTitle, children }: { title: Child; back?: { href: string; label: string }; actions?: Child; /** Another name for the browser's tab, a function when it changes; false leaves the tab alone. */ tabTitle?: string | false | (() => string); children?: Child }) => {
+export const PageHead = ({ title, back, actions, tabTitle, children }: { title: Child; back?: { href: string; label: string }; actions?: Child;
+  /** Another name for the browser's tab, a function when it changes; false leaves the tab alone. */ tabTitle?: string | false | (() => string); children?: Child }) => {
   let h1!: HTMLElement;
   if (tabTitle !== false) onMount(() => {
     if (!naming) site = document.title;

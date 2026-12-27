@@ -47,9 +47,12 @@ export type DataTableProps<Row> = parts.TableSettings<Row> & parts.TableRows<Row
   /** What to say when there are no rows at all. */
   empty?: Snippet;
 };
-type Choices<Item extends SelectItem> = parts.ChoiceSettings & parts.ChoiceItems<Item> & { /** What an option shows: its label. */ option?: Snippet<[Item]> };
-export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.FilterProps & Choices<Item> & { /** One at a time. */ one?: boolean };
-export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.FieldProps<string> & Choices<Item> & { /** Any text will do, the options are suggestions. */ free?: boolean };
+type Choices<Item extends SelectItem> = parts.ChoiceSettings & parts.ChoiceItems<Item> & {
+  /** What an option shows: its label. */ option?: Snippet<[Item]> };
+export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.FilterProps & Choices<Item> & {
+  /** One at a time. */ one?: boolean };
+export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.FieldProps<string> & Choices<Item> & {
+  /** Any text will do, the options are suggestions. */ free?: boolean };
 
 export const DataTable = DataTableFile as unknown as Of<"selected" | "expanded"> & (new <Row>(o: ComponentConstructorOptions<DataTableProps<Row>>) => Made<DataTableProps<Row>, "selected" | "expanded">)
   & (<Row>(this: void, inside: Inside, props: DataTableProps<Row>) => object);

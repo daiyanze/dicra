@@ -110,7 +110,8 @@ export interface MultiSelect<T extends SelectItem> extends Found<T> {
   clear(): void;
 }
 
-export function createMultiSelect<T extends SelectItem>(o: FindOptions<T> & { value: Signal<readonly string[]>; /** one at a time: another takes its place, and the list closes */ one?: boolean }): MultiSelect<T> {
+export function createMultiSelect<T extends SelectItem>(o: FindOptions<T> & { value: Signal<readonly string[]>;
+  /** one at a time: another takes its place, and the list closes */ one?: boolean }): MultiSelect<T> {
   const open = signal(false), text = signal(""), chosen = computed(() => new Set(o.value.value));
   let button!: HTMLButtonElement, panel!: HTMLElement, field!: HTMLInputElement, box: Popover | undefined;
   const list = options(o, {

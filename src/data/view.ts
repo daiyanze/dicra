@@ -92,7 +92,9 @@ function readFilter(kind: FilterKind, all: string[]): Filter {
 const writeFilter = (f: Filter): string[] =>
   f.in ? [...f.in] : f.text !== undefined ? [f.text.trim()] : f.from || f.to ? [`${f.from ?? ""}..${f.to ?? ""}`] : [`${f.min ?? ""}..${f.max ?? ""}`];
 
-export interface ViewDefaults { sort?: Sort | null; size?: number; /** the most rows an address may ask for (200) */ maxSize?: number; /** goes before each name, for a second table on a page: "b" gives b.page */ prefix?: string }
+export interface ViewDefaults { sort?: Sort | null; size?: number;
+  /** the most rows an address may ask for (200) */ maxSize?: number;
+  /** goes before each name, for a second table on a page: "b" gives b.page */ prefix?: string }
 
 /** The view an address asks for. What it does not say, or says of a column that is not there, is the default. */
 export function viewFromUrl<R>(p: URLSearchParams, columns: readonly DataColumn<R>[], d: ViewDefaults = {}): View {

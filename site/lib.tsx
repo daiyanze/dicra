@@ -23,7 +23,8 @@ export const setLook = (k: LookKey, v: string) => { store.set(k, v); look.value 
 export const Pick = ({ k, label }: { k: LookKey; label: string }) => <div class="knob"><span>{label}</span><Seg label={label} value={() => look.value[k]} of={LOOKS[k].map((v) => [v, SAYS[v] ?? v] as const)} set={(v) => setLook(k, v)} /></div>;
 export const Picks = () => <><Pick k="ui" label="主题" /><Pick k="density" label="疏密" /></>;
 /** A box to tick that looks like a switch. */
-export const Switch = ({ label, code, on, set }: { label: string; /** What it is called in code. */ code?: string; on: boolean; set: (on: boolean) => void }) => <label class="sw"><input type="checkbox" role="switch" checked={on} onChange={(e) => set(e.currentTarget.checked)} /><span>{label}{code && <code>{code}</code>}</span></label>;
+export const Switch = ({ label, code, on, set }: { label: string;
+  /** What it is called in code. */ code?: string; on: boolean; set: (on: boolean) => void }) => <label class="sw"><input type="checkbox" role="switch" checked={on} onChange={(e) => set(e.currentTarget.checked)} /><span>{label}{code && <code>{code}</code>}</span></label>;
 
 /** A component in the look that is chosen, on the site's page. */
 export const Specimen = ({ children, still }: { children: Child; still?: boolean }) => <div class="specimen" inert={still} data-ui={() => look.value.ui} data-density={() => look.value.density}>{children}</div>;
@@ -41,7 +42,8 @@ export function show(title: string, page: () => Child) {
 }
 
 /** The title of a page, what it is, and at its right what can be done with it. */
-export const Head = ({ title, code, back, children, facts }: { title: Child; /** Its name in code. */ code?: string; back?: { href: string; label: string }; children?: Child; facts?: Child }) => (
+export const Head = ({ title, code, back, children, facts }: { title: Child;
+  /** Its name in code. */ code?: string; back?: { href: string; label: string }; children?: Child; facts?: Child }) => (
   <header class="doc-head"><div>{back && <a class="d-back" href={back.href}>{back.label}</a>}<h1>{title}</h1>{children && <p>{children}</p>}{code && <p class="d-name"><code>{code}</code></p>}</div>{facts && <div class="d-facts">{facts}</div>}</header>
 );
 
@@ -50,7 +52,8 @@ export interface Part { id: string; label: string }
 export const FRAME = [{ href: "/framework", label: "怎么工作" }, { href: "/frameworks", label: "用在 React、Vue 里" }, { href: "/themes", label: "主题" }, { href: "/rules", label: "写法规则" }, { href: "/api", label: "全部接口" }];
 export const COMPONENTS = PART_PAGES.map((p) => ({ href: `/${p.id}`, label: p.title }));
 /** A document: the list of pages at its left, its own parts at its right. On a narrow screen the list is one field to choose from. */
-export function Page({ at, parts, marks = {}, note, children }: { /** The address of the page that is open. */ at: string; parts: Part[]; marks?: Record<string, string>; note?: Child; children: Child }) {
+export function Page({ at, parts, marks = {}, note, children }: {
+  /** The address of the page that is open. */ at: string; parts: Part[]; marks?: Record<string, string>; note?: Child; children: Child }) {
   const here = signal(parts[0]?.id ?? "");
   onMount(() => {
     const mark = () => { let last = ""; for (const { id } of parts) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 140) last = id; } here.value = last || (parts[0]?.id ?? ""); };

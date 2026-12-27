@@ -9,7 +9,8 @@ import {
 import { orders, type Order } from "../table/rows";
 import { address } from "dicra";
 
-export interface State { name: string; draw: () => Child; /** Takes the whole width. */ wide?: boolean }
+export interface State { name: string; draw: () => Child;
+  /** Takes the whole width. */ wide?: boolean }
 export interface Part { id: string; title: string; states: State[] }
 
 const Dots = () => <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" /></svg>;

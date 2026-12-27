@@ -15,7 +15,8 @@ import type { Child } from "../jsx-runtime";
 import { computed, onCleanup, onMount } from "../reactive";
 import { SHELL_WORDS, type ShellWords } from "../words";
 
-export interface ShellLink { href: string; label: string; icon?: Child; /** after the label: a count */ badge?: Child }
+export interface ShellLink { href: string; label: string; icon?: Child;
+  /** after the label: a count */ badge?: Child }
 export interface ShellGroup { title: string; links: readonly ShellLink[] }
 export interface ShellProps {
   name: Child;
