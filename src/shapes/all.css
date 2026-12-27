@@ -1,5 +1,6 @@
 /* every shape at once; a page that wants less names the ones it uses, base.css first */
 @import "./base.css";
+@import "./appbar.css";
 @import "./bars.css";
 @import "./button.css";
 @import "./card.css";
@@ -21,10 +22,14 @@
 @import "./palette.css";
 @import "./pop.css";
 @import "./select.css";
+@import "./sheet.css";
 @import "./shell.css";
+@import "./slides.css";
 @import "./table.css";
 @import "./tabs.css";
 @import "./text.css";
 @import "./tip.css";
 @import "./toast.css";
+@import "./touch.css";
 @import "./ways.css";
+@import "./wheel.css";

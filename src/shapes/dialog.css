@@ -1,4 +1,4 @@
-/* The shape of <Dialog> (components/dialog.tsx): .dlg > .dlg-head, .dlg-body, .dlg-foot; data-side="right|left" for a panel along the edge. */
+/* The shape of <Dialog> (components/dialog.tsx): .dlg > .dlg-head, .dlg-body, .dlg-foot; data-side="right|left|bottom" for a panel along the edge, "full" for the whole screen. */
 :where([data-ui]) {
   --dlg-bg: initial;
   --dlg-gap: initial;
@@ -81,6 +81,22 @@
 .dlg[data-side="left"] {
   --dlg-from: -32px 0;
   margin: var(--dlg-gap, 0px) auto var(--dlg-gap, 0px) var(--dlg-gap, 0px);
+}
+.dlg[data-side="bottom"] {
+  --dlg-from: 0 40px;
+  width: min(var(--dlg-side-w, 480px), 100vw - 2 * var(--dlg-gap, 0px));
+  height: fit-content;
+  max-height: calc(100dvh - 48px - var(--safe-top) - var(--dlg-foot));
+  margin: auto auto var(--dlg-gap, 0px);
+  transition: translate var(--ui-slow) var(--ui-ease);
+}
+.dlg[data-side="full"] {
+  --dlg-from: 0 32px;
+  width: 100vw;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 @keyframes dlg-in {
   from {

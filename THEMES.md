@@ -111,6 +111,10 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | the numbers of pages | `--pages-on` `--pages-on-fg` `--pages-r` `--stages-size` | .pages, .stages (`<Pagination>`, `<Steps>`) |
 | a slider, stars, a code, files | `--code-cell` `--file-border` `--file-r` `--slide-bg` `--slide-fg` `--slide-h` `--slide-knob` `--slide-size` `--star-off` `--star-on` `--star-size` | .slide, .stars, .code, .file (components/entry.tsx) |
 | a row of menus, of tools | `--mbar-r` `--tools-bg` `--tools-border` `--tools-pad` `--tools-r` | .mbar, .tools (`<Menubar>`, `<Toolbar>`) |
+| a sheet, a wheel | `--sheet-act-h` `--sheet-grab` `--wheel-band` `--wheel-h` `--wheel-r` | .sheet-grab, .sheet-acts (`<Sheet>`, `choose`), .wheel (`<Wheel>`) |
+| the bars of a phone | `--fab-r` `--fab-size` `--navbar-bg` `--navbar-border` `--screen-h` `--tabbar-bg` `--tabbar-border` `--tabbar-on` `--tabbar-on-bg` `--tabbar-r` | .screen, .navbar, .tabbar, .fab (components/appbar.tsx) |
+| for a finger | `--pad-bg` `--pad-border` `--pad-h` `--pad-r` `--press` `--swipe-w` | .pull, .more, .swipe, .pad, [data-press] (components/touch.tsx) |
+| a row to push through | `--slides-dot` `--slides-dot-on` `--slides-gap` | .slides, .viewer (components/slides.tsx) |
 | writing, a box that scrolls | `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
 | a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

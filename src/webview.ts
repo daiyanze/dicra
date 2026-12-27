@@ -46,6 +46,15 @@ export const onApp = <T = unknown>(type: string, fn: (data: T) => void) =>
     if (m?.type === type) fn(m.data);
   });
 
+/**
+ * A short knock in the hand, for something that took hold, went well or did not. The app does it (word "buzz"); without one the browser, where it can: an iPhone's
+ * cannot. For what the reader did, never for what came by itself.
+ */
+export function buzz(kind: "light" | "success" | "error" = "light") {
+  if (!tellApp("buzz", kind))
+    navigator.vibrate?.({ light: 10, success: [10, 60, 20], error: [30, 60, 30] }[kind]);
+}
+
 /** True when it was heard: the default prevented, or the control closed what it had open. */
 const escape = (el: Element) => {
   const was = el.getAttribute("aria-expanded"),

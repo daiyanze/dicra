@@ -26,7 +26,8 @@ export interface DialogProps {
   title: string;
   /** The buttons at its foot. The first field, or else the first button, has the focus; put autofocus on another to change that. */
   actions?: Child;
-  side?: "right" | "left";
+  /** Along an edge; full: the whole screen, for a form on a phone. From the foot a finger pulls it down again: <Sheet>. */
+  side?: "right" | "left" | "bottom" | "full";
   /** Asked before Escape, the cross or a press outside closes it: false keeps it open, for a form with changes in it. */
   mayClose?: () => boolean;
   id?: string;
@@ -104,6 +105,33 @@ export function Dialog(p: DialogProps) {
   );
 }
 
+/** Shows a dialog that is on no page, once: what done() was given, or none when it was left. For ask(), choose() and the like. */
+export const once = <T,>(
+  none: T,
+  draw: (open: Signal<boolean>, done: (value: T) => void) => Child,
+): Promise<T> =>
+  new Promise((ok) => {
+    const open = signal(true),
+      box = document.createElement("div");
+    let said = none;
+    // where the question was asked from may have a theme of its own
+    (document.activeElement?.closest("[data-ui]") ?? document.body).append(box);
+    const stop = render(box, () => {
+      effect(() => {
+        if (!open.value)
+          queueMicrotask(() => {
+            stop();
+            box.remove();
+            ok(said);
+          });
+      });
+      return draw(open, (value) => {
+        said = value;
+        open.value = false;
+      });
+    });
+  });
+
 export interface AskOptions {
   title: string;
   /** What will happen. */
@@ -115,56 +143,30 @@ export interface AskOptions {
   words?: Partial<DialogWords>;
 }
 /** Asks before something is done: true for yes; false for no, Escape and a press outside. */
-export function ask(o: AskOptions): Promise<boolean> {
-  const words = { ...DIALOG_WORDS, ...o.words };
-  return new Promise((ok) => {
-    const open = signal(true),
-      box = document.createElement("div");
-    let said = false;
-    // where the question was asked from may have a theme of its own
-    (document.activeElement?.closest("[data-ui]") ?? document.body).append(box);
-    const stop = render(box, () => {
-      let was = false;
-      effect(() => {
-        if (open.value) was = true;
-        else if (was)
-          queueMicrotask(() => {
-            stop();
-            box.remove();
-            ok(said);
-          });
-      });
-      return (
-        <Dialog
-          open={open}
-          title={o.title}
-          words={words}
-          actions={
-            <>
-              <Button
-                autofocus={o.danger}
-                onClick={() => {
-                  open.value = false;
-                }}
-              >
-                {o.no ?? words.no}
-              </Button>
-              <Button
-                autofocus={!o.danger}
-                kind={o.danger ? "danger" : "main"}
-                onClick={() => {
-                  said = true;
-                  open.value = false;
-                }}
-              >
-                {o.yes ?? words.yes}
-              </Button>
-            </>
-          }
-        >
-          {() => o.text}
-        </Dialog>
-      );
-    });
+export const ask = (o: AskOptions): Promise<boolean> =>
+  once(false, (open, done) => {
+    const words = { ...DIALOG_WORDS, ...o.words };
+    return (
+      <Dialog
+        open={open}
+        title={o.title}
+        words={words}
+        actions={
+          <>
+            <Button autofocus={o.danger} onClick={() => done(false)}>
+              {o.no ?? words.no}
+            </Button>
+            <Button
+              autofocus={!o.danger}
+              kind={o.danger ? "danger" : "main"}
+              onClick={() => done(true)}
+            >
+              {o.yes ?? words.yes}
+            </Button>
+          </>
+        }
+      >
+        {() => o.text}
+      </Dialog>
+    );
   });
-}

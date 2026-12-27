@@ -12,6 +12,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
+import { nearest } from "../links";
 import { computed, onCleanup, onMount } from "../reactive";
 import { SHELL_WORDS, type ShellWords } from "../words";
 
@@ -46,12 +47,7 @@ export function Shell(p: ShellProps) {
   const words = { ...SHELL_WORDS, ...p.words },
     all = p.links.flatMap((l) => ("links" in l ? l.links : [l]));
   const at = () => p.path().split(/[?#]/)[0];
-  const now = computed(() => {
-    const path = at();
-    return all
-      .filter((l) => path === l.href || (l.href !== "/" && path.startsWith(`${l.href}/`)))
-      .sort((a, b) => b.href.length - a.href.length)[0]?.href;
-  });
+  const now = computed(() => nearest(all, at()));
   const Link = ({ l }: { l: ShellLink }) => (
     <li>
       <a

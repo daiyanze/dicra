@@ -4,6 +4,20 @@
  */
 import "dicra/filters";
 import {
+  Carousel,
+  choose,
+  Fab,
+  Keypad,
+  LoadMore,
+  NavBar,
+  PullRefresh,
+  Screen,
+  Sheet,
+  SwipeActions,
+  TabBar,
+  viewImages,
+  Wheel,
+  Wheels,
   CodeField,
   ContextMenu,
   CopyButton,
@@ -1492,6 +1506,78 @@ export const PARTS: Part[] = [
       },
     ],
   },
+  {
+    id: "phone",
+    title: "Screen, NavBar, TabBar, Fab",
+    states: [
+      {
+        name: "an app on a phone",
+        draw: () => <PhoneApp />,
+      },
+      {
+        name: "a title too long for its bar",
+        draw: () => (
+          <NavBar
+            title="Order 1042 of the shop at the corner of Main Street"
+            back="/phone"
+            end={<Button kind="quiet">Edit</Button>}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "sheet",
+    title: "Sheet, choose, Wheel, Keypad",
+    states: [
+      { name: "from the foot of the page", draw: () => <Sheets /> },
+      {
+        name: "wheels",
+        draw: () => (
+          <Wheels label="Pick up at">
+            <Wheel label="Day" value={signal("tue")} options={DAYS} />
+            <Wheel label="Hour" value={signal("14")} options={count(24)} />
+            <Wheel label="Minute" value={signal("30")} options={count(12, 5)} />
+          </Wheels>
+        ),
+      },
+      { name: "numbers to press", draw: () => <Sum /> },
+    ],
+  },
+  {
+    id: "touch",
+    title: "PullRefresh, LoadMore, SwipeActions, data-press",
+    states: [
+      { name: "pull it down, scroll on, push a row aside", draw: () => <Mail /> },
+      {
+        name: "it gives under the finger",
+        draw: () => (
+          <div data-press>
+            <Card title="Order 1042">Press and hold.</Card>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: "slides",
+    title: "Carousel, viewImages",
+    states: [
+      { name: "a row to push through", draw: () => <Photos /> },
+      {
+        name: "the next one looks in",
+        draw: () => (
+          <Carousel
+            label="Plans"
+            part={0.8}
+            slides={["Small", "Middle", "Large"].map((x) => (
+              <Card title={x}>Up to 100 orders a day.</Card>
+            ))}
+          />
+        ),
+      },
+    ],
+  },
 ];
 
 function OrderMenu() {
@@ -1537,4 +1623,200 @@ function OrderMenu() {
 
 function Row({ children }: { children: Child }) {
   return <div class="row">{children}</div>;
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => ({
+  value: label.toLowerCase(),
+  label,
+}));
+const count = (n: number, by = 1) =>
+  Array.from({ length: n }, (_, i) => {
+    const v = String(i * by).padStart(2, "0");
+    return { value: v, label: v };
+  });
+/** What is fixed to an edge hangs on this box, not on the page round it. */
+const PHONE =
+  "--screen-h:100%;height:420px;max-width:390px;overflow:hidden;transform:translateZ(0);border:var(--ui-rule);border-radius:var(--ui-r-lg)";
+function PhoneApp() {
+  const path = signal("/orders");
+  return (
+    <div
+      style={PHONE}
+      onClick={(e) => {
+        const to = (e.target as Element).closest("a")?.getAttribute("href");
+        if (!to) return;
+        e.preventDefault();
+        e.stopPropagation();
+        path.value = to;
+      }}
+    >
+      <Screen
+        foot={
+          <TabBar
+            path={() => path.value}
+            links={[
+              { href: "/", label: "Today", icon: "☀" },
+              { href: "/orders", label: "Orders", icon: "▤", badge: 3 },
+              { href: "/me", label: "Me", icon: "☺" },
+            ]}
+          />
+        }
+      >
+        <NavBar title="Orders" back="/" />
+        <List>
+          {Array.from({ length: 9 }, (_, i) => (
+            <Item title={`Order ${1042 - i}`} note="Tea and two more" end={`$${20 + i}`} />
+          ))}
+        </List>
+        <Fab label="New order" icon="+" onClick={() => toast("New order")} />
+      </Screen>
+    </div>
+  );
+}
+function Sheets() {
+  const open = signal(false);
+  return (
+    <Row>
+      <Button
+        onClick={() => {
+          open.value = true;
+        }}
+      >
+        Filters
+      </Button>
+      <Button
+        onClick={async () => {
+          const what = await choose({
+            title: "Photo of the shop",
+            items: [
+              { label: "Take one", value: "camera" },
+              { label: "From the album", value: "album" },
+              { label: "Remove it", value: "none", danger: true },
+            ],
+          });
+          if (what) toast(`Chosen: ${what}`);
+        }}
+      >
+        Change the photo
+      </Button>
+      <Sheet
+        open={open}
+        title="Filters"
+        actions={
+          <Button
+            kind="main"
+            onClick={() => {
+              open.value = false;
+            }}
+          >
+            Show 24 orders
+          </Button>
+        }
+      >
+        {() => (
+          <RadioGroup
+            label="State"
+            value={signal("open")}
+            options={[
+              { value: "open", label: "Open" },
+              { value: "sent", label: "Sent" },
+              { value: "back", label: "Sent back" },
+            ]}
+          />
+        )}
+      </Sheet>
+    </Row>
+  );
+}
+function Sum() {
+  const sum = signal("42.5");
+  return (
+    <>
+      <p>
+        <b>{() => `$${sum.value || "0"}`}</b>
+      </p>
+      <Keypad
+        label="Sum"
+        value={sum}
+        decimals={2}
+        done="Pay"
+        onDone={() => toast(`Paid $${sum.value}`)}
+      />
+    </>
+  );
+}
+function Mail() {
+  const n = signal(8),
+    gone = signal<number[]>([]);
+  const wait = () => new Promise((ok) => setTimeout(ok, 900));
+  return (
+    <div style={`${PHONE};overflow-y:auto`}>
+      <PullRefresh
+        run={async () => {
+          await wait();
+          gone.value = [];
+        }}
+      >
+        <List>
+          {() =>
+            Array.from({ length: n.value }, (_, i) => i)
+              .filter((i) => !gone.value.includes(i))
+              .map((i) => (
+                <Item
+                  title={`Letter ${i + 1}`}
+                  note="Push me to the left"
+                  swipe={
+                    <SwipeActions
+                      items={[
+                        { label: "Archive", run: () => toast("Kept") },
+                        {
+                          label: "Delete",
+                          danger: true,
+                          run: () => {
+                            gone.value = [...gone.value, i];
+                          },
+                        },
+                      ]}
+                    />
+                  }
+                />
+              ))
+          }
+        </List>
+        <LoadMore
+          more={() => n.value < 24}
+          load={async () => {
+            await wait();
+            n.value += 8;
+          }}
+        />
+      </PullRefresh>
+    </div>
+  );
+}
+/** Drawn here, so that the gallery needs no file. */
+const PHOTOS = ["#7a9e7e", "#c9a66b", "#5b7b9a", "#a65d57"].map((c, i) => ({
+  src: `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="${c}"/><circle cx="${250 + i * 130}" cy="260" r="120" fill="#fff" opacity=".35"/><path d="M0 600L300 300 520 480 700 340 900 520V600z" opacity=".3"/></svg>`,
+  )}`,
+  alt: `Hill ${i + 1}`,
+}));
+function Photos() {
+  const at = signal(0);
+  return (
+    <>
+      <Carousel
+        label="Hills"
+        at={at}
+        slides={PHOTOS.map((p) => (
+          <Ratio of={3 / 2}>
+            <img src={p.src} alt={p.alt} />
+          </Ratio>
+        ))}
+      />
+      <Button size="small" onClick={() => viewImages(PHOTOS, at.peek())}>
+        Over the whole screen
+      </Button>
+    </>
+  );
 }

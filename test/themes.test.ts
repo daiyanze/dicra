@@ -50,6 +50,9 @@ const JS_SET = [
   "--scroll-way",
   "--scroll-a",
   "--scroll-b",
+  "--pull",
+  "--slides-part",
+  "--wheel-row",
 ]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
