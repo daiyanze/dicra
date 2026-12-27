@@ -13,7 +13,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { effect, onCleanup, signal } from "dicra";
 import { jsx } from "dicra/jsx-runtime";
 
-export { toReact } from "../frameworks/react";
+export { toReact } from "dicra/react";
 
 /**
  * A React component as a part of a dicra page, with a React root of its own. props is a function: a signal it reads gives the component new

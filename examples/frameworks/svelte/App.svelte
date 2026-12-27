@@ -2,7 +2,7 @@
 <script lang="ts">
   import { setContext } from "svelte";
   import type { Filter } from "dicra";
-  import { Choice, Line, Range, Table, Text } from "../parts";
+  import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter } from "../../../src/frameworks/parts";
   import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
   import Dicra from "./Dicra.svelte";
   import Status from "./Status.svelte";
@@ -25,7 +25,7 @@
   <output id="broken"><svelte:boundary><Dicra of={Fragile} {broken} />{#snippet failed(e)}{(e as Error).message}{/snippet}</svelte:boundary></output>
 </div>
 {#if shown}
-  <div class="bar"><Dicra of={Text} label="Customer" bind:value={name} /><Dicra of={Range} label="Total" bind:value={total} /><Dicra of={Choice} label="Status" items={statuses} bind:value={status} /></div>
-  <Dicra of={Line<{ month: string; sales: number }>} label="Sales a month" data={sales} x="month" {series} height={160} />
-  <Dicra of={Table<Order>} label="Orders" rows={visible} {columns} rowKey={byId} sort={oldest} size={8} select onSelect={(r: Order[]) => { picked = r; }} cells={{ status: statusCell }} />
+  <div class="bar"><Dicra of={TextFilter} label="Customer" bind:value={name} /><Dicra of={NumberRange} label="Total" bind:value={total} /><Dicra of={MultiSelect} label="Status" items={statuses} bind:value={status} /></div>
+  <Dicra of={LineChart<{ month: string; sales: number }>} label="Sales a month" data={sales} x="month" {series} height={160} />
+  <Dicra of={DataTable<Order>} label="Orders" rows={visible} {columns} rowKey={byId} sort={oldest} size={8} select onSelect={(r: Order[]) => { picked = r; }} cells={{ status: statusCell }} />
 {/if}

@@ -1,8 +1,8 @@
 /** dicra's parts as Vue components: props, @events, v-model and slots. */
 import { defineComponent, h, isProxy, onBeforeUnmount, onMounted, shallowRef, Teleport, toRaw, triggerRef, watch, type VNode } from "vue";
 import type { Child, Filter } from "dicra";
-import { copier, mountPart, type Part } from "./core";
-import { Choice as C, Line as L, Range as R, Table as T, Text as X, type ChoiceProps, type LineProps, type RangeProps, type TableProps, type TextProps } from "./parts";
+import { copier, mountPart, type Part } from "../../src/frameworks/core";
+import { DataTable as T, LineChart as L, MultiSelect as C, NumberRange as R, TextFilter as X, type DataTableProps, type LineChartProps as LineProps, type MultiSelectProps as ChoiceProps, type NumberRangeProps as RangeProps, type TextFilterProps as TextProps } from "../../src/frameworks/parts";
 
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -45,7 +45,7 @@ type Model<P> = Off<P, "value" | "onChange"> & { modelValue?: Filter; "onUpdate:
 
 // marked pure: a page that takes one of them does not carry the others
 export const Table = /* @__PURE__ */ toVue(T, { props: { label: String, rows: Array, columns: Array, rowKey: Function, sort: Object, size: Number, select: Boolean }, emits: ["select"] }) as unknown as
-  new <Row>(p: Off<TableProps<Row>, "cells">) => { $props: Off<TableProps<Row>, "cells">; $slots: { [cell: `cell-${string}`]: (row: Row) => unknown } };
+  new <Row>(p: Off<DataTableProps<Row>, "cells">) => { $props: Off<DataTableProps<Row>, "cells">; $slots: { [cell: `cell-${string}`]: (row: Row) => unknown } };
 export const Line = /* @__PURE__ */ toVue(L, { props: { label: String, hideLabel: Boolean, data: Array, x: [String, Function], xName: String, series: Array, height: Number, format: Function, xLabel: Function, words: Object } }) as unknown as
   new <Row>(p: LineProps<Row>) => { $props: LineProps<Row> };
 export const Text = /* @__PURE__ */ toVue(X, { props: { label: String, placeholder: String }, model: true }) as unknown as Vue<Model<TextProps>>;

@@ -2,7 +2,7 @@
 import { Component, createContext, render, type ComponentChildren } from "preact";
 import { useContext, useState } from "preact/hooks";
 import type { Filter } from "dicra";
-import { Choice, Line, Range, Table, Text, toPreact } from "../preact";
+import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toPreact } from "dicra/preact";
 import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
 
 const Mood = createContext("no context");
@@ -33,9 +33,9 @@ export function App() {
       <output id="said">{visible.length} orders, {picked.length} picked, {shipped} pressed</output> <output id="broken"><Boundary><Broken broken={broken} /></Boundary></output>
     </div>
     {shown && <>
-      <div class="bar"><Text label="Customer" value={name} onChange={setName} /><Range label="Total" value={total} onChange={setTotal} /><Choice label="Status" items={statuses} value={status} onChange={setStatus} /></div>
-      <Line label="Sales a month" data={months(visible)} x="month" series={series} height={160} />
-      <Table label="Orders" rows={visible} columns={columns} rowKey={byId} sort={oldest} size={8} select onSelect={setPicked}
+      <div class="bar"><TextFilter label="Customer" value={name} onChange={setName} /><NumberRange label="Total" value={total} onChange={setTotal} /><MultiSelect label="Status" items={statuses} value={status} onChange={setStatus} /></div>
+      <LineChart label="Sales a month" data={months(visible)} x="month" series={series} height={160} />
+      <DataTable label="Orders" rows={visible} columns={columns} rowKey={byId} sort={oldest} size={8} select onSelect={setPicked}
         cells={{ status: (r) => <Status order={r} onShip={() => setShipped(shipped + 1)} /> }} />
     </>}
   </Mood.Provider>;

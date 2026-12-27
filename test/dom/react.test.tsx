@@ -1,4 +1,7 @@
-/** The trial of examples/react: dicra in React and React in dicra. Run in happy-dom by bun test, and in Chrome by test/chrome.ts. */
+/**
+ * dicra/react and dicra/preact, the same page through both; React in dicra (the trial of examples/react). In happy-dom by bun test and in Chrome by
+ * test/chrome.ts. One file: React keeps the window it is loaded in.
+ */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
@@ -8,6 +11,7 @@ const { ReactPart, toReact } = await import("../../examples/react/bridge");
 const { Component, createElement: h, StrictMode, useEffect, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 type ReactNode = import("react").ReactNode;
+type Filter = import("../../src/index").Filter;
 // React looks at window once more after its last work
 afterAll(async () => { await tick(); await GlobalRegistrator.unregister(); });
 
@@ -155,3 +159,155 @@ test("one inside the other inside the other: all of it ends, without a word from
   } finally { console.error = tell; }
   expect(said.map(String)).toEqual([]);
 });
+
+// ---------------------------------------------------------------- the components, in React and in Preact
+
+const React = await import("react"), ofReact = await import("../../src/react");
+const Preact = await import("preact"), PreactHooks = await import("preact/hooks"), ofPreact = await import("../../src/preact");
+type Layer = typeof ofReact;
+interface Framework { name: string; ui: Layer; h: typeof React.createElement; useState: typeof React.useState; draw: (el: HTMLElement, App: () => ReactNode) => () => void }
+const FRAMEWORKS: Framework[] = [
+  { name: "react", ui: ofReact, h: React.createElement, useState: React.useState, draw: (el, App) => { const root = createRoot(el); root.render(React.createElement(App)); return () => root.unmount(); } },
+  { name: "preact", ui: ofPreact as unknown as Layer, h: Preact.createElement as unknown as typeof React.createElement, useState: PreactHooks.useState as typeof React.useState,
+    draw: (el, App) => { Preact.render(Preact.createElement(App as never, null), el); return () => Preact.render(null, el); } },
+];
+/** A page whose state is one object: set() changes it from outside. */
+async function page<S extends object>(f: Framework, first: S, view: (s: S, set: (part: Partial<S>) => void) => ReactNode) {
+  const el = document.createElement("div");
+  document.body.append(el);
+  let now = first, again!: (n: number) => void, n = 0;
+  const set = (part: Partial<S>) => { now = { ...now, ...part }; again(++n); };
+  const stop = f.draw(el, () => { again = f.useState(0)[1]; return view(now, set); });
+  await tick();
+  return {
+    el, $: <E extends HTMLElement = HTMLElement>(s: string) => el.querySelector<E>(s)!, $$: (s: string) => [...el.querySelectorAll<HTMLElement>(s)], state: () => now,
+    set: async (part: Partial<S>) => { set(part); await tick(); },
+    click: async (s: string | HTMLElement) => { (typeof s === "string" ? el.querySelector<HTMLElement>(s)! : s).click(); await tick(); },
+    type: async (s: string, text: string) => { const i = el.querySelector<HTMLInputElement>(s)!; i.value = text; i.dispatchEvent(new Event("input", { bubbles: true })); await tick(); },
+    end: () => { stop(); el.remove(); },
+  };
+}
+interface Row { id: number; name: string; total: number }
+const ROWS: Row[] = [{ id: 1, name: "Ada", total: 3 }, { id: 2, name: "Bo", total: 5 }, { id: 3, name: "Cy", total: 4 }];
+
+for (const f of FRAMEWORKS) {
+  const { ui, h } = f;
+
+  test(`${f.name}: a table whose props are all written in the page stays the same one, and what the page draws in it follows`, async () => {
+    const p = await page(f, { rows: undefined as Row[] | undefined, picked: [] as Row[], sums: false, label: "Orders", unit: "$" }, (s, set) => h(ui.DataTable<Row>, {
+      label: s.label, rows: s.rows && [...s.rows], rowKey: (r) => r.id, sort: { key: "name", dir: "asc" }, sizes: [10, 20], select: { label: (r) => `Pick ${r.name}` },
+      columns: [{ key: "name", label: "Name", filter: "text" }, { key: "total", label: "Total", align: "end", cell: (r) => `$${r.total}` }, { key: "x", label: "", sort: false, value: () => "" }],
+      cells: { x: (r) => h("i", null, `${s.unit}${r.name}`) },
+      selected: s.picked, onSelect: (picked) => set({ picked }),
+      tools: s.picked.length > 0 && h("button", { type: "button", onClick: () => set({ picked: [] }) }, `Drop ${s.picked.length}`),
+      banner: s.sums ? h("b", null, "Sums") : null, empty: h("em", null, "No orders."),
+    }));
+    expect(p.$(".tbl").dataset.status).toBe("loading");
+    await p.set({ rows: ROWS });
+    expect(p.$$("tbody i").map((x) => x.textContent)).toEqual(["$Ada", "$Bo", "$Cy"]);
+    const table = p.$(".tbl"), first = p.$("tbody i");
+    await p.set({ unit: "€" });
+    expect(first.textContent).toBe("€Ada");
+    expect(p.$("tbody i") === first && p.$(".tbl") === table).toBe(true);
+
+    expect(p.$("[aria-label='Pick Bo']") === null).toBe(false);
+    await p.click("[aria-label='Pick Bo']");
+    expect(p.state().picked).toEqual([ROWS[1]]);
+    expect(p.$(".tbl-tools").textContent).toBe("Drop 1");
+    await p.click(".tbl-tools button");
+    expect(p.$<HTMLInputElement>("[aria-label='Pick Bo']").checked).toBe(false);
+    expect(p.$(".tbl-tools").textContent).toBe("");
+    await p.set({ picked: [ROWS[0]] });
+    expect(p.$<HTMLInputElement>("[aria-label='Pick Ada']").checked).toBe(true);
+    await p.set({ sums: true });
+    expect(p.$(".tbl-banner b").textContent).toBe("Sums");
+    expect(p.$(".tbl") === table).toBe(true);
+    await p.set({ rows: [] });
+    expect(p.$(".tbl-none em").textContent).toBe("No orders.");
+    // another setting is another table, with the picked rows of the page
+    await p.set({ label: "Sales", rows: ROWS });
+    expect(p.$("[role=region]").getAttribute("aria-label")).toBe("Sales");
+    expect(p.$<HTMLInputElement>("[aria-label='Pick Ada']").checked).toBe(true);
+    p.end();
+  });
+
+  test(`${f.name}: a source is asked once however often the page is drawn, and again for another version`, async () => {
+    let asked = 0;
+    const p = await page(f, { version: 1, by: 1 }, (s) => h(ui.DataTable<Row>, {
+      label: "Orders", rowKey: (r) => r.id, columns: [{ key: "name", label: "Name" }], version: s.version,
+      source: async () => { asked++; return { rows: [{ ...ROWS[0], name: `Ada ${s.by}` }], matched: 1, page: 1 }; },
+    }));
+    expect(p.$("table").textContent).toContain("Ada 1");
+    await p.set({ by: 2 });
+    expect(asked).toBe(1);
+    await p.set({ version: 2 });
+    expect(asked).toBe(2);
+    expect(p.$("table").textContent).toContain("Ada 2");
+    p.end();
+  });
+
+  test(`${f.name}: the fields give and take their value, and keep it when they are drawn anew`, async () => {
+    const p = await page(f, { text: {} as Filter, total: {} as Filter, day: {} as Filter, kind: {} as Filter, who: "", label: "Name" }, (s, set) => h("div", null,
+      h(ui.TextFilter, { id: "text", label: s.label, value: s.text, onChange: (text) => set({ text }) }),
+      h(ui.NumberRange, { id: "total", label: "Total", value: s.total, onChange: (total) => set({ total }) }),
+      h(ui.DateRange, { id: "day", label: "Day", value: s.day, onChange: (day) => set({ day }), words: { anyDate: "Whenever" } }),
+      h(ui.MultiSelect, { id: "kind", label: "Kind", value: s.kind, onChange: (kind) => set({ kind }), items: [{ value: "a", label: "Apple" }, { value: "b", label: "Bean" }], option: (i) => h("i", null, `${i.label}!`) }),
+      h(ui.Autocomplete, { id: "who", label: "Who", value: s.who, onChange: (who) => set({ who }), pause: 0, search: async (t) => [{ value: "1", label: "Ada" }, { value: "2", label: "Bo" }].filter((x) => x.label.toLowerCase().startsWith(t)) })));
+    await p.type("#text", "ad");
+    expect(p.state().text).toEqual({ text: "ad" });
+    const field = p.$("#text");
+    await p.set({ total: { min: 5 } });
+    expect(p.$("#text") === field).toBe(true);
+    expect(p.$<HTMLInputElement>(".fld-pair input").value).toBe("5");
+    await p.set({ label: "Customer" });
+    expect(p.$<HTMLInputElement>("#text").value).toBe("ad");
+    expect(p.$("label").textContent).toBe("Customer");
+    expect(p.$("#day").textContent).toBe("Whenever");
+    await p.set({ day: { from: "2026-12-01" }, text: {} });
+    expect(p.$("#day").textContent).toContain("2026");
+    expect(p.$<HTMLInputElement>("#text").value).toBe("");
+    await p.click("#kind");
+    expect(p.$$("#kind-list i").map((x) => x.textContent)).toEqual(["Apple!", "Bean!"]);
+    await p.click(p.$$("#kind-list [role=option]")[1]);
+    expect(p.state().kind).toEqual({ in: ["b"] });
+    expect(p.$("#kind").textContent).toBe("Bean");
+    await p.type("#who", "a");
+    await tick();
+    await p.click("#who-list [role=option]");
+    expect(p.state().who).toBe("1");
+    expect(p.$<HTMLInputElement>("#who").value).toBe("Ada");
+    p.end();
+  });
+
+  test(`${f.name}: a field without a value keeps its own, and tells also when it is emptied`, async () => {
+    const said: Filter[] = [], p = await page(f, { n: 0 }, () => h(ui.TextFilter, { id: "own", label: "Name", onChange: (v) => { said.push(v); } }));
+    await p.type("#own", "a");
+    await p.set({ n: 1 });
+    expect(p.$<HTMLInputElement>("#own").value).toBe("a");
+    await p.type("#own", "");
+    expect(said).toEqual([{ text: "a" }, {}]);
+    p.end();
+  });
+
+  test(`${f.name}: charts and chips`, async () => {
+    const p = await page(f, { rows: undefined as Row[] | undefined, unit: "$", chips: [{ value: 1, label: "One" }, { value: 2, label: "Two" }] }, (s, set) => {
+      const all = { data: s.rows, x: "name" as const, format: (n: number) => `${s.unit}${n}` };
+      return h("div", null,
+        h(ui.LineChart<Row>, { ...all, label: "Line", series: [{ key: (r) => r.total, label: "Total" }], smooth: true }), h(ui.AreaChart<Row>, { ...all, label: "Area", series: [{ key: "total", label: "Total" }] }), h(ui.BarChart<Row>, { ...all, label: "Bars", series: [{ key: "total", label: "Total" }], across: true }),
+        h(ui.Sparkline, { label: "Spark", values: (s.rows ?? []).map((r) => r.total), format: all.format }),
+        h(ui.Chips, { items: s.chips, onRemove: (v) => set({ chips: s.chips.filter((c) => c.value !== v) }), onClear: () => set({ chips: [] }) }));
+    });
+    expect(p.$$(".cht-none").length).toBe(3);
+    await p.set({ rows: ROWS });
+    expect(p.$$(".cht-line, .cht-bar").length).toBe(6);
+    expect(p.$(".spark").getAttribute("aria-label")).toContain("$5");
+    const plot = p.$(".cht-plot");
+    await p.set({ unit: "€" });
+    expect(p.$(".spark").getAttribute("aria-label")).toContain("€5");
+    expect(p.$("svg").textContent).toContain("€");
+    expect(p.$(".cht-plot") === plot).toBe(true);
+    await p.click(".chip button");
+    expect(p.$$(".chip").map((c) => c.textContent)).toEqual(["Two×"]);
+    p.end();
+  });
+}

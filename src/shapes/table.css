@@ -64,6 +64,8 @@
 
 .tbl-tools>div{display:flex;flex-wrap:wrap;gap:var(--ui-space-2)}
 .tbl-tools,.tbl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2) var(--ui-space-3)}
+/* tools that a function gives may be none for now */
+.tbl-tools:has(>div:empty:only-child){display:none}
 .tbl-bar{color:var(--ui-muted);font-variant-numeric:tabular-nums}
 .tbl-turn{display:inline-flex;align-items:center;gap:var(--ui-space-1);margin-left:auto}.tbl-turn[hidden]{display:none}.tbl-turn span{padding:0 var(--ui-space-1)}
 .tbl-cols{position:fixed;z-index:30;color:var(--ui-fg);display:flex;flex-direction:column;max-height:60vh;overflow-y:auto;padding:var(--ui-space-1);border:var(--ui-edge);border-radius:var(--ui-r-lg);background:var(--ui-raised);box-shadow:var(--ui-shadow-over);animation:ui-open var(--ui-open) var(--ui-spring)}

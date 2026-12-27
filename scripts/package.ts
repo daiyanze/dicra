@@ -5,7 +5,7 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 
-const root = join(import.meta.dir, ".."), TEXTS = ["README.md", "LICENSE", "THEMES.md", "AGENTS.md", "COMPONENTS.md", "CHANGES.md", "ORIGIN.md"];
+const root = join(import.meta.dir, ".."), TEXTS = ["README.md", "LICENSE", "THEMES.md", "FRAMEWORKS.md", "AGENTS.md", "COMPONENTS.md", "CHANGES.md", "ORIGIN.md"];
 
 export async function writePackage(out = join(root, "dist/npm")) {
   const lib = join(out, "lib"), src = join(root, "src");
