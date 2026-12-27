@@ -301,27 +301,25 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
   const row = document.querySelector<HTMLElement>(".viewer .slides-row")!,
     one = document.querySelectorAll<HTMLElement>(".viewer-one")[1],
     [x, y] = [innerWidth / 2, innerHeight / 2];
+  const tell = (type: string, ...at: Point[]) =>
+    at.forEach(([clientX, clientY], i) => {
+      const pointerId = 71 + i;
+      one.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          clientX,
+          clientY,
+          pointerType: "touch",
+          bubbles: true,
+        }),
+      );
+    });
   expect(row.scrollLeft > 100 ? "the second" : `at ${row.scrollLeft}`).toBe("the second");
   if (safari) {
-    // its WebDriver has one finger: the two are told to the page as events
-    const two = (type: string, by: number) => {
-      for (const [pointerId, clientX] of [
-        [71, x - 40 - by],
-        [72, x + 40 + by],
-      ])
-        one.dispatchEvent(
-          new PointerEvent(type, {
-            pointerId,
-            clientX,
-            clientY: y,
-            pointerType: "touch",
-            bubbles: true,
-          }),
-        );
-    };
-    two("pointerdown", 0);
-    for (let i = 1; i <= 6; i++) two("pointermove", i * 10);
-    two("pointerup", 60);
+    // its WebDriver has one finger, and calls it a mouse: they are told to the page as events
+    tell("pointerdown", [x - 40, y], [x + 40, y]);
+    for (let i = 1; i <= 6; i++) tell("pointermove", [x - 40 - i * 10, y], [x + 40 + i * 10, y]);
+    tell("pointerup", [x - 100, y], [x + 100, y]);
   } else {
     await touch("touchStart", [x - 40, y], [x + 40, y]);
     for (let i = 1; i <= 6; i++) {
@@ -339,7 +337,11 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
     await wait(60);
   }
   expect(one.hasAttribute("data-large")).toBe(false);
-  await drag([x, y - 100], [x, y + 80]);
+  if (safari) {
+    tell("pointerdown", [x, y - 100]);
+    tell("pointermove", [x, y + 80]);
+    tell("pointerup", [x, y + 80]);
+  } else await drag([x, y - 100], [x, y + 80]);
   expect(await until(() => over)).toBe(true);
   expect(document.querySelectorAll("dialog").length).toBe(0);
   end();

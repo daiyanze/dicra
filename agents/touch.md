@@ -30,7 +30,8 @@ await viewImages(photos, 2);                                                    
 <div data-press onClick={...}>...</div>                                              // gives a little under the finger
 ```
 
-- Three to five places in a `<TabBar>`; more places, or a page for a big screen too: `<Shell>` (agents/frame.md), which folds on a phone.
+- `<PullRefresh run>` that calls `load()` gets the kept answer: `clear("/api/orders")` first (agents/form.md).
+- Two to five places in a `<TabBar>`; more places, or a page for a big screen too: `<Shell>` (agents/frame.md), which folds on a phone.
 - `title` of `<NavBar>` is the page's `<h1>`: no `<PageHead>` beside it. `<TabBar>` marks `/` on `/` only: for `/orders/5` under a tab at `/`, give it a `path` that says "/".
 - `<LoadMore>` loads on while it is in sight, so a list made short by a filter fills up. What `run` of `<PullRefresh>` throws is not said: catch it and say it.
 - A slide of a `<Carousel>` may be a `<button>`, and a push is no press: `slides={photos.map((p, i) => <button onClick={() => viewImages(photos, i)}><Ratio of={4 / 3}><img ... /></Ratio></button>)}`. Its buttons are there by themselves.

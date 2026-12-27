@@ -46,6 +46,7 @@ const rename = action((name: string) => send("/api/account/name", { name }, { cl
 - Every change on the server is an `action()` (send.ts) around the app's `send()`: no `fetch` with a method, no hand-kept `busy`
   or error variable, no try around `run`. It never throws: a failure is in `error`, and `run()` gives undefined.
 - `send<Order>(url, body, { method: "DELETE", clears })`: the type of the answer; `method` is POST when left out, the body and the last part may be left out. A body is JSON.
+- Without a `send`, to read again what `load()` has kept: `clear("/api/orders")`, one address with all its queries, then `load()` it.
 - `run()` clears the last error; `rename.clear()` does so by itself, when a dialog opens again. A second `run()` while one runs is not done.
 - A submit button outside its form, in a dialog, does not turn by itself: `busy={() => rename.busy.value}`.
 - `clears` names the addresses whose kept answers the change made old, each with all its queries: `/api/orders` takes `/api/orders?page=2` along, not

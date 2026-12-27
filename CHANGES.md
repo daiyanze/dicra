@@ -31,6 +31,10 @@
 - 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
 - `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。
 - `createDateRange` 新增 `one`：按一下就选定一天。
+- 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
+- 和 Tailwind CSS 一起用时，对话框仍在正中，箭头、转圈、文件框不会缩小，`Prose` 的列表和链接样子不变。怎么引入见 THEMES.md 的 “Beside Tailwind CSS”。
+- 修好 `CodeField`：放在比它窄的地方时不再伸出去。
+- 修好用 `bun build` 打包时，多行输入框上下没有留白，`PieChart` 表格的名字靠了右。
 
 ## 0.1.0 · 2026-12-25
 
