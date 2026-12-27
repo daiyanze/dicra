@@ -1,0 +1,8 @@
+{
+  "name": "install-strict",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "typescript": "7.1.2"
+  }
+}

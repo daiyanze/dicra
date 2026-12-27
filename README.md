@@ -275,9 +275,8 @@ document.getElementById("app")!.replaceChildren(<Button onClick={() => n.value++
 
 and `data-ui="soft"` on `<html>`. Outside Vite, TypeScript also wants `declare module "*.css";` in one `.d.ts` file of the app.
 
-The package is the TypeScript source, so the app's own type check reads it too. It passes with `strict` and with the settings of Vite's templates;
-with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` or `noPropertyAccessFromIndexSignature` on, errors are reported inside dicra. Node does not
-run TypeScript from `node_modules`: a server that draws pages with `dicra/server` runs in Bun, or is bundled first.
+The package is JavaScript with its types beside it, compiled from `src/`: no app has to compile or type check dicra's own code, whatever its settings, and Node
+imports it as it is, `dicra/server` too.
 
 Or from a copy of this repository:
 
@@ -299,7 +298,7 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge. Then, on main, `npm publish`, and `git tag v0.1.0 && git push origin v0.1.0`:
+A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge. Then, on main, `bun run package`, `npm publish ./dist/npm`, and `git tag v0.1.0 && git push origin v0.1.0`:
 the tag last, as a tag can be moved and a version on npm cannot be used twice.
 
 The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
@@ -309,6 +308,8 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 `bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicra:` messages.
 
 `bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
+`bun run test:package` tries the package as an app gets it: written, packed and installed into an app each for React, Preact, Vue and Svelte with the settings of Vite's templates
+(`test/install`), type checked, built and opened in Chrome.
 `bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
 
 `bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
