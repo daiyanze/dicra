@@ -37,3 +37,7 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 32. startRouter({ base }) is for an app under a folder of a web site, and setPlatform() gave another kind of address. Leave base out.
 33. … is not a tag name.
 34. … is not an attribute name.
+35. "…" has two options with the value "…". Each needs its own.
+36. <Accordion>: panel is a function, panel: () => <Returns />, so that a part nobody opens is never made.
+37. <…> has no button to open it. Give it one: <… button={<Button>More</Button>} ...>.
+38. <Popup label="…"> needs a function as its child, <Popup ...>{() => <p>...</p>}</Popup>: it is made anew each time it opens.

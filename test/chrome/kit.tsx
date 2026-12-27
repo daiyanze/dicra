@@ -167,7 +167,7 @@ test("a toast shows over a dialog that is open", async () => {
   try {
     toast("Saved");
     await wait(300);
-    const t = document.getElementById("toast")!,
+    const t = document.getElementById("toasts")!,
       r = t.getBoundingClientRect(),
       d = $("dialog").getBoundingClientRect(); // the panel stands 12px off the edges (--dlg-gap)
     expect([

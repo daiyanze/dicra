@@ -10,6 +10,15 @@
 - 新增 `dicra/webview`：页面放进原生应用的 WebView（包括 React Native）时，在最前面调用 `startWebview()`。手机的返回键先关掉打开的菜单和对话框，再退一页，最后才离开应用；地址放在 # 后面，不需要服务器；`tellApp` 和 `onApp` 和应用互相传话。应用那一边可以抄 `examples/react-native/native/DicraView.tsx`。真手机上还没有试过。
 - 新增 `hashAddress`：把地址放在 # 后面，交给 `setPlatform`，用于没有服务器的页面。
 - `Shell`、`Dialog`、`toast` 和命令面板避开刘海、底部横条和键盘。页面的 viewport 写了 `viewport-fit=cover` 才会有变化。自己固定在边上的东西加上 `--safe-top`、`--safe-bottom` 等变量，见 THEMES.md。
+- 新增一批基础组件，都是用到哪个才打包哪个，样式在 `shapes/all.css` 里：
+  - 选择和输入：`RadioGroup`、`Segmented`、`NumberField`（加减按钮）、`PasswordField`（显示和隐藏）、`SearchField`（清空）、`DateField`（单个日期，和 `DateRange` 同样的日历）。放进 `Form` 写 `name`，单独用写 `value`。
+  - 打开的东西：`Menu`（子菜单、勾选项、分组）、`Popup`。自己写菜单标签时用 `createMenu`。
+  - 说明情况：`Alert`、`Progress`（条和环）、`Spinner`、`Empty`。
+  - 内容：`List`、`Item`、`Avatar`、`Divider`、`Kbd`、`Accordion`、`Breadcrumbs`、`Pagination`。
+- `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
+- 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
+- `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。
+- `createDateRange` 新增 `one`：按一下就选定一天。
 
 ## 0.1.0 · 2026-12-25
 

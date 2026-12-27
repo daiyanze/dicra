@@ -86,6 +86,8 @@ export interface DateRangeOptions {
   /** The first and the last day that can be picked. */
   min?: string;
   max?: string;
+  /** One day, taken by the first press: from and to are the same. */
+  one?: boolean;
   words?: Partial<FilterWords>;
 }
 
@@ -161,7 +163,8 @@ export function createDateRange(o: DateRangeOptions): DateRange {
     if (!usable(d)) return;
     const a = start.peek();
     focus.value = d;
-    if (!a) {
+    if (o.one) take({ from: d, to: d });
+    else if (!a) {
       start.value = over.value = d;
       toDay();
     } else take(a < d ? { from: a, to: d } : { from: d, to: a });

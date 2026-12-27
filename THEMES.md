@@ -89,6 +89,7 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | select (createSelect) | `--sel-arrow` `--sel-bg` `--sel-bg-on` `--sel-border` `--sel-h` `--sel-label-case` `--sel-label-gap` `--sel-label-track` `--sel-label-weight` `--sel-list-bg` `--sel-list-h` `--sel-list-pad` `--sel-list-r` `--sel-list-shadow` `--sel-open-from` `--sel-pad` `--sel-press` `--sel-r` `--sel-row-chosen` `--sel-row-chosen-weight` `--sel-row-h` `--sel-row-line` `--sel-row-on` `--sel-row-on-fg` `--sel-row-pad` `--sel-row-r` `--sel-shadow` `--sel-shadow-on` `--sel-tick-push` `--sel-tick-side` `--sel-w` | .sel |
 | a `<select>` as a menu (startSelectMenus) | `--menu-bg` `--menu-bg-on` `--menu-h` `--menu-list-r` `--menu-pad` `--menu-r` | made by it |
 | command palette | `--pal-bg` `--pal-blur` `--pal-r` | made by it |
+| a menu from a button, a small box | `--mnu-pad` `--mnu-r` `--mnu-row-r` `--pop-bg` `--pop-pad` `--pop-r` `--pop-w` | .mnu, .pop (`<Menu>`, `<Popup>`) |
 | tooltip | `--tip-bg` `--tip-fg` `--tip-r` | made by it |
 | toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
 | the busy line | `--busy-color` | .busy, set by the router |
@@ -104,4 +105,9 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 | cards, a number, what waits | `--card-bg` `--card-border` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
 | the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |
 | a form, a checkbox, a switch | `--check-bg` `--check-knob` `--check-r` `--form-gap` `--form-w` | .form, .check (`<Form>`, `<Check>`) |
+| a few to choose from, side by side in one box | `--segm-bg` `--segm-h` `--segm-on` `--segm-on-fg` `--segm-pad` `--segm-r` `--segm-shadow` | .segm (`<Segmented>`) |
+| a message, how far it is, nothing yet | `--alert-bg` `--alert-border` `--alert-r` `--empty-border` `--prog-bg` `--prog-fg` `--prog-h` `--prog-r` `--prog-ring` `--spin-size` | .alert, .prog, .spin, .empty (components/notice.tsx) |
+| parts that open | `--fold-bg` `--fold-border` `--fold-pad` `--fold-r` | .fold (`<Accordion>`) |
+| the numbers of pages | `--pages-on` `--pages-on-fg` `--pages-r` | .pages (`<Pagination>`) |
+| a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
 | a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

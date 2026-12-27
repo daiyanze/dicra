@@ -31,7 +31,7 @@ test("a theme on a part of the page, light and dark, and a theme inside another"
   try {
     expect(["a", "b", "c", "d", "e"].map((x) => css(x).backgroundColor)).toEqual([
       "rgb(239, 239, 241)",
-      "rgb(42, 42, 46)",
+      "rgb(51, 51, 56)",
       "rgb(255, 216, 77)",
       "rgb(58, 47, 16)",
       "rgb(240, 240, 240)",

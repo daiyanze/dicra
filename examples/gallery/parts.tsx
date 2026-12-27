@@ -4,6 +4,26 @@
  */
 import "dicra/filters";
 import {
+  Accordion,
+  Alert,
+  Avatar,
+  Breadcrumbs,
+  DateField,
+  Divider,
+  Empty,
+  Item,
+  Kbd,
+  List,
+  Menu,
+  NumberField,
+  Pagination,
+  PasswordField,
+  Popup,
+  Progress,
+  RadioGroup,
+  SearchField,
+  Segmented,
+  Spinner,
   action,
   AreaChart,
   ask,
@@ -928,7 +948,21 @@ export const PARTS: Part[] = [
       },
       {
         name: "a line that leaves by itself",
-        draw: () => <Button onClick={() => toast("Saved")}>Save</Button>,
+        draw: () => (
+          <Row>
+            <Button onClick={() => toast("Saved")}>Save</Button>
+            <Button
+              onClick={() =>
+                toast("3 orders deleted", {
+                  action: { label: "Undo", run: () => toast("Brought back", { tone: "good" }) },
+                })
+              }
+            >
+              Delete
+            </Button>
+            <Button onClick={() => toast("Could not send", { tone: "bad" })}>Send</Button>
+          </Row>
+        ),
       },
       {
         name: "the command palette",
@@ -936,7 +970,342 @@ export const PARTS: Part[] = [
       },
     ],
   },
+  {
+    id: "choice",
+    title: "RadioGroup, Segmented",
+    states: [
+      {
+        name: "one of a few",
+        draw: () => (
+          <RadioGroup
+            label="Plan"
+            value={signal("b")}
+            options={[
+              { value: "a", label: "Small", hint: "Up to 100 orders a month" },
+              { value: "b", label: "Large", hint: "As many as you like" },
+              { value: "c", label: "By contract", disabled: true },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "beside one another",
+        draw: () => (
+          <RadioGroup
+            row
+            label="Size"
+            hint="Of the parcel"
+            value={signal("m")}
+            options={[
+              { value: "s", label: "S" },
+              { value: "m", label: "M" },
+              { value: "l", label: "L" },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "in one box",
+        draw: () => (
+          <Segmented
+            label="Span"
+            value={signal("week")}
+            options={[
+              { value: "day", label: "Day" },
+              { value: "week", label: "Week" },
+              { value: "year", label: "Year", disabled: true },
+            ]}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "input",
+    title: "NumberField, PasswordField, SearchField, DateField",
+    states: [
+      {
+        name: "a number",
+        draw: () => (
+          <NumberField label="Tax" value={signal(7.5)} min={0} max={30} step={0.5} unit="%" />
+        ),
+      },
+      {
+        name: "a password",
+        draw: () => (
+          <PasswordField label="Password" autocomplete="current-password" value={signal("moss")} />
+        ),
+      },
+      {
+        name: "words to look for",
+        draw: () => (
+          <SearchField label="Search orders" placeholder="Name or number" value={signal("Ada")} />
+        ),
+      },
+      {
+        name: "a day",
+        draw: () => <DateField label="Delivery" value={signal("2026-12-24")} min="2026-12-05" />,
+      },
+      {
+        name: "not to be changed",
+        draw: () => (
+          <Row>
+            <NumberField label="Pieces" value={signal(3)} disabled />
+            <DateField label="Sent" value={signal("2026-12-01")} disabled />
+          </Row>
+        ),
+      },
+    ],
+  },
+  {
+    id: "menu",
+    title: "Menu, Popup",
+    states: [
+      {
+        name: "things to do",
+        draw: () => <OrderMenu />,
+      },
+      {
+        name: "a small box",
+        draw: () => (
+          <Popup label="Filters" button={<Button>Filters</Button>}>
+            {() => (
+              <div class="stack">
+                <TextFilter label="Name" value={signal<Filter>({})} />
+                <NumberRange label="Total" value={signal<Filter>({})} />
+              </div>
+            )}
+          </Popup>
+        ),
+      },
+    ],
+  },
+  {
+    id: "notice",
+    title: "Alert, Progress, Spinner, Empty",
+    states: [
+      {
+        name: "messages that stay",
+        wide: true,
+        draw: () => (
+          <div class="stack">
+            <Alert title="Prices change on 1 January">
+              Orders placed before keep the old ones.
+            </Alert>
+            <Alert tone="good" title="The report was sent" onClose={() => {}} />
+            <Alert
+              tone="warn"
+              title="Your card runs out this month"
+              actions={<Button size="small">Renew</Button>}
+            >
+              Orders stop on 1 January.
+            </Alert>
+            <Alert tone="bad">The server could not be reached. What you see is from 09:41.</Alert>
+          </div>
+        ),
+      },
+      {
+        name: "how far it is",
+        draw: () => (
+          <div class="stack">
+            <Progress label="Uploading" value={0.62} />
+            <Progress label="Orders sent" value={1} text={() => "8 of 8"} tone="good" />
+            <Progress label="Counting" value={null} />
+          </div>
+        ),
+      },
+      {
+        name: "how far it is, in a ring",
+        draw: () => (
+          <Row>
+            <Progress ring label="Space" value={0.35} />
+            <Progress ring label="Full" value={0.94} tone="bad" />
+            <Progress ring label="Counting" value={null} />
+          </Row>
+        ),
+      },
+      {
+        name: "a moment",
+        draw: () => (
+          <Row>
+            <Spinner size="small" label="Loading" />
+            <Spinner label="Loading" />
+            <Spinner size="large" label="Loading" />
+          </Row>
+        ),
+      },
+      {
+        name: "nothing yet",
+        draw: () => (
+          <Empty title="No orders yet" actions={<Button kind="main">New order</Button>}>
+            They show here as they come in.
+          </Empty>
+        ),
+      },
+    ],
+  },
+  {
+    id: "fold",
+    title: "Accordion",
+    states: [
+      {
+        name: "parts that open",
+        draw: () => (
+          <Accordion
+            items={[
+              { title: "Shipping", open: true, panel: () => <p>Two days, five abroad.</p> },
+              { title: "Returns", note: "30 days", panel: () => <p>Free of charge.</p> },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "one at a time",
+        draw: () => (
+          <Accordion
+            one
+            items={[
+              { title: "Can I pay later?", panel: () => <p>Within 14 days.</p> },
+              { title: "Do you deliver on Sundays?", panel: () => <p>No.</p> },
+            ]}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "ways",
+    title: "Breadcrumbs, Pagination",
+    states: [
+      {
+        name: "the way here",
+        draw: () => (
+          <Breadcrumbs
+            items={[
+              { label: "All of them", href: "/" },
+              { label: "Table", href: "/table" },
+              { label: "Order 1042" },
+            ]}
+          />
+        ),
+      },
+      {
+        name: "pages",
+        wide: true,
+        draw: () => <Pagination page={signal(6)} pages={20} />,
+      },
+      {
+        name: "pages in a narrow place",
+        draw: () => (
+          <div style="width:260px">
+            <Pagination page={signal(6)} pages={20} />
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: "item",
+    title: "List, Avatar, Divider, Kbd",
+    states: [
+      {
+        name: "a list",
+        draw: () => (
+          <List label="People">
+            <Item
+              start={<Avatar quiet name="Ada Lovelace" />}
+              title="Ada Lovelace"
+              note="Owner"
+              href="/item"
+            />
+            <Item
+              start={<Avatar quiet name="Chen Wei" />}
+              title="Chen Wei"
+              note="Sends the parcels"
+              end={<Badge tone="good">Here</Badge>}
+              onClick={() => toast("Chen Wei")}
+            />
+            <Item title="Seats" end="2 of 5" />
+          </List>
+        ),
+      },
+      {
+        name: "faces",
+        draw: () => (
+          <Row>
+            <Avatar size="small" name="Ada Lovelace" />
+            <Avatar name="陈伟" />
+            <Avatar size="large" name="Emil" />
+            <Avatar square name="Corner Shop" />
+          </Row>
+        ),
+      },
+      {
+        name: "lines",
+        draw: () => (
+          <div class="stack">
+            <Divider />
+            <Divider label="or" />
+            <div style="display:flex;gap:12px">
+              Paid <Divider upright /> Sent
+            </div>
+          </div>
+        ),
+      },
+      {
+        name: "keys",
+        draw: () => (
+          <Row>
+            <Kbd keys="Mod+K" />
+            <Kbd keys="Shift+Enter" />
+            <Kbd keys="Esc" />
+          </Row>
+        ),
+      },
+    ],
+  },
 ];
+
+function OrderMenu() {
+  const shown = signal(true),
+    sort = signal("day");
+  return (
+    <Menu
+      label="Order 1042"
+      button={<Button>More</Button>}
+      items={[
+        { label: "Open", href: "/menu" },
+        { label: "Copy", hint: <Kbd keys="Mod+C" />, run: () => toast("Copied") },
+        { label: "Send again", disabled: true },
+        "-",
+        {
+          label: "Show",
+          items: [
+            {
+              label: "Customer",
+              on: () => shown.value,
+              run: () => {
+                shown.value = !shown.value;
+              },
+            },
+            "-",
+            { title: "In order of" },
+            ...["day", "total"].map((by) => ({
+              label: by,
+              one: true,
+              on: () => sort.value === by,
+              run: () => {
+                sort.value = by;
+              },
+            })),
+          ],
+        },
+        "-",
+        { label: "Delete", danger: true, run: () => toast("Deleted", { tone: "bad" }) },
+      ]}
+    />
+  );
+}
 
 function Row({ children }: { children: Child }) {
   return <div class="row">{children}</div>;

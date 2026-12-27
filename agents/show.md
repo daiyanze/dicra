@@ -1,6 +1,6 @@
-# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>
+# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>
 
-Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { Badge, Button, Card, Facts, PageHead, signal, Skeleton, StatCard, Tabs } from "dicra";
@@ -30,3 +30,30 @@ const tab = signal("sales");
   `() => `/items?${viewToUrl({ ...table.view.value, page: 1 }, new URLSearchParams({ b: "new" }), { sort, size })}``, with the table's own `sort` and `size`. To keep the tab of `<Tabs>` in the address, `effect(() => setParam("tab", tab.value))`.
 - `change` is a part of 1: `0.12` is 12%. `good="down"` where less is better, `"none"` where neither is.
 - A component's body runs once and follows nothing. What changes is a function where it is drawn: `<Facts>` of a signal is `{() => <Facts items={[["State", now.value.state]]} />}`.
+
+## Messages, lists, parts that open, the way here
+
+```tsx
+<Alert tone="warn" title="Your card runs out this month" actions={<Button size="small" href="/billing">Renew</Button>}>Orders stop on 1 January.</Alert>
+<Progress label="Uploading" value={() => sent.value} />          // 0 to 1, null while nobody knows; ring: a ring; text={(v) => `${Math.round(v * 8)} of 8`}
+<Spinner label="Loading orders" />
+<Empty title="No orders yet" actions={<Button kind="main" href="/new">New order</Button>}>They show here as they come in.</Empty>
+
+<List label="People">
+  <Item start={<Avatar quiet name="Ada Lovelace" src={ada.photo} />} title="Ada Lovelace" note="Owner" href="/people/1" />
+  <Item title="Seats" end="2 of 5" />
+</List>
+<Divider label="or" />   <Kbd keys="Mod+K" />                    // ⌘K on a Mac, Ctrl K elsewhere
+
+<Accordion one items={[{ title: "Shipping", open: true, panel: () => <Shipping /> }, { title: "Returns", note: "30 days", panel: () => <Returns /> }]} />
+<Breadcrumbs items={[{ label: "Orders", href: "/orders" }, { label: "December", href: "/orders?m=12" }, { label: "1042" }]} />
+<Pagination page={page} pages={() => Math.ceil(total.value / 20)} />
+<Pagination page={() => Number(query.get("page") ?? 1)} pages={12} href={(n) => `/news?page=${n}`} />
+```
+
+- What stays wrong or must be known is an `<Alert>`; what went well and needs nothing is `toast()`. Without `tone` it is something to know.
+- Waiting for rows, cards or a page: `<Skeleton>`, which keeps the place. `<Spinner>` is for a small spot. A button that works: `<Button busy>`.
+- `quiet` on an `<Avatar>` when the name stands beside it.
+- An `<Item>` with `href` or `onClick` is pressed as a whole: put no button or link in it. Rows to sort, filter or pick are a `<DataTable>`.
+- `panel` of `<Accordion>` is a **function**. One level up is enough for most pages: `<PageHead back>`; `<Breadcrumbs>` for three levels or more.
+- A `<DataTable>` has its own pages: `<Pagination>` is for cards and lists. With `href` each page has an address, and Back works.

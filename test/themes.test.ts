@@ -31,7 +31,15 @@ const globals = names(doc[0]).filter((v) => v.startsWith("--ui-") && v !== "--ui
   parts = names(doc[1]);
 const used = (css: string) =>
   [...new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))].sort();
-const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c", "--dlg-from", "--dlg-foot"]; // measured by the component, or set beside it from data-c
+const JS_SET = [
+  "--trigger-width",
+  "--tbl-row-px",
+  "--cht-c",
+  "--dlg-from",
+  "--dlg-foot",
+  "--prog",
+  "--prog-c",
+]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
   const out: Record<string, string> = {};
@@ -98,7 +106,7 @@ test("shapes/all.css has every shape, shapes/data.css all that the table, the fi
   expect((await of("all.css")).sort()).toEqual(Object.keys(shapes).sort());
   const data = await of("data.css"),
     drawn = new Set<string>();
-  for (const f of ["table", "filters", "charts"])
+  for (const f of ["table", "filters", "month", "charts"])
     for (const m of (await Bun.file(join(src, `components/${f}.tsx`)).text()).matchAll(
       /class=(?:"([^"]+)"|\{\{([^}]+)\}\})/g,
     ))

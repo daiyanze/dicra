@@ -98,6 +98,6 @@ test("examples/shop: filter, refund, open, ship, back, another span, save, anoth
   );
   type($<HTMLInputElement>("[name=name]"), "New shop");
   $("[type=submit]").click();
-  await until("saved", () => doc().getElementById("toast")!.textContent!.includes("Saved"));
+  await until("saved", () => doc().getElementById("toasts")!.textContent!.includes("Saved"));
   frame.remove();
 });

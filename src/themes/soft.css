@@ -5,8 +5,8 @@
   --ui-surface: light-dark(#f4f4f5, #242427);
   --ui-raised: light-dark(#ffffff, #29292c);
   --ui-veil: light-dark(#00000047, #00000099);
-  --ui-field: light-dark(#efeff1, #2a2a2e);
-  --ui-field-hover: light-dark(#e5e5e8, #36363b);
+  --ui-field: light-dark(#efeff1, #333338);
+  --ui-field-hover: light-dark(#e5e5e8, #3c3c42);
   --ui-fg: light-dark(#18181b, #f4f4f5);
   --ui-muted: light-dark(#5f5f68, #a9a9b2);
   --ui-line: light-dark(#0000000f, #ffffff14);
@@ -92,6 +92,14 @@
   --tabs-pill: light-dark(#ffffff, #47474d);
   --tabs-pill-shadow: 0 1px 3px #0000001f;
   --tabs-slide: "";
+  --segm-r: 99px;
+  --segm-on: light-dark(#ffffff, #47474d);
+  --segm-shadow: 0 1px 3px #0000001f;
+  --mnu-r: 16px;
+  --mnu-pad: 6px;
+  --mnu-row-r: 10px;
+  --alert-r: 16px;
+  --pages-r: 99px;
   --sel-list-r: 16px;
   --sel-list-pad: 6px;
   --sel-open-from: scale(0.96) translateY(-6px);
