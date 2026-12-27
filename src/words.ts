@@ -114,3 +114,37 @@ export interface FormWords {
   save: string;
 }
 export const FORM_WORDS: FormWords = { save: "Save" };
+
+/** The words of the fields in components/input.tsx, for a screen reader or on their small buttons. */
+export interface InputWords {
+  increase: string;
+  decrease: string;
+  show: string;
+  hide: string;
+  clear: string;
+  calendar: string;
+}
+export const INPUT_WORDS: InputWords = {
+  increase: "Increase",
+  decrease: "Decrease",
+  show: "Show",
+  hide: "Hide",
+  clear: "Clear",
+  calendar: "Open the calendar",
+};
+
+/** The words of <Breadcrumbs> and <Pagination>. */
+export interface WayWords {
+  way: string;
+  pages: string;
+  before: string;
+  after: string;
+  page: (n: number) => string;
+}
+export const WAY_WORDS: WayWords = {
+  way: "Breadcrumbs",
+  pages: "Pages",
+  before: "Previous page",
+  after: "Next page",
+  page: (n) => `Page ${n}`,
+};

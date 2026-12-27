@@ -1,0 +1,144 @@
+/* The shapes of components/choice.tsx: .radios > .radios-list > label, and .segm > .segm-list > label (one box, the chosen one on a ground that slides). */
+:where([data-ui]) {
+  --segm-bg: initial;
+  --segm-h: initial;
+  --segm-on: initial;
+  --segm-on-fg: initial;
+  --segm-pad: initial;
+  --segm-r: initial;
+  --segm-shadow: initial;
+}
+:is(.radios, .segm) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+:is(.radios, .segm) > legend {
+  padding: 0;
+  margin-bottom: var(--ui-space-1);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.radios-list {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.radios[data-row] .radios-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.radios label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--ui-space-2);
+  align-items: center;
+  cursor: pointer;
+}
+.radios label small {
+  grid-column: 2;
+}
+.radios input {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+  accent-color: var(--ui-accent);
+  cursor: inherit;
+}
+.radios input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:is(.radios, .segm) label:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.segm-list {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--segm-pad, 3px);
+  border: var(--ui-edge);
+  border-radius: var(--segm-r, var(--ui-r-md));
+  background: var(--segm-bg, var(--ui-field));
+}
+.segm label {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc((var(--segm-h, var(--ui-control-h)) - 6px) * var(--ui-density, 1));
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--segm-r, var(--ui-r-sm));
+  color: var(--ui-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segm label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.segm label:hover {
+  color: var(--ui-fg);
+}
+/* there for the keys, a screen reader and the browser's own check; not to be seen */
+.segm input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.segm label:has(:checked) {
+  background: var(--segm-on, var(--ui-raised));
+  color: var(--segm-on-fg, var(--ui-fg));
+  box-shadow: var(--segm-shadow, 0 0 0 1px var(--ui-line));
+}
+.segm label:has(:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+@supports (anchor-scope: --a) {
+  .segm-list {
+    anchor-scope: --segm-at;
+  }
+  .segm label:has(:checked) {
+    anchor-name: --segm-at;
+    background: none;
+    box-shadow: none;
+  }
+  .segm-list:has(:checked)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    position-anchor: --segm-at;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    border-radius: var(--segm-r, var(--ui-r-sm));
+    background: var(--segm-on, var(--ui-raised));
+    box-shadow: var(--segm-shadow, 0 0 0 1px var(--ui-line));
+    transition: inset var(--ui-slow) var(--ui-spring);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segm-list::before {
+    transition: none !important;
+  }
+}
+@media (pointer: coarse) {
+  :is(.radios, .segm) label {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .segm label:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

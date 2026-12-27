@@ -24,6 +24,7 @@ import type { Column, Table } from "../headless/table";
 import type { Child } from "../jsx-runtime";
 import { computed, effect, untrack, type ReadSignal, type Signal } from "../reactive";
 import { FILTER_WORDS, type FilterWords } from "../words";
+import { Month } from "./month";
 
 let made = 0;
 interface FieldProps {
@@ -250,37 +251,7 @@ export function DateRange(
                   <input {...d.input("from")} />
                   <input {...d.input("to")} />
                 </div>
-                <div class="date-head">
-                  <button {...d.turn(-12)}>«</button>
-                  <button {...d.turn(-1)}>‹</button>
-                  <b aria-live="polite">{d.title}</b>
-                  <button {...d.turn(1)}>›</button>
-                  <button {...d.turn(12)}>»</button>
-                </div>
-                <table {...d.grid}>
-                  <thead>
-                    <tr>
-                      {d.weekdays.map(([short, long]) => (
-                        <th scope="col" abbr={long}>
-                          {short}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {() =>
-                      d.weeks.value.map((w) => (
-                        <tr>
-                          {w.map((x) => (
-                            <td {...d.cell(x)}>
-                              <button {...d.day(x)}>{Number(x.slice(8))}</button>
-                            </td>
-                          ))}
-                        </tr>
-                      ))
-                    }
-                  </tbody>
-                </table>
+                <Month d={d} />
               </div>
             </>
           )}

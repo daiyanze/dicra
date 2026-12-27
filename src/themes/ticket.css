@@ -76,6 +76,13 @@
   --shell-on-fg: var(--ui-bg);
   --shell-border: var(--ui-edge);
   --tabs-bg-on: var(--ui-selected);
+  --segm-on: var(--ui-fg);
+  --segm-on-fg: var(--ui-bg);
+  --segm-bg: var(--ui-bg);
+  --prog-r: 0px;
+  --face-r: 0px;
+  --pages-on: var(--ui-fg);
+  --pages-on-fg: var(--ui-bg);
   --sel-shadow-on: 1px 1px 0 light-dark(#1a1613, #ffd84d);
   --sel-press: translate(3px, 3px);
   --sel-arrow: currentColor;

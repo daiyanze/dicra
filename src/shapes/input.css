@@ -1,0 +1,111 @@
+/* The shape of the fields in components/input.tsx: .inp holds the input and its small buttons in one box. Its variables are those of field.css. */
+:where([data-ui]) {
+  --fld-bg: initial;
+  --fld-bg-on: initial;
+  --fld-border: initial;
+  --fld-h: initial;
+  --fld-pad: initial;
+  --fld-r: initial;
+  --fld-shadow: initial;
+  --fld-w: initial;
+}
+.inp {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-width: var(--fld-w, 12em);
+  border: var(--fld-border, var(--ui-edge));
+  border-radius: var(--fld-r, var(--ui-r-md));
+  background: var(--fld-bg, var(--ui-field));
+  box-shadow: var(--fld-shadow, none);
+}
+.fld .inp input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+}
+.inp:has(input:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.inp:has(input[aria-invalid="true"]) {
+  outline: 2px solid var(--ui-bad);
+  outline-offset: -1px;
+}
+.inp button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--fld-h, var(--ui-control-h)) * var(--ui-density, 1));
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--fld-r, var(--ui-r-md));
+  background: none;
+  color: var(--ui-muted);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.inp button:hover {
+  background: var(--fld-bg-on, var(--ui-field-hover));
+  color: var(--ui-fg);
+}
+.inp-icon {
+  flex: none;
+  align-self: center;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ui-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inp-unit {
+  align-self: center;
+  color: var(--ui-muted);
+}
+.inp[data-kind="number"] input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.inp[data-kind="search"] > .inp-icon {
+  margin-left: var(--fld-pad, var(--ui-space-2));
+  color: var(--ui-muted);
+}
+.inp input:placeholder-shown ~ .inp-clear {
+  visibility: hidden;
+}
+/* its own small buttons are there in their place */
+.inp input::-webkit-inner-spin-button,
+.inp input::-webkit-outer-spin-button,
+.inp input::-webkit-search-cancel-button {
+  appearance: none;
+  margin: 0;
+}
+.inp input[type="number"] {
+  appearance: textfield;
+}
+.inp input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+@media (pointer: coarse) {
+  .inp button {
+    min-width: 44px;
+  }
+  /* a finger gets the phone's own calendar */
+  .inp[data-kind="date"] button {
+    display: none;
+  }
+  .inp input::-webkit-calendar-picker-indicator {
+    display: block;
+  }
+}

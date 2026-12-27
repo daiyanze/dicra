@@ -1,0 +1,96 @@
+/* The shape of <Accordion> (components/fold.tsx): .fold > details > summary, .fold-body. */
+:where([data-ui]) {
+  --fold-bg: initial;
+  --fold-border: initial;
+  --fold-pad: initial;
+  --fold-r: initial;
+}
+.fold {
+  border: var(--fold-border, var(--ui-edge));
+  border-radius: var(--fold-r, var(--ui-r-lg));
+  background: var(--fold-bg, var(--ui-surface));
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.fold > details + details {
+  border-top: var(--ui-rule);
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: calc(var(--ui-control-h) * var(--ui-density, 1) * 1.25);
+  padding: 0 var(--fold-pad, var(--ui-space-4));
+  border-radius: var(--fold-r, var(--ui-r-lg));
+  font-weight: var(--ui-strong);
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary > span {
+  flex: 1;
+  min-width: 0;
+}
+.fold summary > small {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight);
+}
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  border: solid var(--ui-muted);
+  border-width: 0 var(--ui-stroke) var(--ui-stroke) 0;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: transform var(--ui-slow) var(--ui-spring);
+}
+.fold details[open] > summary::after {
+  transform: translateY(0.12em) rotate(225deg);
+}
+.fold summary:hover {
+  background: var(--ui-hover);
+}
+.fold summary:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.fold-body {
+  padding: 0 var(--fold-pad, var(--ui-space-4)) var(--ui-space-4);
+}
+.fold-body > :first-child {
+  margin-top: 0;
+}
+.fold-body > :last-child {
+  margin-bottom: 0;
+}
+/* the height moves where the browser can; elsewhere it is open at once */
+@supports (interpolate-size: allow-keywords) {
+  .fold details {
+    interpolate-size: allow-keywords;
+  }
+  .fold details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--ui-slow) var(--ui-ease),
+      content-visibility var(--ui-slow) allow-discrete;
+  }
+  .fold details[open]::details-content {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold summary::after,
+  .fold details::details-content {
+    transition: none !important;
+  }
+}
+@media (pointer: coarse) {
+  .fold summary {
+    min-height: 48px;
+  }
+}
