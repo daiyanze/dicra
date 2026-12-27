@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "dicra/filters";
   import { DataTable, type TableColumn } from "dicra/svelte";
 
   interface Order {

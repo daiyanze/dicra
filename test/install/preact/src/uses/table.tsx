@@ -1,3 +1,4 @@
+import "dicra/filters";
 import { useState } from "preact/hooks";
 import { DataTable, type TableColumn } from "dicra/preact";
 

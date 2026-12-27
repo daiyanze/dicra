@@ -6,6 +6,7 @@ GlobalRegistrator.register({ url: "http://localhost/" });
 const { createTable, DataTable, localSource, render, setQuery, signal, virtualRows } = await import(
   "../../src/index"
 );
+await import("../../src/filters");
 type Column<T> = import("../../src/index").Column<T>;
 type Options<T> = import("../../src/index").TableOptions<T>;
 type Page = import("../../src/index").RowsPage<R>;

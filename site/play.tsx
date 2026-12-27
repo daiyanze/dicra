@@ -1,4 +1,5 @@
 /** The example of a component's page that can be changed: a few settings, what they draw, and the code that draws it. */
+import "dicra/filters";
 import {
   AreaChart,
   BarChart,

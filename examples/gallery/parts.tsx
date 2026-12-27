@@ -2,6 +2,7 @@
  * Every component in every state it has. A new component gets a part here: test/gallery.test.ts looks for each one that src/index.ts exports.
  * What a pointer or a key does (hover, focus, open) is there to be tried; what the page can set is on show.
  */
+import "dicra/filters";
 import {
   action,
   AreaChart,

@@ -19,6 +19,7 @@ const {
   signal,
   toHtml,
 } = await import("../../src/index");
+await import("../../src/filters");
 const { dataTag, renderToString } = await import("../../src/server");
 afterAll(async () => {
   await GlobalRegistrator.unregister();

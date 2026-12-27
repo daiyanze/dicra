@@ -1,4 +1,5 @@
 /** Every extension on four tabs (all, new, left, rising), the search over them, and the ones picked to compare. */
+import "dicra/filters";
 import {
   Button,
   Chips,

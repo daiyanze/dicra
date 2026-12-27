@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import "dicra/filters";
 import { Component, createContext, StrictMode, useContext, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import type { Filter } from "dicra";

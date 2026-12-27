@@ -17,6 +17,7 @@ npm install dicra
 ```tsx
 import "dicra/shapes/all.css";
 import "dicra/themes/soft.css";
+import "dicra/filters";                                       // once in the app, when a column has a filter
 import { useState } from "react";
 import { DataTable, type TableColumn } from "dicra/react";   // or "dicra/preact"
 
@@ -104,6 +105,11 @@ In Vue and Svelte the names are the same, and written as those have them:
 - **Rows changed in place** (`rows.value[0].name = "x"`) are followed in Vue and Svelte, one level deep. Handlers and slots there get a copy of the row: find yours by its id.
 - **Without `value` a field keeps its own**, and `onChange` still tells.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
+
+## Filters in the table
+
+A column with `filter`, or `chips`, needs `import "dicra/filters";` once in the app, in every framework: where the style sheets are imported, or in the file with the table (in Next.js,
+Nuxt and SvelteKit there, so that the server has it too). Without filters leave it out: the table is then 5 KB smaller. Fields of your own beside the table (`TextFilter` ...) do not need it.
 
 ## On a server
 

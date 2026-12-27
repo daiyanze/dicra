@@ -24,7 +24,8 @@
   "packageManager": "bun@1.4.5",
   "sideEffects": [
     "*.css",
-    "./src/debug.ts"
+    "./src/debug.ts",
+    "./src/filters.ts"
   ],
   "imports": {
     "#html": {

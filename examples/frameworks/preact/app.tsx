@@ -1,4 +1,5 @@
 /** @jsxImportSource preact */
+import "dicra/filters";
 import { Component, createContext, hydrate, render, type ComponentChildren } from "preact";
 import { useContext, useState } from "preact/hooks";
 import type { Filter } from "dicra";

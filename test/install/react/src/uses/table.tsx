@@ -1,3 +1,4 @@
+import "dicra/filters";
 import { useState } from "react";
 import { DataTable, type TableColumn } from "dicra/react";
 

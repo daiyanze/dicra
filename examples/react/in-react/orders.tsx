@@ -1,4 +1,5 @@
 /** dicra's side: its table as a component a React page can use. */
+import "dicra/filters";
 import { createTable, DataTable, localSource, type Column } from "dicra";
 import type { Order } from "../../table/rows";
 import { toReact } from "../bridge";

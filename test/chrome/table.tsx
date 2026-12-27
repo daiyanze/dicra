@@ -1,4 +1,5 @@
 /** What of the data table only a browser with a layout can say: what stays in view, where the focus is, which rows are drawn. */
+import "../../src/filters";
 import { expect, test } from "bun:test";
 import {
   createTable,

@@ -7,6 +7,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 const { Catch, onCleanup, render, signal } = await import("../../src/index");
+await import("../../src/filters");
 const { ReactPart, toReact } = await import("../../examples/react/bridge");
 const { Component, createElement: h, StrictMode, useEffect, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");

@@ -15,7 +15,7 @@
 /** @jsxImportSource dicra */
 import { cellOf, type Column, type Table } from "../headless/table";
 import { popover } from "../ui/popover";
-import { FilterChips, TableFilter } from "./filters";
+import type { FilterChips, TableFilter } from "./filters";
 import type { RowsPart } from "../headless/virtual";
 import { For } from "../list";
 import { type Child, nodes, plan } from "../jsx-runtime";
@@ -52,6 +52,16 @@ export interface DataTableProps<R> {
   rows?: RowsPart;
 }
 
+/** What import "dicra/filters" brings. A table without filters does not carry the calendar and the lists. */
+interface Fields {
+  FilterChips: typeof FilterChips;
+  TableFilter: typeof TableFilter;
+}
+let fields: Fields;
+export const setFields = (f: Fields) => {
+  fields = f;
+};
+
 let made = 0;
 
 export function DataTable<R>({
@@ -85,6 +95,10 @@ export function DataTable<R>({
   const lead = Number(!!select) + Number(!!detail),
     all = () => columns.value.length + lead;
   const filters = where === "head" && table.all.some((c) => c.filter);
+  if ((filters || chips) && !fields)
+    throw oops(
+      'this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicra/filters"; or leave them out with filters="none".',
+    );
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
   const role = (name: string) => (cards ? { role: name } : {});
@@ -298,7 +312,7 @@ export function DataTable<R>({
           {chooser ? <Chooser /> : null}
         </div>
       ) : null}
-      {chips ? <FilterChips table={table} /> : null}
+      {chips ? <fields.FilterChips table={table} /> : null}
       {() =>
         table.error.value && (
           <div class="tbl-error" role="alert">
@@ -352,7 +366,7 @@ export function DataTable<R>({
                   columns.value.map((c) => (
                     <td {...table.cell(c)} {...role("cell")}>
                       {c.filter ? (
-                        <TableFilter
+                        <fields.TableFilter
                           table={table}
                           column={c.key}
                           hideLabel

@@ -16,6 +16,8 @@ soft、quiet 和 ticket 三套主题。
 - `DataTable` 新增 `detail`：每一行多一个按钮，按下去在行下面展开更多内容。怎么展开写在 `TableOptions` 的 `expand`（`ExpandOptions`）里：一次只开一行、哪些行能开、一开始开着哪些。`Table` 因此多了 `expanded`、`expand` 和 `expander`，`TableWords` 多了 `details`。四个框架的入口里也有，写法见 FRAMEWORKS.md。
 - `Column` 新增 `live`：单元格只画一次，行的数据变了也留着，适合放输入框或打开的菜单。
 - `DataTable` 换页、勾选和第一次显示更快：新行整行复制，勾选一行只更新那一行，日历的文字格式只建一次；行变了时，文字没变的单元格不再重写。信号占的内存也少了。`dicra/react` 里自己画的单元格，换页时接着用原来的位置，没变的行不再重画。不用改代码。
+- 要改代码：表格的列写了 `filter`，或者 `DataTable` 用了 `chips`，要在入口文件加一行 `import "dicra/filters";`。没有筛选的表格不再下载日历和选项列表，少约 5 KB。漏写时会报错，报错里写着要加哪一行。单独放的 `TextFilter`、`TableFilter` 等不用加。
+- 要核对：正式版里，dicra 的报错只写编号，例如 `dicra: error 12`，编号的意思在 ERRORS.md；写错用法时的提醒不再出现在控制台。开发时还是完整的说明。Vite、webpack 按 `production` 条件选用，别的打包工具要自己加上这个条件，没加也能用，只是文件大一些。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：

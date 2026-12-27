@@ -2,10 +2,12 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { VUE } from "./build";
+import { shortPlugin } from "../../scripts/short";
 import { sveltePlugin } from "./svelte/plugin";
 
 const at = (f: string) => JSON.stringify(join(import.meta.dir, f));
-const TABLE = "DataTable",
+const FILTERS = `import "dicra/filters";`,
+  TABLE = "DataTable",
   PARTS = "DataTable, LineChart, TextFilter, NumberRange, MultiSelect",
   use = (names: string, from: string) => `import { ${names} } from ${from}; console.log(${names});`;
 /** The framework as a page of its own has it, and the layer with dicra's parts. */
@@ -35,22 +37,24 @@ const size = async (code: string) => {
     entrypoints: [entry],
     target: "browser",
     minify: true,
-    plugins: [sveltePlugin()],
+    plugins: [sveltePlugin(), await shortPlugin()],
     define: { ...VUE, "process.env.NODE_ENV": '"production"' },
     conditions: ["production"],
   });
   return Bun.gzipSync(Buffer.from(await out.outputs[0].text()), { level: 9 }).length;
 };
 try {
-  console.log("| Framework | alone | + the table | + all five |\n| --- | ---: | ---: | ---: |");
+  console.log(
+    "| Framework | alone | + the table | + filters in it | + all five |\n| --- | ---: | ---: | ---: | ---: |",
+  );
   for (const [name, [alone, layer]] of Object.entries(PAGES)) {
     const a = await size(alone);
     console.log(
-      `| ${name} | ${a} | +${(await size(`${alone} ${layer(TABLE)}`)) - a} | +${(await size(`${alone} ${layer(PARTS)}`)) - a} |`,
+      `| ${name} | ${a} | +${(await size(`${alone} ${layer(TABLE)}`)) - a} | +${(await size(`${alone} ${FILTERS} ${layer(TABLE)}`)) - a} | +${(await size(`${alone} ${layer(PARTS)}`)) - a} |`,
     );
   }
   console.log(
-    `| none, dicra by itself | | ${await size(use("createTable, DataTable, localSource", '"dicra"'))} | ${await size(use("createTable, DataTable, localSource, LineChart, TextFilter, NumberRange, MultiSelect", '"dicra"'))} |`,
+    `| none, dicra by itself | | ${await size(use("createTable, DataTable, localSource", '"dicra"'))} | ${await size(`${FILTERS} ${use("createTable, DataTable, localSource", '"dicra"')}`)} | ${await size(use("createTable, DataTable, localSource, LineChart, TextFilter, NumberRange, MultiSelect", '"dicra"'))} |`,
   );
 } finally {
   await rm(tmp, { recursive: true, force: true });

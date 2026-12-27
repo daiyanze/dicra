@@ -10,7 +10,7 @@ It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
 Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, the short list of what to write and the
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
-([src/dev.ts](src/dev.ts)).
+([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
 The table, the filter fields and the charts also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md).
 
@@ -23,7 +23,7 @@ Poor fit: real-time collaboration, large editors, apps where most of the screen 
 Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
-Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 6.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
+Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 5.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
 project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
 
 ## Parts
@@ -57,7 +57,7 @@ The files are in `src/`.
 | `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. Its shape is `shapes/select.css`; `bun run dev examples/themes` shows it in every theme. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `data/view.ts` | the rules of a data table, with no DOM, for the page and a Worker: `localSource()` (rows at hand, sorted orders remembered), `remoteSource()` (a server that pages), `answerPage()` (that server's answer), the view in an address |
 | `headless/table.ts` | `createTable()`: order, pages, filters, chosen columns, picked rows, loading and errors, with no looks |
-| `components/table.tsx`, `headless/virtual.tsx` | `<DataTable>`: the table drawn, with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
+| `components/table.tsx`, `filters.ts`, `headless/virtual.tsx` | `<DataTable>`: the table drawn (`import "dicra/filters"` when its columns have filters), with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
 | `components/filters.tsx` | the fields a list is filtered with: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`; `<TableFilter>` is the one that suits a table's column, `<FilterChips>` shows those that are on, `<Chips>` anything else that was chosen. `bun run dev examples/filters` shows them |
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |
