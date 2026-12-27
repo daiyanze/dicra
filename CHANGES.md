@@ -6,6 +6,7 @@
 ## 未发布
 
 - 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 是 10.4 KB，以后组件多了还会变大。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
+- AGENTS.md 按组件拆开：AGENTS.md 只留每个页面都要知道的规则（37 KB 减到 16 KB），表格、筛选、图表、按钮和对话框、表单等各成一份，放在 `agents/`，包里也有。AI 先读 AGENTS.md，再按开头的表只读要用的那几份。内容没有改。如果你把 AGENTS.md 抄进了自己的项目，把 `agents/` 也抄过去。
 
 ## 0.1.0 · 2026-12-25
 

@@ -1,5 +1,5 @@
 /**
- * Six tasks for a coding agent that has read AGENTS.md and nothing else: a list with filters and a page for one of its rows, each with something
+ * Six tasks for a coding agent that has read AGENTS.md, what it needs of agents/, and nothing else: a list with filters and a page for one of its rows, each with something
  * more. bun bench/agents/tasks.ts 2 writes out/<task>-<n>/TASK.md for two agents each; bun bench/agents/judge.ts looks at what they wrote.
  */
 import { join } from "node:path";
@@ -121,7 +121,7 @@ export const TASKS: Task[] = [
 
 export const prompt = (t: Task) => `# Task
 
-Write a small web app with dicra. You know it only from AGENTS.md.
+Write a small web app with dicra. You know it only from AGENTS.md and the pages in agents/ it sends you to.
 
 The app shows ${t.id}. ${t.type}
 
@@ -131,7 +131,7 @@ The app shows ${t.id}. ${t.type}
 - An address with an id that does not exist shows a page with the heading "Not found".
 - The app has a frame with a link to the list.
 ${t.more.map((m) => `- ${m}`).join("\n")}${t.more.length ? "\n" : ""}
-${t.remote ? `The rows are on a server: \`GET /api/${t.id}\` answers as AGENTS.md says a table's server does, \`GET /api/${t.id}/<id>\` one row, or 404 with \`{ error }\`. There is no real one: \`import { server } from "./data"\`, and call \`setPlatform({ net: server })\` before anything reads.` : `The rows are at hand: \`import { ${t.id} } from "./data"\` gives an array of them.`}
+${t.remote ? `The rows are on a server: \`GET /api/${t.id}\` answers as agents/table.md says a table's server does, \`GET /api/${t.id}/<id>\` one row, or 404 with \`{ error }\`. There is no real one: \`import { server } from "./data"\`, and call \`setPlatform({ net: server })\` before anything reads.` : `The rows are at hand: \`import { ${t.id} } from "./data"\` gives an array of them.`}
 
 Write \`index.html\` and \`app.tsx\` in this folder, more files if you like. They are built with \`bun build index.html\` and checked with TypeScript, strict.
 `;

@@ -61,6 +61,19 @@ async function frame(tree: string, out: string) {
 }
 
 /** Writes the site to out, which is made anew. since: a commit to count from in place of the first stage. */
+/** AGENTS.md and the pages it sends to, one after another as one text, its links to them kept inside. */
+async function rules(text: (f: string) => Promise<string>) {
+  const index = await text("AGENTS.md"),
+    names = [...new Set([...index.matchAll(/\]\(agents\/([a-z]+)\.md\)/g)].map((m) => m[1]))];
+  const pages = await Promise.all(names.map((n) => text(`agents/${n}.md`)));
+  // a heading goes one level down, but not a # in code
+  const down = (md: string, id: string) =>
+    md.replace(/^# (.+)$/m, `## $1 {#${id}}`).replace(/^## (?!.*\{#)/gm, "### ");
+  return [index.replace(/\]\(agents\/([a-z]+)\.md\)/g, "](#agents-$1)")]
+    .concat(pages.map((p, i) => down(p, `agents-${names[i]}`)))
+    .join("\n\n");
+}
+
 export async function buildSite(out: string, since?: string): Promise<SiteData> {
   const work = join(root, "dist/checkouts");
   await rm(out, { recursive: true, force: true });
@@ -171,7 +184,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       vars: now.vars,
       sizes: now.sizes,
       docs: {
-        agents: await text("AGENTS.md"),
+        agents: await rules(text),
         themes: await text("THEMES.md"),
         changes: await text("CHANGES.md"),
         frameworks: await text("FRAMEWORKS.md"),
