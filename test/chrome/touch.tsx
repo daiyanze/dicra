@@ -122,8 +122,7 @@ const drag = async (from: Point, to: Point, up = true, steps = 8) => {
 };
 /** A finger that pushes what the browser itself scrolls. A WebDriver's finger scrolls nothing: there the box goes as far by itself, and what dicra does then is the same. */
 const push = async (el: Element, from: Point, to: Point) => {
-  await drag(from, to);
-  if (scrolls) return;
+  if (scrolls) return drag(from, to);
   el.scrollBy({ left: from[0] - to[0], top: from[1] - to[1], behavior: "smooth" });
 };
 const until = async (ok: () => boolean, ms = 2500) => {
@@ -170,6 +169,8 @@ test("Sheet: a short pull springs back, a long one closes it, and mayClose is as
 });
 
 test("PullRefresh: a long pull runs it once, a short one does not, and the list still scrolls", async () => {
+  // Safari on a Mac has no touch events: only its phones have
+  if (typeof TouchEvent === "undefined") throw new Error("touch events: not in WebDriver");
   let ran = 0;
   const { $, end } = await make(() => (
     <div id="box" style="height:300px;width:320px;overflow-y:auto">
@@ -299,7 +300,7 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
   const row = document.querySelector<HTMLElement>(".viewer .slides-row")!,
     one = document.querySelectorAll<HTMLElement>(".viewer-one")[1],
     [x, y] = [innerWidth / 2, innerHeight / 2];
-  expect(row.scrollLeft > 100).toBe(true);
+  expect(row.scrollLeft > 100 ? "the second" : `at ${row.scrollLeft}`).toBe("the second");
   await touch("touchStart", [x - 40, y], [x + 40, y]);
   for (let i = 1; i <= 6; i++) {
     await touch("touchMove", [x - 40 - i * 10, y], [x + 40 + i * 10, y]);
@@ -307,7 +308,7 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
   }
   await touch("touchEnd");
   const scale = Number(/scale\(([\d.]+)\)/.exec(one.querySelector("img")!.style.transform)?.[1]);
-  expect(scale > 2 && scale < 3).toBe(true);
+  expect(scale > 2 && scale < 3 ? "larger" : `scale ${scale}`).toBe("larger");
   // twice pressed: as it was
   for (const _ of [1, 2]) {
     await touch("touchStart", [x, y]);

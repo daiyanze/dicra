@@ -36,6 +36,7 @@ export {
 } from "./platform";
 export { rewrite, setParam, setQuery, type Query } from "./url";
 export {
+  go,
   isAbort,
   pageSignal,
   startRouter,

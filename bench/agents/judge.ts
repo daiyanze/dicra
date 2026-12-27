@@ -4,18 +4,16 @@
  */
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { PARTS, type PartTask } from "./parts";
 import { TASKS, type Task } from "./tasks";
 
 const here = import.meta.dir,
   out = join(here, "out"),
-  want = process.argv.slice(2);
+  want = process.argv.slice(2),
+  taskOf = (folder: string) =>
+    [...TASKS, ...PARTS].find((t) => folder.replace(/-\d+$/, "") === t.id);
 const folders = readdirSync(out)
-  .filter(
-    (f) =>
-      /-\d+$/.test(f) &&
-      TASKS.some((t) => f.startsWith(`${t.id}-`)) &&
-      (!want.length || want.includes(f)),
-  )
+  .filter((f) => /-\d+$/.test(f) && taskOf(f) && (!want.length || want.includes(f)))
   .sort();
 const tsc = await new Response(
   Bun.spawn(["bun", "x", "tsc", "--noEmit", "-p", here], {
@@ -53,7 +51,7 @@ const base = `http://${new URL(ws).host}`;
 const TOOLS = `(() => {
   const say = (n) => typeof n === "number" ? [String(n), n.toLocaleString("en-US"), n.toFixed(2), n.toLocaleString("en-US", { minimumFractionDigits: 2 })] : [String(n)];
   const seen = (e) => e.getClientRects().length > 0;
-  const name = (e) => (e.getAttribute("aria-label") || (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => document.getElementById(i)?.textContent || "").join(" ").trim() || [...(e.labels || [])].map((l) => l.textContent).join(" ") || e.textContent).trim();
+  const name = (e) => (e.getAttribute("aria-label") || (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => document.getElementById(i)?.textContent || "").join(" ").trim() || [...(e.labels || [])].map((l) => l.textContent).join(" ") || e.textContent).replace(/ *\\*$/, "").trim();
   const field = (label, end) => { const re = new RegExp("^(filter )?" + label + (end ? ".*" + end : "") + "$", "i"); return [...document.querySelectorAll("input")].filter(seen).find((f) => re.test(name(f))) ; };
   return { seen, name, field,
     type(f, v) { f.focus(); f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); f.dispatchEvent(new Event("change", { bubbles: true })); },
@@ -61,11 +59,15 @@ const TOOLS = `(() => {
     count: () => document.querySelector(".tbl-bar")?.textContent ?? "",
     button: (text, box = document) => [...box.querySelectorAll("button")].filter(seen).find((b) => name(b).toLowerCase() === text.toLowerCase()),
     choose: (label) => [...document.querySelectorAll("button.fld-btn")].filter(seen).find((b) => name(b).toLowerCase().replace(/^filter /, "").startsWith(label.toLowerCase())),
+    radio: (label) => [...document.querySelectorAll("input[type=radio], [role=radio]")].find((f) => name(f).toLowerCase().startsWith(label.toLowerCase())),
+    text: () => document.body.textContent,
+    press: (text) => [...document.querySelectorAll("summary, button")].filter(seen).find((e) => e.textContent.includes(text)).click(),
+    open: (e) => seen(e) && e.checkVisibility() && !e.closest("details:not([open])"),
     holds: (v) => say(v).some((s) => document.querySelector("main").textContent.toLowerCase().includes(s.toLowerCase())),
     go(path) { const a = document.createElement("a"); a.href = path; document.querySelector("main").append(a); a.click(); a.remove(); },
   }; })()`;
 
-async function judge(folder: string, t: Task) {
+async function judge(folder: string, task: Task | PartTask) {
   const bad: string[] = [],
     dir = join(out, folder),
     errors = tsc.split("\n").filter((l) => l.startsWith(`bench/agents/out/${folder}/`));
@@ -168,7 +170,55 @@ async function judge(folder: string, t: Task) {
     mobile: false,
   });
 
-  const list = `/${t.id}`,
+  const done = async () => {
+    const loud = [...new Set(said)].filter((s) => !/favicon|404/.test(s));
+    if (loud.length) bad.push(`said in the console: ${loud.join(" | ").slice(0, 300)}`);
+    socket.close();
+    await fetch(`${base}/json/close/${tab.id}`);
+    server.stop(true);
+    return bad;
+  };
+  if ("use" in task) {
+    const touch = (type: string, ...at: [number, number][]) =>
+      send("Input.dispatchTouchEvent", { type, touchPoints: at.map(([x, y]) => ({ x, y })) });
+    await task.use({
+      run,
+      until,
+      check,
+      open,
+      size: (width, height) =>
+        send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: false,
+        }),
+      key: async (key) => {
+        const code = { ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27 }[key];
+        for (const type of ["keyDown", "keyUp"])
+          await send("Input.dispatchKeyEvent", {
+            type,
+            key,
+            code: key,
+            windowsVirtualKeyCode: code,
+          });
+      },
+      finger: async (from, to) => {
+        await touch("touchStart", from);
+        for (let i = 1; i <= 8; i++) {
+          await touch("touchMove", [
+            from[0] + ((to[0] - from[0]) * i) / 8,
+            from[1] + ((to[1] - from[1]) * i) / 8,
+          ]);
+          await Bun.sleep(16);
+        }
+        await touch("touchEnd");
+      },
+    });
+    return done();
+  }
+  const t = task,
+    list = `/${t.id}`,
     [first, key] = t.columns[0],
     J = JSON.stringify,
     all = t.rows;
@@ -360,18 +410,13 @@ async function judge(folder: string, t: Task) {
       );
     });
   }
-  const loud = [...new Set(said)].filter((s) => !/favicon|404/.test(s));
-  if (loud.length) bad.push(`said in the console: ${loud.join(" | ").slice(0, 300)}`);
-  socket.close();
-  await fetch(`${base}/json/close/${tab.id}`);
-  server.stop(true);
-  return bad;
+  return done();
 }
 
 let right = 0;
 try {
   for (const f of folders) {
-    const bad = await judge(f, TASKS.find((t) => f.startsWith(`${t.id}-`))!);
+    const bad = await judge(f, taskOf(f)!);
     if (!bad.length) right++;
     console.log(`${bad.length ? "✗" : "✓"} ${f}${bad.map((b) => `\n    ${b}`).join("")}`);
   }
