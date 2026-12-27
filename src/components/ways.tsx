@@ -5,6 +5,7 @@
  *   const page = signal(1);
  *   <Pagination page={page} pages={() => Math.ceil(total.value / 20)} />           cards or a list of your own; a <DataTable> has its own
  *   <Pagination page={() => ctx.page} pages={12} href={(n) => `/news?page=${n}`} />   each page with an address
+ *   <Steps label="Order" now={1} items={[{ title: "Basket", href: "/basket" }, { title: "Address" }, { title: "Pay" }]} />
  *
  * One level up is enough for most pages: <PageHead back>. Looks: shapes/ways.css.
  */
@@ -131,3 +132,46 @@ export function Pagination({
     </nav>
   );
 }
+
+/** The parts of something done in order: which are behind, which one this is. */
+export const Steps = ({
+  label,
+  now,
+  items,
+  down,
+  words,
+}: {
+  label: string;
+  /** The one that is being done, from 0; as many as there are: all are done. */
+  now: number | (() => number);
+  items: readonly {
+    title: Child;
+    note?: Child;
+    /** The way back to it, once it is done. */
+    href?: string;
+  }[];
+  /** Under one another. */
+  down?: boolean;
+  words?: Partial<WayWords>;
+}) => {
+  const at = () => (typeof now === "function" ? now() : now);
+  return (
+    <ol class="stages" aria-label={label} data-down={down}>
+      {items.map((x, i) => (
+        <li
+          data-state={() => (i < at() ? "done" : i === at() ? "now" : "next")}
+          aria-current={() => (i === at() ? "step" : undefined)}
+        >
+          <span class="stages-n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span class="stages-text">
+            {() => (i < at() && x.href !== undefined ? <a href={x.href}>{x.title}</a> : x.title)}
+            {() => i < at() && <span class="ui-sr">, {words?.done ?? WAY_WORDS.done}</span>}
+            {x.note && <small>{x.note}</small>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+};

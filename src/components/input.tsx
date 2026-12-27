@@ -186,10 +186,15 @@ export function NumberField({ value, unit, ...p }: NumberFieldProps) {
   );
 }
 
+/** A time of day, "14:30". A phone brings its own wheel. step: in seconds, 900 for quarters of an hour. */
+export const TimeField = ({ value, ...p }: TextFieldProps) => (
+  <Box p={{ ...p, id: p.id ?? `time-${++made}` }} type="time" kind="time" set={text(value)} />
+);
+
 export interface TextFieldProps extends InputProps {
   value?: Signal<string>;
 }
-const text = (value: Signal<string> | undefined, then: (el: HTMLInputElement) => void) =>
+const text = (value: Signal<string> | undefined, then?: (el: HTMLInputElement) => void) =>
   tie(
     value,
     (el) => el.value,

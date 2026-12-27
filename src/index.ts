@@ -115,6 +115,7 @@ export {
   NumberField,
   PasswordField,
   SearchField,
+  TimeField,
   type DateFieldProps,
   type InputProps,
   type NumberFieldProps,
@@ -133,17 +134,31 @@ export {
 export { createMenu, type MenuBehaviour } from "./headless/menu";
 export { Alert, Empty, Progress, Spinner } from "./components/notice";
 export { Accordion, type FoldItem } from "./components/fold";
-export { Breadcrumbs, Pagination, pageNumbers } from "./components/ways";
+export { Breadcrumbs, Pagination, pageNumbers, Steps } from "./components/ways";
+export {
+  accepts,
+  CodeField,
+  FileField,
+  fileSize,
+  Rating,
+  Slider,
+  type SliderProps,
+} from "./components/entry";
+export { ContextMenu, HoverCard } from "./components/over";
+export { Menubar, Toolbar } from "./components/bars";
+export { CopyButton, copyText, Prose, Ratio, ScrollArea } from "./components/text";
 export { Avatar, Divider, initials, Item, Kbd, List } from "./components/item";
 export {
   CARD_WORDS,
   DIALOG_WORDS,
+  ENTRY_WORDS,
   FORM_WORDS,
   INPUT_WORDS,
   SHELL_WORDS,
   WAY_WORDS,
   type CardWords,
   type DialogWords,
+  type EntryWords,
   type FormWords,
   type InputWords,
   type ShellWords,

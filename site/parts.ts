@@ -155,7 +155,7 @@ export const PART_PAGES: PartPage[] = [
   {
     id: "input",
     title: "数字、密码、搜索、日期",
-    names: "NumberField, PasswordField, SearchField, DateField",
+    names: "NumberField, PasswordField, SearchField, DateField, TimeField",
     brief: "带加减、显示、清空和日历的输入框",
     about:
       "比普通输入框多做一件事：数字能加减，密码能显示，搜索能清空，日期能从日历里选。放进表单或单独用都行。",
@@ -196,8 +196,8 @@ export const PART_PAGES: PartPage[] = [
   },
   {
     id: "ways",
-    title: "面包屑和分页",
-    names: "Breadcrumbs, Pagination",
+    title: "面包屑、分页、步骤",
+    names: "Breadcrumbs, Pagination, Steps",
     brief: "这一页在哪，前后还有什么",
     about: "说明这一页在哪一层，以及前后还有哪些页。数据表格自己带分页，不用再放。",
     files: ["components/ways"],
@@ -214,6 +214,38 @@ export const PART_PAGES: PartPage[] = [
     files: ["components/item"],
     shapes: ["item"],
     size: "List, Item, Avatar, Divider, Kbd",
+  },
+  {
+    id: "entry",
+    title: "滑块、评分、验证码、文件",
+    names: "Slider, Rating, CodeField, FileField",
+    brief: "拖、点、填、放文件",
+    about:
+      "用手拖、点、填或者把文件放上去的字段。都是浏览器自己的输入框换了样子，放进表单照样能检查。",
+    files: ["components/entry"],
+    shapes: ["entry"],
+    size: "Slider, Rating",
+  },
+  {
+    id: "bars",
+    title: "菜单栏、工具栏、右键",
+    names: "Menubar, Toolbar, ContextMenu, HoverCard",
+    brief: "一排菜单或工具，右键和悬停出来的东西",
+    about:
+      "一排菜单、一排工具，都只占一次 Tab，用左右键走。右键菜单和悬停卡片不是每个人都找得到，里面的事在别处也要能做。",
+    files: ["components/bars", "components/over"],
+    shapes: ["bars", "pop"],
+    size: "Menubar",
+  },
+  {
+    id: "text",
+    title: "文字排版和容器",
+    names: "Prose, ScrollArea, Ratio, CopyButton",
+    brief: "长文字、滚动区、固定比例、复制",
+    about: "给一整段 HTML 排版，让一块区域自己滚动，让图片保持比例，把文字复制走。",
+    files: ["components/text"],
+    shapes: ["text"],
+    size: "Prose, ScrollArea, Ratio, CopyButton",
   },
 ];
 
@@ -299,5 +331,21 @@ const STATES: Record<string, string> = {
   faces: "头像",
   lines: "分隔线",
   keys: "按键",
+  "one number": "一个数",
+  "two ends": "两头",
+  "stars to give, stars that were given": "打分，和已有的分",
+  "a code from a message": "短信里的验证码",
+  files: "文件",
+  "a time": "时间",
+  "the menus of an app": "应用的菜单",
+  "tools over a text": "文字的工具",
+  "a right press, or a finger held on it": "右键，或手指按住",
+  "more about a link": "链接的更多内容",
+  writing: "排版",
+  "a box that scrolls": "滚动区",
+  "a box of one shape": "固定比例",
+  "text to take along": "复制",
+  steps: "步骤",
+  "steps under one another": "竖着的步骤",
 };
 export const stateName = (name: string) => STATES[name] ?? name;

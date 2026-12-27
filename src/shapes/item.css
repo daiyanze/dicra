@@ -95,6 +95,9 @@
 .items > li + li {
   border-top: var(--ui-rule);
 }
+li:has(> .item) {
+  list-style: none;
+}
 .item {
   display: flex;
   align-items: center;

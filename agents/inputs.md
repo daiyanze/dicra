@@ -1,6 +1,6 @@
-# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>
+# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>
 
-Every prop with its type and a comment: `components/choice`, `components/input`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`. Nothing else of dicra needs reading to use what is on this page.
 
 ```tsx
 import { DateField, NumberField, PasswordField, RadioGroup, SearchField, Segmented, signal } from "dicra";
@@ -23,3 +23,22 @@ const view = signal("list"), q = signal(""), seats = signal<number | null>(2), d
 - `value` of `<NumberField>` is `null` while it is empty. `value` of `<DateField>` is `"2026-12-05"`, or `""`. Two days: `<DateRange>` (agents/filters.md).
 - `<SearchField>` changes `value` with every letter; `onSearch` runs on Enter and when it is emptied, for a server. The search over a table is `<TableFilter>`.
 - Attributes of an `<input>` go on it: `required`, `placeholder`, `disabled`, `autocomplete`. Messages of `rules` show under it.
+
+```tsx
+<TimeField name="at" label="Pick up at" step={900} />                                  // "14:30"; step in seconds
+<Slider label="Volume" value={volume} text={(v) => `${v}%`} />                         // volume = signal(40)
+<Slider label="Price" value={price} max={500} />                                       // price = signal<[number, number]>([80, 320]): two ends
+<Rating name="stars" label="How was it?" />      <Rating label="Rated" value={4.3} />  // a number: only shown
+<CodeField label="The code we sent you" onFull={(code) => check.run(code)} />          // length={6}; letters: letters too
+
+const photos = signal<File[]>([]);
+<FileField label="Photos" value={photos} accept="image/*" multiple maxSize={5e6} />
+const save = action((v: Values) => {
+  const body = new FormData();
+  for (const f of photos.peek()) body.append("photos", f);
+  return fetch("/api/photos", { method: "POST", body });                               // send() writes JSON: files go by fetch
+});
+```
+
+- Files are in no form's values: the action reads the signal. What is too large or of another kind is left out, and said under the field.
+- A `<Slider>` with two ends in a form has two names: `name="price"` gives `price-min` and `price-max`. For an exact number `<NumberField>` is better.

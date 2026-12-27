@@ -133,13 +133,15 @@ export const INPUT_WORDS: InputWords = {
   calendar: "Open the calendar",
 };
 
-/** The words of <Breadcrumbs> and <Pagination>. */
+/** The words of <Breadcrumbs>, <Pagination> and <Steps>. */
 export interface WayWords {
   way: string;
   pages: string;
   before: string;
   after: string;
   page: (n: number) => string;
+  /** after the name of a step that is behind */
+  done: string;
 }
 export const WAY_WORDS: WayWords = {
   way: "Breadcrumbs",
@@ -147,4 +149,31 @@ export const WAY_WORDS: WayWords = {
   before: "Previous page",
   after: "Next page",
   page: (n) => `Page ${n}`,
+  done: "done",
+};
+
+/** The words of components/entry.tsx and of <CopyButton>. */
+export interface EntryWords {
+  stars: (n: number, of: number) => string;
+  chooseFile: string;
+  chooseFiles: string;
+  orDrop: string;
+  takeOut: (name: string) => string;
+  tooBig: (name: string, most: string) => string;
+  wrongType: (name: string) => string;
+  copy: string;
+  copied: string;
+  copyFailed: string;
+}
+export const ENTRY_WORDS: EntryWords = {
+  stars: (n, of) => `${n} of ${of} stars`,
+  chooseFile: "Choose a file",
+  chooseFiles: "Choose files",
+  orDrop: "or drag and drop",
+  takeOut: (name) => `Remove ${name}`,
+  tooBig: (name, most) => `${name} is larger than ${most}.`,
+  wrongType: (name) => `${name} is of a kind that is not taken here.`,
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Could not copy",
 };

@@ -39,6 +39,17 @@ const JS_SET = [
   "--dlg-foot",
   "--prog",
   "--prog-c",
+  "--slide-k",
+  "--slide-from",
+  "--slide-to",
+  "--slide-two",
+  "--stars",
+  "--code-n",
+  "--code-w",
+  "--code-gap",
+  "--scroll-way",
+  "--scroll-a",
+  "--scroll-b",
 ]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {

@@ -16,10 +16,10 @@ This page is for every task. Then read only the pages for what you build; each h
 | A list with rows: `createTable`, `<DataTable>`, `<TableFilter>`, `<FilterChips>` | [agents/table.md](agents/table.md) |
 | Filters for a chart or cards: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`, `<Chips>`; `liveData` | [agents/filters.md](agents/filters.md) |
 | `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
-| `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
-| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>` | [agents/show.md](agents/show.md) |
+| `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`, `<CopyButton>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
+| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>` | [agents/show.md](agents/show.md) |
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
-| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>` | [agents/inputs.md](agents/inputs.md) |
+| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>` | [agents/inputs.md](agents/inputs.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |
 | A page inside a native app (React Native, a WebView): `startWebview`, `tellApp`, `onApp` | [agents/webview.md](agents/webview.md) |
