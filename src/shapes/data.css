@@ -1,0 +1,8 @@
+/* the table, the filter fields, the chips and the charts, and nothing else: all that dicra/react, dicra/preact, dicra/vue and dicra/svelte draw */
+@import "./base.css";
+@import "./chart.css";
+@import "./chips.css";
+@import "./combo.css";
+@import "./date.css";
+@import "./field.css";
+@import "./table.css";

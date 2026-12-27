@@ -4,11 +4,13 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const src = join(import.meta.dir, "../src");
+/** Several shapes at once, no rules of their own. */
+const BUNDLES = ["all.css", "data.css"];
 const read = async (dir: string) =>
   Object.fromEntries(
     await Promise.all(
       readdirSync(join(src, dir))
-        .filter((f) => f !== "all.css")
+        .filter((f) => !BUNDLES.includes(f))
         .map(
           async (f) =>
             [
@@ -86,6 +88,25 @@ test("shapes hold no colour of their own and use only variables THEMES.md names"
       }
   }
   expect(parts.filter((v) => !seen.has(v))).toEqual([]);
+});
+
+test("shapes/all.css has every shape, shapes/data.css all that the table, the filters and the charts draw", async () => {
+  const of = async (f: string) =>
+    [...(await Bun.file(join(src, "shapes", f)).text()).matchAll(/@import "\.\/(.+)\.css"/g)].map(
+      (m) => m[1],
+    );
+  expect((await of("all.css")).sort()).toEqual(Object.keys(shapes).sort());
+  const data = await of("data.css"),
+    drawn = new Set<string>();
+  for (const f of ["table", "filters", "charts"])
+    for (const m of (await Bun.file(join(src, `components/${f}.tsx`)).text()).matchAll(
+      /class=(?:"([^"]+)"|\{\{([^}]+)\}\})/g,
+    ))
+      for (const c of (m[1] ?? m[2]).match(/[a-z]+(-[a-z]+)*/g)!) drawn.add(c);
+  const styles = (names: string[]) =>
+    [...drawn].filter((c) => names.some((n) => new RegExp(`\\.${c}(?![\\w-])`).test(shapes[n])));
+  expect(styles(data).length).toBeGreaterThan(30);
+  expect(styles(data)).toEqual(styles(Object.keys(shapes)));
 });
 
 test("a part of the page with its own theme drops what the theme around it set for one component", () => {

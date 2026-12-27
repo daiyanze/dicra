@@ -1,4 +1,4 @@
-import "dicra/shapes/all.css";
+import "dicra/shapes/data.css";
 import "dicra/themes/soft.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";

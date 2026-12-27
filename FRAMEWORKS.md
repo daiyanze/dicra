@@ -15,7 +15,7 @@ npm install dicra
 | `dicra/svelte` | Svelte 5.29 and later, also in SvelteKit 3 |
 
 ```tsx
-import "dicra/shapes/all.css";
+import "dicra/shapes/data.css";
 import "dicra/themes/soft.css";
 import "dicra/filters";                                       // once in the app, when a column has a filter
 import { useState } from "react";
@@ -35,6 +35,8 @@ function Orders({ orders }: { orders: Order[] | undefined }) {
     tools={picked.length > 0 && <Ship orders={picked} />} />;
 }
 ```
+
+`shapes/data.css` has the shapes of these parts only. A page that also uses dicra's buttons, dialogs and the rest takes `shapes/all.css` instead.
 
 ```vue
 <script setup lang="ts">

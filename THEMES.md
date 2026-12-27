@@ -7,7 +7,7 @@ Three layers, each in its own files:
 - **Theme** (`src/themes/`): values for the variables, nothing else.
 
 ```html
-<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or base.css and the ones the page uses -->
+<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; or base.css and the ones the page uses -->
 <link rel="stylesheet" href="dicra/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
 <link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the others: only the ones the page uses -->
 <link rel="stylesheet" href="dicra/themes/ticket.css">

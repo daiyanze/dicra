@@ -256,7 +256,9 @@ export async function readCheckout(root: string): Promise<Checkout> {
     const m = /^\/\*\*[\s\S]*?\*\//.exec(await text(join(src, f)));
     if (m) heads[f.replace(/\.tsx?$/, "")] = plain(m[0]);
   }
-  for (const f of (await readdir(join(src, "shapes"))).filter((f) => f !== "all.css").sort()) {
+  for (const f of (await readdir(join(src, "shapes")))
+    .filter((f) => f !== "all.css" && f !== "data.css")
+    .sort()) {
     // each shape lists its own variables in one rule: THEMES.md
     vars[f.replace(".css", "")] = Object.keys(
       values(

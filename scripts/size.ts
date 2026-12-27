@@ -1,7 +1,7 @@
 /**
  * What each part adds to a page in production (its messages are numbers there: short.ts): bundled alone (a framework that dicra has a layer for stays out), minified, gzipped. bun run size compares with size.json and prints the
  * change; --write keeps the new numbers (commit them: the pull request then shows the change); --check fails when size.json is out of
- * date, which CI runs. The numbers belong to one version of Bun (package.json, packageManager): another minifies differently.
+ * date or a part is over its limit below, which CI runs. The numbers belong to one version of Bun (package.json, packageManager): another minifies differently.
  */
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -64,6 +64,8 @@ const PARTS: Record<string, Record<string, string[]>> = {
   everything: { index: ["*"] },
 };
 const CSS = [
+  "shapes/all.css",
+  "shapes/data.css",
   "shapes/base.css",
   "shapes/button.css",
   "shapes/tabs.css",
@@ -87,6 +89,21 @@ const CSS = [
   "themes/quiet.css",
   "themes/ticket.css",
 ];
+
+/**
+ * What a page with only a table may weigh, whatever else dicra gets: most of what is new does not belong in it. A change to the table itself that is worth
+ * more raises the number here, in the same pull request, and says why.
+ */
+const LIMITS: Record<string, number> = {
+  "<DataTable>, remoteSource": 12_300,
+  "in React: DataTable": 15_400,
+  "in React: DataTable, dicra/filters": 20_800,
+  "in React: all of dicra/react": 26_800,
+  "in Preact: DataTable": 15_400,
+  "in Vue: DataTable": 15_950,
+  "in Svelte: DataTable": 15_950,
+  "shapes/data.css": 6_000,
+};
 
 const short = await shortPlugin();
 const gz = (s: string | Uint8Array<ArrayBuffer>) =>
@@ -137,8 +154,14 @@ for (const k of new Set([...Object.keys(now), ...Object.keys(was)])) {
     `| ${k} | ${b ?? "gone"} | ${a === undefined ? "new" : d ? (d > 0 ? `+${d}` : d) : "0"} |`,
   );
 }
+const over = Object.entries(LIMITS).filter(([k, most]) => !(now[k] <= most));
+for (const [k, most] of over)
+  console.error(
+    `${k} is ${now[k]} bytes, more than its limit of ${most} (LIMITS in scripts/size.ts).`,
+  );
 if (process.argv.includes("--write")) await Bun.write(kept, JSON.stringify(now, null, 2) + "\n");
 else if (process.argv.includes("--check") && JSON.stringify(was) !== JSON.stringify(now)) {
   console.error("size.json is out of date: run bun run size --write and commit it.");
   process.exit(1);
 }
+if (over.length) process.exit(1);
