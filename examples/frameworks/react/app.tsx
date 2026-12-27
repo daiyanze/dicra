@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Component, createContext, StrictMode, useContext, useState, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import type { Filter } from "dicra";
 import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toReact } from "dicra/react";
 import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
@@ -40,4 +40,8 @@ export function App() {
     </>}
   </Mood.Provider>;
 }
-if (typeof document !== "undefined") createRoot(document.getElementById("app")!).render(<StrictMode><App /></StrictMode>);
+if (typeof document !== "undefined") {
+  const el = document.getElementById("app")!, app = <StrictMode><App /></StrictMode>;
+  // the HTML a server wrote is taken over (test/pages.ts writes it for the tests)
+  if (el.firstChild) hydrateRoot(el, <App />, { onRecoverableError: (e) => console.error(e) }); else createRoot(el).render(app);
+}

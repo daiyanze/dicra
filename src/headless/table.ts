@@ -15,7 +15,7 @@ import { type DataColumn, isFilter, pageOf, valueOf, viewFromUrl, viewToUrl, typ
 import { oops, peekAt, warn } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 import { appUrl } from "../platform";
-import { computed, effect, onCleanup, signal, untrack, type ReadSignal, type Signal } from "../reactive";
+import { computed, drawnFirst, effect, onCleanup, signal, untrack, type ReadSignal, type Signal } from "../reactive";
 import { setQuery } from "../url";
 import { FILTER_WORDS, type FilterWords } from "../words";
 
@@ -23,6 +23,11 @@ export interface Column<R> extends DataColumn<R> {
   label: string;
   /** What the cell shows. Left out: the value as text. */
   cell?: (row: R) => Child;
+  /**
+   * Instead of cell, for a cell that keeps something: a field, an open menu, a player. It is drawn once for each row and stays when the row changes; row is a
+   * signal, read in a function: live: (row) => <Note text={() => row.value.note} />
+   */
+  live?: (row: ReadSignal<R>) => Child;
   /** "end": numbers, in line at the right */
   align?: "end";
   /** Left out at first; the reader can bring it back (showColumn, the Columns menu). */
@@ -167,6 +172,12 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
   const columns = computed(() => all.filter((c) => shown.value.has(c.key)));
   const status = computed<TableStatus>(() => (error.value ? "error" : !got.value ? "loading" : busy.value ? "refreshing" : got.value.page.matched ? "ready" : "empty"));
 
+  // effects wait there: the rows at hand are in the first drawing
+  if (o.source.atHand && drawnFirst()) try {
+    const page = untrack(() => o.source(start, new AbortController().signal));
+    if (!(page instanceof Promise)) { got.value = { page, of: start }; busy.value = false; }
+  } catch { /* the effect meets it again, and says it */ }
+
   effect(() => {
     const v = asked.value, stop = new AbortController();
     void again.value;
@@ -174,11 +185,13 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     const done = (page: A) => {
       if (stop.signal.aborted) return;
       const first = page.rows[0];
-      if (first) for (const c of all) if (!c.value && !c.cell && !(c.key in (first as object))) warn(`column "${c.key}" shows nothing: a row has no field of that name (${Object.keys(first as object).join(", ")}). Give the column value: (r) => ... or cell: (r) => ...`);
+      if (first) for (const c of all) if (!c.value && !c.cell && !c.live && !(c.key in (first as object))) warn(`column "${c.key}" shows nothing: a row has no field of that name (${Object.keys(first as object).join(", ")}). Give the column value: (r) => ... or cell: (r) => ...`);
       // picked rows that came again are the new ones
       const had = selected.peek(), now = had.size ? page.rows.filter((r) => had.has(key(r))) : [];
       if (now.length) selected.value = new Map([...had, ...now.map((r) => [key(r), r] as const)]);
-      got.value = { page, of: v };
+      // the same rows once more: nothing is drawn again
+      const was = o.source.atHand && got.peek();
+      if (!was || was.of !== v || was.page.matched !== page.matched || was.page.choices !== page.choices || was.page.rows.length !== page.rows.length || was.page.rows.some((r, i) => r !== page.rows[i])) got.value = { page, of: v };
       error.value = null;
       busy.value = false;
     };

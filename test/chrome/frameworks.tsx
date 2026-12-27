@@ -1,7 +1,7 @@
 /** examples/frameworks: the same walk through the same page in React, Preact, Vue and Svelte, each in a frame that test/chrome.ts serves. */
 import { expect, test } from "bun:test";
 
-for (const name of ["react", "preact", "vue", "svelte"]) test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
+for (const name of ["react", "preact", "vue", "svelte", "react-server", "preact-server", "vue-server"]) test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
   const frame = document.createElement("iframe");
   frame.style.cssText = "width:1100px;height:900px";
   frame.src = `/?app=${name}`;
@@ -18,6 +18,11 @@ for (const name of ["react", "preact", "vue", "svelte"]) test(`dicra in ${name}:
 
   await until("the table with the framework's cells", () => rows().length === 8 && cell(7).textContent);
   expect(said()).toBe("300 orders, 0 picked, 0 pressed");
+  // a server's HTML was taken over: its elements are the same ones (test/pages.ts marked them), and nobody complained
+  if (name.endsWith("-server")) {
+    expect($$(".tbl, .cht, .fld, .tbl-box tbody tr").every((x) => "kept" in x)).toBe(true);
+    expect((frame.contentWindow as unknown as { said: string[] }).said).toEqual([]);
+  }
   // the cells are in the framework's own tree: they have its context, and follow it
   expect(cell(0).dataset.mood).toBe("calm");
   press("Mood");
@@ -42,8 +47,13 @@ for (const name of ["react", "preact", "vue", "svelte"]) test(`dicra in ${name}:
   await until("no filter", () => said().startsWith("300") && input.value === "" && $$(".fld-btn")[0].textContent === "All");
   expect($(".tbl-box>table") === table).toBe(true);
 
+  const kept = cell(0);
+  kept.click();
+  await until("a pressed cell", () => cell(0).textContent!.endsWith("×1"));
   press("Change");
   await until("a changed row", () => rows()[0].textContent!.includes("Changed"));
+  // what the framework drew in the row stays, with its state
+  expect(cell(0) === kept && kept.textContent!.endsWith("×1")).toBe(true);
   press("Add");
   await until("a new row", () => said().startsWith("301") && rows()[0].textContent!.includes("New customer") && cell(0).textContent === "open");
   rows()[1].querySelector("input")!.click();

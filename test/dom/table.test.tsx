@@ -197,3 +197,15 @@ test("mistakes say the fix", () => {
   expect(() => createTable({ ...base, sort: { key: "nam", dir: "asc" } })).toThrow('there is no column "nam". The keys are name, n, kind, go.');
   expect(() => createTable(base).setFilter("go", { text: "x" })).toThrow('the column "go" has no filter');
 });
+
+test("a cell drawn with live stays when its row changes, and the others follow", async () => {
+  const rows = signal<R[]>(ROWS.slice(0, 3)), cols: Column<R>[] = [{ key: "name", label: "Name" }, { key: "note", label: "Note", sort: false, live: (r) => <label>{() => r.value.name}<input /></label> }];
+  const { all, stop } = await make({ columns: cols, source: localSource(() => rows.value, cols) });
+  const input = all<HTMLInputElement>("tbody input")[1];
+  input.value = "typed";
+  rows.value = [{ ...rows.value[1], name: "new" }, rows.value[0]];
+  expect(all("tbody th").map((x) => x.textContent)).toEqual(["new", "row 0"]);
+  expect(all("tbody label").map((x) => x.textContent)).toEqual(["new", "row 0"]);
+  expect(all<HTMLInputElement>("tbody input")[0] === input && input.value === "typed").toBe(true);
+  stop();
+});

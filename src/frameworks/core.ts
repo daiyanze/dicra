@@ -5,11 +5,12 @@
  *   part.set({ rows: newRows });                                           new props: only what reads them is drawn again
  *   part.places                                                            where the component wants something the framework draws: <Slot>
  *   part.stop();
+ *   writePart(DataTable, { rows }, renderToString)                         its HTML, on a server; mountPart in the same element then takes it over
  */
 import { Catch, jsx, type Child } from "../jsx-runtime";
 import { context } from "../parts";
-import { batch, computed, effect, onCleanup, signal, untrack } from "../reactive";
-import { render } from "../render";
+import { batch, computed, drawnFirst, effect, onCleanup, signal, untrack } from "../reactive";
+import { hydrate, render } from "../render";
 
 /** An element in the component that the framework fills: with of(args), in whatever way it draws. */
 export interface Place { key: number; el: HTMLElement; of: (args: never) => unknown; args: unknown }
@@ -46,27 +47,36 @@ function liveProps<P extends object>(first: P): [props: P, set: (next: Partial<P
 const Around = context<{ places: Map<number, Place>; changed: () => void } | null>(null);
 let made = 0;
 
-/** A place in a dicra component that the framework around it fills: <Slot of={props.cell} args={row} />. Outside any framework it shows nothing. */
-export function Slot<A>(p: { of: (args: A) => unknown; args: A }): Node {
+/**
+ * A place in a dicra component that the framework around it fills: <Slot of={props.cell} args={row} />. args may be a function: what it reads is followed, and
+ * what the framework drew stays and gets the new one. text stands there in a server's HTML, where the framework cannot fill it.
+ */
+export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text?: Child }): Node {
   const host = Around.use(), key = ++made;
   let el!: HTMLElement;
-  const place = jsx("span", { style: "display:contents", ref: (x) => { el = x as HTMLElement; } });
+  const place = jsx("span", { style: "display:contents", ref: (x) => { el = x as HTMLElement; }, children: drawnFirst() ? p.text : null });
   effect(() => {
-    host?.places.set(key, { key, el, of: p.of, args: p.args });
+    if (host && !host.places.has(key)) el.replaceChildren();
+    host?.places.set(key, { key, el, of: p.of, args: typeof p.args === "function" ? (p.args as () => A)() : p.args });
     host?.changed();
   });
   onCleanup(() => { if (host?.places.delete(key)) host.changed(); });
   return place;
 }
 
+/** The same on a server and in the browser: the HTML of one is taken over by the other. */
+const tree = <P extends object>(component: (props: P) => Child, props: P, around: { places: Map<number, Place>; changed: () => void } | null, failed: (e: unknown) => void) => () => Catch({
+  children: () => Around({ value: around, children: () => jsx(component as never, props as never) }),
+  fallback: (e) => { failed(e); return null; },
+});
+
+export const writePart = <P extends object>(component: (props: P) => Child, props: P, write: (fn: () => Child) => string) => write(tree(component, liveProps(props)[0], null, () => {}));
+
 export function mountPart<P extends object>(el: Element, component: (props: P) => Child, first: P, host: Host): Part<P> {
   const [props, set] = liveProps(first), places = new Map<number, Place>();
   let on = true;
   const changed = () => { if (on) host.changed(); };
-  const stop = render(el, () => Catch({
-    children: () => Around({ value: { places, changed }, children: () => jsx(component as never, props as never) }),
-    fallback: (e) => { if (on) host.failed(e); return null; },
-  }));
+  const stop = (el.firstChild ? hydrate : render)(el, tree(component, props, { places, changed }, (e) => { if (on) host.failed(e); }));
   return { set, places, stop() { on = false; stop(); el.replaceChildren(); } };
 }
 

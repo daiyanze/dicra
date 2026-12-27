@@ -43,7 +43,10 @@ export interface Page<R> {
   choices?: Record<string, [value: string, count: number][]>;
 }
 /** The answer at once, or a promise of it. signal aborts when another view is asked for first. */
-export type Source<R, A extends Page<R> = Page<R>> = (view: View, signal: AbortSignal) => A | Promise<A>;
+export type Source<R, A extends Page<R> = Page<R>> = ((view: View, signal: AbortSignal) => A | Promise<A>) & {
+  /** The answer comes at once and asks nobody: a server that writes the page as HTML writes the rows too. */
+  atHand?: boolean;
+};
 
 export type Value = string | number | boolean | null | undefined;
 /** What the rules need to know of a column (the table's own Column adds how it looks). */
@@ -169,7 +172,7 @@ export function localSource<R>(rows: readonly R[] | (() => readonly R[]), column
     return at;
   }
 
-  return (v) => {
+  const source: Source<R> = (v) => {
     const now = typeof rows === "function" ? rows() : rows;
     if (now !== of) { of = now; values = new Map(); orders = new Map(); choices = undefined; last = { key: "", at: new Uint32Array(0) }; }
     if (!choices) {
@@ -196,6 +199,8 @@ export function localSource<R>(rows: readonly R[] | (() => readonly R[]), column
     const p = pageOf(last.at.length, v.page, v.size);
     return { rows: Array.from(last.at.subarray(p.from, p.to), (i) => of![i]), matched: last.at.length, page: p.page, choices };
   };
+  source.atHand = true;
+  return source;
 }
 
 /**

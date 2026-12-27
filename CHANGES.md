@@ -12,6 +12,8 @@ soft、quiet 和 ticket 三套主题。
 
 - 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
 - React、Preact 和 Vue 的项目可以直接用 dicra 的表格、筛选和图表：`dicra/react`、`dicra/preact` 和 `dicra/vue` 里有 `DataTable`、`TextFilter`、`NumberRange`、`DateRange`、`MultiSelect`、`Autocomplete`、`Chips` 和四种图表，写法和那个框架自己的组件一样，单元格里能放页面自己的组件。用法见 FRAMEWORKS.md。
+- 在服务器上写 HTML 时，`localSource` 的 `DataTable` 会写出表格的行，浏览器直接接过来。以前只写出“载入中”。`dicra/react`、`dicra/preact`、`dicra/vue` 也一样，Next.js 和 Nuxt 里可用。
+- `Column` 新增 `live`：单元格只画一次，行的数据变了也留着，适合放输入框或打开的菜单。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：

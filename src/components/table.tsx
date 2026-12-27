@@ -69,9 +69,14 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
   const row = (r: ReadSignal<R>, place?: () => number) => (
     <tr {...table.row(r.value)} {...role("row")} aria-rowindex={place && (() => place() + 2 + Number(filters))}>
       {select ? <td class="tbl-pick" {...role("cell")}><input {...table.pick(r.value)} /></td> : null}
-      {() => { const x = r.value; return columns.value.map((c, i) => i
-        ? <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>{cellOf(c, x)}</td>
-        : <th scope="row" {...table.cell(c)} {...role("rowheader")}>{cellOf(c, x)}</th>); }}
+      {() => {
+        // one part for all the cells of a row, unless some of them stay when it changes
+        const list = columns.value, stay = list.some((c) => c.live), x = stay ? null : r.value;
+        const shows = (c: Column<R>) => (stay ? c.live ? c.live(r) : () => cellOf(c, r.value) : cellOf(c, x!));
+        return list.map((c, i) => i
+          ? <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>{shows(c)}</td>
+          : <th scope="row" {...table.cell(c)} {...role("rowheader")}>{shows(c)}</th>);
+      }}
     </tr>
   );
   const Skeleton = () => <>{Array.from({ length: Math.min(view.peek().size, 8) }, () => <tr aria-hidden="true" class="tbl-wait">{select ? <td class="tbl-pick" /> : null}{columns.peek().map(() => <td><span /></td>)}</tr>)}</>;

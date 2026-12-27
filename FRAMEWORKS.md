@@ -86,6 +86,18 @@ In Vue the names are the same, and written as Vue has them:
 - **Without `value` a field keeps its own**, and `onChange` still tells.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
+## On a server
+
+Rows, fields and charts are in the HTML that Next.js, Nuxt or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Three things are not:
+
+- What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `tools`, `banner` and `empty` are left out.
+- A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
+- With `url`, an address that asks for another view than the first is only known in the browser: the table is drawn again there.
+
+In React's StrictMode, which is for development, parts are drawn twice, so the server's elements do not stay there.
+
+## Components of your own
+
 A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. It runs once, `() => props.rows` in it follows the page, and
 `<Slot of={props.cell} args={row} />` is a place the page fills.
 
@@ -100,6 +112,4 @@ export const Stock = toReact((props: { left: number }) => <Badge>{() => `${props
 
 ## Not yet
 
-- On a server each part writes an empty place, and is drawn in the browser.
-- When a row changes, what the page drew in its cells begins again: state kept inside such a cell is lost.
 - Not tried: other server frameworks than Next.js and Nuxt, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.

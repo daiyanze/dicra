@@ -12,7 +12,7 @@ import type { ChartProps, Series } from "../components/charts";
 import * as fields from "../components/filters";
 import { DataTable as TableView } from "../components/table";
 import { localSource, type Filter, type Page, type Sort, type Source } from "../data/view";
-import { createTable, type Column, type TableWords } from "../headless/table";
+import { cellOf, createTable, type Column, type TableWords } from "../headless/table";
 import type { SelectItem } from "../headless/select";
 import type { RowsPart } from "../headless/virtual";
 import type { Child } from "../jsx-runtime";
@@ -107,12 +107,14 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
   const picked = held<readonly R[], ReadonlyMap<string | number, R>>({ value: () => p.selected, tell: (rows) => p.onSelect?.([...rows]), none: [], to: rowsBy, from: (m) => [...m.values()] });
   return drawn(p, ["label", "columns", "rowKey", "cells", "sort", "size", "sizes", "url", "select", "at", "pause", "chooser", "chips", "filters", "pinFirst", "narrow", "virtual", "words", "source"], (now) => {
     // the rest: Svelte hands a snippet more than the row
-    const columns = now.columns.map((c): Column<R> => (now.cells?.[c.key] ? { ...c, cell: (row) => <Slot of={(...given: [R]) => now.cells![c.key](...given)} args={row} /> } : c));
+    const columns = now.columns.map((c): Column<R> => (now.cells?.[c.key] ? { ...c, live: (row) => <Slot of={(...given: [R]) => now.cells![c.key](...given)} args={() => row.value} text={cellOf(c, row.peek())} /> } : c));
     const local = localSource<R>(() => p.rows ?? [], columns), { source } = now;
+    const rows: Source<R> = (view, stop) => (p.rows ? local(view, stop) : new Promise<Page<R>>(() => {}));
+    rows.atHand = true;
     const table = createTable<R>({
       columns, key: now.rowKey, sort: now.sort, size: now.size ?? (now.virtual ? Infinity : undefined), sizes: now.sizes, url: now.url, at: now.at, pause: now.pause, words: now.words,
       select: now.select && { ...(now.select === true ? {} : now.select), value: picked },
-      source: source ? (view, stop) => { void p.version; return source(view, stop); } : (view, stop) => (p.rows ? local(view, stop) : new Promise<Page<R>>(() => {})),
+      source: source ? (view, stop) => { void p.version; return source(view, stop); } : rows,
     });
     return <TableView table={table} label={now.label} chooser={now.chooser} chips={now.chips} filters={now.filters} pinFirst={now.pinFirst} narrow={now.narrow} rows={now.virtual}
       tools={piece(() => p.tools)} banner={piece(() => p.banner)} empty={piece(() => p.empty, table.words.empty)} />;

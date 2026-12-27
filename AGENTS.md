@@ -106,6 +106,7 @@ in the browser takes it over. For components used both ways:
 - Both sides need the same data: `dataTag(id, data)` on the server, `readData(id)` in the browser. Nothing from the clock,
   the language or `Math.random()` in the first drawing.
 
+- A table with `localSource` is written with its rows. One with `remoteSource` is written waiting, and asks in the browser.
 - `renderToStream(() => <Page />, { before, after })` sends all up to a `<Wait>` at once and the rest when its promise is there. In the
   browser give `<Wait for>` the value itself (from `readData`), not a promise.
 
@@ -177,6 +178,8 @@ function Orders({ orders }: { orders: Order[] }) {
 - Without `cell` the value is shown as it is, a day as "2026-12-05".
 - A column sorts and filters on the row's field named by `key`, or on `value: (r) => ...` when it is worked out. `cell` is only what it shows: a column with
   `cell` and no such field needs `value`, or `sort: false`.
+- A cell that keeps something of its own (a field, an open menu): `live: (row) => <Note text={() => row.value.note} />` instead of `cell`. It is drawn once and stays when its row
+  changes; `row` is a signal.
 - `columns` stands outside the component, one constant for the table, the source and the server.
 - Rows on a server: `source: remoteSource<Order>("/api/orders", load)` with the app's `load`. The server answers `{ rows, matched, page, choices }`; when it holds the
   rows, `answerPage(rows, columns, url.searchParams)` is that answer. The rest of the page stays as it is. In SQL read the view with `viewFromUrl(params, columns)`.

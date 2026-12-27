@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { Catch, effect, For, html, hydrate, onMount, raw, readData, render, signal, toHtml } = await import("../../src/index");
+const { Catch, createTable, DataTable, effect, For, html, hydrate, localSource, onMount, raw, readData, render, signal, toHtml } = await import("../../src/index");
 const { dataTag, renderToString } = await import("../../src/server");
 afterAll(async () => { await GlobalRegistrator.unregister(); });
 
@@ -178,4 +178,21 @@ test("random trees: written, taken over and changed, they always equal a fresh d
     }
     stop();
   }
+});
+
+test("a table of rows at hand is written with them, and taken over with every element; one that asks a server is written waiting, and asks nobody", async () => {
+  interface R { id: number; name: string }
+  const rows: R[] = [{ id: 1, name: "Bo" }, { id: 2, name: "Ada" }], columns = [{ key: "name", label: "Name", filter: "choice" as const }];
+  const view = () => <DataTable label="People" table={createTable<R>({ columns, key: (r) => r.id, source: localSource(rows, columns), sort: { key: "name", dir: "asc" }, select: true })} />;
+  const { box, kept, stop } = takeOver(view);
+  expect([...box.querySelectorAll("tbody th")].map((x) => x.textContent)).toEqual(["Ada", "Bo"]);
+  expect(box.querySelector(".tbl-bar")!.textContent).toContain("1–2 of 2");
+  expect(kept()).toBe(true);
+  expect(said).toEqual([]);
+  (box.querySelector("thead button") as HTMLElement).click();
+  expect([...box.querySelectorAll("tbody th")].map((x) => x.textContent)).toEqual(["Bo", "Ada"]);
+  stop();
+  let asked = 0;
+  expect(renderToString(() => <DataTable label="People" table={createTable<R>({ columns, key: (r) => r.id, source: async () => { asked++; return { rows, matched: 2, page: 1 }; } })} />)).toContain("tbl-wait");
+  expect(asked).toBe(0);
 });
