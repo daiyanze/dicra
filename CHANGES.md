@@ -7,6 +7,9 @@
 
 - 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 是 10.4 KB，以后组件多了还会变大。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
 - AGENTS.md 按组件拆开：AGENTS.md 只留每个页面都要知道的规则（37 KB 减到 16 KB），表格、筛选、图表、按钮和对话框、表单等各成一份，放在 `agents/`，包里也有。AI 先读 AGENTS.md，再按开头的表只读要用的那几份。内容没有改。如果你把 AGENTS.md 抄进了自己的项目，把 `agents/` 也抄过去。
+- 新增 `dicra/webview`：页面放进原生应用的 WebView（包括 React Native）时，在最前面调用 `startWebview()`。手机的返回键先关掉打开的菜单和对话框，再退一页，最后才离开应用；地址放在 # 后面，不需要服务器；`tellApp` 和 `onApp` 和应用互相传话。应用那一边可以抄 `examples/react-native/native/DicraView.tsx`。真手机上还没有试过。
+- 新增 `hashAddress`：把地址放在 # 后面，交给 `setPlatform`，用于没有服务器的页面。
+- `Shell`、`Dialog`、`toast` 和命令面板避开刘海、底部横条和键盘。页面的 viewport 写了 `viewport-fit=cover` 才会有变化。自己固定在边上的东西加上 `--safe-top`、`--safe-bottom` 等变量，见 THEMES.md。
 
 ## 0.1.0 · 2026-12-25
 

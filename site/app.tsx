@@ -8,6 +8,7 @@ import {
   isNotFound,
   modLabel,
   render,
+  hashAddress,
   setPlatform,
   signal,
   startKeys,
@@ -17,7 +18,6 @@ import {
   type PageCtx,
   type PaletteItem,
 } from "dicra";
-import { hashAddress } from "../test/hash-address";
 import { ApiList, ApiOne } from "./api";
 import { ChangeOne } from "./changes";
 import { Framework } from "./framework";

@@ -27,11 +27,11 @@ const doc = (await Bun.file(join(src, "../THEMES.md")).text())
   .split("## For one component");
 const names = (s: string) =>
   [...new Set(s.match(/`--[a-z0-9-]+`/g)?.map((x) => x.slice(1, -1)))].sort();
-const globals = names(doc[0]).filter((v) => v !== "--ui-density"),
+const globals = names(doc[0]).filter((v) => v.startsWith("--ui-") && v !== "--ui-density"),
   parts = names(doc[1]);
 const used = (css: string) =>
   [...new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))].sort();
-const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c", "--dlg-from"]; // measured by the component, or set beside it from data-c
+const JS_SET = ["--trigger-width", "--tbl-row-px", "--cht-c", "--dlg-from", "--dlg-foot"]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {
   const out: Record<string, string> = {};
@@ -82,7 +82,7 @@ test("shapes hold no colour of their own and use only variables THEMES.md names"
   for (const [name, css] of Object.entries(shapes)) {
     expect([name, css.match(/#[0-9a-f]{3,8}\b(?![^{]*\{)|rgb\(|hsl\(/gi)]).toEqual([name, null]);
     for (const v of used(css))
-      if (!JS_SET.includes(v) && v !== "--ui-density") {
+      if (!JS_SET.includes(v) && v !== "--ui-density" && !v.startsWith("--safe-")) {
         seen.add(v);
         expect(v.startsWith("--ui-") ? globals : parts).toContain(v);
       }

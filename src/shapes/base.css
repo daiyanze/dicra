@@ -4,8 +4,14 @@
 :where([data-ui]) {
   --busy-color: initial;
 }
+/* --safe-*: what a phone's notch, corners and foot take of the page (viewport-fit=cover), and its keyboard. webview.ts sets what the browser does not know. */
 :root {
   color-scheme: light dark;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-keyboard: 0px;
 }
 [data-theme="light"] {
   color-scheme: light;

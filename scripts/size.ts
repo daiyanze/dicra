@@ -54,6 +54,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
   Shell: { "components/shell": ["Shell"] },
   Sparkline: { "components/charts": ["Sparkline"] },
   answerPage: { "data/view": ["answerPage"] },
+  webview: { webview: ["startWebview", "tellApp", "onApp"] },
   palette: { "ui/palette": ["createPalette"] },
   "in React: DataTable": { react: ["DataTable"] },
   "in React: DataTable, dicra/filters": { react: ["DataTable"], filters: [] },

@@ -22,6 +22,7 @@ export {
   address,
   appUrl,
   external,
+  hashAddress,
   net,
   openExternal,
   setPlatform,

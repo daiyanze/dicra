@@ -51,7 +51,8 @@ The files are in `src/`.
 | `html.ts` | `esc()`, and `html\`...\`` which escapes every value unless it is `raw()` or another `html` result |
 | `ui/palette.ts` | `createPalette()`: Cmd/Ctrl+K box; you give `items(query)`; `rank()` / `filterRanked()` order matches |
 | `ui/keys.ts` | `startKeys()`: Cmd/Ctrl+key, single keys (ignored while typing), `g` then a letter; `rowWalker()` for j/k over table rows |
-| `platform.ts` | `setPlatform({ address, store, net, external })`: where the app's address lives, where small values are kept, how it reads the network, how another site opens. The web is written and is the default; an extension's page or a webview hands in its own. Every other file goes through it |
+| `platform.ts` | `setPlatform({ address, store, net, external })`: where the app's address lives, where small values are kept, how it reads the network, how another site opens. The web is the default; `hashAddress()` keeps the address after the `#`, for a page with no server; an extension's page hands in its own. Every other file goes through it |
+| `webview.ts` | `startWebview()`, for a page inside a native app: the phone's Back button closes what is open and then goes back, the frame and dialogs keep clear of the notch and the keyboard, `tellApp()` and `onApp()` pass words to the app and back |
 | `url.ts` | `setQuery(params, path?)`, `setParam(name, value)`, `rewrite(href)`: a change of view on the same page written into the address, with no new history entry and the entry's scroll kept |
 | `ui/popover.ts` | `popover({ button, panel })`: opens and closes by the button, closes on a press outside and on Escape, `flip` or `fixed` placing, listens to the document only while open; `dropdown()` adds a menu's keys (arrows, Home/End, letters, Tab) |
 | `ui/select.ts` | `startSelectMenus()`: every `<select>` under a root becomes the app's own menu; the select stays the source of truth |
@@ -68,6 +69,7 @@ The files are in `src/`.
 | `react.ts`, `preact.ts`, `vue.ts`, `svelte.ts`, `svelte/*`, `frameworks/*` | the table, the fields and the charts as components of React, Preact, Vue and Svelte, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |
 | `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicra: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
 | `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
+| `examples/react-native` | a page and the React Native app round it, with `DicraView.tsx` to copy |
 | `examples/react` | a trial, not in the package: a dicra table in a React page and a React calendar in a dicra page, with the bridge between them. `bun run dev examples/react/in-react`, `bun run dev examples/react/in-dicra` |
 | `examples/frameworks` | the same page in React, Preact, Vue and Svelte, with `dicra/react` and the other three. `bun examples/frameworks/build.ts` |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |

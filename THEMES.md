@@ -79,6 +79,9 @@ light-dark() needs Chrome 123, Firefox 120 or Safari 17.5, all out by May 2024.
 
 `--ui-density` multiplies the heights. `data-density` sets it, a theme does not.
 
+`--safe-top`, `--safe-right`, `--safe-bottom`, `--safe-left` and `--safe-keyboard` are no theme's either: what the phone's notch, corners, foot and keyboard take of the page. They are
+0 on most screens. What a page fixes to an edge of its own adds them: `bottom: calc(var(--ui-space-4) + var(--safe-bottom))`.
+
 ## For one component
 
 | Component | Variables | Class |
