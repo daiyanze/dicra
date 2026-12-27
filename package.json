@@ -2,7 +2,7 @@
   "name": "dicra",
   "version": "0.1.0",
   "private": true,
-  "description": "A front-end framework for data sites: signals, JSX straight to DOM, themeable components. No runtime dependencies.",
+  "description": "A user interface framework with no dependencies: signals, JSX straight to DOM, a strong data table and themeable components for the web and pages inside apps.",
   "keywords": [
     "frontend",
     "framework",

@@ -24,7 +24,7 @@ test("the documentation: components, exports, and a version next to the one befo
     frame.contentWindow!.location.hash = `#${to}`;
     await until(to, () => h1() === title);
   };
-  await until("the first page", () => h1() === "做数据类网站的组件，和它们底下那个框架。");
+  await until("the first page", () => h1() === "网页和 App 里的页面，一套组件加一个框架。");
   const errors: string[] = [];
   frame.contentWindow!.addEventListener("error", (e) => errors.push(e.message));
 

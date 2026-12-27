@@ -120,7 +120,11 @@ const LAYERS: {
       ["表单", "Form, Field, Check", "/form"],
       ["卡片", "Card, StatCard, Skeleton", "/cards"],
       ["对话框", "Dialog, ask", "/over"],
+      ["输入和选择", "NumberField, PasswordField, SearchField", "/input"],
+      ["菜单", "Menu", "/menu"],
       ["应用外框", "Shell", "/shell"],
+      ["手机框架", "Screen, NavBar, TabBar, Fab", "/phone"],
+      ["底部弹层", "Sheet, choose", "/sheet"],
     ],
   },
   {
@@ -373,11 +377,12 @@ export function Start({ d }: { d: SiteData }) {
     <>
       <section class="hero w">
         <div class="hero-words">
-          <Two level={1} a="做数据类网站的组件，" b="和它们底下那个框架。" />
+          <Two level={1} a="网页和 App 里的页面，" b="一套组件加一个框架。" />
           <div>
             <p>
-              表格、图表、筛选、表单都做好了。底下是我们自己写的框架：signal、JSX、路由和读数据，没有依赖，全部加起来{" "}
-              {kb(d.sizes.everything)}（gzip）。已经有 React、Preact、Vue 或 Svelte 的页面，也能
+              数据表格是最强的一块，表单、弹出、导航和手机手势也都有。底下是我们自己写的框架：signal、JSX、路由和读数据，没有依赖，全部加起来{" "}
+              {kb(d.sizes.everything)}（gzip），用到哪个才打包哪个。已经有 React、Preact、Vue 或
+              Svelte 的页面，也能
               <a href="/frameworks">只拿组件去用</a>。
             </p>
             <div class="acts">

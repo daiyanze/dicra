@@ -334,6 +334,15 @@ export const PART_PAGES: PartPage[] = [
   },
 ];
 
+/** The pages in the list, by what one looks for. A page in none of them fails test/site.test.ts. */
+export const PART_GROUPS: [name: string, ids: string[]][] = [
+  ["数据", ["table", "filters", "charts", "pie", "cards"]],
+  ["填写和选择", ["form", "choice", "input", "entry", "tags", "select"]],
+  ["按钮和弹出", ["button", "menu", "over", "bars", "notice"]],
+  ["内容和布局", ["page", "tabs", "item", "fold", "ways", "text", "tree", "time", "shell"]],
+  ["手机", ["phone", "sheet", "touch", "slides"]],
+];
+
 /** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */
 const STATES: Record<string, string> = {
   kinds: "种类",

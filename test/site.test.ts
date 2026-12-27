@@ -9,7 +9,7 @@ import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
-import { PART_PAGES, stateName } from "../site/parts";
+import { PART_GROUPS, PART_PAGES, stateName } from "../site/parts";
 import { filesOf, readCheckout } from "../site/read";
 
 const root = join(import.meta.dir, "..");
@@ -27,6 +27,7 @@ test("every file of components, and every part of the gallery, is on a page", as
   ].map((m) => m[1]);
   expect(parts.length).toBeGreaterThan(5);
   expect(parts.filter((id) => !PART_PAGES.some((p) => p.id === id))).toEqual([]);
+  expect(PART_GROUPS.flatMap(([, ids]) => ids).sort()).toEqual(PART_PAGES.map((p) => p.id).sort());
 });
 
 test("a checkout is read: props with their types, defaults and words, the code of a state, the variables", async () => {
