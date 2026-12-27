@@ -3,6 +3,10 @@ import "dicra/themes/soft.css";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicra/preact";
+import { Sales } from "./uses/charts";
+import { FindOrders } from "./uses/filters";
+import { Orders } from "./uses/table";
+import { months, orders as sampleOrders } from "../../shared/uses";
 
 interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
 const orders: Order[] = [
@@ -23,6 +27,7 @@ function App() {
     <LineChart label="Sales a day" data={rows} x="day" series={[{ key: "total", label: "Sales" }]} />
     <DataTable label="Orders" rows={rows} columns={columns} rowKey={(r) => r.id} select selected={picked} onSelect={setPicked}
       cells={{ paid: (r) => <strong>{r.paid ? "paid in full" : "open"}</strong> }} tools={picked.length > 0 && <span>{picked.length} picked</span>} />
+    <Orders orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales months={months} loading={false} />
   </>;
 }
 render(<App />, document.getElementById("app")!);

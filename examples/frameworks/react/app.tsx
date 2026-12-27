@@ -3,7 +3,7 @@ import { Component, createContext, StrictMode, useContext, useState, type ReactN
 import { createRoot, hydrateRoot } from "react-dom/client";
 import type { Filter } from "dicra";
 import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toReact } from "dicra/react";
-import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
+import { byId, columns, filtered, Fragile, months, oldest, open, series, start, statuses, type Order } from "../sample";
 
 const Mood = createContext("no context");
 const Broken = toReact(Fragile);
@@ -36,7 +36,8 @@ export function App() {
       <div className="bar"><TextFilter label="Customer" value={name} onChange={setName} /><NumberRange label="Total" value={total} onChange={setTotal} /><MultiSelect label="Status" items={statuses} value={status} onChange={setStatus} /></div>
       <LineChart label="Sales a month" data={months(visible)} x="month" series={series} height={160} />
       <DataTable label="Orders" rows={visible} columns={columns} rowKey={byId} sort={oldest} size={8} select onSelect={setPicked}
-        cells={{ status: (r) => <Status order={r} onShip={() => setShipped(shipped + 1)} /> }} />
+        cells={{ status: (r) => <Status order={r} onShip={() => setShipped(shipped + 1)} /> }}
+        expand={open} detail={(r) => <p className="note">{r.customer}: {r.note || "no note"}, {mood} <input aria-label="Reply" /></p>} />
     </>}
   </Mood.Provider>;
 }

@@ -66,6 +66,26 @@ test("vue: a table follows rows changed in place, its slots, and v-model:selecte
   p.end();
 });
 
+test("vue: rows that open, with v-model:expanded and #detail", async () => {
+  const s = reactive({ rows: ROWS.map((r) => ({ ...r })), open: [2] as (string | number)[] }), heard: (string | number)[][] = [];
+  const p = await page(() => () => draw(ui.DataTable, {
+    label: "Orders", rows: s.rows, rowKey: (r: Row) => r.id, columns: [{ key: "name", label: "Name" }], expanded: s.open, "onUpdate:expanded": (v: (string | number)[]) => { s.open = v; }, onExpand: (v: (string | number)[]) => { heard.push(v); },
+  }, { detail: (r: Row) => h("i", r.total) }));
+  const under = () => p.$$(".tbl-detail i").map((x) => x.textContent), first = p.$(".tbl-detail i");
+  expect(under()).toEqual(["5"]);
+  s.rows[1].total = 6;
+  await tick();
+  expect([under(), p.$(".tbl-detail i") === first]).toEqual([["6"], true]);
+  await p.click(".tbl-more button");
+  expect([under(), [...s.open], heard]).toEqual([["3", "6"], [2, 1], [[2, 1]]]);
+  // changed in place
+  s.open.splice(0, 1);
+  await tick();
+  expect(under()).toEqual(["3"]);
+  expect(p.said).toEqual([]);
+  p.end();
+});
+
 test("vue: the fields with v-model, also changed in place, their slot, charts and chips", async () => {
   const s = reactive({ text: {} as Filter, kind: { in: ["a"] } as { in: string[] }, who: "", chips: [{ value: 1, label: "One" }, { value: 2, label: "Two" }] }), rows = ref<Row[]>(), data = computed(() => rows.value?.filter((r) => r.total > 3));
   const p = await page(() => () => [

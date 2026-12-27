@@ -2,7 +2,7 @@
 import { computed, createApp, createSSRApp, defineComponent, inject, onErrorCaptured, provide, ref, type Ref } from "vue";
 import type { Filter } from "dicra";
 import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toVue } from "dicra/vue";
-import { byId, columns, filtered, Fragile, months, oldest, series, start, statuses, type Order } from "../sample";
+import { byId, columns, filtered, Fragile, months, oldest, open, series, start, statuses, type Order } from "../sample";
 
 const Broken = toVue(Fragile, { props: { broken: Boolean } });
 const Boundary = defineComponent({ setup() { const said = ref(""); onErrorCaptured((e) => { said.value = (e as Error).message; return false; }); return { said }; }, template: `<template v-if="said">{{ said }}</template><slot v-else />` });
@@ -20,7 +20,7 @@ export const App = defineComponent({
     // in place, as Vue code does it
     const add = () => { rows.value.unshift({ ...rows.value[0], id: 0, customer: "New customer", status: "open" }); }, change = () => { rows.value.find((r) => r.id === 1)!.customer = "Changed"; };
     const clear = () => { name.value = {}; total.value = {}; status.value = {}; };
-    return { rows, name, total, status, picked, mood, shipped, shown, broken, visible, sales, add, change, clear, byId, columns, oldest, series, statuses };
+    return { rows, name, total, status, picked, mood, shipped, shown, broken, visible, sales, add, change, clear, byId, columns, oldest, open, series, statuses };
   },
   template: `
     <h1>Vue</h1>
@@ -32,8 +32,9 @@ export const App = defineComponent({
     <template v-if="shown">
       <div class="bar"><TextFilter label="Customer" v-model="name" /><NumberRange label="Total" v-model="total" /><MultiSelect label="Status" :items="statuses" v-model="status" /></div>
       <LineChart label="Sales a month" :data="sales" x="month" :series="series" :height="160" />
-      <DataTable label="Orders" :rows="visible" :columns="columns" :row-key="byId" :sort="oldest" :size="8" select @select="picked = $event">
+      <DataTable label="Orders" :rows="visible" :columns="columns" :row-key="byId" :sort="oldest" :size="8" :expand="open" select @select="picked = $event">
         <template #cell-status="row"><Status :order="row" @ship="shipped++" /></template>
+        <template #detail="row"><p class="note">{{ row.customer }}: {{ row.note || "no note" }}, {{ mood }} <input aria-label="Reply" /></p></template>
       </DataTable>
     </template>`,
 });

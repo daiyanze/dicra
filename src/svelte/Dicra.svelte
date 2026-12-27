@@ -1,11 +1,11 @@
-<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect. svelte.ts has the ready ones. -->
+<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect, bind:expanded the same with onExpand. svelte.ts has the ready ones. -->
 <script lang="ts" generics="P extends object">
   import { onMount, untrack } from "svelte";
   import { write } from "#html";
   import type { Child } from "../jsx-runtime";
   import { copier, mountPart, writePart, type Part, type Place } from "../frameworks/core";
 
-  let { of: component, value = $bindable(), selected = $bindable(), ...rest }: { of: (props: P) => Child; value?: unknown; selected?: unknown } & Omit<P, "value" | "selected"> = $props();
+  let { of: component, value = $bindable(), selected = $bindable(), expanded = $bindable(), ...rest }: { of: (props: P) => Child; value?: unknown; selected?: unknown; expanded?: unknown } & Omit<P, "value" | "selected" | "expanded"> = $props();
   let around: HTMLElement, part = $state.raw<Part<P>>(), places = $state.raw<Place[]>([]), failed = $state.raw<{ error: unknown }>();
   const copy = copier();
 
@@ -16,9 +16,11 @@
     for (const [k, v] of Object.entries(own)) out[k] = snap(v);
     if (value !== undefined) out.value = snap(value);
     if (selected !== undefined) out.selected = snap(selected);
+    if (expanded !== undefined) out.expanded = snap(expanded);
     // a copy: the page may change it in place, and the part would not see that its own had changed
     out.onChange = (v: unknown) => { value = structuredClone(v); own.onChange?.(value); };
     out.onSelect = (v: unknown) => { selected = v; own.onSelect?.(v); };
+    out.onExpand = (v: unknown) => { expanded = v; own.onExpand?.(v); };
     return out as P;
   };
   // on a server with the part's HTML in it. In the browser that HTML stays: Svelte leaves {@html} as the server wrote it

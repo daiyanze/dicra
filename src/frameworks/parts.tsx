@@ -12,7 +12,7 @@ import type { ChartProps, Series } from "../components/charts";
 import * as fields from "../components/filters";
 import { DataTable as TableView } from "../components/table";
 import { localSource, type Filter, type Page, type Sort, type Source } from "../data/view";
-import { cellOf, createTable, type Column, type TableWords } from "../headless/table";
+import { cellOf, createTable, type Column, type ExpandOptions, type TableWords } from "../headless/table";
 import type { SelectItem } from "../headless/select";
 import type { RowsPart } from "../headless/virtual";
 import type { Child } from "../jsx-runtime";
@@ -67,6 +67,11 @@ export interface TableSettings<R> {
   /** The picked rows, when the page holds them. Without it the table does. */
   selected?: readonly R[];
   onSelect?: (rows: R[]) => void;
+  /** How rows open when the page draws a detail: one at a time, only those that can, with a name for each button. */
+  expand?: Omit<ExpandOptions<R>, "value">;
+  /** The keys of the open rows, when the page holds them. Without it the table does. */
+  expanded?: readonly (string | number)[];
+  onExpand?: (keys: (string | number)[]) => void;
   /** The row a link came for, by its key; index is its place in the whole list, from 0. */
   at?: { key: string | number; index?: number };
   /** How long typing in a filter rests before the rows are asked for, in ms (250). */
@@ -89,6 +94,8 @@ export interface TableSettings<R> {
 interface TableDrawn<R, N> {
   /** What the page draws in the cells of a column, by the column's key. */
   cells?: { [column: string]: (row: R) => N };
+  /** What is under a row once it is opened: each row gets a button. Not with virtual. */
+  detail?: (row: R) => N;
   /** Beside the Columns menu, over the table: buttons for the picked rows. */
   tools?: Piece<N>;
   /** A row over the others that is none of them: a notice, the sums. */
@@ -106,7 +113,8 @@ export type DataTableProps<R, N = never> = TableSettings<R> & TableDrawn<R, N> &
 export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
   const rowsBy = (rows: readonly R[]): ReadonlyMap<string | number, R> => new Map(rows.map((r) => [untrack(() => p.rowKey)(r), r]));
   const picked = held<readonly R[], ReadonlyMap<string | number, R>>({ value: () => p.selected, tell: (rows) => p.onSelect?.([...rows]), none: [], to: rowsBy, from: (m) => [...m.values()] });
-  return drawn(p, ["label", "columns", "rowKey", "cells", "sort", "size", "sizes", "url", "select", "at", "pause", "chooser", "chips", "filters", "pinFirst", "narrow", "virtual", "words", "source"], (now) => {
+  const open = held<readonly (string | number)[], ReadonlySet<string | number>>({ value: () => p.expanded, tell: (keys) => p.onExpand?.([...keys]), none: [], to: (keys) => new Set(keys), from: (keys) => [...keys] });
+  return drawn(p, ["label", "columns", "rowKey", "cells", "detail", "expand", "sort", "size", "sizes", "url", "select", "at", "pause", "chooser", "chips", "filters", "pinFirst", "narrow", "virtual", "words", "source"], (now) => {
     // the rest: Svelte hands a snippet more than the row
     const columns = now.columns.map((c): Column<R> => (now.cells?.[c.key] ? { ...c, live: (row) => <Slot of={(...given: [R]) => now.cells![c.key](...given)} args={() => row.value} text={cellOf(c, row.peek())} /> } : c));
     const local = localSource<R>(() => p.rows ?? [], columns), { source } = now;
@@ -114,10 +122,11 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
     rows.atHand = true;
     const table = createTable<R>({
       columns, key: now.rowKey, sort: now.sort, size: now.size ?? (now.virtual ? Infinity : undefined), sizes: now.sizes, url: now.url, at: now.at, pause: now.pause, words: now.words,
-      select: now.select && { ...(now.select === true ? {} : now.select), value: picked },
+      select: now.select && { ...(now.select === true ? {} : now.select), value: picked }, expand: { ...now.expand, value: open },
       source: source ? (view, stop) => { void p.version; return source(view, stop); } : rows,
     });
-    return <TableView table={table} label={now.label} chooser={now.chooser} chips={now.chips} filters={now.filters} pinFirst={now.pinFirst} narrow={now.narrow} rows={now.virtual}
+    return <TableView<R> table={table} label={now.label} chooser={now.chooser} chips={now.chips} filters={now.filters} pinFirst={now.pinFirst} narrow={now.narrow} rows={now.virtual}
+      detail={now.detail && ((row) => <Slot of={(...given: [R]) => now.detail!(...given)} args={() => row.value} />)}
       tools={piece(() => p.tools)} banner={piece(() => p.banner)} empty={piece(() => p.empty, table.words.empty)} />;
   });
 }

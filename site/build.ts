@@ -5,7 +5,7 @@
 import { mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { diffApi, diffSizes, diffVars, pending, splitNotes } from "./diff";
-import type { Change, SiteData } from "./model";
+import { FRAMEWORKS, type Change, type SiteData } from "./model";
 import { readCheckout, type Checkout } from "./read";
 
 const root = join(import.meta.dir, "..");
@@ -77,9 +77,10 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         pulls: log.split("\x1e").flatMap((l) => { const m = /Merge pull request #(\d+)[^\x1f]*\x1f([^\n]*)/.exec(l); return m ? [{ number: Number(m[1]), title: m[2] || `#${m[1]}` }] : []; }),
       });
     }
+    const uses = Object.fromEntries(await Promise.all(["table", "filters", "charts"].map(async (part) => [part, Object.fromEntries(await Promise.all(FRAMEWORKS.map(async (f) => [f.id, (await text(`test/install/${f.id}/src/uses/${part}.${f.end}`)).trimEnd()])))]))) as SiteData["uses"];
     const data: SiteData = {
       version: seen.at(-1)!.version, day: need(await git("log", "-1", "--format=%cs"), "git log failed"), repo: REPO, api: now.api, code: now.code, heads: now.heads, vars: now.vars, sizes: now.sizes,
-      docs: { agents: await text("AGENTS.md"), themes: await text("THEMES.md"), changes: await text("CHANGES.md") }, changes, frames,
+      docs: { agents: await text("AGENTS.md"), themes: await text("THEMES.md"), changes: await text("CHANGES.md"), frameworks: await text("FRAMEWORKS.md") }, uses, changes, frames,
     };
     await Bun.write(join(out, "data.json"), JSON.stringify(data));
     await bundle({ entrypoints: [join(import.meta.dir, "index.html")], outdir: out });

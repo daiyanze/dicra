@@ -47,7 +47,7 @@ export const Head = ({ title, code, back, children, facts }: { title: Child; /**
 
 export interface Part { id: string; label: string }
 /** The pages in the list at the left. mark: the version that changed it. */
-export const FRAME = [{ href: "/framework", label: "怎么工作" }, { href: "/themes", label: "主题" }, { href: "/rules", label: "写法规则" }, { href: "/api", label: "全部接口" }];
+export const FRAME = [{ href: "/framework", label: "怎么工作" }, { href: "/frameworks", label: "用在 React、Vue 里" }, { href: "/themes", label: "主题" }, { href: "/rules", label: "写法规则" }, { href: "/api", label: "全部接口" }];
 export const COMPONENTS = PART_PAGES.map((p) => ({ href: `/${p.id}`, label: p.title }));
 /** A document: the list of pages at its left, its own parts at its right. On a narrow screen the list is one field to choose from. */
 export function Page({ at, parts, marks = {}, note, children }: { /** The address of the page that is open. */ at: string; parts: Part[]; marks?: Record<string, string>; note?: Child; children: Child }) {
@@ -99,7 +99,7 @@ export const Prose = ({ text }: { text: string }) => <div class="prose" lang="en
 
 /** Markdown of the repository, and its headings for the contents. A link to a file that has a page here leads to it, any other to the repository. */
 export function read(md: string, repo: string) {
-  const HERE: Record<string, string> = { "AGENTS.md": "/rules", "THEMES.md": "/themes", "CHANGES.md": "/changes" };
+  const HERE: Record<string, string> = { "AGENTS.md": "/rules", "THEMES.md": "/themes", "CHANGES.md": "/changes", "FRAMEWORKS.md": "/frameworks" };
   return markdown(md, { dropTitle: true, link: (h) => HERE[h] ?? (/^(https?:|#|\/|mailto:)/.test(h) ? h : `${repo}/blob/main/${docHref(h, "").replace(/^\//, "")}`) });
 }
 export const Text = ({ html, lang }: { html: string; lang?: string }) => (

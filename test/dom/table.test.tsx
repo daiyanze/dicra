@@ -3,7 +3,7 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { createTable, DataTable, localSource, render, setQuery, signal } = await import("../../src/index");
+const { createTable, DataTable, localSource, render, setQuery, signal, virtualRows } = await import("../../src/index");
 type Column<T> = import("../../src/index").Column<T>;
 type Options<T> = import("../../src/index").TableOptions<T>;
 type Page = import("../../src/index").RowsPage<R>;
@@ -208,4 +208,44 @@ test("a cell drawn with live stays when its row changes, and the others follow",
   expect(all("tbody label").map((x) => x.textContent)).toEqual(["new", "row 0"]);
   expect(all<HTMLInputElement>("tbody input")[0] === input && input.value === "typed").toBe(true);
   stop();
+});
+
+test("rows that open: what is under one is made once, stays when its row changes, and outlives the page", async () => {
+  const el = document.createElement("div"), rows = signal(ROWS.slice(0, 5)), open = signal<ReadonlySet<string | number>>(new Set([1]));
+  document.body.replaceChildren(el);
+  let made = 0, table!: ReturnType<typeof createTable<R>>;
+  const stop = render(el, () => {
+    table = createTable<R>({ columns: COLS, key: (r) => r.id, source: localSource(() => rows.value, COLS), size: 3, select: true, expand: { value: open, can: (r) => r.n !== 98, label: (r) => `More of ${r.name}` } });
+    return <DataTable table={table} label="Rows" detail={(r) => { made++; return <p>{() => r.value.n}<input /></p>; }} />;
+  });
+  await wait();
+  const button = (name: string) => el.querySelector<HTMLButtonElement>(`button[aria-label="More of ${name}"]`)!, under = () => [...el.querySelectorAll<HTMLElement>(".tbl-detail")], says = () => under().map((x) => x.textContent);
+  expect([says(), made, button("row 0").getAttribute("aria-expanded"), button("row 1").getAttribute("aria-expanded"), button("row 2")]).toEqual([["99"], 1, "false", "true", null]);
+  // it stands under its row, over all the columns, and its button names it
+  expect([under()[0].previousElementSibling!.querySelector("th")!.textContent, under()[0].firstElementChild!.getAttribute("colspan"), button("row 1").getAttribute("aria-controls")]).toEqual(["row 1", "6", under()[0].id]);
+  const field = under()[0].querySelector("input")!, press = button("row 1");
+  field.value = "typed";
+  rows.value = rows.value.map((r) => (r.id === 1 ? { ...r, n: 7 } : r));
+  await wait();
+  expect([says(), made, under()[0].querySelector("input") === field, button("row 1") === press]).toEqual([["7"], 1, true, true]);
+  table.showColumn("kind", false);
+  expect([under()[0].firstElementChild!.getAttribute("colspan"), made]).toEqual(["5", 1]);
+  button("row 0").click();
+  expect([says(), [...open.value]]).toEqual([["100", "7"], [1, 0]]);
+  // moved with its row; on another page it is away, and back with it
+  table.sortBy("n", "asc");
+  expect([says(), under()[0].previousElementSibling!.querySelector("th")!.textContent]).toEqual([["7"], "row 1"]);
+  button("row 1").click();
+  expect([says(), under().length, button("row 1").hasAttribute("aria-controls")]).toEqual([[], 0, false]);
+  stop();
+});
+
+test("one row open at a time; not with rows of one height", async () => {
+  const { all, table, stop } = await make({ expand: { one: true } });
+  expect(all(".tbl-more").length).toBe(0); // nothing to draw under a row: no button
+  table.expand(3, true); table.expand(4, true);
+  expect([...table.expanded.value]).toEqual([4]);
+  stop();
+  const t = createTable<R>({ columns: COLS, key: (r) => r.id, source: localSource(ROWS, COLS) });
+  expect(() => render(document.createElement("div"), () => <DataTable table={t} label="Rows" rows={virtualRows({ rowHeight: 30 })} detail={() => "x"} />)).toThrow("does not go with rows={virtualRows()}");
 });

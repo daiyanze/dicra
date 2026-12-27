@@ -15,6 +15,8 @@ export const columns: TableColumn<Order>[] = [
 export const statuses = ["open", "paid", "shipped", "refunded"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 export const byId = (r: Order) => r.id;
 export const oldest = { key: "id", dir: "asc" } as const;
+/** One row open at a time, with a name for its button. */
+export const open = { one: true, label: (r: Order) => `Note of order ${r.id}` };
 export interface Month { month: string; sales: number }
 export const series = [{ key: "sales", label: "Sales" }] as const;
 

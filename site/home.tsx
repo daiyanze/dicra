@@ -57,7 +57,7 @@ export function Start({ d }: { d: SiteData }) {
   const c = d.changes[0], n = c ? tasks(c).length : 0;
   return <>
   <section class="hero w"><div class="hero-words"><Two level={1} a="做数据类网站的组件，" b="和它们底下那个框架。" />
-    <div><p>表格、图表、筛选、表单都做好了。底下是我们自己写的框架：signal、JSX、路由和读数据，没有依赖，全部加起来 {kb(d.sizes.everything)}（gzip）。</p>
+    <div><p>表格、图表、筛选、表单都做好了。底下是我们自己写的框架：signal、JSX、路由和读数据，没有依赖，全部加起来 {kb(d.sizes.everything)}（gzip）。已经有 React、Preact、Vue 或 Svelte 的页面，也能<a href="/frameworks">只拿组件去用</a>。</p>
       <div class="acts"><a class="main" href="/framework">看框架怎么工作</a><a class="soft" href="/table">看组件</a></div></div></div>
     <Orders /></section>
 

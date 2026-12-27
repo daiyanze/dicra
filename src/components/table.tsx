@@ -5,6 +5,10 @@
  *   const table = createTable({ columns, key: (r) => r.id, source: localSource(rows, columns), url: true });
  *   <DataTable table={table} label="Orders" />
  *
+ * A row that opens: detail draws what is under it, and each row gets a button.
+ *
+ *   <DataTable table={table} label="Orders" detail={(row) => <Lines of={() => row.value.lines} />} />
+ *
  * The header and the first column stay in view while the box scrolls (--tbl-max-h sets its height).
  */
 /** @jsxRuntime automatic */
@@ -16,7 +20,8 @@ import type { RowsPart } from "../headless/virtual";
 import { For } from "../list";
 import type { Child } from "../jsx-runtime";
 import { pageOf } from "../data/view";
-import { effect, onCleanup, onMount, type ReadSignal } from "../reactive";
+import { oops } from "../dev";
+import { computed, effect, onCleanup, onMount, untrack, type ReadSignal } from "../reactive";
 
 export interface DataTableProps<R> {
   table: Table<R>;
@@ -32,6 +37,11 @@ export interface DataTableProps<R> {
   filters?: "head" | "none";
   /** A row over the others that is none of them: a sponsor, a notice, the sums. Not sorted, filtered or counted; a function that gives null shows none. */
   banner?: Child;
+  /**
+   * What is under a row once its button is pressed. It is made when the row opens and stays when the row changes; row is a signal. How rows open is expand in
+   * createTable: one at a time, not all of them, some open at first. Not together with virtualRows().
+   */
+  detail?: (row: ReadSignal<R>) => Child;
   /** What to say when there are no rows at all. */
   empty?: Child;
   /** The first column goes along when the box is scrolled sideways (true). */
@@ -44,8 +54,10 @@ export interface DataTableProps<R> {
 
 let made = 0;
 
-export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", banner, empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
+export function DataTable<R>({ table, label, tools, chooser, chips, filters: where = "head", banner, detail, empty, pinFirst = true, narrow, rows }: DataTableProps<R>) {
   const { status, columns, words, view, matched, options: { select, key, sizes, at } } = table, cards = narrow === "cards", max = typeof select === "object" ? select.max : undefined;
+  if (detail && rows) throw oops("<DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).");
+  const lead = Number(!!select) + Number(!!detail), all = () => columns.value.length + lead;
   const filters = where === "head" && table.all.some((c) => c.filter);
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
@@ -66,8 +78,9 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
   });
 
   const Head = ({ c }: { c: Column<R> }) => <th {...table.head(c)} {...role("columnheader")}>{c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}</th>;
-  const row = (r: ReadSignal<R>, place?: () => number) => (
+  const line = (r: ReadSignal<R>, place?: () => number, some?: ReadSignal<boolean>) => (
     <tr {...table.row(r.value)} {...role("row")} aria-rowindex={place && (() => place() + 2 + Number(filters))}>
+      {detail ? <td class="tbl-more" {...role("cell")}>{() => (some!.value ? <button {...untrack(() => table.expander(r.peek()))} /> : null)}</td> : null}
       {select ? <td class="tbl-pick" {...role("cell")}><input {...table.pick(r.value)} /></td> : null}
       {() => {
         // one part for all the cells of a row, unless some of them stay when it changes
@@ -79,7 +92,13 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
       }}
     </tr>
   );
-  const Skeleton = () => <>{Array.from({ length: Math.min(view.peek().size, 8) }, () => <tr aria-hidden="true" class="tbl-wait">{select ? <td class="tbl-pick" /> : null}{columns.peek().map(() => <td><span /></td>)}</tr>)}</>;
+  // the row and what is under it are two rows of the table, and one of the list
+  const row = !detail ? line : (r: ReadSignal<R>) => {
+    // worked out as words, so that a row that changes keeps its button and what is open
+    const some = computed(() => !!table.expander(r.value)), id = computed(() => (table.expander(r.value)?.["aria-controls"] as (() => string | undefined) | undefined)?.());
+    return <>{line(r, undefined, some)}{() => id.value && <tr class="tbl-detail" id={id.value} {...role("row")}><td colspan={all} {...role("cell")}><div>{untrack(() => detail(r))}</div></td></tr>}</>;
+  };
+  const Skeleton = () => <>{Array.from({ length: Math.min(view.peek().size, 8) }, () => <tr aria-hidden="true" class="tbl-wait">{detail ? <td class="tbl-more" /> : null}{select ? <td class="tbl-pick" /> : null}{columns.peek().map(() => <td><span /></td>)}</tr>)}</>;
 
   const Chooser = () => {
     const id = `tbl-cols-${++made}`;
@@ -105,13 +124,13 @@ export function DataTable<R>({ table, label, tools, chooser, chips, filters: whe
       {chips ? <FilterChips table={table} /> : null}
       {() => table.error.value && <div class="tbl-error" role="alert"><span>{words.failed} {table.error.value.message}</span><button type="button" onClick={table.retry}>{words.retry}</button></div>}
       <div class="tbl-box" data-scroll role="region" aria-label={label} tabindex="0" ref={(el) => { box = el; }}>
-        <table {...role("table")} aria-label={label} aria-busy={() => status.value === "loading" || status.value === "refreshing"} data-virtual={!!rows} data-select={!!select}
+        <table {...role("table")} aria-label={label} aria-busy={() => status.value === "loading" || status.value === "refreshing"} data-virtual={!!rows} data-lead={lead || undefined}
           aria-rowcount={rows && (() => matched.value + 1 + Number(filters))} style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}>
           <thead {...role("rowgroup")}>
-            <tr {...role("row")}>{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}>{max ? <span class="ui-sr">{words.pick}</span> : <input {...table.pickPage} />}</th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
-            {filters ? <tr class="tbl-filters" {...role("row")}>{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <TableFilter table={table} column={c.key} hideLabel placeholder={cards ? c.label : undefined} /> : null}</td>)}</tr> : null}
+            <tr {...role("row")}>{detail ? <th class="tbl-more" scope="col" {...role("columnheader")}><span class="ui-sr">{words.details}</span></th> : null}{select ? <th class="tbl-pick" scope="col" {...role("columnheader")}>{max ? <span class="ui-sr">{words.pick}</span> : <input {...table.pickPage} />}</th> : null}{() => columns.value.map((c) => <Head c={c} />)}</tr>
+            {filters ? <tr class="tbl-filters" {...role("row")}>{detail ? <td class="tbl-more" {...role("cell")} /> : null}{select ? <td class="tbl-pick" {...role("cell")} /> : null}{() => columns.value.map((c) => <td {...table.cell(c)} {...role("cell")}>{c.filter ? <TableFilter table={table} column={c.key} hideLabel placeholder={cards ? c.label : undefined} /> : null}</td>)}</tr> : null}
           </thead>
-          {banner ? <tbody class="tbl-banner" {...role("rowgroup")}>{() => { const b = typeof banner === "function" ? banner() : banner; return b ? <tr {...role("row")}><td colspan={columns.value.length + Number(!!select)} {...role("cell")}>{b}</td></tr> : null; }}</tbody> : null}
+          {banner ? <tbody class="tbl-banner" {...role("rowgroup")}>{() => { const b = typeof banner === "function" ? banner() : banner; return b ? <tr {...role("row")}><td colspan={all()} {...role("cell")}>{b}</td></tr> : null; }}</tbody> : null}
           <tbody {...role("rowgroup")}>
             {() => (status.value === "loading" ? <Skeleton /> : null)}
             {rows ? rows.draw(table, row) : <For each={table.rows} key={key}>{(r) => row(r)}</For>}
