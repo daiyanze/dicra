@@ -2,10 +2,13 @@
 
 # dicra
 
-A few hundred lines of TypeScript that make a folder of static JSON and one `index.html` feel like a native app:
-pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard
-works. No dependencies, no compiler of its own (any bundler that
-reads TypeScript and JSX, such as Vite or Bun, turns them into the JavaScript a browser runs), no virtual DOM.
+A user interface framework for the web with no dependencies: signals, JSX, a router and a loader, and a full set of
+components over them. Its data table is the strongest of them; forms, dialogs, menus, navigation, charts and what a finger
+does on a phone are there too. The same page runs in a browser and inside a native app's WebView.
+
+Pages change without reloading, data is fetched once and early, Back lands where you were, and the keyboard works. There is no
+compiler of its own (any bundler that reads TypeScript and JSX, such as Vite or Bun, turns them into the JavaScript a browser
+runs) and no virtual DOM.
 
 It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
@@ -17,15 +20,17 @@ The table, the filter fields and the charts also come as React, Preact, Vue and 
 
 ## When to use it
 
-Good fit: dashboards, data browsers, docs, internal tools. Few forms, state that lives in the address bar,
-data that can be computed ahead of time and served as files.
+Good fit: dashboards, data browsers, internal tools, shops and settings with their forms, docs, and the pages of a phone app that
+are web pages: in a WebView of React Native, or of iOS and Android themselves ([agents/webview.md](agents/webview.md)).
 
 Poor fit: real-time collaboration, large editors, apps where most of the screen is shared state. Use React,
-Svelte or similar there. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
+Svelte or similar there. It draws web pages, not the native controls of a phone. The general components are for pages written with dicra;
+in React, Preact, Vue and Svelte there are the table, the filters and the charts. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
 Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 5.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
-project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds.
+project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds. All of it together is 61 KB and 20 KB of CSS;
+a page in React with one table takes 15 KB.
 
 ## Parts
 
@@ -64,6 +69,10 @@ The files are in `src/`.
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |
 | `components/button.tsx`, `tabs.tsx`, `dialog.tsx`, `tip.tsx`, `card.tsx`, `shell.tsx` | `<Button>`, `<Tabs>` and `<LinkTabs>`, `<Dialog>` and `ask()`, `<Tip>`, `<Card>`, `<StatCard>`, `<Skeleton>`, and `<Shell>`, the frame of an app with its links at the side. `bun run dev examples/parts` shows them |
+| `components/input.tsx`, `choice.tsx`, `entry.tsx`, `tags.tsx` | the fields: numbers, passwords, days, times, colours, choices, sliders, stars, codes, files, tags |
+| `components/menu.tsx`, `over.tsx`, `bars.tsx`, `notice.tsx`, `ui/toast.ts` | `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`, `toast()` |
+| `components/item.tsx`, `fold.tsx`, `ways.tsx`, `text.tsx`, `tree.tsx`, `sort.tsx`, `time.tsx`, `pie.tsx` | lists, faces, folds, the way here, pages, steps, writing, trees, an order to drag, two parts with a line, time, QR codes, a pie |
+| `components/appbar.tsx`, `sheet.tsx`, `wheel.tsx`, `touch.tsx`, `slides.tsx` | for a phone: bars, sheets, wheels, pull to refresh, load more, swiped rows, a keypad, a carousel, pictures. `bun run dev examples/gallery` shows every component in every theme |
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
 | `react.ts`, `preact.ts`, `vue.ts`, `svelte.ts`, `svelte/*`, `frameworks/*` | the table, the fields and the charts as components of React, Preact, Vue and Svelte, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |

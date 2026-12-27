@@ -14,7 +14,7 @@ import {
   type TableWords,
 } from "dicra";
 import type { Export, Line, SiteData } from "./model";
-import { PART_PAGES } from "./parts";
+import { PART_GROUPS, PART_PAGES } from "./parts";
 import { between, blocks } from "./words";
 
 const loader = createLoader();
@@ -215,7 +215,14 @@ export const FRAME = [
   { href: "/rules", label: "写法规则" },
   { href: "/api", label: "全部接口" },
 ];
-export const COMPONENTS = PART_PAGES.map((p) => ({ href: `/${p.id}`, label: p.title }));
+export const COMPONENT_GROUPS = PART_GROUPS.map(
+  ([name, ids]) =>
+    [
+      name,
+      ids.map((id) => ({ href: `/${id}`, label: PART_PAGES.find((p) => p.id === id)!.title })),
+    ] as const,
+);
+export const COMPONENTS = COMPONENT_GROUPS.flatMap(([, pages]) => pages);
 /** A document: the list of pages at its left, its own parts at its right. On a narrow screen the list is one field to choose from. */
 export function Page({
   at,
@@ -243,7 +250,7 @@ export function Page({
     mark();
     listen(window, "scroll", mark, { passive: true });
   });
-  const links = (of: typeof FRAME) => (
+  const links = (of: readonly { href: string; label: string }[]) => (
     <ul>
       {of.map((l) => (
         <li>
@@ -255,7 +262,7 @@ export function Page({
       ))}
     </ul>
   );
-  const options = (label: string, of: typeof FRAME) => (
+  const options = (label: string, of: readonly { href: string; label: string }[]) => (
     <optgroup label={label}>
       {of.map((l) => (
         <option value={l.href} selected={l.href === at}>
@@ -270,8 +277,12 @@ export function Page({
       <nav class="d-side" aria-label="文档">
         <h2>框架</h2>
         {links(FRAME)}
-        <h2>组件</h2>
-        {links(COMPONENTS)}
+        {COMPONENT_GROUPS.map(([name, pages]) => (
+          <>
+            <h2>{name}</h2>
+            {links(pages)}
+          </>
+        ))}
         {note}
       </nav>
       <label class="d-jump">
@@ -282,7 +293,7 @@ export function Page({
           }}
         >
           {options("框架", FRAME)}
-          {options("组件", COMPONENTS)}
+          {COMPONENT_GROUPS.map(([name, pages]) => options(name, pages))}
         </select>
       </label>
       <article class="d-body">{children}</article>
