@@ -9,6 +9,8 @@ in the browser takes it over. For components used both ways:
 - Both sides need the same data: `dataTag(id, data)` on the server, `readData(id)` in the browser. Nothing from the clock,
   the language or `Math.random()` in the first drawing.
 
+- JSX made before `renderToString`, such as a route that awaits its data and gives back `{ status, page: <Page /> }`: call `jsxAnywhere()` (server.ts) once
+  where the server starts. Without it that JSX looks for a `document`.
 - A table with `localSource` is written with its rows. One with `remoteSource` is written waiting, and asks in the browser.
 - `renderToStream(() => <Page />, { before, after })` sends all up to a `<Wait>` at once and the rest when its promise is there. In the
   browser give `<Wait for>` the value itself (from `readData`), not a promise.

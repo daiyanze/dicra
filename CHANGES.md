@@ -98,3 +98,5 @@ soft、quiet、ticket 和 newspaper 四套主题。
 - 主题可以给标题单独选字体：`--head-font`（页面标题）、`--card-font`、`--dlg-font`、`--prose-font` 和 `--cht-font`，不写就用 `--ui-font`。
 - `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 包在外面的元素改用 `ui-part` 类，不再写 `style` 属性，禁止行内样式（CSP 的 `style-src`）的网站也能用。样式在 `shapes/base.css` 里，`all.css` 和 `data.css` 已经带上；只引单个样式文件的页面要加上它。
 - 在 Cloudflare Workers 里，`dicra/react` 等四个入口也会写出服务器 HTML。以前 wrangler 按浏览器打包，只写出空的元素。
+- 新增 `jsxAnywhere`（`dicra/server`）：服务器启动时调用一次，之后在 `renderToString` 外面也能写 JSX，例如路由先读数据、再返回 `{ status, page: <Page /> }`。组件到写出页面时才运行。
+- JSX 认识更多属性：页面 `<head>` 里用的 `charset`、`content`、`property`、`http-equiv`、`media`、`as`、`crossorigin`、`integrity`、`nonce`、`async`、`defer`，以及 `hreflang`、`enctype`、`formmethod`、`start` 和 SVG 的 `focusable`。

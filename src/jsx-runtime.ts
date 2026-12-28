@@ -362,13 +362,15 @@ type Comp = (props: never) => Node_;
  */
 export const plan: {
   make: ((type: string | Comp, props: object) => Node_) | null;
+  /** Set by jsxAnywhere() (server.ts): a component stands as it is, and runs when the page is written. */
+  later: ((type: Comp, props: object) => Node_) | null;
   /** toHtml() of a plan. */
   html: ((n: Node_) => string) | null;
   /** Fields the reader changed before the page was taken over: what was typed stays. */
   touched: Set<Element> | null;
   /** Set by renderToStream: the place of a <Wait>, filled when its promise has its value. */
   wait: ((p: Promise<unknown>, draw: (v: unknown) => Child, fallback: Child) => Raw) | null;
-} = { make: null, html: null, touched: null, wait: null };
+} = { make: null, later: null, html: null, touched: null, wait: null };
 
 /** Run fn with JSX making elements, also in the middle of taking a page over. */
 export function drawing<T>(fn: () => T): T {
@@ -472,7 +474,10 @@ export function dress(
 
 export function jsx(type: string | Comp, props: Props, key?: unknown): Node_ {
   // the compiler hands key over apart from the other props: a component (<For>) gets it back among them
-  if (typeof type === "function") return call(type, key === undefined ? props : { ...props, key });
+  if (typeof type === "function") {
+    const p = key === undefined ? props : { ...props, key };
+    return plan.later ? plan.later(type, p) : call(type, p);
+  }
   if (DEV && key !== undefined)
     warn(
       `<${type} key={...}> does nothing: a .map() is drawn again as a whole. To keep rows, write <For each={rows} key={(r) => r.id}>{(r) => <${type}>...</${type}>}</For>.`,
@@ -559,7 +564,20 @@ interface Attrs {
   spellcheck?: Live<AttrValue>;
   inert?: Live<boolean | undefined>;
   popover?: Live<AttrValue>;
+  // the head of a page a server writes
+  charset?: Live<AttrValue>;
+  content?: Live<AttrValue>;
+  property?: Live<AttrValue>;
+  "http-equiv"?: Live<AttrValue>;
+  media?: Live<AttrValue>;
+  as?: Live<AttrValue>;
+  crossorigin?: Live<AttrValue>;
+  integrity?: Live<AttrValue>;
+  nonce?: Live<AttrValue>;
+  async?: Live<boolean | undefined>;
+  defer?: Live<boolean | undefined>;
   // links, media, forms, tables
+  hreflang?: Live<AttrValue>;
   href?: Live<AttrValue>;
   target?: Live<AttrValue>;
   rel?: Live<AttrValue>;
@@ -613,6 +631,9 @@ interface Attrs {
   poster?: Live<AttrValue>;
   fetchpriority?: Live<AttrValue>;
   method?: Live<AttrValue>;
+  enctype?: Live<AttrValue>;
+  formmethod?: Live<AttrValue>;
+  start?: Live<AttrValue>;
   rows?: Live<AttrValue>;
   cols?: Live<AttrValue>;
   open?: Live<boolean | undefined>;
@@ -692,6 +713,7 @@ type SvgNames =
   | "patternTransform"
   | "preserveAspectRatio"
   | "xmlns"
+  | "focusable"
   | "marker-start"
   | "marker-mid"
   | "marker-end"

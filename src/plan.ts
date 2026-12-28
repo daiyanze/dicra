@@ -1,11 +1,29 @@
 /** What server.ts and render.ts share: JSX as a plan (tag and props) instead of elements, and its children in order. */
-import { type Child, Fragment, isLive, noChild, type Node_, plan, type Props } from "./jsx-runtime";
+import {
+  call,
+  type Child,
+  Fragment,
+  isLive,
+  noChild,
+  type Node_,
+  plan,
+  type Props,
+} from "./jsx-runtime";
 import { Raw } from "./html";
 
 export class Plan {
   readonly type: string | ((p: never) => Node_);
   readonly props: Props;
   constructor(type: string | ((p: never) => Node_), props: Props) {
+    this.type = type;
+    this.props = props;
+  }
+}
+/** A component named before the page is written: it runs when its turn comes, where it stands (jsxAnywhere). */
+export class Later {
+  readonly type: (p: never) => Node_;
+  readonly props: object;
+  constructor(type: (p: never) => Node_, props: object) {
     this.type = type;
     this.props = props;
   }
@@ -23,6 +41,9 @@ export function items(c: Child, out: Item[] = []): Item[] {
     const p = c as unknown as Plan;
     if (p.type === Fragment) items(p.props.children, out);
     else out.push(p);
+  } else if ((c as unknown) instanceof Later) {
+    const l = c as unknown as Later;
+    items(call(l.type as never, l.props), out);
   } else if (c instanceof Raw) out.push(c);
   else if (isLive(c)) out.push({ live: c });
   else if (typeof c === "object") throw noChild(c);
@@ -42,6 +63,7 @@ export function planning<T>(fn: () => T, html: ((n: Node_) => string) | null = n
   const was = { ...plan };
   plan.make = (type, props) => new Plan(type, props as Props) as unknown as Node_;
   plan.html = html;
+  plan.later = null;
   try {
     return fn();
   } finally {
