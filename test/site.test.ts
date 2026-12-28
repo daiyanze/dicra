@@ -3,13 +3,13 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pageForAI } from "../site/ai";
+import { pageForAI, varsOf } from "../site/ai";
 import { AGENTS, BUNDLES, type Line, MEMORY, ORDERS, ROWS, WHOLE } from "../site/bench";
 import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
-import { between as words } from "../site/words";
+import { between as words, codeFor } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
-import { PART_GROUPS, PART_PAGES, stateName } from "../site/parts";
+import { MOVED, namesOf, pagesOf, PART_GROUPS, PART_PAGES, sizeOf, stateName } from "../site/parts";
 import { filesOf, readCheckout } from "../site/read";
 
 const root = join(import.meta.dir, "..");
@@ -26,8 +26,30 @@ test("every file of components, and every part of the gallery, is on a page", as
     ),
   ].map((m) => m[1]);
   expect(parts.length).toBeGreaterThan(5);
-  expect(parts.filter((id) => !PART_PAGES.some((p) => p.id === id))).toEqual([]);
+  expect(parts.filter((id) => !PART_PAGES.some((p) => p.part === id))).toEqual([]);
   expect(PART_GROUPS.flatMap(([, ids]) => ids).sort()).toEqual(PART_PAGES.map((p) => p.id).sort());
+});
+
+test("no two pages have one address, and the addresses of before lead to a page", () => {
+  const ids = PART_PAGES.map((p) => p.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(MOVED).toContainEqual(["input", "number-field"]);
+  expect(MOVED.filter(([from, to]) => ids.includes(from) || !ids.includes(to))).toEqual([]);
+});
+
+test("a page takes from its file's example only the statements that use its component", () => {
+  const code = `<A x={1} />    <B />
+const q = signal("");
+<B value={q}>
+  <C />
+</B>
+const r = signal(1);
+<A value={r} />`;
+  expect(codeFor(code, ["B"], ["A"])).toBe(
+    `<B />\nconst q = signal("");\n<B value={q}>\n  <C />\n</B>`,
+  );
+  expect(codeFor(code, ["A"], ["B"])).toBe(`<A x={1} />\nconst r = signal(1);\n<A value={r} />`);
+  expect(codeFor(code, ["D"], ["A", "B"])).toBe("");
 });
 
 test("a checkout is read: props with their types, defaults and words, the code of a state, the variables", async () => {
@@ -52,6 +74,29 @@ test("a checkout is read: props with their types, defaults and words, the code o
   // each export that a page names is there
   expect(PART_PAGES.flatMap((p) => p.also ?? []).filter((n) => !api[n])).toEqual([]);
   expect(PART_PAGES.flatMap((p) => p.shapes).filter((s) => !vars[s])).toEqual([]);
+  // and each component, each variable and each state is on a page of its own family
+  const named = PART_PAGES.flatMap(namesOf),
+    shown = PART_PAGES.flatMap((p) => varsOf(p, { vars } as unknown as SiteData));
+  expect(
+    Object.entries(api)
+      .filter(([, e]) => e.kind === "component" && e.file.startsWith("components/"))
+      .map(([name]) => name)
+      .filter((name) => !named.includes(name)),
+  ).toEqual([]);
+  expect(
+    PART_PAGES.flatMap((p) => p.shapes.flatMap((s) => vars[s])).filter((v) => !shown.includes(v)),
+  ).toEqual([]);
+  const states = Object.entries(code).flatMap(([part, all]) =>
+    Object.keys(all).map((state) => [part, state] as const),
+  );
+  expect(
+    states.filter(([part, s]) => pagesOf(part, s).every((p) => p.states && !p.states.includes(s))),
+  ).toEqual([]);
+  expect(
+    PART_PAGES.flatMap((p) => (p.states ?? []).map((s) => [p, s] as const))
+      .filter(([p, s]) => !code[p.part][s])
+      .map(([p, s]) => `${p.id}: ${s}`),
+  ).toEqual([]);
 });
 
 test("the compiled code on the framework page is what a bundler makes", async () => {
@@ -170,7 +215,12 @@ test("every state has a name in Chinese, every page a size", async () => {
       .flatMap((states) => Object.keys(states))
       .filter((s) => stateName(s) === s),
   ).toEqual([]);
-  expect(PART_PAGES.filter((p) => !sizes[p.size]).map((p) => p.id)).toEqual([]);
+  expect(
+    PART_PAGES.filter((p) => {
+      const size = sizeOf(p);
+      return size !== null && !sizes[size];
+    }).map((p) => p.id),
+  ).toEqual([]);
 });
 
 test("a version whose number is written down but has no tag yet is that version already", () => {

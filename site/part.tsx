@@ -1,7 +1,7 @@
 /** A component's page: an example to change with its code, every state of the gallery, how it is used, what it takes, its variables. */
 import { signal, type Child } from "dicra";
 import { PARTS, type State } from "../examples/gallery/parts";
-import { pageForAI } from "./ai";
+import { headsOf, pageForAI, varsOf } from "./ai";
 import {
   Code,
   ForAI,
@@ -19,9 +19,10 @@ import {
   type Part,
 } from "./lib";
 import type { Code as Source, SiteData } from "./model";
-import { PART_PAGES, stateName, type PartPage } from "./parts";
+import { namesOf, pageOf, PART_PAGES, sizeOf, stateName, type PartPage } from "./parts";
 import { PLAYS, type Play, type Values } from "./play";
 import { Use } from "./uses";
+import { usage } from "./words";
 
 const Plate = ({ s, code }: { s: State; code?: Source }) => (
   <figure class="plate" data-wide={s.wide}>
@@ -53,15 +54,18 @@ const Plate = ({ s, code }: { s: State; code?: Source }) => (
   </figure>
 );
 
-/** Its exports: components first, then functions, then types. The props of a component are shown as the component's. */
+/**
+ * Its exports: components first, then functions, then types. The props of a component are shown as the component's. One that no page names
+ * is on the first page with its file.
+ */
 export function exportsOf(p: PartPage, d: SiteData) {
   const order = ["component", "function", "value", "type"],
-    named = p.names.split(", "),
+    named = namesOf(p),
     at = (name: string) => (named.includes(name) ? named.indexOf(name) : named.length);
   return Object.entries(d.api)
     .filter(
       ([name, e]) =>
-        (p.files.includes(e.file) || p.also?.includes(name)) &&
+        (named.includes(name) || p.also?.includes(name) || pageOf(name, e.file) === p) &&
         !(name.endsWith("Props") && d.api[name.slice(0, -5)]?.kind === "component"),
     )
     .sort(([x, a], [y, b]) => order.indexOf(a.kind) - order.indexOf(b.kind) || at(x) - at(y));
@@ -78,7 +82,8 @@ function marked(d: SiteData): { marks: Record<string, string>; note: Child } {
     marks,
     note: Object.keys(marks).length > 0 && (
       <p class="d-note">
-        <a href={`/changes/${c.version}`}>{versionName(c.version)}</a> 是这一版动过的
+        <i class="d-dot" aria-hidden="true" />
+        <a href={`/changes/${c.version}`}>{versionName(c.version)}</a> 动过
       </p>
     ),
   };
@@ -87,18 +92,20 @@ function marked(d: SiteData): { marks: Record<string, string>; note: Child } {
 const Stage = ({
   live,
   code,
+  narrow,
   children,
 }: {
   live: () => Child;
+  /** It does not take the whole width. */ narrow?: () => boolean;
   code: () => Child;
   children: Child;
 }) => (
   <section id="try" aria-label="试一试">
     <Tray
-      class="play"
+      class={() => ({ play: true, "play-narrow": !!narrow?.() })}
       foot={
         <>
-          <div class="knobs">{children}</div>
+          {children && <div class="knobs">{children}</div>}
           <div class="knobs">
             <Picks />
           </div>
@@ -146,6 +153,7 @@ function States({ states, code }: { states: State[]; code: Record<string, Source
   return (
     <Stage
       live={() => at.value.draw()}
+      narrow={() => !at.value.wide}
       code={() => {
         const c = code[at.value.name];
         return (
@@ -153,7 +161,7 @@ function States({ states, code }: { states: State[]; code: Record<string, Source
             <>
               <Code>{c.code}</Code>
               {c.uses && (
-                <details>
+                <details open={/^<\w+ \/>$/.test(c.code)}>
                   <summary>其中用到的</summary>
                   <Code>{c.uses}</Code>
                 </details>
@@ -163,26 +171,32 @@ function States({ states, code }: { states: State[]; code: Record<string, Source
         );
       }}
     >
-      <div class="knob">
-        <span>状态</span>
-        <Seg
-          label="状态"
-          of={states.map((s) => [s.name, stateName(s.name)] as const)}
-          value={() => at.value.name}
-          set={(name) => {
-            at.value = states.find((s) => s.name === name)!;
-          }}
-        />
-      </div>
+      {states.length > 1 && (
+        <div class="knob">
+          <span>状态</span>
+          <Seg
+            label="状态"
+            of={states.map((s) => [s.name, stateName(s.name)] as const)}
+            value={() => at.value.name}
+            set={(name) => {
+              at.value = states.find((s) => s.name === name)!;
+            }}
+          />
+        </div>
+      )}
     </Stage>
   );
 }
 
 export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
-  const states = PARTS.find((x) => x.id === p.id)?.states ?? [],
+  const states = (PARTS.find((x) => x.id === p.part)?.states ?? []).filter(
+      (s) => !p.states || p.states.includes(s.name),
+    ),
+    code = d.code[p.part] ?? {},
+    size = sizeOf(p),
     play = PLAYS[p.id],
-    vars = p.shapes.flatMap((s) => d.vars[s] ?? []),
-    heads = p.files.filter((f) => d.heads[f]),
+    vars = varsOf(p, d),
+    heads = headsOf(p, d),
     all = exportsOf(p, d),
     c = d.changes[0];
   const label = (name: string) => (d.api[name].kind === "component" ? `<${name}>` : name),
@@ -196,7 +210,7 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
     ...(states.length ? [{ id: "try", label: "试一试" }] : []),
     ...(play ? [{ id: "states", label: "每种状态" }] : []),
     ...(heads.length ? [{ id: "use", label: "用法" }] : []),
-    ...(d.uses[p.id] ? [{ id: "elsewhere", label: "用在别的框架里" }] : []),
+    ...(p.uses ? [{ id: "elsewhere", label: "用在别的框架里" }] : []),
     ...(own.length ? [{ id: "api", label: "参数" }] : []),
     ...(more.length ? [{ id: "more", label: "一起用的" }] : []),
     ...(vars.length ? [{ id: "vars", label: "样式变量" }] : []),
@@ -205,26 +219,21 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
     <Page at={`/${p.id}`} parts={parts} {...marked(d)}>
       <Head
         title={p.title}
-        code={p.names
-          .split(", ")
+        code={namesOf(p)
           .map((n) => (d.api[n]?.kind === "component" ? `<${n}>` : n))
           .join(" ")}
-        facts={<span class="size">{kb(d.sizes[p.size])}</span>}
+        facts={size && <span class="size">{kb(d.sizes[size])}</span>}
       >
         {p.about}
       </Head>
       <ForAI text={() => pageForAI(p, d, all, stateName)} />
-      {play ? (
-        <Try play={play} />
-      ) : (
-        states.length > 0 && <States states={states} code={d.code[p.id] ?? {}} />
-      )}
+      {play ? <Try play={play} /> : states.length > 0 && <States states={states} code={code} />}
       {play && (
         <>
           <h2 id="states">每种状态</h2>
           <div class="plates">
             {states.map((s) => (
-              <Plate s={s} code={d.code[p.id]?.[s.name]} />
+              <Plate s={s} code={code[s.name]} />
             ))}
           </div>
         </>
@@ -239,19 +248,19 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
                   <code>{f}</code>
                 </h3>
               )}
-              <Prose text={d.heads[f]} />
+              <Prose of={usage(d.heads[f], namesOf(p), p.others)} />
             </>
           ))}
         </>
       )}
-      {d.uses[p.id] && (
+      {p.uses && (
         <>
           <h2 id="elsewhere">用在别的框架里</h2>
           <p>
             在 React、Preact、Vue 和 Svelte 里它是那个框架自己的组件。安装和规则见
             <a href="/frameworks">用在 React、Vue 里</a>。
           </p>
-          <Use part={p.id} d={d} pick />
+          <Use part={p.uses} d={d} pick />
         </>
       )}
       {own.length > 0 && (

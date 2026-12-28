@@ -1,20 +1,23 @@
 /** The themes, side by side in time: the same states of the components in the theme that is chosen, how they move, and THEMES.md. */
 import { PARTS } from "../examples/gallery/parts";
 import { Pick, Tray, type Part } from "./lib";
-import { PART_PAGES } from "./parts";
 
 /** Of each part a few states, enough to see the look. */
-const SHOWN: Record<string, string[]> = {
-  button: ["kinds", "busy"],
-  table: ["rows to pick, filters, chips, columns to choose"],
-  tabs: ["one of them cannot be opened", "links to views with addresses, and a choice within one"],
-  form: ["every kind of field"],
-  filters: ["several of a list, chosen", "days, chosen"],
-  cards: ["good news, with a line and a link", "up is bad news"],
-  charts: ["areas on one another", "bars side by side"],
-  over: ["a dialog", "a question"],
-  page: ["the fields of one thing", "states in a word"],
-};
+const SHOWN: [part: string, label: string, states: string[]][] = [
+  ["button", "按钮", ["kinds", "busy"]],
+  ["table", "数据表格", ["rows to pick, filters, chips, columns to choose"]],
+  [
+    "tabs",
+    "标签页",
+    ["one of them cannot be opened", "links to views with addresses, and a choice within one"],
+  ],
+  ["form", "表单", ["every kind of field"]],
+  ["filters", "筛选", ["several of a list, chosen", "days, chosen"]],
+  ["cards", "数字卡片", ["good news, with a line and a link", "up is bad news"]],
+  ["charts", "图表", ["areas on one another", "bars side by side"]],
+  ["over", "对话框", ["a dialog", "a question"]],
+  ["page", "字段和状态", ["the fields of one thing", "states in a word"]],
+];
 const MOVES = [
   ["按钮", "按下缩到 97%，松手弹回", "--btn-press"],
   ["标签页", "白色底滑到新选中的那一项", "--tabs-pill"],
@@ -22,10 +25,9 @@ const MOVES = [
   ["对话框", "从 94% 放大到位", "--dlg-grow"],
   ["开关", "圆点滑过去，轻轻过冲", "--ui-spring"],
 ];
-const titleOf = (id: string) => PART_PAGES.find((p) => p.id === id)!.title;
 
 export const themeParts: Part[] = [
-  ...Object.keys(SHOWN).map((id) => ({ id: `look-${id}`, label: titleOf(id) })),
+  ...SHOWN.map(([id, label]) => ({ id: `look-${id}`, label })),
   { id: "moves", label: "动效" },
 ];
 export const Themes = () => (
@@ -34,9 +36,9 @@ export const Themes = () => (
       <Pick k="ui" label="主题" />
       <Pick k="density" label="疏密" />
     </div>
-    {Object.entries(SHOWN).map(([id, names]) => (
+    {SHOWN.map(([id, label, names]) => (
       <section class="look-sec">
-        <h2 id={`look-${id}`}>{titleOf(id)}</h2>
+        <h2 id={`look-${id}`}>{label}</h2>
         <div class="plates">
           {names.map((name) => {
             const s = PARTS.find((p) => p.id === id)!.states.find((x) => x.name === name)!;

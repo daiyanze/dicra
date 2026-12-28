@@ -14,8 +14,8 @@ import {
   type TableWords,
 } from "dicra";
 import type { Export, Line, SiteData } from "./model";
-import { PART_GROUPS, PART_PAGES } from "./parts";
-import { between, blocks } from "./words";
+import { namesOf, PART_GROUPS, PART_PAGES } from "./parts";
+import { between, type usage } from "./words";
 
 const loader = createLoader();
 /** The page's own folder may be anywhere, so the address is a relative one. */
@@ -134,10 +134,10 @@ export const Tray = ({
 }: {
   children: Child;
   foot?: Child;
-  class?: string;
+  class?: string | (() => Record<string, boolean>);
   bare?: boolean;
 }) => (
-  <div class={["tray", also]}>
+  <div class={typeof also === "function" ? () => ({ tray: true, ...also() }) : ["tray", also]}>
     {bare ? <div class="stage">{children}</div> : <Specimen>{children}</Specimen>}
     {foot}
   </div>
@@ -220,10 +220,20 @@ export const COMPONENT_GROUPS = PART_GROUPS.map(
   ([name, ids]) =>
     [
       name,
-      ids.map((id) => ({ href: `/${id}`, label: PART_PAGES.find((p) => p.id === id)!.title })),
+      ids.map((id) => {
+        const p = PART_PAGES.find((x) => x.id === id)!;
+        return { href: `/${id}`, label: p.title, code: namesOf(p)[0] };
+      }),
     ] as const,
 );
 export const COMPONENTS = COMPONENT_GROUPS.flatMap(([, pages]) => pages);
+interface PageLink {
+  href: string;
+  label: string;
+  /** Its name in code. */ code?: string;
+}
+/** How far the list of pages is scrolled: it is drawn anew with each page, and stays where it was. */
+let scrolled = 0;
 /** A document: the list of pages at its left, its own parts at its right. On a narrow screen the list is one field to choose from. */
 export function Page({
   at,
@@ -239,7 +249,18 @@ export function Page({
   children: Child;
 }) {
   const here = signal(parts[0]?.id ?? "");
+  let side!: HTMLElement;
   onMount(() => {
+    side.scrollTop = scrolled;
+    // opened from elsewhere, a search or a link, the page's own line may be out of sight
+    const line = side.querySelector("[aria-current]")?.getBoundingClientRect(),
+      box = side.getBoundingClientRect();
+    if (line && (line.top < box.top || line.bottom > box.bottom))
+      side.scrollTop += line.top - box.top - box.height / 3;
+    scrolled = side.scrollTop;
+    listen(side, "scroll", () => {
+      scrolled = side.scrollTop;
+    });
     const mark = () => {
       let last = "";
       for (const { id } of parts) {
@@ -251,31 +272,43 @@ export function Page({
     mark();
     listen(window, "scroll", mark, { passive: true });
   });
-  const links = (of: readonly { href: string; label: string }[]) => (
+  const links = (of: readonly PageLink[]) => (
     <ul>
       {of.map((l) => (
         <li>
           <a href={l.href} aria-current={l.href === at ? "page" : undefined}>
             <span>{l.label}</span>
-            {marks[l.href] && <small>{marks[l.href]}</small>}
+            {l.code && <code>{l.code}</code>}
+            {marks[l.href] && (
+              <i class="d-dot">
+                <span class="ui-sr">{marks[l.href]} 动过</span>
+              </i>
+            )}
           </a>
         </li>
       ))}
     </ul>
   );
-  const options = (label: string, of: readonly { href: string; label: string }[]) => (
+  const options = (label: string, of: readonly PageLink[]) => (
     <optgroup label={label}>
       {of.map((l) => (
         <option value={l.href} selected={l.href === at}>
           {l.label}
-          {marks[l.href] && `（${marks[l.href]} 动过）`}
+          {l.code && ` ${l.code}`}
         </option>
       ))}
     </optgroup>
   );
   return (
     <div class="w d-page">
-      <nav class="d-side" aria-label="文档">
+      <nav
+        class="d-side"
+        aria-label="文档"
+        ref={(el) => {
+          side = el;
+        }}
+      >
+        {note}
         <h2>框架</h2>
         {links(FRAME)}
         {COMPONENT_GROUPS.map(([name, pages]) => (
@@ -284,7 +317,6 @@ export function Page({
             {links(pages)}
           </>
         ))}
-        {note}
       </nav>
       <label class="d-jump">
         <span class="ui-sr">打开哪一页</span>
@@ -400,9 +432,9 @@ export function Code({ children }: { children: string }) {
 }
 
 /** The comment at the top of a file. */
-export const Prose = ({ text }: { text: string }) => (
-  <div class="prose" lang="en">
-    {blocks(text).map((b) => (b.code ? <Code>{b.text}</Code> : <p>{b.text}</p>))}
+export const Prose = ({ of }: { of: ReturnType<typeof usage> }) => (
+  <div class="d-usage" lang="en">
+    {of.map((b) => (b.code ? <Code>{b.text}</Code> : <p>{b.text}</p>))}
   </div>
 );
 

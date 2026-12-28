@@ -2,7 +2,7 @@
 import { createTable, DataTable, localSource, notFound, type Column } from "dicra";
 import { Head, KIND, Members, TABLE_WORDS } from "./lib";
 import type { SiteData } from "./model";
-import { PART_PAGES } from "./parts";
+import { pageOf } from "./parts";
 
 interface Row {
   name: string;
@@ -63,7 +63,7 @@ export function ApiList({ d }: { d: SiteData }) {
 
 export function ApiOne({ d, name }: { d: SiteData; name: string }) {
   const e = Object.hasOwn(d.api, name) ? d.api[name] : notFound(),
-    page = PART_PAGES.find((p) => p.files.includes(e.file) || p.also?.includes(name));
+    page = pageOf(name, e.file);
   return (
     <div class="w d-one">
       <Head

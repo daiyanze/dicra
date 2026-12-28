@@ -1,346 +1,1063 @@
 /**
- * The pages of components. Which exports, code, comments and variables a page shows follows from files and shapes, so a component added to one
- * of these files is on its page by itself; test/site.test.ts fails for a file under src/components that no page has.
+ * The pages of components, one for each component. They are written down by family: the components that share a file, and a part of
+ * examples/gallery/parts.tsx. The props, comments and variables a page shows are read from there. test/site.test.ts fails for a component, a
+ * state of the gallery or a variable that no page has.
  */
-export interface PartPage {
-  /** The id of the part in examples/gallery/parts.tsx, and the address of the page. */
+interface One {
+  /** The address of the page. */
   id: string;
   title: string;
   about: string;
-  /** What it is called in code, and what it is in a few words: its line in the list on the first page. */
+  /** What it is called in code, the component first. */
   names: string;
-  brief: string;
-  /** Under src/: all they export is on the page. */
-  files: string[];
-  /** Exports from other files that belong here. */
+  /** The other exports that belong to it. */
   also?: string[];
+  /** The states of the gallery it is seen in. Left out: all of its family. */
+  states?: string[];
+  /** How the names of its CSS variables begin. Left out: all of its shapes. */
+  vars?: string[];
+  /** Its name in size.json, where that is not the first of names. null: it is no code of its own. */
+  size?: string | null;
+  /** Where the comment at the top of the file tells of others only. */
+  untold?: true;
+}
+interface Where {
+  /** Under src/. */
+  files: string[];
   /** Under src/shapes/. */
   shapes: string[];
-  /** Its name in size.json. */
-  size: string;
 }
-export const PART_PAGES: PartPage[] = [
+interface Family extends Where {
+  /** The id of the part in examples/gallery/parts.tsx. */
+  part: string;
+  /** Its samples for other frameworks: test/install/<framework>/src/uses/<uses> */
+  uses?: string;
+  pages: (One & Partial<Where>)[];
+}
+export interface PartPage extends One, Where {
+  part: string;
+  uses?: string;
+  /** The names on the other pages that share a file with it. */
+  others: string[];
+}
+
+const FAMILIES: Family[] = [
   {
-    id: "button",
-    title: "按钮",
-    names: "Button",
-    brief: "按下去做一件事的按钮和链接",
-    about: "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。",
+    part: "button",
     files: ["components/button"],
     shapes: ["button"],
-    size: "Button",
+    pages: [
+      {
+        id: "button",
+        title: "按钮",
+        names: "Button",
+        about: "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。",
+      },
+    ],
   },
   {
-    id: "form",
-    title: "表单",
-    names: "Form, Field, Check",
-    brief: "自带标签、检查和错误提示",
-    about:
-      "要提交的一组字段，自带标签、检查、错误提示和提交按钮。边输入边生效的筛选用“筛选”里的组件。",
+    part: "form",
     files: ["components/form"],
     shapes: ["form", "field"],
-    size: "Form, Field, Check",
+    pages: [
+      {
+        id: "form",
+        title: "表单",
+        names: "Form, Field, Check",
+        about:
+          "要提交的一组字段，自带标签、检查、错误提示和提交按钮。边输入边生效的筛选用“筛选”里的组件。",
+        size: "Form, Field, Check",
+      },
+    ],
   },
   {
-    id: "select",
-    title: "选择框",
-    names: "createSelect",
-    brief: "只管行为，样子由你写",
-    about: "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。",
+    part: "select",
     files: ["headless/select"],
     shapes: ["select"],
-    size: "createSelect",
-  },
-  {
-    id: "filters",
-    title: "筛选",
-    names: "TableFilter, FilterChips, Chips",
-    brief: "文字、数字区间、日期、多选、自动补全",
-    about: "列表和图表用的筛选字段：文字、数字区间、日期区间、多选、自动补全，以及已选条件的标签。",
-    files: ["components/filters", "components/month"],
-    shapes: ["field", "combo", "date", "chips"],
-    size: "MultiSelect, NumberRange, TextFilter",
-  },
-  {
-    id: "table",
-    title: "数据表格",
-    names: "DataTable",
-    brief: "排序、翻页、列筛选、选行、展开行",
-    about:
-      "排序、翻页、列筛选、选列、选行、展开行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。",
-    files: ["components/table"],
-    also: [
-      "createTable",
-      "localSource",
-      "remoteSource",
-      "virtualRows",
-      "TableOptions",
-      "Column",
-      "Table",
+    pages: [
+      {
+        id: "select",
+        title: "选择框",
+        names: "createSelect",
+        about: "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。",
+      },
     ],
-    shapes: ["table"],
-    size: "<DataTable>, remoteSource",
   },
   {
-    id: "charts",
-    title: "图表",
-    names: "LineChart, AreaChart, BarChart",
-    brief: "折线、面积、柱和迷你走势图",
-    about: "折线、面积、柱和迷你走势图。颜色跟着主题走，可以用方向键读数，也能展开成表格。",
+    part: "filters",
+    files: ["components/filters"],
+    shapes: ["field"],
+    uses: "filters",
+    pages: [
+      {
+        id: "table-filter",
+        title: "表格筛选",
+        names: "TableFilter, FilterChips",
+        about:
+          "把表格某一列的筛选放到表格外面，字段的样子跟着这一列的类型走。已经生效的条件列成一排，点一下就去掉。",
+        also: ["filterText"],
+        shapes: ["field", "chips"],
+        states: ["of a table, and the ones that are on"],
+      },
+      {
+        id: "text-filter",
+        title: "文字筛选",
+        names: "TextFilter",
+        about: "输入几个字，边输入边筛。表格、图表和卡片都能接。",
+        states: ["text"],
+      },
+      {
+        id: "number-range",
+        title: "数字区间",
+        names: "NumberRange",
+        about: "填最小和最大，可以只填一头。",
+        states: ["numbers"],
+      },
+      {
+        id: "date-range",
+        title: "日期区间",
+        names: "DateRange",
+        about: "从日历里选开始和结束的日子。只要一天时用日期输入。",
+        files: ["components/filters", "components/month"],
+        shapes: ["date"],
+        states: ["days, any", "days, chosen"],
+      },
+      {
+        id: "multi-select",
+        title: "多选",
+        names: "MultiSelect",
+        about: "从一份固定的列表里选几个。列表里没有的词用标签输入。",
+        shapes: ["combo"],
+        states: ["several of a list, empty", "several of a list, chosen"],
+      },
+      {
+        id: "autocomplete",
+        title: "自动补全",
+        names: "Autocomplete",
+        about: "选项很多时，打几个字再从剩下的里面选一个。",
+        shapes: ["combo"],
+        states: ["one of many"],
+      },
+      {
+        id: "chips",
+        title: "已选条目",
+        names: "Chips",
+        about: "已经选了的东西排成一排，每个都能单独去掉，也能一次清空。",
+        shapes: ["chips"],
+        states: ["chosen things to take out again"],
+        untold: true,
+      },
+    ],
+  },
+  {
+    part: "table",
+    files: ["components/table"],
+    shapes: ["table"],
+    uses: "table",
+    pages: [
+      {
+        id: "table",
+        title: "数据表格",
+        names: "DataTable",
+        about:
+          "排序、翻页、列筛选、选列、选行、展开行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。",
+        also: [
+          "createTable",
+          "localSource",
+          "remoteSource",
+          "virtualRows",
+          "TableOptions",
+          "Column",
+          "Table",
+        ],
+        size: "<DataTable>, remoteSource",
+      },
+    ],
+  },
+  {
+    part: "charts",
     files: ["components/charts"],
     shapes: ["chart"],
-    size: "LineChart, AreaChart, BarChart",
+    uses: "charts",
+    pages: [
+      {
+        id: "line-chart",
+        title: "折线图",
+        names: "LineChart",
+        about:
+          "看一个数怎么随时间变，几条线可以放在一起比。颜色跟着主题走，能用方向键读数，也能展开成表格。",
+        also: ["ChartProps", "Series"],
+        states: ["lines, one with a gap", "newer rows on their way", "nothing to show"],
+        vars: ["--cht"],
+      },
+      {
+        id: "area-chart",
+        title: "面积图",
+        names: "AreaChart",
+        about: "线下面填上颜色。叠起来时看各部分怎样合成总数。",
+        also: ["ChartProps", "Series"],
+        states: ["area", "areas on one another"],
+        vars: ["--cht"],
+      },
+      {
+        id: "bar-chart",
+        title: "柱状图",
+        names: "BarChart",
+        about: "比较几个数的大小。名字长或者要排名时，让柱子横过来。",
+        also: ["ChartProps", "Series"],
+        states: ["bars side by side", "bars on one another, some below zero", "bars across"],
+        vars: ["--cht"],
+      },
+      {
+        id: "sparkline",
+        title: "迷你走势图",
+        names: "Sparkline",
+        about: "和一个词差不多大的折线，放在表格的一行里或者数字旁边。",
+        states: ["small lines"],
+        vars: ["--spark"],
+      },
+    ],
   },
   {
-    id: "cards",
-    title: "卡片",
-    names: "Card, StatCard, Skeleton",
-    brief: "盒子、数字卡片和骨架屏",
-    about: "概览页用的盒子、数字卡片，以及等数据时的骨架屏。",
+    part: "cards",
     files: ["components/card"],
     shapes: ["card"],
-    size: "Card, StatCard, Skeleton",
+    pages: [
+      {
+        id: "card",
+        title: "卡片",
+        names: "Card",
+        about: "带标题的盒子，右上角可以放操作。几张并排时，一行能放几张就放几张。",
+        states: ["a card with something to do", "a card without a title"],
+        vars: ["--card"],
+      },
+      {
+        id: "stat-card",
+        title: "数字卡片",
+        names: "StatCard",
+        about: "一个要紧的数字，和它比上次涨了还是跌了。涨不一定是好事，可以告诉它。",
+        states: [
+          "good news, with a line and a link",
+          "up is bad news",
+          "neither",
+          "the same as before",
+          "on its way",
+        ],
+        vars: ["--stat", "--card"],
+      },
+      {
+        id: "skeleton",
+        title: "骨架屏",
+        names: "Skeleton",
+        about: "内容还没到时先占住位置的灰块，几行字或者一个盒子。",
+        states: ["lines on their way", "a box on its way"],
+        vars: ["--skel"],
+      },
+    ],
   },
   {
-    id: "page",
-    title: "页面部件",
-    names: "PageHead, Facts, Badge",
-    brief: "标题、字段、状态标签",
-    about: "页面标题、一件东西的各个字段、用一个词说明状态的标签。",
+    part: "page",
     files: ["components/page"],
     shapes: ["page"],
-    size: "PageHead, Facts, Badge",
+    pages: [
+      {
+        id: "page-head",
+        title: "页面标题",
+        names: "PageHead",
+        about: "一页一个：标题、回上一级的链接，和在这一页能做的事。",
+        states: ["the head of a page"],
+        vars: ["--head", "--row", "--stack"],
+      },
+      {
+        id: "facts",
+        title: "字段列表",
+        names: "Facts",
+        about: "一件东西的各个字段，名字和值成对列出。没有值的显示一道横线。",
+        states: ["the fields of one thing"],
+        vars: ["--facts"],
+      },
+      {
+        id: "badge",
+        title: "状态标签",
+        names: "Badge",
+        about: "用一个词说明状态。意思靠这个词，颜色只是帮忙。",
+        also: ["Tone"],
+        states: ["states in a word"],
+        vars: ["--badge"],
+      },
+    ],
   },
   {
-    id: "tabs",
-    title: "标签页",
-    names: "Tabs, LinkTabs",
-    brief: "同一个位置放几块内容",
-    about: "同一个位置放几块内容，一次显示一块。",
+    part: "tabs",
     files: ["components/tabs"],
     shapes: ["tabs"],
-    size: "Tabs",
+    pages: [
+      {
+        id: "tabs",
+        title: "标签页",
+        names: "Tabs, LinkTabs",
+        about: "同一个位置放几块内容，一次显示一块。每块有自己的地址时用 LinkTabs。",
+      },
+    ],
   },
   {
-    id: "over",
-    title: "对话框和提示",
-    names: "Dialog, Tip, ask, toast",
-    brief: "对话框、确认、悬停提示、命令面板",
-    about: "盖在页面上面的东西：对话框、确认、悬停提示、一闪而过的消息、命令面板。",
-    files: ["components/dialog", "components/tip", "ui/palette", "ui/toast"],
-    shapes: ["dialog", "tip", "toast", "palette"],
-    size: "Dialog, ask",
+    part: "over",
+    files: ["components/dialog"],
+    shapes: ["dialog"],
+    pages: [
+      {
+        id: "dialog",
+        title: "对话框",
+        names: "Dialog",
+        about: "盖在页面上面，先处理完它才能继续。也能从左边或右边出来，用来看一行的详情。",
+        states: ["a dialog"],
+      },
+      {
+        id: "ask",
+        title: "确认",
+        names: "ask",
+        about: "做一件收不回来的事之前问一句，用 await 等回答。",
+        also: ["AskOptions"],
+        states: ["a question"],
+      },
+      {
+        id: "tip",
+        title: "悬停提示",
+        names: "Tip",
+        about: "指着或者用 Tab 走到一个控件时，显示几个字。手指没法悬停，要紧的话别放在里面。",
+        files: ["components/tip"],
+        shapes: ["tip"],
+        states: ["a tip: point at it, or reach it with Tab"],
+      },
+      {
+        id: "toast",
+        title: "短消息",
+        names: "toast",
+        about: "在窗口底部说一声事情办好了，然后自己消失。可以带一个撤销按钮。",
+        files: ["ui/toast"],
+        shapes: ["toast"],
+        states: ["a line that leaves by itself"],
+      },
+      {
+        id: "palette",
+        title: "命令面板",
+        names: "createPalette",
+        about: "打几个字就能去任何一页或做任何一件事，通常用 ⌘K 打开。",
+        files: ["ui/palette"],
+        shapes: ["palette"],
+        states: ["the command palette"],
+        size: "palette",
+      },
+    ],
   },
   {
-    id: "shell",
-    title: "应用外框",
-    names: "Shell",
-    brief: "侧栏加页面，窄屏收成菜单",
-    about: "侧栏加页面的外框，窄屏时侧栏收成菜单。",
+    part: "shell",
     files: ["components/shell"],
     shapes: ["shell"],
-    size: "Shell",
+    pages: [
+      {
+        id: "shell",
+        title: "应用外框",
+        names: "Shell",
+        about: "侧栏加页面的外框，窄屏时侧栏收成菜单。",
+      },
+    ],
   },
   {
-    id: "choice",
-    title: "单选和分段",
-    names: "RadioGroup, Segmented",
-    brief: "几个选项都摆在眼前，选一个",
-    about:
-      "从几个里选一个，选项都摆在眼前。单选组上下排，分段选择并成一条，适合切换视图。选项多于六个用选择框。",
+    part: "choice",
     files: ["components/choice"],
     shapes: ["choice"],
-    size: "RadioGroup, Segmented",
+    pages: [
+      {
+        id: "radio-group",
+        title: "单选组",
+        names: "RadioGroup",
+        about: "从几个里选一个，选项都摆在眼前，每个可以带一行说明。多于六个用选择框。",
+        also: ["Choice", "ChoiceProps"],
+        states: ["one of a few", "beside one another"],
+        vars: [],
+      },
+      {
+        id: "segmented",
+        title: "分段选择",
+        names: "Segmented",
+        about: "两到五个短选项并成一条，选了马上生效，适合切换视图。",
+        also: ["Choice", "ChoiceProps"],
+        states: ["in one box"],
+      },
+    ],
   },
   {
-    id: "input",
-    title: "数字、密码、搜索、日期",
-    names: "NumberField, PasswordField, SearchField, DateField, TimeField",
-    brief: "带加减、显示、清空和日历的输入框",
-    about:
-      "比普通输入框多做一件事：数字能加减，密码能显示，搜索能清空，日期能从日历里选。放进表单或单独用都行。",
+    part: "input",
     files: ["components/input"],
     shapes: ["input"],
-    size: "NumberField, PasswordField, SearchField",
+    pages: [
+      {
+        id: "number-field",
+        title: "数字输入",
+        names: "NumberField",
+        about: "两边有加减按钮，按住会一直加。能设最小、最大和每次加多少。",
+        also: ["InputProps"],
+        states: ["a number", "not to be changed"],
+      },
+      {
+        id: "password-field",
+        title: "密码输入",
+        names: "PasswordField",
+        about: "右边的按钮能把密码显示出来，看看有没有打错。",
+        also: ["InputProps", "TextFieldProps"],
+        states: ["a password"],
+      },
+      {
+        id: "search-field",
+        title: "搜索框",
+        names: "SearchField",
+        about: "点叉或者按 Esc 就清空。",
+        also: ["InputProps"],
+        states: ["words to look for"],
+      },
+      {
+        id: "date-field",
+        title: "日期输入",
+        names: "DateField",
+        about: "选一天，可以打字，也可以从日历里点。手机上用系统自己的日历。",
+        also: ["InputProps"],
+        states: ["a day", "not to be changed"],
+      },
+    ],
   },
   {
-    id: "menu",
-    title: "菜单和弹出面板",
-    names: "Menu, Popup",
-    brief: "从按钮打开的一列操作或一个小盒子",
-    about: "从你的按钮打开：一列要做的事，可以有子菜单和勾选项；或者一个放什么都行的小盒子。",
+    part: "menu",
     files: ["components/menu"],
-    also: ["createMenu"],
     shapes: ["pop"],
-    size: "Menu",
+    pages: [
+      {
+        id: "menu",
+        title: "菜单",
+        names: "Menu",
+        about: "从你的按钮打开一列要做的事，可以有子菜单和勾选项。要选一个值时用选择框。",
+        also: ["createMenu", "MenuEntry", "MenuItem", "MenuItems"],
+        states: ["things to do"],
+      },
+      {
+        id: "popup",
+        title: "弹出面板",
+        names: "Popup",
+        about: "从你的按钮打开一个小盒子，里面放什么都行，比如几个筛选字段。",
+        states: ["a small box"],
+        vars: ["--pop"],
+      },
+    ],
   },
   {
-    id: "notice",
-    title: "提示和进度",
-    names: "Alert, Progress, Spinner, Empty",
-    brief: "留在页面上的消息、进度、加载、空状态",
-    about: "说明现在怎么样：留在页面上的消息、做到哪了、正在等、还什么都没有。",
+    part: "notice",
     files: ["components/notice"],
     shapes: ["notice"],
-    size: "Alert, Progress, Spinner, Empty",
+    pages: [
+      {
+        id: "alert",
+        title: "提示条",
+        names: "Alert",
+        about: "留在页面上的一条消息，可以带操作。说一声就走的用短消息。",
+        states: ["messages that stay"],
+        vars: ["--alert"],
+      },
+      {
+        id: "progress",
+        title: "进度",
+        names: "Progress",
+        about: "做到哪了，一条线或者一个环。还不知道要多久时，给它 null。",
+        states: ["how far it is", "how far it is, in a ring"],
+        vars: ["--prog"],
+      },
+      {
+        id: "spinner",
+        title: "加载中",
+        names: "Spinner",
+        about: "小地方里等一会儿。整块内容还没到时用骨架屏，按钮自己有 busy。",
+        states: ["a moment"],
+        vars: ["--spin"],
+      },
+      {
+        id: "empty",
+        title: "空状态",
+        names: "Empty",
+        about: "什么都还没有时，说为什么没有，接下来能做什么。",
+        states: ["nothing in it yet"],
+        vars: ["--empty"],
+      },
+    ],
   },
   {
-    id: "fold",
-    title: "折叠",
-    names: "Accordion",
-    brief: "一段一段展开的内容",
-    about: "地方不够时，把长内容分成几段，点标题展开。内容第一次展开时才画。",
+    part: "fold",
     files: ["components/fold"],
     shapes: ["fold"],
-    size: "Accordion",
+    pages: [
+      {
+        id: "accordion",
+        title: "折叠面板",
+        names: "Accordion",
+        about: "地方不够时，把长内容分成几段，点标题展开。内容第一次展开时才画。",
+      },
+    ],
   },
   {
-    id: "ways",
-    title: "面包屑、分页、步骤",
-    names: "Breadcrumbs, Pagination, Steps",
-    brief: "这一页在哪，前后还有什么",
-    about: "说明这一页在哪一层，以及前后还有哪些页。数据表格自己带分页，不用再放。",
+    part: "ways",
     files: ["components/ways"],
     shapes: ["ways"],
-    size: "Breadcrumbs, Pagination",
+    pages: [
+      {
+        id: "breadcrumbs",
+        title: "面包屑",
+        names: "Breadcrumbs",
+        about: "从首页到这一页经过了哪几层。只有一层时，用页面标题里的返回链接就够了。",
+        states: ["the way here"],
+        vars: [],
+      },
+      {
+        id: "pagination",
+        title: "分页",
+        names: "Pagination",
+        about: "前后还有哪些页。数据表格自己带分页，不用再放。",
+        also: ["pageNumbers"],
+        states: ["pages", "pages in a narrow place"],
+        vars: ["--pages"],
+      },
+      {
+        id: "steps",
+        title: "步骤条",
+        names: "Steps",
+        about: "按顺序做的几步，哪些做完了，现在是哪一步。",
+        states: ["steps", "steps under one another"],
+        vars: ["--stages"],
+      },
+    ],
   },
   {
-    id: "item",
-    title: "列表和小件",
-    names: "List, Item, Avatar, Divider, Kbd",
-    brief: "列表行、头像、分隔线、按键",
-    about:
-      "不是表格的一列东西，和放在里面的头像、分隔线、按键标记。要排序、筛选或勾选时用数据表格。",
+    part: "item",
     files: ["components/item"],
     shapes: ["item"],
-    size: "List, Item, Avatar, Divider, Kbd",
+    pages: [
+      {
+        id: "list",
+        title: "列表",
+        names: "List, Item",
+        about: "不是表格的一列东西，每行有开头、标题、说明和结尾。要排序、筛选或勾选时用数据表格。",
+        states: ["a list"],
+        vars: ["--items"],
+      },
+      {
+        id: "avatar",
+        title: "头像",
+        names: "Avatar",
+        about: "一个人或一家店的图片，没有图片时用名字的头一两个字。",
+        also: ["initials"],
+        states: ["faces"],
+        vars: ["--face"],
+      },
+      {
+        id: "divider",
+        title: "分隔线",
+        names: "Divider",
+        about: "两块内容之间的一条线，中间可以写一个词，也可以竖着放。",
+        states: ["lines"],
+        vars: [],
+      },
+      {
+        id: "kbd",
+        title: "按键",
+        names: "Kbd",
+        about: "写出要按的键。Mod 在 Mac 上是 ⌘，在别的系统上是 Ctrl。",
+        states: ["keys"],
+        vars: [],
+      },
+    ],
   },
   {
-    id: "entry",
-    title: "滑块、评分、验证码、文件",
-    names: "Slider, Rating, CodeField, FileField",
-    brief: "拖、点、填、放文件",
-    about:
-      "用手拖、点、填或者把文件放上去的字段。都是浏览器自己的输入框换了样子，放进表单照样能检查。",
+    part: "entry",
     files: ["components/entry"],
     shapes: ["entry"],
-    size: "Slider, Rating",
+    pages: [
+      {
+        id: "slider",
+        title: "滑块",
+        names: "Slider",
+        about: "拖着选一个数，或者拖两头选一段。要填准确的数时用数字输入。",
+        states: ["one number", "two ends"],
+        vars: ["--slide"],
+      },
+      {
+        id: "rating",
+        title: "评分",
+        names: "Rating",
+        about: "点几颗星打分，也能只显示已有的分数，比如 4.3。",
+        states: ["stars to give, stars that were given"],
+        vars: ["--star"],
+      },
+      {
+        id: "code-field",
+        title: "验证码",
+        names: "CodeField",
+        about: "填短信或应用里收到的几位数。看着是几个格子，其实是一个输入框，所以能整段粘贴。",
+        states: ["a code from a message"],
+        vars: ["--code", "--fld"],
+      },
+      {
+        id: "file-field",
+        title: "文件上传",
+        names: "FileField",
+        about: "点开选，或者把文件拖上去。它只负责选好文件，发送由你来写。",
+        also: ["accepts", "fileSize"],
+        states: ["files"],
+        vars: ["--file"],
+      },
+      {
+        id: "time-field",
+        title: "时间输入",
+        names: "TimeField",
+        about: "填几点几分。手机上用系统自己的滚轮。",
+        also: ["InputProps"],
+        files: ["components/input"],
+        shapes: ["input"],
+        states: ["a time"],
+      },
+    ],
   },
   {
-    id: "bars",
-    title: "菜单栏、工具栏、右键",
-    names: "Menubar, Toolbar, ContextMenu, HoverCard",
-    brief: "一排菜单或工具，右键和悬停出来的东西",
-    about:
-      "一排菜单、一排工具，都只占一次 Tab，用左右键走。右键菜单和悬停卡片不是每个人都找得到，里面的事在别处也要能做。",
-    files: ["components/bars", "components/over"],
-    shapes: ["bars", "pop"],
-    size: "Menubar",
+    part: "bars",
+    files: ["components/bars"],
+    shapes: ["bars"],
+    pages: [
+      {
+        id: "menubar",
+        title: "菜单栏",
+        names: "Menubar",
+        about: "应用顶上的一排菜单，整排只占一次 Tab，用左右键走。",
+        also: ["MenuItem", "MenuItems"],
+        states: ["the menus of an app"],
+        shapes: ["bars", "pop"],
+        vars: ["--mbar", "--mnu", "--pop"],
+      },
+      {
+        id: "toolbar",
+        title: "工具栏",
+        names: "Toolbar",
+        about: "文字、图片或表格上面的一排工具，整排只占一次 Tab，用左右键走。",
+        states: ["tools over a text"],
+        vars: ["--tools"],
+      },
+      {
+        id: "context-menu",
+        title: "右键菜单",
+        names: "ContextMenu",
+        about:
+          "在一块地方点右键，或者用手指按住时打开。不是每个人都找得到，里面的事在别处也要能做。",
+        also: ["MenuItem", "MenuItems"],
+        files: ["components/over"],
+        shapes: ["pop"],
+        states: ["a right press, or a finger held on it"],
+      },
+      {
+        id: "hover-card",
+        title: "悬停卡片",
+        names: "HoverCard",
+        about:
+          "指着一个链接时，先看看它的大概。手指点一下就直接打开链接，所以链接那一页也要有这些内容。",
+        files: ["components/over"],
+        shapes: ["pop"],
+        states: ["more about a link"],
+        vars: ["--pop"],
+      },
+    ],
   },
   {
-    id: "text",
-    title: "文字排版和容器",
-    names: "Prose, ScrollArea, Ratio, CopyButton",
-    brief: "长文字、滚动区、固定比例、复制",
-    about: "给一整段 HTML 排版，让一块区域自己滚动，让图片保持比例，把文字复制走。",
+    part: "text",
     files: ["components/text"],
     shapes: ["text"],
-    size: "Prose, ScrollArea, Ratio, CopyButton",
+    pages: [
+      {
+        id: "prose",
+        title: "文字排版",
+        names: "Prose",
+        about: "给 Markdown 或编辑器生成的一整段 HTML 排好标题、列表、表格和引用。",
+        states: ["writing"],
+        vars: ["--prose"],
+      },
+      {
+        id: "scroll-area",
+        title: "滚动区",
+        names: "ScrollArea",
+        about: "页面里自己滚动的一块。还有内容的那一边会淡出，键盘也能滚。",
+        states: ["a box that scrolls"],
+        vars: ["--scroll"],
+      },
+      {
+        id: "ratio",
+        title: "固定比例",
+        names: "Ratio",
+        about: "让图片或视频在任何宽度下都保持比例，加载出来时页面不会跳。",
+        states: ["a box of one shape"],
+        vars: [],
+      },
+      {
+        id: "copy-button",
+        title: "复制按钮",
+        names: "CopyButton",
+        about: "把一段文字放进剪贴板，并说一声复制好了。",
+        also: ["copyText"],
+        states: ["text to take along"],
+        vars: [],
+      },
+    ],
   },
   {
-    id: "phone",
-    title: "手机页面的框架",
-    names: "Screen, NavBar, TabBar, Fab",
-    brief: "顶部导航栏、底部标签栏、悬浮按钮",
-    about:
-      "应用在手机上的框架：上面是标题和返回，下面是几个主要去处，中间的页面自己滚动。都会避开刘海、底部横条和键盘。",
+    part: "phone",
     files: ["components/appbar"],
     shapes: ["appbar"],
-    size: "Screen, NavBar, TabBar, Fab",
+    pages: [
+      {
+        id: "screen",
+        title: "手机外框",
+        names: "Screen",
+        about: "上下两条栏不动，中间的页面自己滚动。会避开刘海、底部横条和键盘。",
+        states: ["an app on a phone"],
+        vars: ["--screen"],
+      },
+      {
+        id: "nav-bar",
+        title: "顶部导航栏",
+        names: "NavBar",
+        about: "手机页面的标题，左边返回，右边放操作。标题太长会截短。",
+        states: ["a title too long for its bar", "an app on a phone"],
+        vars: ["--navbar"],
+      },
+      {
+        id: "tab-bar",
+        title: "底部标签栏",
+        names: "TabBar",
+        about: "应用的三到五个主要去处，可以带数字。再点一次当前这个，页面回到顶上。",
+        states: ["an app on a phone"],
+        vars: ["--tabbar"],
+      },
+      {
+        id: "fab",
+        title: "悬浮按钮",
+        names: "Fab",
+        about: "这一页最常做的那件事，浮在右下角。一页最多一个。",
+        states: ["an app on a phone"],
+        vars: ["--fab"],
+      },
+    ],
   },
   {
-    id: "sheet",
-    title: "底部弹层和选择",
-    names: "Sheet, choose, Wheel, Keypad",
-    brief: "从底部出来的面板、动作面板、滚轮、数字键盘",
-    about:
-      "从屏幕底部出来的面板，手指往下拉就关；几个动作里挑一个；用滚轮选；用数字键盘填金额或密码。",
-    files: ["components/sheet", "components/wheel", "components/touch"],
-    shapes: ["sheet", "wheel", "touch"],
-    size: "Sheet, choose",
+    part: "sheet",
+    files: ["components/sheet"],
+    shapes: ["sheet"],
+    pages: [
+      {
+        id: "sheet",
+        title: "底部弹层",
+        names: "Sheet",
+        about: "从屏幕底部出来的面板，手指往下拉就关。宽屏上它在中间，和对话框一样。",
+        states: ["from the foot of the page"],
+        vars: ["--sheet-grab"],
+      },
+      {
+        id: "choose",
+        title: "动作面板",
+        names: "choose",
+        about: "从底部出来几个动作，挑一个，用 await 等结果。",
+        also: ["ChooseOptions"],
+        states: ["one of a few things, from the foot"],
+        vars: ["--sheet-act"],
+      },
+      {
+        id: "wheel",
+        title: "滚轮选择",
+        names: "Wheel, Wheels",
+        about: "用手指转着选，几个可以并排，比如小时和分钟。日期和时间用手机自带的更好。",
+        files: ["components/wheel"],
+        shapes: ["wheel"],
+        states: ["wheels"],
+      },
+      {
+        id: "keypad",
+        title: "数字键盘",
+        names: "Keypad",
+        about: "填金额或密码用的大按键，不会弹出手机自己的键盘。",
+        files: ["components/touch"],
+        shapes: ["touch"],
+        states: ["numbers to press"],
+        vars: ["--pad"],
+      },
+    ],
   },
   {
-    id: "touch",
-    title: "下拉、触底、滑动",
-    names: "PullRefresh, LoadMore, SwipeActions",
-    brief: "下拉刷新、触底加载、滑动露出操作、按下反馈",
-    about:
-      "手指对列表做的几件事。每一件都另有键盘找得到的按钮，鼠标没法滑，所以滑动里的操作要在别处也放一份。",
+    part: "touch",
     files: ["components/touch"],
     shapes: ["touch"],
-    size: "PullRefresh, LoadMore, SwipeActions",
+    pages: [
+      {
+        id: "pull-refresh",
+        title: "下拉刷新",
+        names: "PullRefresh",
+        about: "在列表顶上往下拉就重新读取。用键盘时，顶上有一个按钮做同样的事。",
+        states: ["pull it down, scroll on, push a row aside"],
+        vars: [],
+      },
+      {
+        id: "load-more",
+        title: "触底加载",
+        names: "LoadMore",
+        about: "放在列表末尾，快滚到时接着读下一批。读失败了会说明，并给一个重试按钮。",
+        states: ["pull it down, scroll on, push a row aside"],
+        vars: [],
+      },
+      {
+        id: "swipe-actions",
+        title: "滑动操作",
+        names: "SwipeActions",
+        about: "把一行往左推，露出后面的操作。鼠标没法滑，所以这些操作在别处也要放一份。",
+        also: ["SwipeAction"],
+        states: ["pull it down, scroll on, push a row aside"],
+        vars: ["--swipe"],
+      },
+      {
+        id: "press",
+        title: "按下反馈",
+        names: "data-press",
+        about: "给任何元素加上 data-press，手指按下时它会缩一点。只是样式，没有脚本。",
+        states: ["it gives under the finger"],
+        vars: ["--press"],
+        size: null,
+        untold: true,
+      },
+    ],
   },
   {
-    id: "slides",
-    title: "轮播和看图",
-    names: "Carousel, viewImages",
-    brief: "一张张推过去，全屏看图",
-    about: "一排东西一张张推过去；图片全屏看，双指放大，往下拉关掉。不会自己动。",
+    part: "slides",
     files: ["components/slides"],
     shapes: ["slides"],
-    size: "Carousel, viewImages",
+    pages: [
+      {
+        id: "carousel",
+        title: "轮播",
+        names: "Carousel",
+        about: "一排东西一张张推过去，不会自己动。一定要看到的内容别放在后面几张。",
+        states: ["a row to push through", "the next one looks in"],
+      },
+      {
+        id: "view-images",
+        title: "看图",
+        names: "viewImages",
+        about: "图片全屏看，双指放大，往下拉关掉。",
+        also: ["ViewImage"],
+        states: ["a row to push through"],
+        vars: [],
+      },
+    ],
   },
   {
-    id: "tree",
-    title: "树、排序、分栏",
-    names: "Tree, SortList, Split",
-    brief: "一层套一层、拖动排序、可拖动分栏",
-    about:
-      "文件夹那样一层套一层的东西，可以打开时再去取；拖动排出新的顺序；两栏之间的线能拖。都能只用方向键完成。",
-    files: ["components/tree", "components/sort"],
-    shapes: ["tree", "sort"],
-    size: "Tree",
+    part: "tree",
+    files: ["components/tree"],
+    shapes: ["tree"],
+    pages: [
+      {
+        id: "tree",
+        title: "树",
+        names: "Tree",
+        about: "文件夹那样一层套一层的东西，下一层可以打开时再去取。只用方向键也能走完。",
+        states: ["things within things"],
+      },
+      {
+        id: "sort-list",
+        title: "拖动排序",
+        names: "SortList",
+        about: "把几项拖成新的顺序，用方向键也能排。",
+        files: ["components/sort"],
+        shapes: ["sort"],
+        states: ["put in another order"],
+        vars: ["--sort"],
+      },
+      {
+        id: "split",
+        title: "分栏",
+        names: "Split",
+        about: "两栏之间的线能拖，用方向键也能移。地方窄时上下排。",
+        files: ["components/sort"],
+        shapes: ["sort"],
+        states: ["two parts with a line that moves"],
+        vars: ["--split"],
+      },
+    ],
   },
   {
-    id: "time",
-    title: "时间线和二维码",
-    names: "Timeline, QrCode",
-    brief: "按先后发生的事，给手机扫的码",
-    about: "按先后列出发生过的事；把网址画成二维码，不请求任何服务。",
+    part: "time",
     files: ["components/time"],
     shapes: ["time"],
-    size: "Timeline, QrCode",
+    pages: [
+      {
+        id: "timeline",
+        title: "时间线",
+        names: "Timeline",
+        about: "按先后列出发生过的事。还没发生的几步用步骤条。",
+        also: ["TimelineItem"],
+        states: ["one after another"],
+        vars: ["--time"],
+      },
+      {
+        id: "qr-code",
+        title: "二维码",
+        names: "QrCode",
+        about: "把网址画成给手机扫的码，不请求任何服务。",
+        states: ["an address for a phone"],
+        vars: ["--qr"],
+      },
+    ],
   },
   {
-    id: "pie",
-    title: "饼图和环图",
-    names: "PieChart",
-    brief: "一个整体分成的几份",
-    about: "一个整体分成的几份，最多六份，旁边总写着数字和百分比。要比大小，用横着的柱图更清楚。",
+    part: "pie",
     files: ["components/pie"],
     shapes: ["pie", "chart"],
-    size: "PieChart",
+    pages: [
+      {
+        id: "pie-chart",
+        title: "饼图",
+        names: "PieChart",
+        about:
+          "一个整体分成的几份，最多六份，旁边总写着数字和百分比。要比大小，用横着的柱状图更清楚。",
+        vars: ["--pie", "--cht"],
+      },
+    ],
   },
   {
-    id: "tags",
-    title: "标签和颜色",
-    names: "TagsField, ColorField",
-    brief: "一格里填好几个词，选颜色",
-    about:
-      "一格里填好几个短词，粘贴一串会自动分开；颜色可以打字、用系统自己的取色器，或点一个准备好的。",
-    files: ["components/tags", "components/input"],
+    part: "tags",
+    files: ["components/tags"],
     shapes: ["tags"],
-    size: "TagsField",
+    pages: [
+      {
+        id: "tags-field",
+        title: "标签输入",
+        names: "TagsField",
+        about: "一格里填好几个短词，粘贴一串会自动分开。从固定的列表里选时用多选。",
+        states: ["words put in"],
+        vars: ["--fld"],
+      },
+      {
+        id: "color-field",
+        title: "颜色输入",
+        names: "ColorField",
+        about: "可以打字、用系统自己的取色器，或者点一个准备好的颜色。",
+        also: ["hexColor", "InputProps"],
+        files: ["components/input"],
+        states: ["a colour"],
+      },
+    ],
   },
 ];
 
+export const namesOf = (p: Pick<One, "names">) => p.names.split(", ");
+export const PART_PAGES: PartPage[] = FAMILIES.flatMap(({ pages, ...family }) =>
+  pages.map((p) => ({ ...family, ...p })),
+).map((p, _, all) => ({
+  ...p,
+  others: all
+    .filter((o) => o.id !== p.id && o.files.some((f) => p.files.includes(f)))
+    .flatMap(namesOf),
+}));
+export const sizeOf = (p: PartPage) => (p.size === undefined ? namesOf(p)[0] : p.size);
+/** The addresses of before, when a family had one page: each leads to the first of its pages. */
+export const MOVED: [from: string, to: string][] = FAMILIES.filter(
+  (f) => !PART_PAGES.some((p) => p.id === f.part),
+).map((f) => [f.part, f.pages[0].id]);
+
+/** The pages a state of the gallery is on. One that no page names (an older version had it) is on the first of its family. */
+export function pagesOf(part: string, state: string): PartPage[] {
+  const family = PART_PAGES.filter((p) => p.part === part),
+    on = family.filter((p) => !p.states || p.states.includes(state));
+  return on.length ? on : family.slice(0, 1);
+}
+/** The page that tells of an export: one that names it, or the first with its file. */
+export const pageOf = (name: string, file?: string) =>
+  PART_PAGES.find((p) => namesOf(p).includes(name)) ??
+  PART_PAGES.find((p) => p.also?.includes(name)) ??
+  (file ? PART_PAGES.find((p) => p.files.includes(file)) : undefined);
+
 /** The pages in the list, by what one looks for. A page in none of them fails test/site.test.ts. */
 export const PART_GROUPS: [name: string, ids: string[]][] = [
-  ["数据", ["table", "filters", "charts", "pie", "cards"]],
-  ["填写和选择", ["form", "choice", "input", "entry", "tags", "select"]],
-  ["按钮和弹出", ["button", "menu", "over", "bars", "notice"]],
-  ["内容和布局", ["page", "tabs", "item", "fold", "ways", "text", "tree", "time", "shell"]],
-  ["手机", ["phone", "sheet", "touch", "slides"]],
+  [
+    "表格和筛选",
+    [
+      "table",
+      "table-filter",
+      "text-filter",
+      "number-range",
+      "date-range",
+      "multi-select",
+      "autocomplete",
+      "chips",
+    ],
+  ],
+  ["图表", ["line-chart", "area-chart", "bar-chart", "pie-chart", "sparkline"]],
+  [
+    "填写",
+    [
+      "form",
+      "number-field",
+      "password-field",
+      "search-field",
+      "date-field",
+      "time-field",
+      "code-field",
+      "tags-field",
+      "color-field",
+      "file-field",
+      "slider",
+      "rating",
+    ],
+  ],
+  ["选择", ["select", "radio-group", "segmented"]],
+  ["操作", ["button", "copy-button", "menu", "context-menu", "menubar", "toolbar", "palette"]],
+  ["弹出", ["dialog", "ask", "popup", "tip", "hover-card"]],
+  ["反馈", ["toast", "alert", "progress", "spinner", "skeleton", "empty"]],
+  [
+    "展示",
+    [
+      "card",
+      "stat-card",
+      "list",
+      "facts",
+      "badge",
+      "avatar",
+      "kbd",
+      "timeline",
+      "tree",
+      "accordion",
+      "prose",
+      "qr-code",
+    ],
+  ],
+  ["导航", ["tabs", "breadcrumbs", "pagination", "steps"]],
+  ["布局", ["shell", "page-head", "divider", "scroll-area", "ratio", "split", "sort-list"]],
+  [
+    "手机",
+    [
+      "screen",
+      "nav-bar",
+      "tab-bar",
+      "fab",
+      "sheet",
+      "choose",
+      "wheel",
+      "keypad",
+      "pull-refresh",
+      "load-more",
+      "swipe-actions",
+      "press",
+      "carousel",
+      "view-images",
+    ],
+  ],
 ];
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */
@@ -444,6 +1161,7 @@ const STATES: Record<string, string> = {
   "an app on a phone": "手机上的应用",
   "a title too long for its bar": "标题太长",
   "from the foot of the page": "从底部出来",
+  "one of a few things, from the foot": "挑一个动作",
   wheels: "滚轮",
   "numbers to press": "数字键盘",
   "pull it down, scroll on, push a row aside": "往下拉、往下滚、把一行推开",
@@ -457,7 +1175,7 @@ const STATES: Record<string, string> = {
   "an address for a phone": "二维码",
   "parts of a whole": "饼图",
   "a ring with the sum in it": "环图",
-  "nothing in it yet": "还没有数",
+  "nothing in it yet": "还没有内容",
   "words put in": "标签",
   "a colour": "颜色",
 };

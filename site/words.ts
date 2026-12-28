@@ -57,3 +57,34 @@ export function blocks(text: string): { code: boolean; text: string }[] {
         : b.lines.join(" "),
     }));
 }
+
+/**
+ * The example code in a file's comment for a page of one of its components: the statements that use one of names, and what they are given.
+ * Those that only show others are left out.
+ */
+export function codeFor(code: string, names: string[], others: string[]): string {
+  const has = (s: string, all: string[]) =>
+    all.some((n) => new RegExp(`(?<![\\w-])${n}(?![\\w-])`).test(s));
+  const parts: string[] = [];
+  // a statement begins at the left edge, unless the line only closes the one before; two tags far apart on a line are two
+  for (const line of code.replace(/> {4,}(?=<[A-Z])/g, ">\n").split("\n"))
+    if (parts.length && (!line || /^(\s|<\/|[)\]}])/.test(line)))
+      parts[parts.length - 1] += `\n${line}`;
+    else parts.push(line);
+  const mine = parts.filter((s) => has(s, names)).join("\n");
+  return parts
+    .filter((s) => {
+      if (has(s, names)) return true;
+      const made = /^(?:const|let) (\w+)/.exec(s)?.[1];
+      return !has(s, others) && !!made && has(mine, [made]);
+    })
+    .join("\n")
+    .trimEnd();
+}
+/** A file's comment as the page of a component shows it. */
+export const usage = (text: string, names: string[], others: string[]) =>
+  blocks(text).flatMap((b) => {
+    if (!b.code || !others.length) return [b];
+    const code = codeFor(b.text, names, others);
+    return code ? [{ code: true, text: code }] : [];
+  });
