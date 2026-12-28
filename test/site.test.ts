@@ -11,6 +11,7 @@ import { between as words, codeFor } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
 import { MOVED, namesOf, pagesOf, PART_GROUPS, PART_PAGES, sizeOf, stateName } from "../site/parts";
 import { filesOf, readCheckout } from "../site/read";
+import { checkWords, sayMarkdown } from "../site/translate";
 
 const root = join(import.meta.dir, "..");
 
@@ -157,7 +158,7 @@ test("what may break code written before is marked, what cannot is not", () => {
   expect(care({ size: { type: "number | () => number" } })).toBeUndefined();
   expect(care({ size: { type: "() => string" } })).toBe(true);
   expect(between(was, component({ size: was.members!.size })).lines).toEqual([
-    { what: "removed", name: "title", was: "string（可不写）", care: true },
+    { what: "removed", name: "title", was: "string (optional)", care: true },
   ]);
   expect(between(was, was)).toBeUndefined();
   // a type that a page is given back may not even grow
@@ -213,7 +214,7 @@ test("every state has a name in Chinese, every page a size", async () => {
   expect(
     Object.values(code)
       .flatMap((states) => Object.keys(states))
-      .filter((s) => stateName(s) === s),
+      .filter((s) => !/\p{Script=Han}/u.test(stateName(s))),
   ).toEqual([]);
   expect(
     PART_PAGES.filter((p) => {
@@ -246,6 +247,7 @@ test("what CHANGES.md asks to look at, and what the types say, is a list to tick
     "用了 `PageHead` 的页面会改标题。 不想要就写 `tabTitle={false}`。",
     "一行。",
   ]);
+  expect(lookAt("- To check: a page's title.\n")).toEqual(["A page's title."]);
   expect([names("`TableWords`", "Table"), names("`Table`", "Table")]).toEqual([false, true]);
 });
 
@@ -273,7 +275,7 @@ test("a component's page for an AI has its props, its states and how it is used"
   expect(md).toStartWith("# 数据表格: DataTable\n");
   expect(md).toContain("### <DataTable>");
   expect(md).toContain('| `filters` | `"head" \\| "none"` | `"head"` |');
-  expect(md).toContain("### 没有数据 (no rows)\n\n```tsx\n<Orders");
+  expect(md).toContain("### 没有数据\n\n```tsx\n<Orders");
   expect((md.match(/^```/gm) ?? []).length % 2).toBe(0);
 });
 
@@ -301,4 +303,26 @@ test("the measurements on the pages are those of bench/README.md and README.md",
   expect(await Bun.file(join(root, "README.md")).text()).toContain(
     `dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`,
   );
+});
+
+test("every comment and document the site shows is written in both languages", async () => {
+  const files = await checkWords(await readCheckout(root), (f) => Bun.file(join(root, f)).text());
+  // after a change of one: bun run translate, and write the new lines in the other language
+  expect(files.flatMap((f) => f.missing.map((p) => `${f.name}: ${p}`))).toEqual([]);
+  expect(files.flatMap((f) => f.gone.map((p) => `${f.name}: ${p}`))).toEqual([]);
+});
+
+test("a document is translated piece by piece: its code stays, and its headings keep their addresses", () => {
+  const pieces: string[] = [];
+  const md = sayMarkdown(
+    "# A table\n\nWords\nof two lines.\n\n- one\n\n```ts\nconst a = 1;\n```\n",
+    (p) => {
+      pieces.push(p);
+      return "字";
+    },
+  );
+  expect(pieces).toEqual(["A table", "Words of two lines.", "one"]);
+  expect(md).toContain("# 字 {#a-table}\n");
+  expect(md).toContain("- 字");
+  expect(md).toContain("```ts\nconst a = 1;\n```");
 });

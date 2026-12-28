@@ -48,6 +48,8 @@ export interface Change {
   day: string;
   /** Its part of CHANGES.md. */
   notes: string;
+  /** What it asks to look at, as CHANGES.md has it in Chinese: a tick is kept under it in both languages. */
+  asks: string[];
   /** Its number is written down, but no tag has it yet. */
   pending?: true;
   /** The themes both versions have. */
@@ -85,7 +87,7 @@ export interface SiteData {
   vars: Record<string, string[]>;
   /** size.json: bytes of each part bundled alone, gzipped. */
   sizes: Record<string, number>;
-  docs: { agents: string; themes: string; changes: string; frameworks: string; kits: string };
+  docs: { rules: string; themes: string; frameworks: string; kits: string };
   /** By part, then by framework: how it is written there. */
   uses: Record<string, Record<FrameworkId, string>>;
   /** The newest first. */

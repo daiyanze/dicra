@@ -15,6 +15,7 @@ import {
 import { lookAt, names, points } from "./diff";
 import type { FrameSays, Print } from "./frame";
 import { Head, KIND, Lines, look, Picks, read, Seg, Text, versionName, what } from "./lib";
+import { LOCALE, t, zh } from "./lang";
 import type { ApiChange, Change, SiteData } from "./model";
 import { pageOf, pagesOf, PART_PAGES, stateName } from "./parts";
 
@@ -35,9 +36,9 @@ const mark = (s: string) => {
 export function tasks(c: Change): Task[] {
   const said = points(c.notes);
   return [
-    ...lookAt(c.notes).map((text): Task => {
+    ...lookAt(c.notes).map((text, i): Task => {
       const name = /`<?([\w$]+)[^`]*`/.exec(text)?.[1] ?? "";
-      return { key: `say-${mark(text)}`, part: pageOf(name)?.id, name, says: [text] };
+      return { key: `say-${mark(c.asks[i])}`, part: pageOf(name)?.id, name, says: [text] };
     }),
     ...c.api
       .filter((a) => a.care)
@@ -63,7 +64,7 @@ function hear(el: HTMLIFrameElement, fn: (m: FrameSays) => void) {
 const worn = (c: Change) =>
   c.looks.includes(look.value.ui) ? look.value.ui : (c.looks[0] ?? look.value.ui);
 const src = (version: string, ui: string, more: Record<string, string>) =>
-  `./v/${version}/index.html#${new URLSearchParams({ ...look.peek(), ui, ...more })}`;
+  `../v/${version}/index.html#${new URLSearchParams({ ...look.peek(), ui, ...more })}`;
 
 export interface Found {
   print: Print;
@@ -72,7 +73,11 @@ export interface Found {
 }
 /** How wide the versions are drawn to be compared: a page, and a phone. */
 const WIDTHS = [1240, 360];
-const HOW = ["文字或结构", "位置或大小", "颜色或字体"];
+const HOW = [
+  t("文字或结构", "text or structure"),
+  t("位置或大小", "place or size"),
+  t("颜色或字体", "colour or type"),
+];
 const id = (p: Print) => `${p.part}/${p.state}`;
 /** The states both have that do not look the same. */
 function compare(was: Print[], now: Print[]): Found[] {
@@ -80,7 +85,7 @@ function compare(was: Print[], now: Print[]): Found[] {
   return now.flatMap((p) => {
     const a = before.get(id(p)),
       how = a ? HOW.filter((_, i) => a.is[i] !== p.is[i]) : [];
-    return how.length ? [{ print: p, how: how.join("、") }] : [];
+    return how.length ? [{ print: p, how: how.join(t("、", ", ")) }] : [];
   });
 }
 
@@ -97,7 +102,7 @@ const Drawn = ({
   <iframe
     loading="lazy"
     style={f.narrow && `max-width:${WIDTHS[1]}px`}
-    title={`${versionName(version)}：${stateName(f.print.state)}`}
+    title={`${versionName(version)}${t("：", ": ")}${stateName(f.print.state)}`}
     ref={(el) =>
       hear(el, (m) => {
         if (m.height) el.style.height = `${m.height}px`;
@@ -121,13 +126,16 @@ function Two({ c, f }: { c: Change; f: Found }) {
     <>
       <div class="shown-head">
         <span class="quiet">
-          {f.narrow && "窄的地方，"}不同的是{f.how}
+          {t(
+            `${f.narrow ? "窄的地方，" : ""}不同的是${f.how}`,
+            `${f.narrow ? "In a narrow place, different" : "Different"} in ${f.how}`,
+          )}
         </span>
         <Seg
-          label="怎么对比"
+          label={t("怎么对比", "How to compare")}
           of={[
-            ["side", "并排"],
-            ["over", "重叠"],
+            ["side", t("并排", "Side by side")],
+            ["over", t("重叠", "One over the other")],
           ]}
           value={() => way.value}
           set={(w) => {
@@ -154,7 +162,10 @@ function Two({ c, f }: { c: Change; f: Found }) {
                 min="0"
                 max="100"
                 value={at.peek()}
-                aria-label={`露出多少“${versionName(c.version)}”`}
+                aria-label={t(
+                  `露出多少“${versionName(c.version)}”`,
+                  `How much of “${versionName(c.version)}” shows`,
+                )}
                 onInput={(e) => {
                   at.value = Number(e.currentTarget.value);
                 }}
@@ -217,7 +228,7 @@ function Scan({ c, done }: { c: Change; done: (found: Found[] | null) => void })
   );
 }
 
-const sign = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString("zh-CN")}`;
+const sign = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString(LOCALE)}`;
 const One = ({ a }: { a: ApiChange }) => (
   <section class="export">
     <h3>
@@ -230,6 +241,7 @@ const One = ({ a }: { a: ApiChange }) => (
       )}
       <span class="quiet">
         {what(a.what)}
+        {!zh && " "}
         {KIND[a.kind]}
       </span>
     </h3>
@@ -268,7 +280,12 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
           key: `look-${id}`,
           part: id,
           name: PART_PAGES.find((p) => p.id === id)?.title ?? id,
-          says: ["样子和以前不一样，CHANGES.md 里没有写。"],
+          says: [
+            t(
+              "样子和以前不一样，CHANGES.md 里没有写。",
+              "It looks different, and CHANGES.md does not mention it.",
+            ),
+          ],
         }),
       ),
   ];
@@ -288,34 +305,37 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
     if (first) first = false;
     else if (can) found.value = undefined;
   });
-  const Item = ({ t, code, children }: { t: Task; code?: boolean; children?: Child }) => (
-    <li class="d-item" data-done={() => String(done.value.has(t.key))}>
+  const Item = ({ task, code, children }: { task: Task; code?: boolean; children?: Child }) => (
+    <li class="d-item" data-done={() => String(done.value.has(task.key))}>
       <label>
         <input
           type="checkbox"
-          checked={done.peek().has(t.key)}
-          onChange={(e) => tick(t.key, e.currentTarget.checked)}
+          checked={done.peek().has(task.key)}
+          onChange={(e) => tick(task.key, e.currentTarget.checked)}
         />
-        <b>{code ? <code>{t.name}</code> : t.name}</b>
+        <b>{code ? <code>{task.name}</code> : task.name}</b>
       </label>
       <div class="d-says">
-        {t.says.length ? (
-          t.says.map((s) => <Html html={read(s, d.repo).html} />)
+        {task.says.length ? (
+          task.says.map((s) => <Html html={read(s, d.repo).html} />)
         ) : (
-          <p>CHANGES.md 里没有写它。</p>
+          <p>{t("CHANGES.md 里没有写它。", "CHANGES.md does not mention it.")}</p>
         )}
-        {t.part && (
+        {task.part && (
           <p>
-            <a href={`/${t.part}`}>打开{PART_PAGES.find((p) => p.id === t.part)?.title}</a>
+            <a href={`/${task.part}`}>
+              {t("打开", "Open ")}
+              {PART_PAGES.find((p) => p.id === task.part)?.title}
+            </a>
           </p>
         )}
       </div>
       {children && <div class="d-proof">{children}</div>}
     </li>
   );
-  const Look = ({ t }: { t: Task }) => {
+  const Look = ({ task }: { task: Task }) => {
     const mine = changed().filter((f) =>
-        pagesOf(f.print.part, f.print.state).some((p) => p.id === t.part),
+        pagesOf(f.print.part, f.print.state).some((p) => p.id === task.part),
       ),
       at = signal(0);
     return (
@@ -323,7 +343,7 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
         <>
           {mine.length > 1 && (
             <label class="pick">
-              <span>{mine.length} 个状态不一样</span>
+              <span>{t(`${mine.length} 个状态不一样`, `${mine.length} states are different`)}</span>
               <select
                 onChange={(e) => {
                   at.value = Number(e.currentTarget.value);
@@ -344,7 +364,7 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
   return (
     <div class="w d-one d-changes">
       <label class="pick d-version">
-        <span>版本</span>
+        <span>{t("版本", "Version")}</span>
         <select
           onChange={(e) => {
             location.href = address.href(`/changes/${e.currentTarget.value}`);
@@ -363,33 +383,58 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
             left = n - ticked();
           return !n ? (
             <>
-              <span>{name}，</span>
-              <span class="dim">不用改旧代码。</span>
+              <span>
+                {name}
+                {t("，", ", ")}
+              </span>
+              <span class="dim">{t("不用改旧代码。", "no old code to change.")}</span>
             </>
           ) : left ? (
             <>
-              <span>{name}，</span>
-              <span class="dim">还有 {left} 件事要核对。</span>
+              <span>
+                {name}
+                {t("，", ", ")}
+              </span>
+              <span class="dim">
+                {t(
+                  `还有 ${left} 件事要核对。`,
+                  `${left} ${left === 1 ? "thing" : "things"} left to check.`,
+                )}
+              </span>
             </>
           ) : (
             <>
-              <span>{name}，</span>
-              <span class="dim">{n} 件事都核对过了。</span>
+              <span>
+                {name}
+                {t("，", ", ")}
+              </span>
+              <span class="dim">{t(`${n} 件事都核对过了。`, `all ${n} checked.`)}</span>
             </>
           );
         }}
       >
-        {name} 和{versionName(c.from)}相比，
-        {c.api.length
-          ? `${c.api.length} 处接口有改动${types.length ? `，其中 ${types.length} 处可能要改代码` : ""}`
-          : "接口没有改动"}
-        。看过一条勾一条，在这个浏览器里下次打开还在。
-        {c.pending && `${name} 还没打标签，内容可能还会变。`}
+        {t(
+          `${name} 和${versionName(c.from)}相比，${
+            c.api.length
+              ? `${c.api.length} 处接口有改动${types.length ? `，其中 ${types.length} 处可能要改代码` : ""}`
+              : "接口没有改动"
+          }。看过一条勾一条，在这个浏览器里下次打开还在。`,
+          `Since ${versionName(c.from).replace(/^T/, "t")}, ${
+            c.api.length
+              ? `${c.api.length} exports changed${types.length ? `, and ${types.length} of them may need code changed` : ""}`
+              : "no export changed"
+          }. Tick each one off once you have looked at it; this browser remembers.`,
+        )}
+        {c.pending &&
+          t(
+            `${name} 还没打标签，内容可能还会变。`,
+            ` ${name} has no tag yet, so this may still change.`,
+          )}
       </Head>
       <div class="d-progress">
         <div
           role="progressbar"
-          aria-label="已核对"
+          aria-label={t("已核对", "Checked")}
           aria-valuemin="0"
           aria-valuemax={() => every().length}
           aria-valuenow={ticked}
@@ -414,7 +459,7 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
       }
       <section>
         <div class="sec-head">
-          <h2 id="look">看得出来的</h2>
+          <h2 id="look">{t("看得出来的", "What you can see")}</h2>
           {can && (
             <div class="picks">
               <Picks />
@@ -425,8 +470,10 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
           can &&
           worn(c) !== look.value.ui && (
             <p>
-              {versionName(c.from)}还没有 {look.value.ui} 这套主题，下面用两个版本都有的 {worn(c)}{" "}
-              比。
+              {t(
+                `${versionName(c.from)}还没有 ${look.value.ui} 这套主题，下面用两个版本都有的 ${worn(c)} 比。`,
+                `${versionName(c.from)} does not have the theme ${look.value.ui} yet, so the two are compared in ${worn(c)}, which both have.`,
+              )}
             </p>
           )
         }
@@ -434,19 +481,28 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
           {() => {
             const f = found.value;
             return f === undefined
-              ? "正在比较两个版本的样子。"
+              ? t("正在比较两个版本的样子。", "Comparing how the two versions look.")
               : f === null
-                ? "两个版本没有都画出来，没法比较样子。刷新页面再试。"
+                ? t(
+                    "两个版本没有都画出来，没法比较样子。刷新页面再试。",
+                    "One of the two versions was not drawn, so they cannot be compared. Reload the page to try again.",
+                  )
                 : changed().length
-                  ? `两个版本都有的状态里，${changed().length} 个看起来不一样，电脑和手机的宽度都比过。`
-                  : "两个版本都有的状态，在电脑和手机的宽度下看起来都一样。";
+                  ? t(
+                      `两个版本都有的状态里，${changed().length} 个看起来不一样，电脑和手机的宽度都比过。`,
+                      `Of the states that both versions have, ${changed().length} look different, at the width of a computer or a phone.`,
+                    )
+                  : t(
+                      "两个版本都有的状态，在电脑和手机的宽度下看起来都一样。",
+                      "The states that both versions have look the same, at the width of a computer and of a phone.",
+                    );
           }}
         </p>
         <ul class="d-items">
           {() =>
-            seen().map((t) => (
-              <Item t={t} code={!!look1.includes(t)}>
-                {Look({ t })}
+            seen().map((task) => (
+              <Item task={task} code={!!look1.includes(task)}>
+                {Look({ task })}
               </Item>
             ))
           }
@@ -454,14 +510,17 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
       </section>
       {types.length > 0 && (
         <section>
-          <h2 id="care">写代码时才看得出来的</h2>
+          <h2 id="care">{t("写代码时才看得出来的", "What only shows in code")}</h2>
           <p>
-            删掉的、变成必填的和类型变了的。类型变了不一定要改旧代码，工具判断不了，所以列在这里。
+            {t(
+              "删掉的、变成必填的和类型变了的。类型变了不一定要改旧代码，工具判断不了，所以列在这里。",
+              "What was removed, what is now required, and types that changed. A changed type may not need old code changed, but a tool cannot tell, so it is listed here.",
+            )}
           </p>
           <ul class="d-items">
-            {types.map((t) => (
-              <Item t={t} code>
-                <Lines of={t.api!.lines} />
+            {types.map((task) => (
+              <Item task={task} code>
+                <Lines of={task.api!.lines} />
               </Item>
             ))}
           </ul>
@@ -469,7 +528,7 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
       )}
       {(c.states.length > 0 || rest.length > 0) && (
         <section>
-          <h2 id="new">新增的，不用核对</h2>
+          <h2 id="new">{t("新增的，不用核对", "New, nothing to check")}</h2>
           {c.states.length > 0 && can && (
             <ul class="d-new">
               {c.states.map((s) => {
@@ -490,7 +549,12 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
           )}
           {rest.length > 0 && (
             <details class="d-fold">
-              <summary>{rest.length} 处接口改动，不影响已经写好的代码</summary>
+              <summary>
+                {t(
+                  `${rest.length} 处接口改动，不影响已经写好的代码`,
+                  `${rest.length} changes that do not affect code already written`,
+                )}
+              </summary>
               {rest.map((a) => (
                 <One a={a} />
               ))}
@@ -499,59 +563,75 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
         </section>
       )}
       <section>
-        <h2 id="notes">这一版的说明</h2>
+        <h2 id="notes">{t("这一版的说明", "Notes on this version")}</h2>
         {c.notes ? (
           <Text html={read(c.notes, d.repo).html} />
         ) : (
-          <p>CHANGES.md 里还没有写这一版。</p>
+          <p>{t("CHANGES.md 里还没有写这一版。", "CHANGES.md does not have this version yet.")}</p>
         )}
         {untold.length > 0 && c.notes && (
           <p>
-            说明里没写到：
+            {t("说明里没写到：", "Not in the notes: ")}
             {untold.map((a, i) => (
               <>
-                {i > 0 && "、"}
+                {i > 0 && t("、", ", ")}
                 <code>{a.name}</code>
               </>
             ))}
-            。
+            {t("。", ".")}
           </p>
         )}
       </section>
       {(c.vars.length > 0 || c.sizes.length > 0 || c.pulls.length > 0) && (
         <section>
-          <h2 id="rest">其他</h2>
+          <h2 id="rest">{t("其他", "The rest")}</h2>
           {c.vars.length > 0 && (
             <details class="d-fold">
-              <summary>{c.vars.length} 个样式变量</summary>
+              <summary>
+                {t(`${c.vars.length} 个样式变量`, `${c.vars.length} CSS variables`)}
+              </summary>
               <Lines of={c.vars} />
             </details>
           )}
           {c.sizes.length > 0 && (
             <details class="d-fold">
               <summary>
-                体积{all?.was && all.now ? `：全部打包 ${sign(all.now - all.was)} B（gzip）` : ""}
+                {t("体积", "Sizes")}
+                {all?.was &&
+                  all.now &&
+                  t(
+                    `：全部打包 ${sign(all.now - all.was)} B（gzip）`,
+                    `: ${sign(all.now - all.was)} B with everything in (gzip)`,
+                  )}
               </summary>
-              <div class="scroll" tabindex="0" role="group" aria-label="体积">
+              <div class="scroll" tabindex="0" role="group" aria-label={t("体积", "Sizes")}>
                 <table class="list">
                   <thead>
                     <tr>
-                      <th>部分</th>
-                      <th class="n">之前</th>
-                      <th class="n">现在</th>
-                      <th class="n">变化（字节）</th>
+                      <th>{t("部分", "Part")}</th>
+                      <th class="n">{t("之前", "Before")}</th>
+                      <th class="n">{t("现在", "Now")}</th>
+                      <th class="n">{t("变化（字节）", "Change (bytes)")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {c.sizes.map((s) => (
                       <tr>
                         <th scope="row">
-                          {s.name === "everything" ? "全部" : <code>{s.name}</code>}
+                          {s.name === "everything" ? (
+                            t("全部", "everything")
+                          ) : (
+                            <code>{s.name}</code>
+                          )}
                         </th>
-                        <td class="n">{s.was?.toLocaleString("zh-CN") ?? "–"}</td>
-                        <td class="n">{s.now?.toLocaleString("zh-CN") ?? "–"}</td>
+                        <td class="n">{s.was?.toLocaleString(LOCALE) ?? "–"}</td>
+                        <td class="n">{s.now?.toLocaleString(LOCALE) ?? "–"}</td>
                         <td class="n">
-                          {s.was === null ? "新增" : s.now === null ? "删掉" : sign(s.now - s.was)}
+                          {s.was === null
+                            ? what("added")
+                            : s.now === null
+                              ? what("removed")
+                              : sign(s.now - s.was)}
                         </td>
                       </tr>
                     ))}
@@ -562,7 +642,7 @@ export function ChangeOne({ d, version }: { d: SiteData; version: string }) {
           )}
           {c.pulls.length > 0 && (
             <details class="d-fold">
-              <summary>{c.pulls.length} 个 PR</summary>
+              <summary>{t(`${c.pulls.length} 个 PR`, `${c.pulls.length} pull requests`)}</summary>
               <ul class="pulls">
                 {c.pulls.map((p) => (
                   <li>

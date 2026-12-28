@@ -3,6 +3,8 @@
  * examples/gallery/parts.tsx. The props, comments and variables a page shows are read from there. test/site.test.ts fails for a component, a
  * state of the gallery or a variable that no page has.
  */
+import { t } from "./lang";
+
 interface One {
   /** The address of the page. */
   id: string;
@@ -49,9 +51,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "button",
-        title: "按钮",
+        title: t("按钮", "Button"),
         names: "Button",
-        about: "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。",
+        about: t(
+          "按下去做一件事，或者看起来像按钮的链接。一个页面里只放一个主按钮。",
+          "Does one thing when pressed, or a link that looks like a button. One main button in a view.",
+        ),
       },
     ],
   },
@@ -62,10 +67,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "form",
-        title: "表单",
+        title: t("表单", "Form"),
         names: "Form, Field, Check",
-        about:
+        about: t(
           "要提交的一组字段，自带标签、检查、错误提示和提交按钮。边输入边生效的筛选用“筛选”里的组件。",
+          "A set of fields that is sent, with its labels, checks, messages and button. For a filter that works as you type, use the filter fields.",
+        ),
         size: "Form, Field, Check",
       },
     ],
@@ -77,9 +84,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "select",
-        title: "选择框",
+        title: t("选择框", "Select"),
         names: "createSelect",
-        about: "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。",
+        about: t(
+          "从几个选项里选一个。它只管行为，标签和按钮由你写，把它给的属性铺上去。",
+          "Choose one of several options. It is behaviour only: you write the label and the button and spread its attributes on them.",
+        ),
       },
     ],
   },
@@ -91,58 +101,78 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "table-filter",
-        title: "表格筛选",
+        title: t("表格筛选", "Table filter"),
         names: "TableFilter, FilterChips",
-        about:
+        about: t(
           "把表格某一列的筛选放到表格外面，字段的样子跟着这一列的类型走。已经生效的条件列成一排，点一下就去掉。",
+          "Puts the filter of a table's column outside the table, with the field that suits the column. The filters that are on stand in a row; press one to take it off.",
+        ),
         also: ["filterText"],
         shapes: ["field", "chips"],
         states: ["of a table, and the ones that are on"],
       },
       {
         id: "text-filter",
-        title: "文字筛选",
+        title: t("文字筛选", "Text filter"),
         names: "TextFilter",
-        about: "输入几个字，边输入边筛。表格、图表和卡片都能接。",
+        about: t(
+          "输入几个字，边输入边筛。表格、图表和卡片都能接。",
+          "Filters as you type. It works with a table, a chart or cards.",
+        ),
         states: ["text"],
       },
       {
         id: "number-range",
-        title: "数字区间",
+        title: t("数字区间", "Number range"),
         names: "NumberRange",
-        about: "填最小和最大，可以只填一头。",
+        about: t(
+          "填最小和最大，可以只填一头。",
+          "A smallest and a largest number. Either end can be left empty.",
+        ),
         states: ["numbers"],
       },
       {
         id: "date-range",
-        title: "日期区间",
+        title: t("日期区间", "Date range"),
         names: "DateRange",
-        about: "从日历里选开始和结束的日子。只要一天时用日期输入。",
+        about: t(
+          "从日历里选开始和结束的日子。只要一天时用日期输入。",
+          "A first and a last day, picked from a calendar. For a single day use the date field.",
+        ),
         files: ["components/filters", "components/month"],
         shapes: ["date"],
         states: ["days, any", "days, chosen"],
       },
       {
         id: "multi-select",
-        title: "多选",
+        title: t("多选", "Multi-select"),
         names: "MultiSelect",
-        about: "从一份固定的列表里选几个。列表里没有的词用标签输入。",
+        about: t(
+          "从一份固定的列表里选几个。列表里没有的词用标签输入。",
+          "Choose several from a fixed list. For words that no list holds, use the tags field.",
+        ),
         shapes: ["combo"],
         states: ["several of a list, empty", "several of a list, chosen"],
       },
       {
         id: "autocomplete",
-        title: "自动补全",
+        title: t("自动补全", "Autocomplete"),
         names: "Autocomplete",
-        about: "选项很多时，打几个字再从剩下的里面选一个。",
+        about: t(
+          "选项很多时，打几个字再从剩下的里面选一个。",
+          "For a long list of options: type a few letters, then pick one of what is left.",
+        ),
         shapes: ["combo"],
         states: ["one of many"],
       },
       {
         id: "chips",
-        title: "已选条目",
+        title: t("已选条目", "Chips"),
         names: "Chips",
-        about: "已经选了的东西排成一排，每个都能单独去掉，也能一次清空。",
+        about: t(
+          "已经选了的东西排成一排，每个都能单独去掉，也能一次清空。",
+          "What has been chosen, side by side. Each can be taken out by itself, or all at once.",
+        ),
         shapes: ["chips"],
         states: ["chosen things to take out again"],
         untold: true,
@@ -157,10 +187,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "table",
-        title: "数据表格",
+        title: t("数据表格", "Data table"),
         names: "DataTable",
-        about:
+        about: t(
           "排序、翻页、列筛选、选列、选行、展开行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。",
+          "Sorting, pages, filters for each column, choosing columns, picking and opening rows, loading and errors. The data can be local, or paged by a server.",
+        ),
         also: [
           "createTable",
           "localSource",
@@ -182,37 +214,48 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "line-chart",
-        title: "折线图",
+        title: t("折线图", "Line chart"),
         names: "LineChart",
-        about:
+        about: t(
           "看一个数怎么随时间变，几条线可以放在一起比。颜色跟着主题走，能用方向键读数，也能展开成表格。",
+          "How a number changes over time, with several lines to compare. Its colours follow the theme, the arrow keys read out the numbers, and it opens as a table.",
+        ),
         also: ["ChartProps", "Series"],
         states: ["lines, one with a gap", "newer rows on their way", "nothing to show"],
         vars: ["--cht"],
       },
       {
         id: "area-chart",
-        title: "面积图",
+        title: t("面积图", "Area chart"),
         names: "AreaChart",
-        about: "线下面填上颜色。叠起来时看各部分怎样合成总数。",
+        about: t(
+          "线下面填上颜色。叠起来时看各部分怎样合成总数。",
+          "A line with the room under it filled. Stacked, it shows how the parts add up to the total.",
+        ),
         also: ["ChartProps", "Series"],
         states: ["area", "areas on one another"],
         vars: ["--cht"],
       },
       {
         id: "bar-chart",
-        title: "柱状图",
+        title: t("柱状图", "Bar chart"),
         names: "BarChart",
-        about: "比较几个数的大小。名字长或者要排名时，让柱子横过来。",
+        about: t(
+          "比较几个数的大小。名字长或者要排名时，让柱子横过来。",
+          "Compares amounts. For long names or a ranking, lay the bars down.",
+        ),
         also: ["ChartProps", "Series"],
         states: ["bars side by side", "bars on one another, some below zero", "bars across"],
         vars: ["--cht"],
       },
       {
         id: "sparkline",
-        title: "迷你走势图",
+        title: t("迷你走势图", "Sparkline"),
         names: "Sparkline",
-        about: "和一个词差不多大的折线，放在表格的一行里或者数字旁边。",
+        about: t(
+          "和一个词差不多大的折线，放在表格的一行里或者数字旁边。",
+          "A line about as big as a word, for a row of a table or beside a number.",
+        ),
         states: ["small lines"],
         vars: ["--spark"],
       },
@@ -225,17 +268,23 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "card",
-        title: "卡片",
+        title: t("卡片", "Card"),
         names: "Card",
-        about: "带标题的盒子，右上角可以放操作。几张并排时，一行能放几张就放几张。",
+        about: t(
+          "带标题的盒子，右上角可以放操作。几张并排时，一行能放几张就放几张。",
+          "A box with a title, and room for buttons in its corner. Side by side, as many stand in a row as fit.",
+        ),
         states: ["a card with something to do", "a card without a title"],
         vars: ["--card"],
       },
       {
         id: "stat-card",
-        title: "数字卡片",
+        title: t("数字卡片", "Stat card"),
         names: "StatCard",
-        about: "一个要紧的数字，和它比上次涨了还是跌了。涨不一定是好事，可以告诉它。",
+        about: t(
+          "一个要紧的数字，和它比上次涨了还是跌了。涨不一定是好事，可以告诉它。",
+          "One number that matters, and whether it went up or down since last time. Up is not always good news, and you can tell it so.",
+        ),
         states: [
           "good news, with a line and a link",
           "up is bad news",
@@ -247,9 +296,12 @@ const FAMILIES: Family[] = [
       },
       {
         id: "skeleton",
-        title: "骨架屏",
+        title: t("骨架屏", "Skeleton"),
         names: "Skeleton",
-        about: "内容还没到时先占住位置的灰块，几行字或者一个盒子。",
+        about: t(
+          "内容还没到时先占住位置的灰块，几行字或者一个盒子。",
+          "Grey shapes that keep the place of content on its way: a few lines of text, or a box.",
+        ),
         states: ["lines on their way", "a box on its way"],
         vars: ["--skel"],
       },
@@ -262,25 +314,34 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "page-head",
-        title: "页面标题",
+        title: t("页面标题", "Page head"),
         names: "PageHead",
-        about: "一页一个：标题、回上一级的链接，和在这一页能做的事。",
+        about: t(
+          "一页一个：标题、回上一级的链接，和在这一页能做的事。",
+          "One for each page: the title, a link one level up, and what can be done here.",
+        ),
         states: ["the head of a page"],
         vars: ["--head", "--row", "--stack"],
       },
       {
         id: "facts",
-        title: "字段列表",
+        title: t("字段列表", "Facts"),
         names: "Facts",
-        about: "一件东西的各个字段，名字和值成对列出。没有值的显示一道横线。",
+        about: t(
+          "一件东西的各个字段，名字和值成对列出。没有值的显示一道横线。",
+          "The fields of one thing, each name with its value. A field without a value shows a dash.",
+        ),
         states: ["the fields of one thing"],
         vars: ["--facts"],
       },
       {
         id: "badge",
-        title: "状态标签",
+        title: t("状态标签", "Badge"),
         names: "Badge",
-        about: "用一个词说明状态。意思靠这个词，颜色只是帮忙。",
+        about: t(
+          "用一个词说明状态。意思靠这个词，颜色只是帮忙。",
+          "A state in one word. The word carries the meaning; the colour only helps.",
+        ),
         also: ["Tone"],
         states: ["states in a word"],
         vars: ["--badge"],
@@ -294,9 +355,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "tabs",
-        title: "标签页",
+        title: t("标签页", "Tabs"),
         names: "Tabs, LinkTabs",
-        about: "同一个位置放几块内容，一次显示一块。每块有自己的地址时用 LinkTabs。",
+        about: t(
+          "同一个位置放几块内容，一次显示一块。每块有自己的地址时用 LinkTabs。",
+          "Several panels in one place, one shown at a time. When each has an address of its own, use LinkTabs.",
+        ),
       },
     ],
   },
@@ -307,42 +371,57 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "dialog",
-        title: "对话框",
+        title: t("对话框", "Dialog"),
         names: "Dialog",
-        about: "盖在页面上面，先处理完它才能继续。也能从左边或右边出来，用来看一行的详情。",
+        about: t(
+          "盖在页面上面，先处理完它才能继续。也能从左边或右边出来，用来看一行的详情。",
+          "Lies over the page and has to be dealt with first. It can also come in from the left or right, for the details of a row.",
+        ),
         states: ["a dialog"],
       },
       {
         id: "ask",
-        title: "确认",
+        title: t("确认", "Confirm"),
         names: "ask",
-        about: "做一件收不回来的事之前问一句，用 await 等回答。",
+        about: t(
+          "做一件收不回来的事之前问一句，用 await 等回答。",
+          "Asks before something that cannot be undone. Wait for the answer with await.",
+        ),
         also: ["AskOptions"],
         states: ["a question"],
       },
       {
         id: "tip",
-        title: "悬停提示",
+        title: t("悬停提示", "Tooltip"),
         names: "Tip",
-        about: "指着或者用 Tab 走到一个控件时，显示几个字。手指没法悬停，要紧的话别放在里面。",
+        about: t(
+          "指着或者用 Tab 走到一个控件时，显示几个字。手指没法悬停，要紧的话别放在里面。",
+          "A few words shown when a control is pointed at or reached with Tab. A finger cannot hover, so nothing important goes in it.",
+        ),
         files: ["components/tip"],
         shapes: ["tip"],
         states: ["a tip: point at it, or reach it with Tab"],
       },
       {
         id: "toast",
-        title: "短消息",
+        title: t("短消息", "Toast"),
         names: "toast",
-        about: "在窗口底部说一声事情办好了，然后自己消失。可以带一个撤销按钮。",
+        about: t(
+          "在窗口底部说一声事情办好了，然后自己消失。可以带一个撤销按钮。",
+          "Says at the foot of the window that something is done, then leaves by itself. It can have an Undo button.",
+        ),
         files: ["ui/toast"],
         shapes: ["toast"],
         states: ["a line that leaves by itself"],
       },
       {
         id: "palette",
-        title: "命令面板",
+        title: t("命令面板", "Command palette"),
         names: "createPalette",
-        about: "打几个字就能去任何一页或做任何一件事，通常用 ⌘K 打开。",
+        about: t(
+          "打几个字就能去任何一页或做任何一件事，通常用 ⌘K 打开。",
+          "Type a few letters to go to any page or do anything. Usually opened with ⌘K.",
+        ),
         files: ["ui/palette"],
         shapes: ["palette"],
         states: ["the command palette"],
@@ -357,9 +436,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "shell",
-        title: "应用外框",
+        title: t("应用外框", "App shell"),
         names: "Shell",
-        about: "侧栏加页面的外框，窄屏时侧栏收成菜单。",
+        about: t(
+          "侧栏加页面的外框，窄屏时侧栏收成菜单。",
+          "The frame of an app: a sidebar and the page. On a narrow screen the sidebar folds into a menu.",
+        ),
       },
     ],
   },
@@ -370,18 +452,24 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "radio-group",
-        title: "单选组",
+        title: t("单选组", "Radio group"),
         names: "RadioGroup",
-        about: "从几个里选一个，选项都摆在眼前，每个可以带一行说明。多于六个用选择框。",
+        about: t(
+          "从几个里选一个，选项都摆在眼前，每个可以带一行说明。多于六个用选择框。",
+          "Choose one of a few, all in sight, each with room for a line of explanation. For more than six, use a select.",
+        ),
         also: ["Choice", "ChoiceProps"],
         states: ["one of a few", "beside one another"],
         vars: [],
       },
       {
         id: "segmented",
-        title: "分段选择",
+        title: t("分段选择", "Segmented control"),
         names: "Segmented",
-        about: "两到五个短选项并成一条，选了马上生效，适合切换视图。",
+        about: t(
+          "两到五个短选项并成一条，选了马上生效，适合切换视图。",
+          "Two to five short options in one bar. It takes effect at once, so it suits switching views.",
+        ),
         also: ["Choice", "ChoiceProps"],
         states: ["in one box"],
       },
@@ -394,33 +482,42 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "number-field",
-        title: "数字输入",
+        title: t("数字输入", "Number field"),
         names: "NumberField",
-        about: "两边有加减按钮，按住会一直加。能设最小、最大和每次加多少。",
+        about: t(
+          "两边有加减按钮，按住会一直加。能设最小、最大和每次加多少。",
+          "With − and + buttons that keep going while held. Set the smallest, the largest and the step.",
+        ),
         also: ["InputProps"],
         states: ["a number", "not to be changed"],
       },
       {
         id: "password-field",
-        title: "密码输入",
+        title: t("密码输入", "Password field"),
         names: "PasswordField",
-        about: "右边的按钮能把密码显示出来，看看有没有打错。",
+        about: t(
+          "右边的按钮能把密码显示出来，看看有没有打错。",
+          "The button at its right shows the password, to check it for typing mistakes.",
+        ),
         also: ["InputProps", "TextFieldProps"],
         states: ["a password"],
       },
       {
         id: "search-field",
-        title: "搜索框",
+        title: t("搜索框", "Search field"),
         names: "SearchField",
-        about: "点叉或者按 Esc 就清空。",
+        about: t("点叉或者按 Esc 就清空。", "Its cross, or Escape, empties it."),
         also: ["InputProps"],
         states: ["words to look for"],
       },
       {
         id: "date-field",
-        title: "日期输入",
+        title: t("日期输入", "Date field"),
         names: "DateField",
-        about: "选一天，可以打字，也可以从日历里点。手机上用系统自己的日历。",
+        about: t(
+          "选一天，可以打字，也可以从日历里点。手机上用系统自己的日历。",
+          "One day, typed or picked from a calendar. On a phone it uses the system's calendar.",
+        ),
         also: ["InputProps"],
         states: ["a day", "not to be changed"],
       },
@@ -433,17 +530,23 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "menu",
-        title: "菜单",
+        title: t("菜单", "Menu"),
         names: "Menu",
-        about: "从你的按钮打开一列要做的事，可以有子菜单和勾选项。要选一个值时用选择框。",
+        about: t(
+          "从你的按钮打开一列要做的事，可以有子菜单和勾选项。要选一个值时用选择框。",
+          "Opens a list of things to do from your button, with submenus and items to tick. To choose a value, use a select.",
+        ),
         also: ["createMenu", "MenuEntry", "MenuItem", "MenuItems"],
         states: ["things to do"],
       },
       {
         id: "popup",
-        title: "弹出面板",
+        title: t("弹出面板", "Popover"),
         names: "Popup",
-        about: "从你的按钮打开一个小盒子，里面放什么都行，比如几个筛选字段。",
+        about: t(
+          "从你的按钮打开一个小盒子，里面放什么都行，比如几个筛选字段。",
+          "Opens a small box from your button. Anything can go in it, a few filter fields for example.",
+        ),
         states: ["a small box"],
         vars: ["--pop"],
       },
@@ -456,33 +559,45 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "alert",
-        title: "提示条",
+        title: t("提示条", "Alert"),
         names: "Alert",
-        about: "留在页面上的一条消息，可以带操作。说一声就走的用短消息。",
+        about: t(
+          "留在页面上的一条消息，可以带操作。说一声就走的用短消息。",
+          "A message that stays on the page and can have buttons. For something said in passing, use a toast.",
+        ),
         states: ["messages that stay"],
         vars: ["--alert"],
       },
       {
         id: "progress",
-        title: "进度",
+        title: t("进度", "Progress"),
         names: "Progress",
-        about: "做到哪了，一条线或者一个环。还不知道要多久时，给它 null。",
+        about: t(
+          "做到哪了，一条线或者一个环。还不知道要多久时，给它 null。",
+          "How far it is, as a bar or a ring. While nobody knows how long it takes, give it null.",
+        ),
         states: ["how far it is", "how far it is, in a ring"],
         vars: ["--prog"],
       },
       {
         id: "spinner",
-        title: "加载中",
+        title: t("加载中", "Spinner"),
         names: "Spinner",
-        about: "小地方里等一会儿。整块内容还没到时用骨架屏，按钮自己有 busy。",
+        about: t(
+          "小地方里等一会儿。整块内容还没到时用骨架屏，按钮自己有 busy。",
+          "A short wait in a small place. For a whole block of content use a skeleton; a button has its own busy.",
+        ),
         states: ["a moment"],
         vars: ["--spin"],
       },
       {
         id: "empty",
-        title: "空状态",
+        title: t("空状态", "Empty state"),
         names: "Empty",
-        about: "什么都还没有时，说为什么没有，接下来能做什么。",
+        about: t(
+          "什么都还没有时，说为什么没有，接下来能做什么。",
+          "When there is nothing yet: why there is nothing, and what to do next.",
+        ),
         states: ["nothing in it yet"],
         vars: ["--empty"],
       },
@@ -495,9 +610,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "accordion",
-        title: "折叠面板",
+        title: t("折叠面板", "Accordion"),
         names: "Accordion",
-        about: "地方不够时，把长内容分成几段，点标题展开。内容第一次展开时才画。",
+        about: t(
+          "地方不够时，把长内容分成几段，点标题展开。内容第一次展开时才画。",
+          "Long content in little room, split into parts that open from their titles. A part is drawn when it first opens.",
+        ),
       },
     ],
   },
@@ -508,26 +626,35 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "breadcrumbs",
-        title: "面包屑",
+        title: t("面包屑", "Breadcrumbs"),
         names: "Breadcrumbs",
-        about: "从首页到这一页经过了哪几层。只有一层时，用页面标题里的返回链接就够了。",
+        about: t(
+          "从首页到这一页经过了哪几层。只有一层时，用页面标题里的返回链接就够了。",
+          "The levels between the first page and this one. With a single level, the back link of the page head is enough.",
+        ),
         states: ["the way here"],
         vars: [],
       },
       {
         id: "pagination",
-        title: "分页",
+        title: t("分页", "Pagination"),
         names: "Pagination",
-        about: "前后还有哪些页。数据表格自己带分页，不用再放。",
+        about: t(
+          "前后还有哪些页。数据表格自己带分页，不用再放。",
+          "The pages before and after this one. A data table has its own.",
+        ),
         also: ["pageNumbers"],
         states: ["pages", "pages in a narrow place"],
         vars: ["--pages"],
       },
       {
         id: "steps",
-        title: "步骤条",
+        title: t("步骤条", "Steps"),
         names: "Steps",
-        about: "按顺序做的几步，哪些做完了，现在是哪一步。",
+        about: t(
+          "按顺序做的几步，哪些做完了，现在是哪一步。",
+          "Things done in order: which are finished, and which one is now.",
+        ),
         states: ["steps", "steps under one another"],
         vars: ["--stages"],
       },
@@ -540,34 +667,46 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "list",
-        title: "列表",
+        title: t("列表", "List"),
         names: "List, Item",
-        about: "不是表格的一列东西，每行有开头、标题、说明和结尾。要排序、筛选或勾选时用数据表格。",
+        about: t(
+          "不是表格的一列东西，每行有开头、标题、说明和结尾。要排序、筛选或勾选时用数据表格。",
+          "Rows that are no table, each with a start, a title, a line of text and an end. To sort, filter or pick, use a data table.",
+        ),
         states: ["a list"],
         vars: ["--items"],
       },
       {
         id: "avatar",
-        title: "头像",
+        title: t("头像", "Avatar"),
         names: "Avatar",
-        about: "一个人或一家店的图片，没有图片时用名字的头一两个字。",
+        about: t(
+          "一个人或一家店的图片，没有图片时用名字的头一两个字。",
+          "The picture of a person or a shop, or the first letters of the name when there is none.",
+        ),
         also: ["initials"],
         states: ["faces"],
         vars: ["--face"],
       },
       {
         id: "divider",
-        title: "分隔线",
+        title: t("分隔线", "Divider"),
         names: "Divider",
-        about: "两块内容之间的一条线，中间可以写一个词，也可以竖着放。",
+        about: t(
+          "两块内容之间的一条线，中间可以写一个词，也可以竖着放。",
+          "A line between two pieces of content, with a word in the middle if you like. It can stand upright.",
+        ),
         states: ["lines"],
         vars: [],
       },
       {
         id: "kbd",
-        title: "按键",
+        title: t("按键", "Key"),
         names: "Kbd",
-        about: "写出要按的键。Mod 在 Mac 上是 ⌘，在别的系统上是 Ctrl。",
+        about: t(
+          "写出要按的键。Mod 在 Mac 上是 ⌘，在别的系统上是 Ctrl。",
+          "Shows which keys to press. Mod is ⌘ on a Mac and Ctrl elsewhere.",
+        ),
         states: ["keys"],
         vars: [],
       },
@@ -580,42 +719,57 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "slider",
-        title: "滑块",
+        title: t("滑块", "Slider"),
         names: "Slider",
-        about: "拖着选一个数，或者拖两头选一段。要填准确的数时用数字输入。",
+        about: t(
+          "拖着选一个数，或者拖两头选一段。要填准确的数时用数字输入。",
+          "Drag to a number, or drag two ends to a range. For an exact number use the number field.",
+        ),
         states: ["one number", "two ends"],
         vars: ["--slide"],
       },
       {
         id: "rating",
-        title: "评分",
+        title: t("评分", "Rating"),
         names: "Rating",
-        about: "点几颗星打分，也能只显示已有的分数，比如 4.3。",
+        about: t(
+          "点几颗星打分，也能只显示已有的分数，比如 4.3。",
+          "Press the stars to rate, or only show a score that is there, such as 4.3.",
+        ),
         states: ["stars to give, stars that were given"],
         vars: ["--star"],
       },
       {
         id: "code-field",
-        title: "验证码",
+        title: t("验证码", "Code field"),
         names: "CodeField",
-        about: "填短信或应用里收到的几位数。看着是几个格子，其实是一个输入框，所以能整段粘贴。",
+        about: t(
+          "填短信或应用里收到的几位数。看着是几个格子，其实是一个输入框，所以能整段粘贴。",
+          "For the digits from a text message or an app. It looks like several boxes and is one input, so a whole code can be pasted.",
+        ),
         states: ["a code from a message"],
         vars: ["--code", "--fld"],
       },
       {
         id: "file-field",
-        title: "文件上传",
+        title: t("文件上传", "File upload"),
         names: "FileField",
-        about: "点开选，或者把文件拖上去。它只负责选好文件，发送由你来写。",
+        about: t(
+          "点开选，或者把文件拖上去。它只负责选好文件，发送由你来写。",
+          "Press to choose files or drop them on it. It only collects them; sending is yours to write.",
+        ),
         also: ["accepts", "fileSize"],
         states: ["files"],
         vars: ["--file"],
       },
       {
         id: "time-field",
-        title: "时间输入",
+        title: t("时间输入", "Time field"),
         names: "TimeField",
-        about: "填几点几分。手机上用系统自己的滚轮。",
+        about: t(
+          "填几点几分。手机上用系统自己的滚轮。",
+          "Hours and minutes. On a phone it uses the system's own wheel.",
+        ),
         also: ["InputProps"],
         files: ["components/input"],
         shapes: ["input"],
@@ -630,9 +784,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "menubar",
-        title: "菜单栏",
+        title: t("菜单栏", "Menu bar"),
         names: "Menubar",
-        about: "应用顶上的一排菜单，整排只占一次 Tab，用左右键走。",
+        about: t(
+          "应用顶上的一排菜单，整排只占一次 Tab，用左右键走。",
+          "A row of menus at the top of an app. The row is one stop of the Tab key, and the left and right arrows go along it.",
+        ),
         also: ["MenuItem", "MenuItems"],
         states: ["the menus of an app"],
         shapes: ["bars", "pop"],
@@ -640,18 +797,23 @@ const FAMILIES: Family[] = [
       },
       {
         id: "toolbar",
-        title: "工具栏",
+        title: t("工具栏", "Toolbar"),
         names: "Toolbar",
-        about: "文字、图片或表格上面的一排工具，整排只占一次 Tab，用左右键走。",
+        about: t(
+          "文字、图片或表格上面的一排工具，整排只占一次 Tab，用左右键走。",
+          "Tools above a text, a picture or a table. The row is one stop of the Tab key, and the left and right arrows go along it.",
+        ),
         states: ["tools over a text"],
         vars: ["--tools"],
       },
       {
         id: "context-menu",
-        title: "右键菜单",
+        title: t("右键菜单", "Context menu"),
         names: "ContextMenu",
-        about:
+        about: t(
           "在一块地方点右键，或者用手指按住时打开。不是每个人都找得到，里面的事在别处也要能做。",
+          "Opens with a right click on an area, or by holding a finger on it. Not everyone finds it, so its actions have to be somewhere else too.",
+        ),
         also: ["MenuItem", "MenuItems"],
         files: ["components/over"],
         shapes: ["pop"],
@@ -659,10 +821,12 @@ const FAMILIES: Family[] = [
       },
       {
         id: "hover-card",
-        title: "悬停卡片",
+        title: t("悬停卡片", "Hover card"),
         names: "HoverCard",
-        about:
+        about: t(
           "指着一个链接时，先看看它的大概。手指点一下就直接打开链接，所以链接那一页也要有这些内容。",
+          "A preview of a link while it is pointed at. A tap opens the link straight away, so the page behind it needs the same content.",
+        ),
         files: ["components/over"],
         shapes: ["pop"],
         states: ["more about a link"],
@@ -677,33 +841,45 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "prose",
-        title: "文字排版",
+        title: t("文字排版", "Prose"),
         names: "Prose",
-        about: "给 Markdown 或编辑器生成的一整段 HTML 排好标题、列表、表格和引用。",
+        about: t(
+          "给 Markdown 或编辑器生成的一整段 HTML 排好标题、列表、表格和引用。",
+          "Styles a whole piece of HTML from Markdown or an editor: headings, lists, tables and quotes.",
+        ),
         states: ["writing"],
         vars: ["--prose"],
       },
       {
         id: "scroll-area",
-        title: "滚动区",
+        title: t("滚动区", "Scroll area"),
         names: "ScrollArea",
-        about: "页面里自己滚动的一块。还有内容的那一边会淡出，键盘也能滚。",
+        about: t(
+          "页面里自己滚动的一块。还有内容的那一边会淡出，键盘也能滚。",
+          "A part of the page that scrolls by itself. The side with more to see fades out, and the keyboard can scroll it.",
+        ),
         states: ["a box that scrolls"],
         vars: ["--scroll"],
       },
       {
         id: "ratio",
-        title: "固定比例",
+        title: t("固定比例", "Aspect ratio"),
         names: "Ratio",
-        about: "让图片或视频在任何宽度下都保持比例，加载出来时页面不会跳。",
+        about: t(
+          "让图片或视频在任何宽度下都保持比例，加载出来时页面不会跳。",
+          "Keeps a picture or a video in proportion at any width, so the page does not jump when it loads.",
+        ),
         states: ["a box of one shape"],
         vars: [],
       },
       {
         id: "copy-button",
-        title: "复制按钮",
+        title: t("复制按钮", "Copy button"),
         names: "CopyButton",
-        about: "把一段文字放进剪贴板，并说一声复制好了。",
+        about: t(
+          "把一段文字放进剪贴板，并说一声复制好了。",
+          "Puts a text on the clipboard and says that it did.",
+        ),
         also: ["copyText"],
         states: ["text to take along"],
         vars: [],
@@ -717,33 +893,45 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "screen",
-        title: "手机外框",
+        title: t("手机外框", "Phone screen"),
         names: "Screen",
-        about: "上下两条栏不动，中间的页面自己滚动。会避开刘海、底部横条和键盘。",
+        about: t(
+          "上下两条栏不动，中间的页面自己滚动。会避开刘海、底部横条和键盘。",
+          "Two bars stay, at the top and the foot, and the page between them scrolls. It keeps clear of the notch, the bar at the foot and the keyboard.",
+        ),
         states: ["an app on a phone"],
         vars: ["--screen"],
       },
       {
         id: "nav-bar",
-        title: "顶部导航栏",
+        title: t("顶部导航栏", "Navigation bar"),
         names: "NavBar",
-        about: "手机页面的标题，左边返回，右边放操作。标题太长会截短。",
+        about: t(
+          "手机页面的标题，左边返回，右边放操作。标题太长会截短。",
+          "The title of a page on a phone, with back at its left and actions at its right. A title that is too long is cut short.",
+        ),
         states: ["a title too long for its bar", "an app on a phone"],
         vars: ["--navbar"],
       },
       {
         id: "tab-bar",
-        title: "底部标签栏",
+        title: t("底部标签栏", "Tab bar"),
         names: "TabBar",
-        about: "应用的三到五个主要去处，可以带数字。再点一次当前这个，页面回到顶上。",
+        about: t(
+          "应用的三到五个主要去处，可以带数字。再点一次当前这个，页面回到顶上。",
+          "The three to five main places of an app, with numbers if needed. Pressing the current one again takes the page to its top.",
+        ),
         states: ["an app on a phone"],
         vars: ["--tabbar"],
       },
       {
         id: "fab",
-        title: "悬浮按钮",
+        title: t("悬浮按钮", "Floating button"),
         names: "Fab",
-        about: "这一页最常做的那件事，浮在右下角。一页最多一个。",
+        about: t(
+          "这一页最常做的那件事，浮在右下角。一页最多一个。",
+          "The thing most often done on this page, at the lower right. At most one for each page.",
+        ),
         states: ["an app on a phone"],
         vars: ["--fab"],
       },
@@ -756,35 +944,47 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "sheet",
-        title: "底部弹层",
+        title: t("底部弹层", "Bottom sheet"),
         names: "Sheet",
-        about: "从屏幕底部出来的面板，手指往下拉就关。宽屏上它在中间，和对话框一样。",
+        about: t(
+          "从屏幕底部出来的面板，手指往下拉就关。宽屏上它在中间，和对话框一样。",
+          "A panel from the foot of the screen that a finger pulls down to close. On a wide screen it stands in the middle, like a dialog.",
+        ),
         states: ["from the foot of the page"],
         vars: ["--sheet-grab"],
       },
       {
         id: "choose",
-        title: "动作面板",
+        title: t("动作面板", "Action sheet"),
         names: "choose",
-        about: "从底部出来几个动作，挑一个，用 await 等结果。",
+        about: t(
+          "从底部出来几个动作，挑一个，用 await 等结果。",
+          "A few actions from the foot of the screen. Pick one, and wait for it with await.",
+        ),
         also: ["ChooseOptions"],
         states: ["one of a few things, from the foot"],
         vars: ["--sheet-act"],
       },
       {
         id: "wheel",
-        title: "滚轮选择",
+        title: t("滚轮选择", "Wheel picker"),
         names: "Wheel, Wheels",
-        about: "用手指转着选，几个可以并排，比如小时和分钟。日期和时间用手机自带的更好。",
+        about: t(
+          "用手指转着选，几个可以并排，比如小时和分钟。日期和时间用手机自带的更好。",
+          "Choose by turning with a finger. Several can stand side by side, hours and minutes for example. For dates and times the phone's own is better.",
+        ),
         files: ["components/wheel"],
         shapes: ["wheel"],
         states: ["wheels"],
       },
       {
         id: "keypad",
-        title: "数字键盘",
+        title: t("数字键盘", "Keypad"),
         names: "Keypad",
-        about: "填金额或密码用的大按键，不会弹出手机自己的键盘。",
+        about: t(
+          "填金额或密码用的大按键，不会弹出手机自己的键盘。",
+          "Large keys for an amount or a PIN, without the phone's keyboard coming up.",
+        ),
         files: ["components/touch"],
         shapes: ["touch"],
         states: ["numbers to press"],
@@ -799,34 +999,46 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "pull-refresh",
-        title: "下拉刷新",
+        title: t("下拉刷新", "Pull to refresh"),
         names: "PullRefresh",
-        about: "在列表顶上往下拉就重新读取。用键盘时，顶上有一个按钮做同样的事。",
+        about: t(
+          "在列表顶上往下拉就重新读取。用键盘时，顶上有一个按钮做同样的事。",
+          "Pull down at the top of a list to read it again. For the keyboard, a button at the top does the same.",
+        ),
         states: ["pull it down, scroll on, push a row aside"],
         vars: [],
       },
       {
         id: "load-more",
-        title: "触底加载",
+        title: t("触底加载", "Load more"),
         names: "LoadMore",
-        about: "放在列表末尾，快滚到时接着读下一批。读失败了会说明，并给一个重试按钮。",
+        about: t(
+          "放在列表末尾，快滚到时接着读下一批。读失败了会说明，并给一个重试按钮。",
+          "At the end of a list: it reads the next part when it comes near the screen. If that fails it says so, with a button to try again.",
+        ),
         states: ["pull it down, scroll on, push a row aside"],
         vars: [],
       },
       {
         id: "swipe-actions",
-        title: "滑动操作",
+        title: t("滑动操作", "Swipe actions"),
         names: "SwipeActions",
-        about: "把一行往左推，露出后面的操作。鼠标没法滑，所以这些操作在别处也要放一份。",
+        about: t(
+          "把一行往左推，露出后面的操作。鼠标没法滑，所以这些操作在别处也要放一份。",
+          "Push a row to the left to show the actions behind it. A mouse cannot swipe, so put them somewhere else too.",
+        ),
         also: ["SwipeAction"],
         states: ["pull it down, scroll on, push a row aside"],
         vars: ["--swipe"],
       },
       {
         id: "press",
-        title: "按下反馈",
+        title: t("按下反馈", "Press feedback"),
         names: "data-press",
-        about: "给任何元素加上 data-press，手指按下时它会缩一点。只是样式，没有脚本。",
+        about: t(
+          "给任何元素加上 data-press，手指按下时它会缩一点。只是样式，没有脚本。",
+          "Add data-press to any element and it shrinks a little under the finger. It is only a style, with no script.",
+        ),
         states: ["it gives under the finger"],
         vars: ["--press"],
         size: null,
@@ -841,16 +1053,22 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "carousel",
-        title: "轮播",
+        title: t("轮播", "Carousel"),
         names: "Carousel",
-        about: "一排东西一张张推过去，不会自己动。一定要看到的内容别放在后面几张。",
+        about: t(
+          "一排东西一张张推过去，不会自己动。一定要看到的内容别放在后面几张。",
+          "A row of things to push through one by one. It never moves by itself. Do not put what must be seen on the later ones.",
+        ),
         states: ["a row to push through", "the next one looks in"],
       },
       {
         id: "view-images",
-        title: "看图",
+        title: t("看图", "Image viewer"),
         names: "viewImages",
-        about: "图片全屏看，双指放大，往下拉关掉。",
+        about: t(
+          "图片全屏看，双指放大，往下拉关掉。",
+          "Pictures over the whole screen: pinch to zoom, pull down to close.",
+        ),
         also: ["ViewImage"],
         states: ["a row to push through"],
         vars: [],
@@ -864,16 +1082,22 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "tree",
-        title: "树",
+        title: t("树", "Tree"),
         names: "Tree",
-        about: "文件夹那样一层套一层的东西，下一层可以打开时再去取。只用方向键也能走完。",
+        about: t(
+          "文件夹那样一层套一层的东西，下一层可以打开时再去取。只用方向键也能走完。",
+          "Things within things, like folders. The next level can be fetched when it opens. The arrow keys alone reach all of it.",
+        ),
         states: ["things within things"],
       },
       {
         id: "sort-list",
-        title: "拖动排序",
+        title: t("拖动排序", "Sortable list"),
         names: "SortList",
-        about: "把几项拖成新的顺序，用方向键也能排。",
+        about: t(
+          "把几项拖成新的顺序，用方向键也能排。",
+          "Drag things into a new order, or move them with the arrow keys.",
+        ),
         files: ["components/sort"],
         shapes: ["sort"],
         states: ["put in another order"],
@@ -881,9 +1105,12 @@ const FAMILIES: Family[] = [
       },
       {
         id: "split",
-        title: "分栏",
+        title: t("分栏", "Split view"),
         names: "Split",
-        about: "两栏之间的线能拖，用方向键也能移。地方窄时上下排。",
+        about: t(
+          "两栏之间的线能拖，用方向键也能移。地方窄时上下排。",
+          "Two panes with a line between them to drag, or to move with the arrow keys. In a narrow place they stand one above the other.",
+        ),
         files: ["components/sort"],
         shapes: ["sort"],
         states: ["two parts with a line that moves"],
@@ -898,18 +1125,24 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "timeline",
-        title: "时间线",
+        title: t("时间线", "Timeline"),
         names: "Timeline",
-        about: "按先后列出发生过的事。还没发生的几步用步骤条。",
+        about: t(
+          "按先后列出发生过的事。还没发生的几步用步骤条。",
+          "What happened, in order. For steps that are still to come, use steps.",
+        ),
         also: ["TimelineItem"],
         states: ["one after another"],
         vars: ["--time"],
       },
       {
         id: "qr-code",
-        title: "二维码",
+        title: t("二维码", "QR code"),
         names: "QrCode",
-        about: "把网址画成给手机扫的码，不请求任何服务。",
+        about: t(
+          "把网址画成给手机扫的码，不请求任何服务。",
+          "Draws an address as a code for a phone to scan, without calling any service.",
+        ),
         states: ["an address for a phone"],
         vars: ["--qr"],
       },
@@ -922,10 +1155,12 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "pie-chart",
-        title: "饼图",
+        title: t("饼图", "Pie chart"),
         names: "PieChart",
-        about:
+        about: t(
           "一个整体分成的几份，最多六份，旁边总写着数字和百分比。要比大小，用横着的柱状图更清楚。",
+          "The parts of a whole, six at most, always with numbers and percentages beside it. To compare sizes, bars laid down are clearer.",
+        ),
         vars: ["--pie", "--cht"],
       },
     ],
@@ -937,17 +1172,23 @@ const FAMILIES: Family[] = [
     pages: [
       {
         id: "tags-field",
-        title: "标签输入",
+        title: t("标签输入", "Tags field"),
         names: "TagsField",
-        about: "一格里填好几个短词，粘贴一串会自动分开。从固定的列表里选时用多选。",
+        about: t(
+          "一格里填好几个短词，粘贴一串会自动分开。从固定的列表里选时用多选。",
+          "Several short words in one field; a list that is pasted splits by itself. To choose from a fixed list, use a multi-select.",
+        ),
         states: ["words put in"],
         vars: ["--fld"],
       },
       {
         id: "color-field",
-        title: "颜色输入",
+        title: t("颜色输入", "Colour field"),
         names: "ColorField",
-        about: "可以打字、用系统自己的取色器，或者点一个准备好的颜色。",
+        about: t(
+          "可以打字、用系统自己的取色器，或者点一个准备好的颜色。",
+          "Type a colour, use the system's picker, or press one that you prepared.",
+        ),
         also: ["hexColor", "InputProps"],
         files: ["components/input"],
         states: ["a colour"],
@@ -986,7 +1227,7 @@ export const pageOf = (name: string, file?: string) =>
 /** The pages in the list, by what one looks for. A page in none of them fails test/site.test.ts. */
 export const PART_GROUPS: [name: string, ids: string[]][] = [
   [
-    "表格和筛选",
+    t("表格和筛选", "Tables and filters"),
     [
       "table",
       "table-filter",
@@ -998,9 +1239,9 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "chips",
     ],
   ],
-  ["图表", ["line-chart", "area-chart", "bar-chart", "pie-chart", "sparkline"]],
+  [t("图表", "Charts"), ["line-chart", "area-chart", "bar-chart", "pie-chart", "sparkline"]],
   [
-    "填写",
+    t("填写", "Input"),
     [
       "form",
       "number-field",
@@ -1016,12 +1257,15 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "rating",
     ],
   ],
-  ["选择", ["select", "radio-group", "segmented"]],
-  ["操作", ["button", "copy-button", "menu", "context-menu", "menubar", "toolbar", "palette"]],
-  ["弹出", ["dialog", "ask", "popup", "tip", "hover-card"]],
-  ["反馈", ["toast", "alert", "progress", "spinner", "skeleton", "empty"]],
+  [t("选择", "Choice"), ["select", "radio-group", "segmented"]],
   [
-    "展示",
+    t("操作", "Actions"),
+    ["button", "copy-button", "menu", "context-menu", "menubar", "toolbar", "palette"],
+  ],
+  [t("弹出", "Overlays"), ["dialog", "ask", "popup", "tip", "hover-card"]],
+  [t("反馈", "Feedback"), ["toast", "alert", "progress", "spinner", "skeleton", "empty"]],
+  [
+    t("展示", "Display"),
     [
       "card",
       "stat-card",
@@ -1037,10 +1281,13 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "qr-code",
     ],
   ],
-  ["导航", ["tabs", "breadcrumbs", "pagination", "steps"]],
-  ["布局", ["shell", "page-head", "divider", "scroll-area", "ratio", "split", "sort-list"]],
+  [t("导航", "Navigation"), ["tabs", "breadcrumbs", "pagination", "steps"]],
   [
-    "手机",
+    t("布局", "Layout"),
+    ["shell", "page-head", "divider", "scroll-area", "ratio", "split", "sort-list"],
+  ],
+  [
+    t("手机", "Phone"),
     [
       "screen",
       "nav-bar",
@@ -1060,7 +1307,7 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
   ],
 ];
 
-/** The names of states in examples/gallery/parts.tsx, in Chinese. One that is not here shows as it is written there. */
+/** The names of states in examples/gallery/parts.tsx, in Chinese. */
 const STATES: Record<string, string> = {
   kinds: "种类",
   small: "小号",
@@ -1179,4 +1426,6 @@ const STATES: Record<string, string> = {
   "words put in": "标签",
   "a colour": "颜色",
 };
-export const stateName = (name: string) => STATES[name] ?? name;
+/** A state as a page names it: in English as the gallery has it, in Chinese from the list above. One of an older version may be in neither. */
+export const stateName = (name: string) =>
+  t(STATES[name], undefined) ?? name[0].toUpperCase() + name.slice(1);

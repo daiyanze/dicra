@@ -18,6 +18,7 @@ import {
   versionName,
   type Part,
 } from "./lib";
+import { t, zh } from "./lang";
 import type { Code as Source, SiteData } from "./model";
 import { namesOf, pageOf, PART_PAGES, sizeOf, stateName, type PartPage } from "./parts";
 import { PLAYS, type Play, type Values } from "./play";
@@ -33,12 +34,12 @@ const Plate = ({ s, code }: { s: State; code?: Source }) => (
             <details>
               <summary>
                 <span>{stateName(s.name)}</span>
-                <span class="code-word">代码</span>
+                <span class="code-word">{t("代码", "Code")}</span>
               </summary>
               <Code>{code.code}</Code>
               {code.uses && (
                 <>
-                  <p>其中用到的</p>
+                  <p>{t("其中用到的", "It uses")}</p>
                   <Code>{code.uses}</Code>
                 </>
               )}
@@ -83,7 +84,9 @@ function marked(d: SiteData): { marks: Record<string, string>; note: Child } {
     note: Object.keys(marks).length > 0 && (
       <p class="d-note">
         <i class="d-dot" aria-hidden="true" />
-        <a href={`/changes/${c.version}`}>{versionName(c.version)}</a> 动过
+        {!zh && "Changed in "}
+        <a href={`/changes/${c.version}`}>{versionName(c.version)}</a>
+        {zh && " 动过"}
       </p>
     ),
   };
@@ -100,7 +103,7 @@ const Stage = ({
   code: () => Child;
   children: Child;
 }) => (
-  <section id="try" aria-label="试一试">
+  <section id="try" aria-label={t("试一试", "Try it")}>
     <Tray
       class={() => ({ play: true, "play-narrow": !!narrow?.() })}
       foot={
@@ -162,7 +165,7 @@ function States({ states, code }: { states: State[]; code: Record<string, Source
               <Code>{c.code}</Code>
               {c.uses && (
                 <details open={/^<\w+ \/>$/.test(c.code)}>
-                  <summary>其中用到的</summary>
+                  <summary>{t("其中用到的", "It uses")}</summary>
                   <Code>{c.uses}</Code>
                 </details>
               )}
@@ -173,9 +176,9 @@ function States({ states, code }: { states: State[]; code: Record<string, Source
     >
       {states.length > 1 && (
         <div class="knob">
-          <span>状态</span>
+          <span>{t("状态", "State")}</span>
           <Seg
-            label="状态"
+            label={t("状态", "State")}
             of={states.map((s) => [s.name, stateName(s.name)] as const)}
             value={() => at.value.name}
             set={(name) => {
@@ -205,15 +208,19 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
   const own = all.filter(([, e]) => e.kind === "component"),
     more = all.filter(([, e]) => e.kind !== "component"),
     added = (name: string) =>
-      fresh(name) && <a href={`/changes/${c.version}`}>{versionName(c.version)} 新增</a>;
+      fresh(name) && (
+        <a href={`/changes/${c.version}`}>
+          {t(`${versionName(c.version)} 新增`, `New in ${versionName(c.version)}`)}
+        </a>
+      );
   const parts: Part[] = [
-    ...(states.length ? [{ id: "try", label: "试一试" }] : []),
-    ...(play ? [{ id: "states", label: "每种状态" }] : []),
-    ...(heads.length ? [{ id: "use", label: "用法" }] : []),
-    ...(p.uses ? [{ id: "elsewhere", label: "用在别的框架里" }] : []),
-    ...(own.length ? [{ id: "api", label: "参数" }] : []),
-    ...(more.length ? [{ id: "more", label: "一起用的" }] : []),
-    ...(vars.length ? [{ id: "vars", label: "样式变量" }] : []),
+    ...(states.length ? [{ id: "try", label: t("试一试", "Try it") }] : []),
+    ...(play ? [{ id: "states", label: t("每种状态", "Every state") }] : []),
+    ...(heads.length ? [{ id: "use", label: t("用法", "How to use it") }] : []),
+    ...(p.uses ? [{ id: "elsewhere", label: t("用在别的框架里", "In other frameworks") }] : []),
+    ...(own.length ? [{ id: "api", label: t("参数", "Props") }] : []),
+    ...(more.length ? [{ id: "more", label: t("一起用的", "Used with it") }] : []),
+    ...(vars.length ? [{ id: "vars", label: t("样式变量", "CSS variables") }] : []),
   ];
   return (
     <Page at={`/${p.id}`} parts={parts} {...marked(d)}>
@@ -230,7 +237,7 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
       {play ? <Try play={play} /> : states.length > 0 && <States states={states} code={code} />}
       {play && (
         <>
-          <h2 id="states">每种状态</h2>
+          <h2 id="states">{t("每种状态", "Every state")}</h2>
           <div class="plates">
             {states.map((s) => (
               <Plate s={s} code={code[s.name]} />
@@ -240,7 +247,7 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
       )}
       {heads.length > 0 && (
         <>
-          <h2 id="use">用法</h2>
+          <h2 id="use">{t("用法", "How to use it")}</h2>
           {heads.map((f) => (
             <>
               {heads.length > 1 && (
@@ -255,24 +262,31 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
       )}
       {p.uses && (
         <>
-          <h2 id="elsewhere">用在别的框架里</h2>
-          <p>
-            在 React、Preact、Vue 和 Svelte 里它是那个框架自己的组件。安装和规则见
-            <a href="/frameworks">用在 React、Vue 里</a>。
-          </p>
+          <h2 id="elsewhere">{t("用在别的框架里", "In other frameworks")}</h2>
+          {zh ? (
+            <p>
+              在 React、Preact、Vue 和 Svelte 里它是那个框架自己的组件。安装和规则见
+              <a href="/frameworks">用在 React、Vue 里</a>。
+            </p>
+          ) : (
+            <p>
+              In React, Preact, Vue and Svelte it is a component of that framework. How to install
+              it, and the rules: <a href="/frameworks">In React, Vue and others</a>.
+            </p>
+          )}
           <Use part={p.uses} d={d} pick />
         </>
       )}
       {own.length > 0 && (
         <>
-          <h2 id="api">参数</h2>
+          <h2 id="api">{t("参数", "Props")}</h2>
           {own.map(([name, e]) => (
             <section class="export">
               <h3 id={`api-${name}`}>
                 <code>{label(name)}</code>
                 {added(name)}
               </h3>
-              {e.doc && <p lang="en">{e.doc}</p>}
+              {e.doc && <p>{e.doc}</p>}
               <Members of={e} lines={lines(name)} version={c?.version} />
             </section>
           ))}
@@ -280,7 +294,7 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
       )}
       {more.length > 0 && (
         <>
-          <h2 id="more">一起用的</h2>
+          <h2 id="more">{t("一起用的", "Used with it")}</h2>
           <div class="d-more">
             {more.map(([name, e]) => (
               <details id={`api-${name}`}>
@@ -288,7 +302,7 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
                   <code class="d-strong">{name}</code>
                   <span class="quiet">{KIND[e.kind]}</span>
                   {added(name)}
-                  {e.doc && <span lang="en">{e.doc}</span>}
+                  {e.doc && <span class="d-doc">{e.doc}</span>}
                 </summary>
                 <Members of={e} lines={lines(name)} version={c?.version} />
               </details>
@@ -298,10 +312,17 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
       )}
       {vars.length > 0 && (
         <>
-          <h2 id="vars">样式变量</h2>
-          <p>
-            只改这一个组件时设置它们，没设置就用全局变量。写法见<a href="/themes">主题</a>。
-          </p>
+          <h2 id="vars">{t("样式变量", "CSS variables")}</h2>
+          {zh ? (
+            <p>
+              只改这一个组件时设置它们，没设置就用全局变量。写法见<a href="/themes">主题</a>。
+            </p>
+          ) : (
+            <p>
+              Set these to change this component alone. One that is not set takes the global
+              variable. See <a href="/themes">Themes</a>.
+            </p>
+          )}
           <ul class="names">
             {vars.map((v) => (
               <li>

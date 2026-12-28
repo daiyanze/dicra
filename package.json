@@ -53,6 +53,7 @@
     "test:safari": "bun test/webdriver.ts safari",
     "size": "bun scripts/size.ts",
     "site": "bun scripts/site.ts",
+    "translate": "bun scripts/translate.ts",
     "package": "bun scripts/package.ts",
     "test:package": "bun test/install.ts",
     "check": "bun run format:check && bun run typecheck && bun run test && bun run test:chrome && bun run test:package && bun run size --check"

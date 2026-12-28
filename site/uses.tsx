@@ -3,6 +3,7 @@
  * draws them. A page of a component shows its own; /frameworks shows all three.
  */
 import { signal, store, type Child } from "dicra";
+import { t, zh } from "./lang";
 import { Code, kb, Seg, Tray } from "./lib";
 import { FRAMEWORKS, type FrameworkId, type SiteData } from "./model";
 
@@ -15,7 +16,7 @@ const choose = (id: string) => {
 };
 export const FrameworkPick = () => (
   <Seg
-    label="框架"
+    label={t("框架", "Framework")}
     value={() => chosen.value}
     of={FRAMEWORKS.map((f) => [f.id, f.label] as const)}
     set={choose}
@@ -37,48 +38,67 @@ export const Use = ({ part, d, pick }: { part: string; d: SiteData; pick?: boole
 const PARTS: { id: string; title: string; about: Child }[] = [
   {
     id: "table",
-    title: "表格",
-    about: (
+    title: t("表格", "Table"),
+    about: zh ? (
       <>
         单元格、展开的内容和表格上面的按钮由你的框架画，拿得到页面自己的 context 和状态。别的设置和{" "}
         <a href="/table">DataTable</a> 一样。
+      </>
+    ) : (
+      <>
+        Your framework draws the cells, what a row opens and the buttons over the table, with the
+        page's own context and state. The other settings are those of <a href="/table">DataTable</a>
+        .
       </>
     ),
   },
   {
     id: "filters",
-    title: "筛选",
-    about: (
+    title: t("筛选", "Filters"),
+    about: zh ? (
       <>
         值是一个普通对象，<code>passes</code> 用它挑出行。服务器来筛时，把这个对象发过去。组件见
         <a href="/table-filter">表格筛选</a>。
+      </>
+    ) : (
+      <>
+        A value is a plain object, and <code>passes</code> picks the rows with it. When a server
+        filters, send it that object. The components: <a href="/table-filter">Table filter</a>.
       </>
     ),
   },
   {
     id: "charts",
-    title: "图表",
-    about: (
+    title: t("图表", "Charts"),
+    about: zh ? (
       <>
         数据换了就重画，<code>busy</code> 时旧的先留着。组件见<a href="/line-chart">折线图</a>。
+      </>
+    ) : (
+      <>
+        They are drawn again when the data changes; while <code>busy</code> the old drawing stays.
+        The components: <a href="/line-chart">Line chart</a>.
       </>
     ),
   },
 ];
 export const useParts = [
-  { id: "install", label: "安装" },
+  { id: "install", label: t("安装", "Install") },
   ...PARTS.map((p) => ({ id: `use-${p.id}`, label: p.title })),
 ];
 export const Uses = ({ d }: { d: SiteData }) => (
   <>
-    <h2 id="install">安装</h2>
+    <h2 id="install">{t("安装", "Install")}</h2>
     <Tray bare class="use">
-      <Code>{`npm install dicra\n\n// 在入口文件里载入一次样式\nimport "dicra/shapes/data.css";\nimport "dicra/themes/soft.css";\nimport "dicra/filters"; // 表格的列有筛选时才要`}</Code>
+      <Code>{`npm install dicra\n\n// ${t("在入口文件里载入一次样式", "the styles, once, in the entry file")}\nimport "dicra/shapes/data.css";\nimport "dicra/themes/soft.css";\nimport "dicra/filters"; // ${t("表格的列有筛选时才要", "only when columns of a table have filters")}`}</Code>
     </Tray>
     <p>
-      只有用到的部分会进你的包。单独一个表格，不算框架自己，gzip 后是{" "}
+      {t(
+        "只有用到的部分会进你的包。单独一个表格，不算框架自己，gzip 后是 ",
+        "Only what you use goes into your bundle. A table alone, without the framework itself, is ",
+      )}
       {() => kb(d.sizes[`in ${FRAMEWORKS.find((f) => f.id === chosen.value)!.label}: DataTable`])}
-      ，样式另算。
+      {t("，样式另算。", " gzipped, plus the styles.")}
     </p>
     <div class="use-pick">
       <FrameworkPick />

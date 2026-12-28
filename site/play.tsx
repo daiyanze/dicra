@@ -13,6 +13,7 @@ import {
   type Source,
 } from "dicra";
 import type { Order } from "../examples/table/rows";
+import { t } from "./lang";
 import { COLUMNS, ROWS } from "./orders";
 
 export type Values = Record<string, string>;
@@ -59,15 +60,15 @@ function chart(name: "LineChart" | "AreaChart" | "BarChart"): Play {
     settings: [
       {
         key: "data",
-        label: "数据",
+        label: t("数据", "Data"),
         of: [
-          ["rows", "有"],
-          ["busy", "在更新"],
-          ["none", "没有"],
+          ["rows", t("有", "Some")],
+          ["busy", t("在更新", "Updating")],
+          ["none", t("没有", "None")],
         ],
       },
-      ...(stacks ? [{ key: "stacked", label: "叠起来", code: "stacked" }] : []),
-      ...(bends ? [{ key: "smooth", label: "平滑", code: "smooth" }] : []),
+      ...(stacks ? [{ key: "stacked", label: t("叠起来", "Stacked"), code: "stacked" }] : []),
+      ...(bends ? [{ key: "smooth", label: t("平滑", "Smooth"), code: "smooth" }] : []),
     ],
     draw(v) {
       const all = {
@@ -104,18 +105,18 @@ export const PLAYS: Record<string, Play> = {
     settings: [
       {
         key: "data",
-        label: "数据",
+        label: t("数据", "Data"),
         of: [
-          ["rows", "有"],
-          ["wait", "在等"],
-          ["none", "没有"],
-          ["fail", "出错"],
+          ["rows", t("有", "Some")],
+          ["wait", t("在等", "Waiting")],
+          ["none", t("没有", "None")],
+          ["fail", t("出错", "Failed")],
         ],
       },
-      { key: "select", label: "能选行，最多两行", code: "select" },
-      { key: "banner", label: "上面盖一行", code: "banner" },
-      { key: "chips", label: "列出已选条件", code: "chips" },
-      { key: "chooser", label: "能选列", code: "chooser" },
+      { key: "select", label: t("能选行，最多两行", "Pick rows, two at most"), code: "select" },
+      { key: "banner", label: t("上面盖一行", "A row above the others"), code: "banner" },
+      { key: "chips", label: t("列出已选条件", "List the filters that are on"), code: "chips" },
+      { key: "chooser", label: t("能选列", "Choose columns"), code: "chooser" },
     ],
     draw(v) {
       const source = {
@@ -152,17 +153,17 @@ export const PLAYS: Record<string, Play> = {
     settings: [
       {
         key: "kind",
-        label: "种类",
+        label: t("种类", "Kind"),
         of: [
-          ["main", "主要"],
-          ["", "普通"],
-          ["danger", "危险"],
-          ["quiet", "安静"],
+          ["main", t("主要", "Main")],
+          ["", t("普通", "Ordinary")],
+          ["danger", t("危险", "Danger")],
+          ["quiet", t("安静", "Quiet")],
         ],
       },
-      { key: "small", label: "小号", code: "size" },
-      { key: "busy", label: "进行中", code: "busy" },
-      { key: "disabled", label: "不可用", code: "disabled" },
+      { key: "small", label: t("小号", "Small"), code: "size" },
+      { key: "busy", label: t("进行中", "Busy"), code: "busy" },
+      { key: "disabled", label: t("不可用", "Disabled"), code: "disabled" },
     ],
     draw: (v) => (
       <Button
@@ -194,24 +195,24 @@ export const PLAYS: Record<string, Play> = {
     settings: [
       {
         key: "change",
-        label: "变化",
+        label: t("变化", "Change"),
         of: [
-          ["0.12", "涨"],
-          ["0", "没变"],
-          ["-0.2", "跌"],
+          ["0.12", t("涨", "Up")],
+          ["0", t("没变", "No change")],
+          ["-0.2", t("跌", "Down")],
         ],
       },
       {
         key: "good",
-        label: "怎样算好",
+        label: t("怎样算好", "What is good"),
         of: [
-          ["", "涨"],
-          ["down", "跌"],
-          ["none", "不分"],
+          ["", t("涨", "Up")],
+          ["down", t("跌", "Down")],
+          ["none", t("不分", "Neither")],
         ],
       },
-      { key: "trend", label: "带走势", code: "trend" },
-      { key: "loading", label: "在等数据", code: "loading" },
+      { key: "trend", label: t("带走势", "With a line"), code: "trend" },
+      { key: "loading", label: t("在等数据", "Loading"), code: "loading" },
     ],
     draw: (v) => (
       <div class="d-card">

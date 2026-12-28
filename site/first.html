@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>dicra</title>
+    <link rel="alternate" hreflang="zh-CN" href="./zh/">
+    <link rel="alternate" hreflang="en" href="./en/">
+    <link rel="alternate" hreflang="x-default" href="./">
+    <script>
+      // The documentation is in two folders, one for each language. An address without one, as all were before, leads to the language
+      // chosen last (site/app.tsx keeps it), or else to the browser's.
+      var last = null;
+      try {
+        last = localStorage.getItem("lang");
+      } catch (e) {}
+      if (last !== "zh" && last !== "en") last = /^zh\b/i.test(navigator.language) ? "zh" : "en";
+      location.replace("./" + last + "/" + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p lang="zh-CN"><a href="./zh/">dicra 中文文档</a></p>
+    <p><a href="./en/">dicra documentation in English</a></p>
+  </body>
+</html>

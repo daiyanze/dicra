@@ -1,12 +1,15 @@
 /**
- * The documentation as files any web host can serve: data.json, the page, and for every version a frame that draws its components with its
- * own code. Versions are the git tags v0.1.0, v0.2.0 ..., the first stage before them, and what is not released yet.
+ * The documentation as files any web host can serve: a folder for each language with the page and its data.json, a first page that leads to
+ * one of them, and for every version a frame that draws its components with its own code. Versions are the git tags v0.1.0, v0.2.0 ..., the
+ * first stage before them, and what is not released yet.
  */
-import { mkdir, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { diffApi, diffSizes, diffVars, pending, splitNotes } from "./diff";
+import { diffApi, diffSizes, diffVars, lookAt, pending, splitNotes } from "./diff";
+import { LANGS } from "./lang";
 import { FRAMEWORKS, type Change, type SiteData } from "./model";
 import { readCheckout, type Checkout } from "./read";
+import { documents, readWords, sayApi, sayMarkdown } from "./translate";
 
 const root = join(import.meta.dir, "..");
 /** Where the count begins: the first stage as it was merged, before anything was released. */
@@ -60,20 +63,10 @@ async function frame(tree: string, out: string) {
   });
 }
 
-/** Writes the site to out, which is made anew. since: a commit to count from in place of the first stage. */
-/** AGENTS.md and the pages it sends to, one after another as one text, its links to them kept inside. */
-async function rules(text: (f: string) => Promise<string>) {
-  const index = await text("AGENTS.md"),
-    names = [...new Set([...index.matchAll(/\]\(agents\/([a-z]+)\.md\)/g)].map((m) => m[1]))];
-  const pages = await Promise.all(names.map((n) => text(`agents/${n}.md`)));
-  // a heading goes one level down, but not a # in code
-  const down = (md: string, id: string) =>
-    md.replace(/^# (.+)$/m, `## $1 {#${id}}`).replace(/^## (?!.*\{#)/gm, "### ");
-  return [index.replace(/\]\(agents\/([a-z]+)\.md\)/g, "](#agents-$1)")]
-    .concat(pages.map((p, i) => down(p, `agents-${names[i]}`)))
-    .join("\n\n");
-}
+const TOP = { zh: '<html lang="zh-CN">', en: '<html lang="en">' },
+  TITLE = { zh: "<title>dicra 文档</title>", en: "<title>dicra docs</title>" };
 
+/** Writes the site to out, which is made anew. since: a commit to count from in place of the first stage. Gives what both languages share. */
 export async function buildSite(out: string, since?: string): Promise<SiteData> {
   const work = join(root, "dist/checkouts");
   await rm(out, { recursive: true, force: true });
@@ -147,6 +140,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         from: a.version,
         day: need(await git("log", "-1", "--format=%cs", b.ref), "git log failed"),
         notes: said,
+        asks: lookAt(said),
         ...(late && open.pending ? { pending: true as const } : {}),
         states: states(b.is).filter((s) => !had.has(s)),
         looks: a.is.looks.filter((l) => b.is.looks.includes(l)),
@@ -174,28 +168,58 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         ]),
       ),
     ) as SiteData["uses"];
-    const data: SiteData = {
-      version: seen.at(-1)!.version,
-      day: need(await git("log", "-1", "--format=%cs"), "git log failed"),
-      repo: REPO,
-      api: now.api,
-      code: now.code,
-      heads: now.heads,
-      vars: now.vars,
-      sizes: now.sizes,
-      docs: {
-        agents: await rules(text),
-        themes: await text("THEMES.md"),
-        changes: await text("CHANGES.md"),
-        frameworks: await text("FRAMEWORKS.md"),
-        kits: await text("KITS.md"),
+    const docs = await documents(text),
+      data: SiteData = {
+        version: seen.at(-1)!.version,
+        day: need(await git("log", "-1", "--format=%cs"), "git log failed"),
+        repo: REPO,
+        api: now.api,
+        code: now.code,
+        heads: now.heads,
+        vars: now.vars,
+        sizes: now.sizes,
+        docs,
+        uses,
+        changes,
+        frames,
+      };
+    // comments and documents are written in English, CHANGES.md in Chinese: each language has the other one's translated
+    const { zh, en } = await readWords();
+    const said = {
+      zh: {
+        ...data,
+        ...sayApi(data, zh.api),
+        docs: Object.fromEntries(
+          Object.entries(docs).map(([name, md]) => [
+            name,
+            sayMarkdown(md, zh[name as keyof typeof docs]),
+          ]),
+        ),
       },
-      uses,
-      changes,
-      frames,
+      en: {
+        ...data,
+        changes: changes.map((c) => ({ ...c, notes: sayMarkdown(c.notes, en.changes) })),
+      },
     };
-    await Bun.write(join(out, "data.json"), JSON.stringify(data));
-    await bundle({ entrypoints: [join(import.meta.dir, "index.html")], outdir: out });
+    await bundle({ entrypoints: [join(import.meta.dir, "index.html")], outdir: join(out, "zh") });
+    await cp(join(out, "zh"), join(out, "en"), { recursive: true });
+    for (const { id, lang } of LANGS) {
+      const page = Bun.file(join(out, id, "index.html")),
+        html = await page.text();
+      if (!html.includes(TOP.zh)) throw new Error(`site/index.html does not begin with ${TOP.zh}`);
+      await Bun.write(
+        page,
+        html
+          .replace(TOP.zh, TOP[id])
+          .replace(TITLE.zh, TITLE[id])
+          .replace(
+            "</head>",
+            `${LANGS.map((l) => `<link rel="alternate" hreflang="${l.lang}" href="../${l.id}/">`).join("")}</head>`,
+          ),
+      );
+      await Bun.write(join(out, id, "data.json"), JSON.stringify(said[id]));
+    }
+    await cp(join(import.meta.dir, "first.html"), join(out, "index.html"));
     return data;
   } finally {
     await rm(work, { recursive: true, force: true });

@@ -181,7 +181,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(780px, 100% - 24px);
+  width: min(860px, 100% - 24px);
   margin: 12px auto 0;
   padding: 6px 6px 6px 16px;
   border-radius: 99px;
@@ -218,6 +218,18 @@ body {
   color: var(--ui-fg);
 }
 .d-top nav a[aria-current] {
+  background: var(--tray);
+}
+.d-top :is(.seg, .d-find) {
+  flex: none;
+}
+.docs .d-top .d-lang {
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.docs .d-top .d-lang:hover {
   background: var(--tray);
 }
 .d-find {
@@ -1431,7 +1443,7 @@ body {
   color: var(--mark-ink);
   font-size: 13px;
 }
-.members td [lang] {
+.members td .d-doc {
   color: var(--ui-muted);
 }
 .docs :is(.members td a, .export h3 > a:not(:first-child), .d-more summary a) {
@@ -1481,7 +1493,7 @@ body {
   padding: 12px 0;
   font-size: 15px;
 }
-.d-more summary [lang] {
+.d-more summary .d-doc {
   flex: 1 0 100%;
   color: var(--ui-muted);
 }
@@ -1808,6 +1820,36 @@ body {
     padding-top: 6px;
   }
 }
+@media (max-width: 860px) {
+  .docs :is(h2, h3):where(:not(.specimen *)) {
+    scroll-margin-top: 112px;
+  }
+  :is(.use-pick, .lookbar, .d-progress) {
+    top: 104px;
+  }
+  /* the places of the site in a row of their own: with English names they do not fit next to the rest */
+  .d-top {
+    flex-wrap: wrap;
+    row-gap: 0;
+    border-radius: 24px;
+  }
+  .d-top nav {
+    flex-wrap: wrap;
+    order: 1;
+    width: 100%;
+    margin: 0 0 0 -10px;
+  }
+  .d-top nav a {
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 380px) {
+  .d-top nav a {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
 @media (max-width: 640px) {
   .docs .tray .code pre {
     padding-top: 52px;
@@ -1818,13 +1860,6 @@ body {
   }
   .docs main {
     padding-bottom: 72px;
-  }
-  .d-top {
-    padding-left: 16px;
-    gap: 2px;
-  }
-  .d-top nav a {
-    padding: 0 9px;
   }
   .d-top > .seg,
   .d-find kbd {

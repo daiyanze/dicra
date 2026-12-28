@@ -266,7 +266,7 @@ export async function readCheckout(root: string): Promise<Checkout> {
       ),
     );
   }
-  for (const v of Object.values(vars).flat()) set[v] = "组件变量";
+  for (const v of Object.values(vars).flat()) set[v] = "a component's own";
   const looks = (await readdir(join(src, "themes"))).map((f) => f.replace(".css", "")).sort();
   for (const f of looks)
     for (const [k, v] of Object.entries(values(await text(join(src, "themes", `${f}.css`)))))

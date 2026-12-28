@@ -13,6 +13,7 @@ import {
   signal,
   startKeys,
   startRouter,
+  store,
   watchExternal,
   type Child,
   type PageCtx,
@@ -22,6 +23,7 @@ import { ApiList, ApiOne } from "./api";
 import { ChangeOne } from "./changes";
 import { Framework } from "./framework";
 import { Start } from "./home";
+import { LANGS, t, zh } from "./lang";
 import {
   COMPONENTS,
   data,
@@ -64,14 +66,18 @@ effect(() => {
 const TOP = [
   {
     href: "/framework",
-    label: "框架",
+    label: t("框架", "Framework"),
     begins: ["/framework", "/frameworks", "/kits", "/rules", "/api"],
   },
-  { href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) },
-  { href: "/themes", label: "主题", begins: ["/themes"] },
-  { href: "/changes", label: "更改", begins: ["/changes"] },
+  { href: "/table", label: t("组件", "Components"), begins: PART_PAGES.map((p) => `/${p.id}`) },
+  { href: "/themes", label: t("主题", "Themes"), begins: ["/themes"] },
+  { href: "/changes", label: t("更改", "Changes"), begins: ["/changes"] },
 ];
-const PAGES = [{ href: "/", label: "首页" }, ...FRAME, { href: "/changes", label: "更改" }];
+const PAGES = [
+  { href: "/", label: t("首页", "Home") },
+  ...FRAME,
+  { href: "/changes", label: t("更改", "Changes") },
+];
 const to =
   (group: string) =>
   (l: { href: string; label: string }): PaletteItem => ({
@@ -83,14 +89,14 @@ const to =
   });
 let names: PaletteItem[] = [];
 const find = createPalette({
-  placeholder: "搜索组件和接口",
+  placeholder: t("搜索组件和接口", "Search components and exports"),
   // it stands in the body, which has the look of the examples: the search is the site's own
   onOpen: () => {
     document.body.querySelector<HTMLElement>(":scope > .pal")!.dataset.ui = "docs";
   },
   items: (q) => {
-    const parts = COMPONENTS.map(to("组件")),
-      pages = PAGES.map(to("页面"));
+    const parts = COMPONENTS.map(to(t("组件", "Components"))),
+      pages = PAGES.map(to(t("页面", "Pages")));
     // a component is found by its address and by what it exports too: "tab", "MultiSelect"
     return q
       ? [
@@ -110,7 +116,23 @@ startKeys({
   paused: () => find.isOpen(),
 });
 
+/** The same page in the other language, which is a site of its own beside this one. The one chosen is where the address without a language leads. */
+const Languages = () => (
+  <a
+    class="d-lang"
+    href={`../${other.id}/`}
+    lang={other.lang}
+    onClick={(e) => {
+      store.set("lang", other.id);
+      e.currentTarget.href = `../${other.id}/${location.hash}`;
+    }}
+  >
+    {other.label}
+  </a>
+);
+
 const version = signal(""),
+  other = LANGS.find((l) => l.id !== (zh ? "zh" : "en"))!,
   marked = (l: (typeof TOP)[number]) => () =>
     l.begins.some((b) => path.value === b || path.value.startsWith(`${b}/`)) ? "page" : undefined;
 const dark = matchMedia("(prefers-color-scheme:dark)"),
@@ -121,21 +143,26 @@ dark.addEventListener("change", () => {
 render(document.body, () => (
   <div class="docs" data-ui="docs">
     <button type="button" class="d-skip" onClick={() => frame.outlet!.focus()}>
-      跳到正文
+      {t("跳到正文", "Skip to the page")}
     </button>
     <header class="d-top">
       <a href="/" class="d-mark">
         <img src={moss} alt="" width="30" height="30" />
         dicra
       </a>
-      <nav aria-label="站点">
+      <nav aria-label={t("站点", "Site")}>
         {TOP.map((l) => (
           <a href={l.href} aria-current={marked(l)}>
             {l.label}
           </a>
         ))}
       </nav>
-      <button type="button" class="d-find" aria-label="搜索" onClick={() => find.open()}>
+      <button
+        type="button"
+        class="d-find"
+        aria-label={t("搜索", "Search")}
+        onClick={() => find.open()}
+      >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <svg:circle cx="7" cy="7" r="4.5" />
           <svg:path d="m10.5 10.5 3.5 3.5" />
@@ -143,14 +170,15 @@ render(document.body, () => (
         <kbd>{modLabel("k")}</kbd>
       </button>
       <Seg
-        label="明暗"
+        label={t("明暗", "Light or dark")}
         value={() => look.value.theme || (system.value ? "dark" : "light")}
         of={[
-          ["light", "浅"],
-          ["dark", "深"],
+          ["light", t("浅", "Light")],
+          ["dark", t("深", "Dark")],
         ]}
         set={(v) => setLook("theme", v)}
       />
+      <Languages />
     </header>
     <main
       tabindex="-1"
@@ -161,14 +189,15 @@ render(document.body, () => (
     <footer class="w d-foot">
       <span>dicra {() => version.value}</span>
       <a href="https://github.com/daiyanze/dicra">GitHub</a>
-      <Pick k="theme" label="明暗" />
+      <Languages />
+      <Pick k="theme" label={t("明暗", "Light or dark")} />
     </footer>
   </div>
 ));
 void data().then((d) => {
   version.value = versionName(d.version);
   names = Object.entries(d.api).map(([name, e]) => ({
-    ...to("接口")({ href: `/api/${name}`, label: name }),
+    ...to(t("接口", "Exports"))({ href: `/api/${name}`, label: name }),
     hint: KIND[e.kind],
     data: true,
   }));
@@ -210,14 +239,14 @@ function Doc({
       <Head title={title}>{about}</Head>
       <ForAI text={() => md} />
       {children}
-      <Text lang="en" html={doc.html} />
+      <Text html={doc.html} />
     </Page>
   );
 }
 
 const Lost = ({ title, children }: { title: string; children?: Child }) => (
   <div class="w d-one">
-    <Head title={title} back={{ href: "/", label: "首页" }}>
+    <Head title={title} back={{ href: "/", label: t("首页", "Home") }}>
       {children}
     </Head>
   </div>
@@ -235,15 +264,18 @@ startRouter({
     path.value = ctx.path;
   },
   routes: [
-    ["/", page("首页", (d) => <Start d={d} />)],
-    ["/framework", page("框架", (d) => <Framework d={d} />)],
+    ["/", page(t("首页", "Home"), (d) => <Start d={d} />)],
+    ["/framework", page(t("框架", "Framework"), (d) => <Framework d={d} />)],
     [
       "/frameworks",
-      page("用在 React、Vue 里", (d) => (
+      page(t("用在 React、Vue 里", "In React, Vue and others"), (d) => (
         <Doc
           at="/frameworks"
-          title="用在 React、Vue 里"
-          about="React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选和图表当自己的组件写。后半页是仓库里的 FRAMEWORKS.md（英文），讲全部参数、写法规则和服务端渲染。"
+          title={t("用在 React、Vue 里", "In React, Vue and others")}
+          about={t(
+            "React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选和图表当自己的组件写。后半页讲全部参数、写法规则和服务端渲染。",
+            "A page in React, Preact, Vue or Svelte stays as it is and uses dicra's table, filters and charts like components of its own. The second half has every prop, the rules, and rendering on a server.",
+          )}
           md={d.docs.frameworks}
           d={d}
           parts={useParts}
@@ -254,11 +286,14 @@ startRouter({
     ],
     [
       "/kits",
-      page("和别的组件库一起用", (d) => (
+      page(t("和别的组件库一起用", "With other libraries"), (d) => (
         <Doc
           at="/kits"
-          title="和别的组件库一起用"
-          about="页面已经有 Ant Design、shadcn 或 Element Plus 时，怎么让 dicra 的表格和筛选跟着它的颜色和深浅走，怎么放进 React Hook Form、VeeValidate 等表单库。例子都能直接抄。下面是仓库里的 KITS.md（英文）。"
+          title={t("和别的组件库一起用", "With other libraries")}
+          about={t(
+            "页面已经有 Ant Design、shadcn 或 Element Plus 时，怎么让 dicra 的表格和筛选跟着它的颜色和深浅走，怎么放进 React Hook Form、VeeValidate 等表单库。例子都能直接抄。",
+            "How dicra's table and filters take on the colours of Ant Design, shadcn or Element Plus, in light and dark, and how they go into React Hook Form, VeeValidate and other form libraries. Every example can be copied as it is.",
+          )}
           md={d.docs.kits}
           d={d}
         />
@@ -266,22 +301,22 @@ startRouter({
     ],
     [
       "/changes",
-      page("更改", (d) =>
+      page(t("更改", "Changes"), (d) =>
         d.changes[0] ? (
           <ChangeOne d={d} version={d.changes[0].version} />
         ) : (
-          <Lost title="还没有更改" />
+          <Lost title={t("还没有更改", "No changes yet")} />
         ),
       ),
     ],
     [
       "/changes/:version",
       page(
-        (c) => `更改 ${versionName(c.params.version)}`,
+        (c) => `${t("更改", "Changes")} ${versionName(c.params.version)}`,
         (d, c) => <ChangeOne d={d} version={c.params.version} />,
       ),
     ],
-    ["/api", page("全部接口", (d) => <ApiList d={d} />)],
+    ["/api", page(t("全部接口", "Every export"), (d) => <ApiList d={d} />)],
     [
       "/api/:name",
       page(
@@ -291,11 +326,14 @@ startRouter({
     ],
     [
       "/themes",
-      page("主题", (d) => (
+      page(t("主题", "Themes"), (d) => (
         <Doc
           at="/themes"
-          title="主题"
-          about="同一批组件，换一套变量。键盘操作、参数和类名都不变。不写主题就是 soft。后半页是仓库里的 THEMES.md（英文），讲怎么自己写一套。"
+          title={t("主题", "Themes")}
+          about={t(
+            "同一批组件，换一套变量。键盘操作、参数和类名都不变。不写主题就是 soft。后半页讲怎么自己写一套。",
+            "The same components with another set of variables. Keys, props and class names stay. With no theme named it is soft. The second half is about writing your own.",
+          )}
           md={d.docs.themes}
           d={d}
           parts={themeParts}
@@ -306,12 +344,15 @@ startRouter({
     ],
     [
       "/rules",
-      page("写法规则", (d) => (
+      page(t("写法规则", "Rules for code"), (d) => (
         <Doc
           at="/rules"
-          title="写法规则"
-          about="原文是仓库里的 AGENTS.md 和 agents 文件夹（英文），给人和 agent 写代码前看。agent 只读要用到的那几份，这里接成一页。"
-          md={d.docs.agents}
+          title={t("写法规则", "Rules for code")}
+          about={t(
+            "给人和 agent 写代码前看。agent 在仓库里读英文的 AGENTS.md，再读 agents 文件夹里用得到的那几份，这里接成一页。",
+            "For people and agents, before they write code. An agent reads AGENTS.md in the repository and then only the files of the agents folder it needs; here they are one page.",
+          )}
+          md={d.docs.rules}
           d={d}
         />
       )),
@@ -328,11 +369,18 @@ startRouter({
         [`/${from}`, () => location.replace(address.href(`/${to}`))] as [string, () => void],
     ),
   ],
-  notFound: () => show("没有这一页", () => <Lost title="没有这一页">这个地址下没有内容。</Lost>),
+  notFound: () => {
+    const title = t("没有这一页", "No such page");
+    show(title, () => (
+      <Lost title={title}>{t("这个地址下没有内容。", "There is nothing at this address.")}</Lost>
+    ));
+  },
   onError: (e) => {
     if (!isNotFound(e))
-      show("没有打开", () => (
-        <Lost title="没有打开">{e instanceof Error ? e.message : String(e)}</Lost>
+      show(t("没有打开", "Could not open"), () => (
+        <Lost title={t("没有打开", "Could not open")}>
+          {e instanceof Error ? e.message : String(e)}
+        </Lost>
       ));
   },
 });
