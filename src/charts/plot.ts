@@ -122,6 +122,7 @@ export function plot(o: PlotInput): Plot {
     min,
     max,
     Math.max(2, Math.floor((across ? width - 120 : height) / (across ? 90 : 48))),
+    values.every((list) => list.every((v) => v === null || Number.isInteger(v))),
   );
   const says = o.format ? steps.map((v) => o.format!(v, true)) : axisText(steps, o.locale),
     said = (v: number) => (o.format ? o.format(v, false) : v.toLocaleString(o.locale));

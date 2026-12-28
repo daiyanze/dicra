@@ -31,3 +31,16 @@ for (const name of ["react", "preact", "vue", "svelte"] as const)
     expect(html).toContain("cht-line");
     expect(text).toContain("1–8 of 300");
   });
+
+test("dicra/preact leaves the page's other elements as Preact writes them", async () => {
+  // preact/compat, once loaded, moves class behind the other attributes of every element
+  const run = Bun.spawn(
+    [
+      process.execPath,
+      "-e",
+      `import "./src/preact"; import { h } from "preact"; console.log(Object.keys(h("a", { class: "x", href: "/" }).props).join());`,
+    ],
+    { cwd: join(import.meta.dir, ".."), stderr: "pipe" },
+  );
+  expect(await new Response(run.stdout).text()).toBe("class,href\n");
+});

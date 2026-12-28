@@ -84,6 +84,12 @@ test("an axis has round steps, holds its ends, and says them in one style", () =
     ticks(7, 7, 4)[0],
     ticks(-7, -7, 4).at(-1),
   ]).toEqual([0, 1, 0, 0]);
+  // what is counted has no half: 1 and 2 orders, not 0.5 and 1.5
+  expect(ticks(0, 1, 5, true)).toEqual([0, 1]);
+  expect(ticks(0, 2, 5, true)).toEqual([0, 1, 2]);
+  expect(ticks(0, 9, 4, true)).toEqual([0, 5, 10]);
+  expect(ticks(0, 90, 4, true)).toEqual([0, 25, 50, 75, 100]);
+  expect(ticks(0, 1, 200, true)).toEqual([0, 1]);
   expect(axisText([0, 5000, 10000], "en-US")).toEqual(["0", "5K", "10K"]);
   expect(axisText([0, 500, 1000], "en-US")).toEqual(["0", "500", "1,000"]);
   // short ones would all read 1M
