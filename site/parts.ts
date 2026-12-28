@@ -190,8 +190,8 @@ const FAMILIES: Family[] = [
         title: t("数据表格", "Data table"),
         names: "DataTable",
         about: t(
-          "排序、翻页、列筛选、选列、选行、展开行、加载和出错都在里面。数据可以在本地，也可以由服务器分页。",
-          "Sorting, pages, filters for each column, choosing columns, picking and opening rows, loading and errors. The data can be local, or paged by a server.",
+          "排序、翻页、列筛选、选列、选行、展开行、树形的行、多级表头、加载和出错都在里面。数据可以在本地，也可以由服务器分页。",
+          "Sorting, pages, filters for each column, choosing columns, picking and opening rows, rows under rows, names over several columns, loading and errors. The data can be local, or paged by a server.",
         ),
         also: [
           "createTable",
@@ -203,6 +203,22 @@ const FAMILIES: Family[] = [
           "Table",
         ],
         size: "<DataTable>, remoteSource",
+      },
+    ],
+  },
+  {
+    part: "edit",
+    files: ["components/edit"],
+    shapes: ["edit"],
+    pages: [
+      {
+        id: "edit-cell",
+        title: t("单元格编辑", "Edit cell"),
+        names: "EditCell",
+        about: t(
+          "在表格里直接改一个值。回车或离开就保存，Esc 放弃；保存失败时，填的内容还在，并写出原因。",
+          "Changes a value right in the table. Enter or leaving it saves, Escape does not. When saving fails, what was typed is still there, with the reason.",
+        ),
       },
     ],
   },
@@ -1088,7 +1104,7 @@ const FAMILIES: Family[] = [
           "文件夹那样一层套一层的东西，下一层可以打开时再去取。只用方向键也能走完。",
           "Things within things, like folders. The next level can be fetched when it opens. The arrow keys alone reach all of it.",
         ),
-        states: ["things within things"],
+        states: ["things within things", "a box before each"],
       },
       {
         id: "sort-list",
@@ -1166,6 +1182,92 @@ const FAMILIES: Family[] = [
     ],
   },
   {
+    part: "scatter",
+    files: ["components/scatter"],
+    shapes: ["scatter", "chart"],
+    pages: [
+      {
+        id: "scatter-chart",
+        title: t("散点图", "Scatter chart"),
+        names: "ScatterChart",
+        about: t(
+          "每样东西的两个数各画一个点，看它们有没有关系、哪个特别。第三个数可以用点的大小表示。",
+          "A dot for two numbers of each thing, to see whether they go together and what stands apart. A third number can be the size of the dot.",
+        ),
+        states: ["two numbers of each thing", "a third number as the size"],
+        vars: ["--sct", "--cht"],
+      },
+      {
+        id: "heatmap",
+        title: t("热力图", "Heatmap"),
+        names: "Heatmap",
+        about: t(
+          "用颜色深浅表示两组条件交叉处的数，例如星期几和几点。看得出规律，要比准确的数用表格。",
+          "The strength of a colour for each pair of two lists, such as day and hour. It shows a pattern; to compare exact numbers, use a table.",
+        ),
+        files: ["components/heat"],
+        shapes: ["heat", "chart"],
+        states: ["strong where there is much", "above and below zero, one missing"],
+        vars: ["--heat", "--cht"],
+      },
+      {
+        id: "gauge",
+        title: t("仪表盘", "Gauge"),
+        names: "Gauge",
+        about: t(
+          "一个数在最低和最高之间的位置，再用一个词说明它意味着什么。做到了多少用进度条。",
+          "Where one number stands between a lowest and a highest, with a word for what that means. For how far something has come, use progress.",
+        ),
+        files: ["components/gauge"],
+        shapes: ["gauge"],
+        states: ["how full it is, and what that means"],
+        vars: ["--gauge"],
+      },
+    ],
+  },
+  {
+    part: "branch",
+    files: ["components/branch"],
+    shapes: ["branch", "field", "combo", "tree"],
+    pages: [
+      {
+        id: "tree-select",
+        title: t("树形下拉", "Tree select"),
+        names: "TreeSelect",
+        about: t(
+          "从一棵树里选一个，或勾选好几个，可以搜索。勾选上一层就是勾选里面的全部。",
+          "One of a tree, or several with a box before each, with a search. Checking a folder checks all in it.",
+        ),
+        states: ["one of a tree", "several of a tree"],
+        vars: ["--branch", "--tree"],
+      },
+      {
+        id: "cascader",
+        title: t("级联选择", "Cascader"),
+        names: "Cascader",
+        about: t(
+          "一层一层往下选，例如国家、省、市，每层一列。下一层可以打开时再去取。",
+          "A choice that goes level by level, such as country, region and city, with a list for each. The next level can be fetched when it opens.",
+        ),
+        states: ["level by level"],
+        vars: ["--branch", "--fld"],
+      },
+      {
+        id: "transfer",
+        title: t("穿梭框", "Transfer"),
+        names: "Transfer",
+        about: t(
+          "左右两个列表，把东西从一边移到另一边。选得多、又要同时看到选了和没选的时候用；选几个用多选。",
+          "Two lists side by side, and things that go from one to the other. For choosing many while seeing what is left; for a few, use a multi-select.",
+        ),
+        files: ["components/transfer"],
+        shapes: ["transfer"],
+        states: ["from one list to the other"],
+        vars: ["--transfer"],
+      },
+    ],
+  },
+  {
     part: "tags",
     files: ["components/tags"],
     shapes: ["tags"],
@@ -1230,6 +1332,7 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
     t("表格和筛选", "Tables and filters"),
     [
       "table",
+      "edit-cell",
       "table-filter",
       "text-filter",
       "number-range",
@@ -1239,7 +1342,19 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "chips",
     ],
   ],
-  [t("图表", "Charts"), ["line-chart", "area-chart", "bar-chart", "pie-chart", "sparkline"]],
+  [
+    t("图表", "Charts"),
+    [
+      "line-chart",
+      "area-chart",
+      "bar-chart",
+      "pie-chart",
+      "scatter-chart",
+      "heatmap",
+      "gauge",
+      "sparkline",
+    ],
+  ],
   [
     t("填写", "Input"),
     [
@@ -1257,7 +1372,10 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "rating",
     ],
   ],
-  [t("选择", "Choice"), ["select", "radio-group", "segmented"]],
+  [
+    t("选择", "Choice"),
+    ["select", "radio-group", "segmented", "tree-select", "cascader", "transfer"],
+  ],
   [
     t("操作", "Actions"),
     ["button", "copy-button", "menu", "context-menu", "menubar", "toolbar", "palette"],
@@ -1416,6 +1534,19 @@ const STATES: Record<string, string> = {
   "a row to push through": "轮播",
   "the next one looks in": "露出下一张",
   "things within things": "一层套一层",
+  "a box before each": "每项前面有勾选框",
+  "names over several columns": "几列共用一个标题",
+  "rows under rows": "行下面还有行",
+  "two numbers of each thing": "每样东西的两个数",
+  "a third number as the size": "第三个数用大小表示",
+  "strong where there is much": "多的地方颜色深",
+  "above and below zero, one missing": "有正有负，缺一个数",
+  "how full it is, and what that means": "满到什么程度，意味着什么",
+  "one of a tree": "从树里选一个",
+  "several of a tree": "从树里选好几个",
+  "level by level": "一层一层选",
+  "from one list to the other": "从一边移到另一边",
+  "cells that are changed where they stand": "直接在格子里改",
   "put in another order": "拖动排序",
   "two parts with a line that moves": "两栏",
   "one after another": "按先后",

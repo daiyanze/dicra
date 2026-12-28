@@ -94,6 +94,13 @@ const PARTS: Record<string, Record<string, string[]>> = {
   Split: { "components/sort": ["Split"] },
   "Timeline, QrCode": { "components/time": ["Timeline", "QrCode"] },
   PieChart: { "components/pie": ["PieChart"] },
+  ScatterChart: { "components/scatter": ["ScatterChart"] },
+  Heatmap: { "components/heat": ["Heatmap"] },
+  Gauge: { "components/gauge": ["Gauge"] },
+  EditCell: { "components/edit": ["EditCell"] },
+  TreeSelect: { "components/branch": ["TreeSelect"] },
+  Cascader: { "components/branch": ["Cascader"] },
+  Transfer: { "components/transfer": ["Transfer"] },
   TagsField: { "components/tags": ["TagsField"] },
   ColorField: { "components/input": ["ColorField"] },
   // each on its page in the documentation
@@ -199,6 +206,12 @@ const CSS = [
   "shapes/time.css",
   "shapes/pie.css",
   "shapes/tags.css",
+  "shapes/scatter.css",
+  "shapes/heat.css",
+  "shapes/gauge.css",
+  "shapes/edit.css",
+  "shapes/branch.css",
+  "shapes/transfer.css",
   "themes/soft.css",
   "themes/quiet.css",
   "themes/ticket.css",
@@ -207,16 +220,18 @@ const CSS = [
 /**
  * What a page with only a table may weigh, whatever else dicra gets: most of what is new does not belong in it. A change to the table itself that is worth
  * more raises the number here, in the same pull request, and says why.
+ *
+ * Raised for rows under rows and names over several columns: 1.2 KB here, 1.8 KB in a framework. They are drawn, sorted and filtered where the other rows are.
  */
 const LIMITS: Record<string, number> = {
-  "<DataTable>, remoteSource": 12_300,
-  "in React: DataTable": 15_600,
-  "in React: DataTable, dicra/filters": 21_300,
-  "in React: all of dicra/react": 27_400,
-  "in Preact: DataTable": 15_600,
-  "in Vue: DataTable": 16_100,
-  "in Svelte: DataTable": 15_950,
-  "shapes/data.css": 6_000,
+  "<DataTable>, remoteSource": 13_500,
+  "in React: DataTable": 17_300,
+  "in React: DataTable, dicra/filters": 23_000,
+  "in React: all of dicra/react": 29_200,
+  "in Preact: DataTable": 17_300,
+  "in Vue: DataTable": 18_000,
+  "in Svelte: DataTable": 17_900,
+  "shapes/data.css": 6_100,
 };
 
 const short = await shortPlugin();

@@ -38,6 +38,13 @@ soft、quiet 和 ticket 三套主题。
   - 图片：`Carousel`、`viewImages()`（全屏看图，双指放大）。
   - `data-press` 让自己的元素有按下反馈；`dicra/webview` 的 `buzz()` 让手机轻震一下。
 - 新增 `Tree`（树，可以打开时再取）、`SortList`（拖动排序）、`Split`（可拖动分栏）、`Timeline`、`QrCode`（函数是 `qrCode`，不请求外部服务）、`PieChart`（饼图和环图）、`TagsField`（标签输入）、`ColorField`（颜色）。
+- 补上 9 个数据组件：
+  - 树形表格：`createTable` 的 `tree`（`TreeOptions`），行下面还有行，可以打开时再取。排序只在同一层里排；筛选会自动打开到找着的那一行。四个框架的入口里是 `tree`、`branches` 和 `onBranch`。
+  - 多级表头：列上写 `group`，相邻的几列共用一个标题，可以写几层（`columnGroups`、`ColumnGroup`、`nameOf`）。
+  - 单元格编辑：`EditCell`，放在列的 `live` 里。保存失败时填的内容还在，并写出原因。
+  - 选择：`Cascader`（级联选择）、`TreeSelect`（树形下拉，`many` 是多选）、`Transfer`（穿梭框）。`Tree` 新增 `checks`（勾选框）、`leaves`（只能选最末一层）和 `disabled`。
+  - 图表：`ScatterChart`（散点图，点的大小可以是第三个数）、`Heatmap`（热力图）、`Gauge`（仪表盘）。
+- `createChart` 新增 `row`：格子排成行的图，方向键可以上下走。
 - `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
 - 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
 - 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。

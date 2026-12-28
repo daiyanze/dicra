@@ -4,7 +4,14 @@
  */
 import "dicra/filters";
 import {
+  Cascader,
   ColorField,
+  EditCell,
+  Gauge,
+  Heatmap,
+  ScatterChart,
+  Transfer,
+  TreeSelect,
   PieChart,
   QrCode,
   SortList,
@@ -98,12 +105,14 @@ import {
   Tip,
   toast,
   virtualRows,
+  type CascadeItem,
   type Child,
   type Column,
   type Filter,
   type SelectItem,
   type Source,
   type TableOptions,
+  type TreeItem,
   type Values,
 } from "dicra";
 import { orders, type Order } from "../table/rows";
@@ -614,6 +623,16 @@ export const PARTS: Part[] = [
             )}
           />
         ),
+      },
+      {
+        name: "names over several columns",
+        wide: true,
+        draw: () => <Seasons />,
+      },
+      {
+        name: "rows under rows",
+        wide: true,
+        draw: () => <Accounts />,
       },
       {
         name: "waiting for the first rows",
@@ -1611,6 +1630,7 @@ export const PARTS: Part[] = [
     title: "Tree, SortList, Split",
     states: [
       { name: "things within things", draw: () => <Files /> },
+      { name: "a box before each", draw: () => <Rights /> },
       { name: "put in another order", draw: () => <Stops /> },
       {
         name: "two parts with a line that moves",
@@ -1682,6 +1702,162 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: "scatter",
+    title: "ScatterChart, Heatmap, Gauge",
+    states: [
+      {
+        name: "two numbers of each thing",
+        wide: true,
+        draw: () => (
+          <ScatterChart
+            label="Price and orders"
+            data={GOODS}
+            x="price"
+            y="orders"
+            xName="Price"
+            yName="Orders a week"
+            name="name"
+            group="kind"
+            xFormat={money}
+          />
+        ),
+      },
+      {
+        name: "a third number as the size",
+        draw: () => (
+          <ScatterChart
+            label="Price, orders and returns"
+            data={GOODS.slice(0, 16)}
+            x="price"
+            y="orders"
+            size="returns"
+            xName="Price"
+            yName="Orders a week"
+            sizeName="Returns"
+            name="name"
+            xFormat={money}
+            height={260}
+          />
+        ),
+      },
+      {
+        name: "strong where there is much",
+        wide: true,
+        draw: () => (
+          <Heatmap
+            label="Orders by hour"
+            data={HOURS}
+            x="hour"
+            y="day"
+            value="orders"
+            yName="Day"
+          />
+        ),
+      },
+      {
+        name: "above and below zero, one missing",
+        draw: () => (
+          <Heatmap
+            label="Change to the year before"
+            data={CHANGE}
+            x="month"
+            y="shop"
+            value="by"
+            format={(n) => `${n > 0 ? "+" : ""}${n}%`}
+          />
+        ),
+      },
+      {
+        name: "how full it is, and what that means",
+        draw: () => (
+          <Row>
+            <Gauge
+              label="Storage"
+              value={412}
+              max={500}
+              format={(n) => `${n} GB`}
+              bands={[
+                { upTo: 350, tone: "good", label: "Plenty left" },
+                { upTo: 450, tone: "warn", label: "Filling up" },
+                { upTo: 500, tone: "bad", label: "Nearly full" },
+              ]}
+            />
+            <Gauge label="Seats taken" value={18} max={40} />
+          </Row>
+        ),
+      },
+    ],
+  },
+  {
+    id: "branch",
+    title: "TreeSelect, Cascader, Transfer",
+    states: [
+      {
+        name: "one of a tree",
+        draw: () => (
+          <TreeSelect
+            label="Department"
+            value={signal("north")}
+            open={["sales"]}
+            items={DEPARTMENTS}
+          />
+        ),
+      },
+      {
+        name: "several of a tree",
+        draw: () => (
+          <TreeSelect
+            many
+            label="Departments"
+            value={signal<readonly string[]>(["north", "south", "web"])}
+            open={["sales"]}
+            items={DEPARTMENTS}
+          />
+        ),
+      },
+      {
+        name: "level by level",
+        draw: () => (
+          <Cascader
+            label="Deliver to"
+            value={signal<readonly string[]>(["it", "lazio", "rome"])}
+            items={PLACES}
+          />
+        ),
+      },
+      {
+        name: "from one list to the other",
+        wide: true,
+        draw: () => (
+          <Transfer
+            label="Columns in the export"
+            value={signal<readonly string[]>(["order", "customer"])}
+            items={[
+              "Order",
+              "Customer",
+              "Day",
+              "Total",
+              "Tax",
+              "State",
+              "Channel",
+              "Country",
+              "City",
+              "Phone",
+              "Note",
+            ].map((l) => ({ value: l.toLowerCase(), label: l, disabled: l === "Phone" }))}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "edit",
+    title: "EditCell",
+    states: [
+      { name: "cells that are changed where they stand", wide: true, draw: () => <Stock /> },
+    ],
+  },
+  {
     id: "tags",
     title: "TagsField, ColorField",
     states: [
@@ -1709,6 +1885,273 @@ export const PARTS: Part[] = [
     ],
   },
 ];
+
+interface Sales {
+  id: number;
+  shop: string;
+  a: number;
+  aBack: number;
+  b: number;
+  bBack: number;
+}
+function Seasons() {
+  const list: Sales[] = ["Berlin", "Lyon", "Osaka", "Porto"].map((shop, id) => ({
+      id,
+      shop,
+      a: 420 + id * 37,
+      aBack: 12 + id,
+      b: 510 - id * 21,
+      bBack: 9 + id * 2,
+    })),
+    cols: Column<Sales>[] = [
+      { key: "shop", label: "Shop" },
+      { key: "a", label: "Orders", align: "end", group: ["2026", "Spring"] },
+      { key: "aBack", label: "Returns", align: "end", group: ["2026", "Spring"] },
+      { key: "b", label: "Orders", align: "end", group: ["2026", "Summer"] },
+      { key: "bBack", label: "Returns", align: "end", group: ["2026", "Summer"] },
+    ];
+  return (
+    <DataTable
+      label="Orders and returns by season"
+      table={createTable({ columns: cols, key: (r) => r.id, source: localSource(list, cols) })}
+    />
+  );
+}
+interface Account {
+  id: string;
+  name: string;
+  kind: string;
+  sum: number;
+  items?: Account[];
+}
+function Accounts() {
+  const list: Account[] = [
+      {
+        id: "1",
+        name: "What the shop has",
+        kind: "assets",
+        sum: 84200,
+        items: [
+          {
+            id: "11",
+            name: "Bank",
+            kind: "assets",
+            sum: 52100,
+            items: [
+              { id: "111", name: "Current account", kind: "assets", sum: 12100 },
+              { id: "112", name: "Savings", kind: "assets", sum: 40000 },
+            ],
+          },
+          { id: "12", name: "Stock", kind: "assets", sum: 32100 },
+        ],
+      },
+      {
+        id: "2",
+        name: "What it owes",
+        kind: "debts",
+        sum: 21400,
+        items: [{ id: "21", name: "Suppliers", kind: "debts", sum: 21400 }],
+      },
+      { id: "3", name: "Paid in by the owner", kind: "own", sum: 62800 },
+    ],
+    cols: Column<Account>[] = [
+      { key: "name", label: "Account", filter: "text", width: "18rem" },
+      { key: "kind", label: "Kind", filter: "choice" },
+      { key: "sum", label: "Sum", filter: "number", align: "end", cell: (r) => money(r.sum) },
+    ];
+  return (
+    <DataTable
+      label="Accounts"
+      table={createTable({
+        columns: cols,
+        key: (r) => r.id,
+        source: localSource(list, cols),
+        tree: { children: (r) => r.items, value: signal(new Set(["1", "11"])) },
+      })}
+    />
+  );
+}
+interface Good {
+  id: number;
+  name: string;
+  left: number | null;
+  shelf: string;
+  since: string;
+}
+function Stock() {
+  const list = signal<Good[]>([
+    { id: 1, name: "Green tea", left: 42, shelf: "a", since: "2026-11-02" },
+    { id: 2, name: "Teapot, small", left: 7, shelf: "b", since: "2026-12-01" },
+    { id: 3, name: "Bamboo whisk", left: null, shelf: "b", since: "" },
+  ]);
+  const set = (id: number, part: Partial<Good>) => {
+    list.value = list.value.map((r) => (r.id === id ? { ...r, ...part } : r));
+  };
+  const cols: Column<Good>[] = [
+    {
+      key: "name",
+      label: "Name",
+      live: (r) => (
+        <EditCell
+          label="Name"
+          required
+          value={() => r.value.name}
+          save={(name) => set(r.value.id, { name })}
+        />
+      ),
+    },
+    {
+      key: "left",
+      label: "Left",
+      align: "end",
+      live: (r) => (
+        <EditCell
+          type="number"
+          label="Left"
+          min={0}
+          step={1}
+          value={() => r.value.left}
+          // a server that takes its time, and will not have more than 100
+          save={async (left) => {
+            await new Promise((ok) => setTimeout(ok, 600));
+            if ((left ?? 0) > 100) throw new Error("No room for more than 100.");
+            set(r.value.id, { left });
+          }}
+        />
+      ),
+    },
+    {
+      key: "shelf",
+      label: "Shelf",
+      live: (r) => (
+        <EditCell
+          label="Shelf"
+          required
+          options={[
+            { value: "a", label: "By the door" },
+            { value: "b", label: "At the back" },
+          ]}
+          value={() => r.value.shelf}
+          save={(shelf) => set(r.value.id, { shelf })}
+        />
+      ),
+    },
+    {
+      key: "since",
+      label: "Since",
+      live: (r) => (
+        <EditCell
+          type="date"
+          label="Since"
+          value={() => r.value.since}
+          save={(since) => set(r.value.id, { since })}
+        />
+      ),
+    },
+  ];
+  return (
+    <DataTable
+      label="Stock"
+      table={createTable({
+        columns: cols,
+        key: (r) => r.id,
+        source: localSource(() => list.value, cols),
+      })}
+    />
+  );
+}
+const GOODS = Array.from({ length: 48 }, (_, i) => {
+  const kind = ["Tea", "Pots", "Cups"][i % 3],
+    price = Math.round((i % 3 === 1 ? 28 : 8) + 34 * wave(i * 2, i % 3));
+  return {
+    name: `${kind === "Tea" ? "Tea" : kind.slice(0, -1)} ${i + 1}`,
+    kind,
+    price,
+    orders: Math.round(Math.max(4, 150 - price * 2.2 + 46 * (wave(i, 5) - 0.5))),
+    returns: Math.round(2 + 24 * wave(i, 7) ** 2),
+  };
+});
+const HOURS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].flatMap((day, d) =>
+  Array.from({ length: 24 }, (_, h) => ({
+    day,
+    hour: String(h).padStart(2, "0"),
+    orders: Math.max(
+      0,
+      Math.round(
+        (d > 4 ? 26 : 40) * Math.exp(-((h - (d > 4 ? 15 : 12)) ** 2) / 14) +
+          22 * Math.exp(-((h - 20) ** 2) / 6) +
+          4 * wave(h + d * 7, 3) -
+          2,
+      ),
+    ),
+  })),
+);
+const CHANGE = ["Berlin", "Lyon", "Osaka"].flatMap((shop, s) =>
+  ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((month, m) => ({
+    shop,
+    month,
+    by: s === 1 && m === 2 ? null : Math.round(40 * (wave(m * 3 + s * 5, s) - 0.5)),
+  })),
+);
+const inside = (id: string, label: string, items: TreeItem[]): TreeItem => ({ id, label, items });
+const DEPARTMENTS: TreeItem[] = [
+  inside("sales", "Sales", [
+    { id: "north", label: "North" },
+    { id: "south", label: "South" },
+  ]),
+  inside("shop", "Shop", [
+    { id: "web", label: "Web" },
+    { id: "store", label: "Store" },
+    { id: "fair", label: "Fairs", disabled: true },
+  ]),
+  { id: "books", label: "Bookkeeping" },
+];
+const PLACES: CascadeItem[] = [
+  {
+    value: "it",
+    label: "Italy",
+    items: [
+      {
+        value: "lazio",
+        label: "Lazio",
+        items: [
+          { value: "rome", label: "Rome" },
+          { value: "viterbo", label: "Viterbo" },
+        ],
+      },
+      { value: "toscana", label: "Tuscany", items: [{ value: "siena", label: "Siena" }] },
+    ],
+  },
+  {
+    value: "jp",
+    label: "Japan, asked for when opened",
+    items: () =>
+      new Promise((ok) =>
+        setTimeout(
+          () =>
+            ok([{ value: "kansai", label: "Kansai", items: [{ value: "osaka", label: "Osaka" }] }]),
+          700,
+        ),
+      ),
+  },
+];
+function Rights() {
+  return (
+    <Tree
+      label="What the group may do"
+      checks={signal<readonly string[]>(["orders/see", "orders/change", "goods/see"])}
+      open={signal<readonly string[]>(["orders", "goods"])}
+      items={["Orders", "Goods"].map((label) => ({
+        id: label.toLowerCase(),
+        label,
+        items: ["See", "Change"].map((l) => ({
+          id: `${label}/${l}`.toLowerCase(),
+          label: l,
+        })),
+      }))}
+    />
+  );
+}
 
 function OrderMenu() {
   const shown = signal(true),

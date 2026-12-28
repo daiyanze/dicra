@@ -20,7 +20,7 @@ import {
 import { createDateRange, spanText } from "../headless/daterange";
 import { createNumberRange } from "../headless/numberrange";
 import type { SelectItem } from "../headless/select";
-import type { Column, Table } from "../headless/table";
+import { nameOf, type Column, type Table } from "../headless/table";
 import type { Child } from "../jsx-runtime";
 import { computed, effect, untrack, type ReadSignal, type Signal } from "../reactive";
 import { FILTER_WORDS, type FilterWords } from "../words";
@@ -359,7 +359,7 @@ export function TableFilter<R>({
     id,
     words,
     hideLabel,
-    label: hideLabel ? words.filter(c.label || c.key) : c.label || c.key,
+    label: hideLabel ? words.filter(nameOf(c)) : nameOf(c),
   };
   if (c.filter === "number") return <NumberRange {...p} />;
   if (c.filter === "date") return <DateRange {...p} />;
@@ -475,7 +475,7 @@ export const FilterChips = <R,>({ table }: { table: Table<R> }) => (
         .filter((c) => filter[c.key])
         .map((c) => ({
           value: c.key,
-          label: `${c.label || c.key}: ${filterText(c, filter[c.key])}`,
+          label: `${nameOf(c)}: ${filterText(c, filter[c.key])}`,
         }));
     }}
   />

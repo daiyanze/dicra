@@ -97,6 +97,46 @@ test("rows alike keep their order both ways, and a new array is read again", () 
   expect(get({}, src).matched).toBe(1);
 });
 
+test("rows under rows: each one's own are sorted, a match keeps what is under it, and the way to a match is told", () => {
+  interface T {
+    name: string;
+    n: number | null;
+    items?: T[];
+  }
+  const tree: T[] = [
+    {
+      name: "a",
+      n: 1,
+      items: [
+        { name: "a1", n: null },
+        { name: "a2", n: 2 },
+        { name: "a3", n: 9 },
+      ],
+    },
+    { name: "b", n: 3, items: [{ name: "b1", n: 1, items: [{ name: "deep", n: 1 }] }] },
+  ];
+  const src = localSource(tree, [
+    { key: "name", filter: "text" },
+    { key: "n", filter: "number" },
+  ] as DataColumn<T>[]).under!((r) => r.items);
+  const ask = (o: Partial<View>) => src(view({ sort: null, ...o }), never) as Page<T>,
+    n = (l: readonly T[]) => l.map((r) => r.name).join(" ");
+  const down = ask({ sort: { key: "n", dir: "desc" } });
+  expect([n(down.rows), n(down.under!(tree[0]))]).toEqual(["b a", "a3 a2 a1"]);
+  const deep = ask({ filter: { name: { text: "deep" } } });
+  expect([n(deep.rows), n(deep.under!(tree[1])), n(deep.found!), deep.matched]).toEqual([
+    "b",
+    "b1",
+    "b1 b",
+    1,
+  ]);
+  const whole = ask({ filter: { name: { text: "b" } } });
+  expect([n(whole.rows), n(whole.under!(tree[1])), whole.found]).toEqual(["b", "b1", []]);
+  // rows of the first level fill the pages
+  const p = ask({ size: 1, page: 2 });
+  expect([n(p.rows), p.matched]).toEqual(["b", 2]);
+});
+
 test("the view in the address: defaults left out, what is not a column ignored, pages from 1", () => {
   const d = { sort: { key: "users", dir: "desc" as const }, size: 25 };
   const v = viewFromUrl(

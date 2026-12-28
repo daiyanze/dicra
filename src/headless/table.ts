@@ -28,6 +28,7 @@ import { DEV, oops, peekAt, warn } from "../dev";
 import type { Child, JSX } from "../jsx-runtime";
 import { appUrl } from "../platform";
 import {
+  batch,
   computed,
   drawnFirst,
   effect,
@@ -44,6 +45,8 @@ import type { FilterWords } from "../words";
 
 export interface Column<R> extends DataColumn<R> {
   label: string;
+  /** A name over this column and those beside it that have the same: "2026". Several names, from the top down, give several rows of them: ["2026", "Spring"]. */
+  group?: string | readonly string[];
   /** What the cell shows. Left out: the value as text. */
   cell?: (row: R) => Child;
   /**
@@ -84,6 +87,10 @@ export interface TableWords extends FilterWords {
   pickAll: string;
   /** The button that opens a row, and the head of its column. */
   details: string;
+  /** The button of a row with others under it, by what its first column says. */
+  under: (name: string) => string;
+  /** Before what a row under another says, for a screen reader: 2 is right under a first one. */
+  level: (n: number) => string;
 }
 const n = (x: number) => x.toLocaleString("en-US");
 /** Those of the filters are with the filters, unless they are given. */
@@ -108,6 +115,8 @@ const WORDS: WordsOfTable = {
   pick: "Select row",
   pickAll: "Select all rows on this page",
   details: "Details",
+  under: (name) => `Rows under ${name}`,
+  level: (x) => `Level ${x}`,
 };
 
 export interface PickOptions<R> {
@@ -128,6 +137,16 @@ export interface ExpandOptions<R> {
   /** What a row's button is called: (r) => `Lines of order ${r.id}` */
   label?: (row: R) => string;
 }
+export interface TreeOptions<R> {
+  /** The rows under a row, when they are at hand: (r) => r.items. localSource sorts and filters them too. */
+  children?: (row: R) => readonly R[] | undefined;
+  /** Or: asks for them when the row is opened, and again after another order or filter. */
+  load?: (row: R, view: View, signal: AbortSignal) => Promise<readonly R[]>;
+  /** With load: which rows have others under them, (r) => r.count > 0. Left out: all, until one turns out to have none. */
+  has?: (row: R) => boolean;
+  /** The keys of the open rows in a signal of yours: to open some at first, or from elsewhere. */
+  value?: Signal<ReadonlySet<string | number>>;
+}
 export interface TableOptions<R, A extends Page<R> = Page<R>> {
   columns: readonly Column<R>[];
   /** What makes a row the same row in the next answer: its id. */
@@ -146,6 +165,8 @@ export interface TableOptions<R, A extends Page<R> = Page<R>> {
   select?: boolean | PickOptions<R>;
   /** How rows open, when there is more to show of them: see detail of <DataTable>. */
   expand?: ExpandOptions<R>;
+  /** Rows under rows: folders, an account with its accounts. Pages and matched count the first ones; a key is one of a kind among all. */
+  tree?: TreeOptions<R>;
   /**
    * The row a link came for, by its key: it is marked, and brought into view when it is on the first page shown. index, its place in the whole
    * list from 0, opens the table at its page, unless the address asks for a view of its own.
@@ -160,12 +181,18 @@ export interface TableOptions<R, A extends Page<R> = Page<R>> {
 /** ready: rows on screen. refreshing: the old rows, while others are on their way. empty: there are none. error: see error, retry(). */
 export type TableStatus = "loading" | "refreshing" | "ready" | "empty" | "error";
 type Tag<K extends keyof HTMLElementTagNameMap> = Omit<JSX.IntrinsicElements[K], "children">;
+/** A name over several columns; "" over those that have none. */
+export interface ColumnGroup {
+  label: string;
+  span: number;
+}
 
 export interface Table<R, A extends Page<R> = Page<R>> {
   status: ReadSignal<TableStatus>;
   /** Why the last try failed. The rows from before it stay. */
   error: ReadSignal<Error | null>;
   view: ReadSignal<View>;
+  /** The rows on screen; of a tree those under an open row too, each after the one it belongs to. */
   rows: ReadSignal<readonly R[]>;
   /** The source's last answer as it came, with what else it says: a total, a date. null before the first. */
   answer: ReadSignal<A | null>;
@@ -175,10 +202,14 @@ export interface Table<R, A extends Page<R> = Page<R>> {
   filtered: ReadSignal<boolean>;
   /** The columns on screen. */
   columns: ReadSignal<readonly Column<R>[]>;
+  /** The names over them, a list for each row of the header above the columns' own. */
+  groups: ReadSignal<readonly (readonly ColumnGroup[])[]>;
   /** The picked rows by their key, also those on other pages. */
   selected: ReadSignal<ReadonlyMap<string | number, R>>;
   /** The keys of the open rows, also those on other pages. */
   expanded: ReadSignal<ReadonlySet<string | number>>;
+  /** Of a tree: the keys of the rows whose rows are on show. */
+  branches: ReadSignal<ReadonlySet<string | number>>;
   /** The values of a choice column, with how many rows have each. */
   choices(key: string): [value: string, count: number][];
 
@@ -194,6 +225,8 @@ export interface Table<R, A extends Page<R> = Page<R>> {
   clearSelected(): void;
   /** Open a row, or close it. */
   expand(key: string | number, on: boolean): void;
+  /** Of a tree: show the rows under a row, or put them away. */
+  openBranch(key: string | number, on: boolean): void;
   /** Ask for the same rows again. */
   reload(): void;
   retry(): void;
@@ -208,6 +241,9 @@ export interface Table<R, A extends Page<R> = Page<R>> {
   pickPage: Tag<"input">;
   /** The button that opens a row; null for one with nothing to open. What it opens has the id of its aria-controls. */
   expander(r: R): Tag<"button"> | null;
+  /** Of a tree: how deep a row lies, from 0, and the button for the rows under it; null when there are none. */
+  levelOf(r: R): number;
+  brancher(r: R): Tag<"button"> | null;
   turn(to: "first" | "previous" | "next" | "last"): Tag<"button">;
 
   readonly all: readonly Column<R>[];
@@ -220,8 +256,27 @@ let made = 0;
 const now = <R>(r: R | ReadSignal<R>) =>
   r instanceof Changing ? (r as unknown as ReadSignal<R>).value : (r as R);
 
+/** A column by its whole name: "2026, Spring, Orders". */
+export const nameOf = <R>(c: Column<R>) => [...groupOf(c), c.label || c.key].join(", ");
+const groupOf = <R>(c: Column<R>): readonly string[] =>
+  c.group === undefined ? [] : typeof c.group === "string" ? [c.group] : c.group;
+/** Columns side by side with the same names above them share those. The names stand right over the columns: one with fewer levels has none at the top. */
+export function columnGroups<R>(columns: readonly Column<R>[]): ColumnGroup[][] {
+  const deep = Math.max(0, ...columns.map((c) => groupOf(c).length)),
+    all = columns.map((c) => [...Array(deep - groupOf(c).length).fill(""), ...groupOf(c)]);
+  return Array.from({ length: deep }, (_, k) => {
+    const out: ColumnGroup[] = [];
+    all.forEach((g, i) => {
+      // the same name under another one is another group
+      if (i && g.slice(0, k + 1).every((x, j) => x === all[i - 1][j])) out.at(-1)!.span++;
+      else out.push({ label: g[k], span: 1 });
+    });
+    return out;
+  });
+}
+
 export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A>): Table<R, A> {
-  const { columns: all, key } = o,
+  const { columns: all, key, tree } = o,
     words = { ...WORDS, ...o.words },
     col = (k: string) => all.find((c) => c.key === k);
   if (typeof o.source !== "function")
@@ -232,6 +287,11 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     throw oops(
       "createTable({ key }) is missing: a function that gives a row's id, key: (r) => r.id.",
     );
+  if (tree && !tree.children === !tree.load)
+    throw oops(
+      "createTable({ tree }) needs the rows under a row one way: children: (r) => r.items when they are at hand, or load: (r, view, signal) => a promise of them.",
+    );
+  const source = tree?.children && o.source.under ? o.source.under(tree.children) : o.source;
   const twice = all.find((c, i) => all.findIndex((x) => x.key === c.key) !== i);
   if (twice)
     throw oops(
@@ -293,11 +353,103 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
       a = got.value;
     return a?.of === v && a.page.page !== v.page ? { ...v, page: a.page.page } : v;
   });
-  const rows = computed(() => got.value?.page.rows ?? []),
+  const top = computed(() => got.value?.page.rows ?? []),
     matched = computed(() => got.value?.page.matched ?? 0);
   const pages = computed(() => pageOf(matched.value, 1, view.value.size).pages);
   const filtered = computed(() => Object.keys(view.value.filter).length > 0);
-  const columns = computed(() => all.filter((c) => shown.value.has(c.key)));
+  const columns = computed(() => all.filter((c) => shown.value.has(c.key))),
+    groups = computed(() => columnGroups(columns.value));
+
+  // ---------------------------------------------------------------- rows under rows
+
+  const { value: branches = signal<ReadonlySet<string | number>>(new Set()) }: TreeOptions<R> =
+    tree ?? {};
+  interface Twig {
+    rows: readonly R[];
+    /** the order and the filters they were asked for with */ of: string;
+  }
+  const twigs = signal<ReadonlyMap<string | number, Twig>>(new Map()),
+    waiting = signal<ReadonlyMap<string | number, AbortController>>(new Map()),
+    asks = computed(() => JSON.stringify([view.value.sort, view.value.filter, again.value]));
+  /** The rows under one; undefined while nobody has asked for them. */
+  const under = (r: R): readonly R[] | undefined =>
+    tree!.load ? twigs.value.get(key(r))?.rows : (got.value?.page.under ?? tree!.children!)(r);
+  const laid = computed(() => {
+    const deep = new Map<string | number, number>(),
+      out: R[] = [];
+    const lay = (list: readonly R[], level: number) => {
+      for (const r of list) {
+        const k = key(r);
+        deep.set(k, level);
+        out.push(r);
+        if (branches.value.has(k)) lay(under(r) ?? [], level + 1);
+      }
+    };
+    lay(top.value, 0);
+    return { deep, out };
+  });
+  const rows = tree ? computed(() => laid.value.out) : top;
+  const openBranch = (k: string | number, on: boolean) => {
+    const next = new Set(branches.peek());
+    if (on) next.add(k);
+    else next.delete(k);
+    branches.value = next;
+  };
+  if (tree?.load) {
+    // it stays open when that fails: trying again asks for what is open
+    let lost: Error | null = null;
+    const put = <V>(to: Signal<ReadonlyMap<string | number, V>>, k: string | number, v?: V) => {
+      const next = new Map(to.peek());
+      if (v) next.set(k, v);
+      else next.delete(k);
+      to.value = next;
+    };
+    effect(() => {
+      void asks.value;
+      onCleanup(() => {
+        for (const stop of waiting.peek().values()) stop.abort();
+        waiting.value = new Map();
+      });
+    });
+    effect(() => {
+      const of = asks.value,
+        open = rows.value.filter(
+          (r) => branches.value.has(key(r)) && twigs.value.get(key(r))?.of !== of,
+        );
+      untrack(() => {
+        for (const r of open) {
+          const k = key(r);
+          if (waiting.peek().has(k)) continue;
+          const stop = new AbortController();
+          put(waiting, k, stop);
+          tree.load!(r, view.peek(), stop.signal).then(
+            (list) => {
+              if (stop.signal.aborted) return;
+              batch(() => {
+                put(waiting, k);
+                put(twigs, k, { rows: list, of });
+                if (error.peek() === lost) error.value = null;
+              });
+            },
+            (e) => {
+              if (stop.signal.aborted) return;
+              batch(() => {
+                put(waiting, k);
+                error.value = lost = e instanceof Error ? e : new Error(String(e));
+              });
+            },
+          );
+        }
+      });
+    });
+  }
+  /** What a filter found under a row is on show, once: the reader may put it away again. */
+  let shows: Page<R>["found"];
+  const found = (page: A) => {
+    if (page.found === shows) return;
+    shows = page.found;
+    if (page.found?.length) branches.value = new Set([...branches.peek(), ...page.found.map(key)]);
+  };
   const status = computed<TableStatus>(() => {
     if (error.value) return "error";
     if (!got.value) return "loading";
@@ -306,11 +458,12 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
   });
 
   // effects wait there: the rows at hand are in the first drawing
-  if (o.source.atHand && drawnFirst())
+  if (source.atHand && drawnFirst())
     try {
-      const page = untrack(() => o.source(start, new AbortController().signal));
+      const page = untrack(() => source(start, new AbortController().signal));
       if (!(page instanceof Promise)) {
         got.value = { page, of: start };
+        found(page);
         busy.value = false;
       }
     } catch {
@@ -336,16 +489,20 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
         now = had.size ? page.rows.filter((r) => had.has(key(r))) : [];
       if (now.length) selected.value = new Map([...had, ...now.map((r) => [key(r), r] as const)]);
       // the same rows once more: nothing is drawn again
-      const was = o.source.atHand && got.peek();
+      const was = source.atHand && got.peek();
       if (
         !was ||
         was.of !== v ||
         was.page.matched !== page.matched ||
         was.page.choices !== page.choices ||
+        was.page.under !== page.under ||
         was.page.rows.length !== page.rows.length ||
         was.page.rows.some((r, i) => r !== page.rows[i])
       )
-        got.value = { page, of: v };
+        batch(() => {
+          got.value = { page, of: v };
+          found(page);
+        });
       error.value = null;
       busy.value = false;
     };
@@ -356,7 +513,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     };
     let answer: A | Promise<A>;
     try {
-      answer = o.source(v, stop.signal);
+      answer = source(v, stop.signal);
     } catch (e) {
       untrack(() => failed(e));
       return;
@@ -440,7 +597,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     last: () => pages.value,
   };
   const isPicked = members(selected),
-    isOpen = members(expanded);
+    isOpen = members(expanded),
+    isBranch = members(branches);
   const pickedHere = () => rows.value.filter((r) => selected.value.has(key(r))).length;
 
   return {
@@ -453,8 +611,10 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     pages,
     filtered,
     columns,
+    groups,
     selected,
     expanded,
+    branches,
     all,
     options: o,
     words,
@@ -496,6 +656,7 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
       selected.value = new Map();
     },
     expand,
+    openBranch,
 
     head: (c) => ({
       scope: "col",
@@ -554,6 +715,29 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
         "aria-expanded": () => String(open()) as "true",
         "aria-controls": () => (open() ? `${id}-${k}` : undefined),
         onClick: () => untrack(() => expand(k, !open())),
+      };
+    },
+    levelOf: (r) => (tree ? (laid.value.deep.get(key(r)) ?? 0) : 0),
+    brancher: (r) => {
+      if (!tree) return null;
+      const k = key(r),
+        has = tree.load
+          ? (twigs.value.get(k)?.rows.length ?? tree.has?.(r) ?? 1)
+          : under(r)?.length;
+      if (!has) return null;
+      const open = () => isBranch(k),
+        name = valueOf(all[0], r);
+      return {
+        type: "button",
+        "aria-label": words.under(String(name ?? k)),
+        "aria-expanded": () => String(open()) as "true",
+        "aria-busy": () => (waiting.value.has(k) ? "true" : undefined),
+        onClick: () => untrack(() => openBranch(k, !open())),
+        onKeyDown: (e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          e.preventDefault();
+          openBranch(k, e.key === "ArrowRight");
+        },
       };
     },
     // aria-disabled, not disabled: a button that goes dead under the keyboard would drop the focus
