@@ -45,3 +45,10 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 40. <PieChart label="…">: a part is less than nothing, or no number. Parts of a whole are 0 or more.
 41. <QrCode> holds 2331 bytes and was given …. Give it a short address.
 42. go("…") moves in an app with pages, and no router runs. Call startRouter() first; without one, use a plain link.
+43. <Gauge label="…">: max (…) must be more than min (…).
+44. <Gauge label="…">: the bands must run from the lowest upTo to the highest.
+45. chart "…": value gives … in row …. It must be a number, or null where there is none.
+46. chart "…": two rows stand at …, …. Add them up first: each pair has one number.
+47. chart "…": … gives … in row …. It must be a number, or null where there is none.
+48. chart "…" has … groups. It takes up to six: more cannot be told apart. Put the small ones into one called "Other".
+49. createTable({ tree }) needs the rows under a row one way: children: (r) => r.items when they are at hand, or load: (r, view, signal) => a promise of them.

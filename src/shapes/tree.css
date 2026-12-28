@@ -58,6 +58,38 @@
 .tree li[aria-expanded="true"] > .tree-row .tree-turn i {
   rotate: 45deg;
 }
+.tree-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--ui-space-1);
+  border: 1px solid var(--ui-muted);
+  border-radius: min(4px, var(--ui-r-sm));
+}
+.tree li:is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row .tree-box {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+}
+.tree li:is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row .tree-box::after {
+  content: "";
+  box-sizing: content-box;
+  width: 8px;
+  border: solid var(--ui-on-accent);
+  border-width: 0 0 2px;
+}
+.tree li[aria-checked="true"] > .tree-row .tree-box::after {
+  width: 3px;
+  height: 7px;
+  margin-top: -2px;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.tree li[aria-disabled="true"] > .tree-row :is(.tree-box, .tree-text, .tree-icon) {
+  opacity: 0.45;
+}
 .tree-text {
   flex: 1;
   overflow: hidden;
@@ -89,6 +121,12 @@
   }
   .tree-turn {
     width: 36px;
+  }
+}
+@media (forced-colors: active) {
+  .tree li:is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row .tree-box {
+    background: Highlight;
+    forced-color-adjust: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

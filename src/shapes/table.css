@@ -14,6 +14,7 @@
   --tbl-head-fg: initial;
   --tbl-head-on: initial;
   --tbl-head-weight: initial;
+  --tbl-in: initial;
   --tbl-max-h: initial;
   --tbl-r: initial;
   --tbl-row-h: initial;
@@ -88,6 +89,18 @@
 .tbl-box > table > thead > tr:not(:last-child) > * {
   border-bottom: 0;
 }
+/* a name over several columns, with a line as wide as they are */
+.tbl-box > table > thead > .tbl-groups > * {
+  height: auto;
+  padding-block: var(--ui-space-1);
+  text-align: center;
+}
+.tbl-box > table > thead > .tbl-groups:not(:last-child) > th {
+  border-bottom: var(--tbl-rule, var(--ui-rule));
+}
+.tbl-box > table > thead > .tbl-groups > th + th {
+  border-left: var(--tbl-rule, var(--ui-rule));
+}
 .tbl[data-pin] > .tbl-box > table > * > tr > :first-child {
   position: sticky;
   left: 0;
@@ -117,7 +130,8 @@
   left: 72px;
   z-index: 1;
 }
-.tbl[data-pin] > .tbl-box > table > * > tr > :last-child:first-child {
+.tbl[data-pin] > .tbl-box > table > * > tr > :last-child:first-child,
+.tbl[data-pin] > .tbl-box > table > thead > .tbl-groups:not([data-gap], .tbl-wait) > [colspan] {
   position: static;
 }
 @container (max-width: 40rem) {
@@ -179,7 +193,7 @@
 .tbl-box > table > tbody > tr > .tbl-more {
   padding-inline: 0;
 }
-.tbl-more > button {
+:is(.tbl-more, .tbl-twig > span) > button {
   display: grid;
   place-items: center;
   width: 28px;
@@ -192,11 +206,11 @@
   color: var(--ui-muted);
   cursor: pointer;
 }
-.tbl-more > button:hover {
+:is(.tbl-more, .tbl-twig > span) > button:hover {
   background: var(--ui-field-hover);
   color: var(--ui-fg);
 }
-.tbl-more > button::before {
+:is(.tbl-more, .tbl-twig > span) > button::before {
   content: "";
   box-sizing: content-box;
   width: 5px;
@@ -206,8 +220,25 @@
   transform: translateX(-1px) rotate(-45deg);
   transition: transform var(--ui-fast) var(--ui-ease);
 }
-.tbl-more > button[aria-expanded="true"]::before {
+:is(.tbl-more, .tbl-twig > span) > button[aria-expanded="true"]::before {
   transform: translateY(-1px) rotate(45deg);
+}
+/* rows under rows: each deeper than the one it belongs to */
+.tbl-twig {
+  display: flex;
+  align-items: center;
+  padding-left: calc(var(--tbl-in, 18px) * var(--deep));
+}
+.tbl-twig > span:first-child {
+  flex: none;
+  width: 28px;
+  margin-left: -6px;
+}
+.tbl-twig > div {
+  min-width: 0;
+}
+.tbl-twig button[aria-busy="true"] {
+  animation: tbl-wait 0.6s ease-in-out infinite alternate;
 }
 .tbl-box > table > tbody > tr[data-open]:has(+ .tbl-detail) > * {
   border-bottom: 0;
@@ -435,6 +466,9 @@
     background: var(--tbl-head-bg, var(--ui-surface));
     border-bottom: var(--tbl-rule, var(--ui-rule));
   }
+  .tbl[data-narrow="cards"] > .tbl-box > table > thead > .tbl-groups.tbl-groups {
+    display: none;
+  }
   .tbl[data-narrow="cards"] > .tbl-box > table > thead > tr {
     display: flex;
     flex-wrap: wrap;
@@ -496,7 +530,7 @@
   }
 }
 @media (pointer: coarse) {
-  .tbl-more > button {
+  :is(.tbl-more, .tbl-twig > span) > button {
     width: 36px;
   }
   .tbl button,
@@ -510,13 +544,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tbl-more > button::before {
+  :is(.tbl-more, .tbl-twig > span) > button::before {
     transition: none;
   }
   .tbl-box > table > tbody {
     transition: none;
   }
-  .tbl-wait span {
+  .tbl-wait span,
+  .tbl-twig button[aria-busy="true"] {
     animation: none;
   }
 }

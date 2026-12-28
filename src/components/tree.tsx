@@ -5,12 +5,12 @@
  *   <Tree label="Files" value={at} items={[{ id: "src", label: "src", items: [{ id: "src/a.ts", label: "a.ts" }] }, { id: "docs", label: "docs", items: () => load("docs") }]} />
  *
  * One stop of the Tab key: up and down go along it, right opens and goes in, left closes and goes out, letters find, Enter chooses. Rows with numbers in columns
- * that open are a <DataTable detail>. Looks: shapes/tree.css.
+ * that open are a <DataTable> with a tree. checks puts a box before each, for several at once; in a field with a label: <TreeSelect>. Looks: shapes/tree.css.
  */
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicra */
 import type { Child } from "../jsx-runtime";
-import { effect, onMount, signal, untrack, type Signal } from "../reactive";
+import { computed, effect, onMount, signal, untrack, type Signal } from "../reactive";
 import { stepKey } from "../ui/dom";
 import { TREE_WORDS, type TreeWords } from "../words";
 import { Spinner } from "./notice";
@@ -24,11 +24,16 @@ export interface TreeItem {
   end?: Child;
   /** What is in it; a function is asked the first time it is opened, and may answer later. */
   items?: readonly TreeItem[] | (() => readonly TreeItem[] | Promise<readonly TreeItem[]>);
+  /** It cannot be chosen; it can still be opened. */
+  disabled?: boolean;
 }
+type Inside = readonly TreeItem[] | "busy" | "failed" | null;
 export function Tree({
   label,
   items,
   value,
+  checks,
+  leaves,
   open = signal<readonly string[]>([]),
   onChoose,
   words: said,
@@ -37,6 +42,13 @@ export function Tree({
   items: readonly TreeItem[] | (() => readonly TreeItem[]);
   /** The id of the one that is chosen; "" for none. */
   value?: Signal<string>;
+  /**
+   * A box before each, instead of value: the ids that are checked, of the things with nothing in them. The box of a folder stands for all in it; one that has not
+   * been read is there by its own id, until it is.
+   */
+  checks?: Signal<readonly string[]>;
+  /** Only things with nothing in them can be chosen: a folder opens wherever it is pressed. */
+  leaves?: boolean;
   /** The ids that are open, to keep them or to open some from outside. */
   open?: Signal<readonly string[]>;
   onChoose?: (item: TreeItem) => void;
@@ -65,17 +77,42 @@ export function Tree({
   const flip = (id: string, to = !open.peek().includes(id)) => {
     open.value = to ? [...open.peek(), id] : open.peek().filter((x) => x !== id);
   };
+  const insides = new Map<string, Signal<Inside>>();
+  /** What is in a folder, once it is known. */
+  const insideOf = (item: TreeItem) => {
+    let s = insides.get(item.id);
+    if (!s)
+      insides.set(
+        item.id,
+        (s = signal<Inside>(typeof item.items === "function" ? null : (item.items ?? null))),
+      );
+    return s;
+  };
+  const checked = computed(() => new Set(checks?.value));
+  /** The ids a box stands for. */
+  const ends = (item: TreeItem): string[] => {
+    const l = typeof item.items === "function" ? insideOf(item).value : item.items;
+    if (Array.isArray(l) && l.length) return (l as readonly TreeItem[]).flatMap(ends);
+    return item.disabled ? [] : [item.id];
+  };
+  const isChecked = (item: TreeItem) => {
+    const all = ends(item),
+      n = all.filter((id) => checked.value.has(id)).length;
+    return n && n === all.length ? "true" : n ? "mixed" : "false";
+  };
   const Row = ({ item, deep }: { item: TreeItem; deep: number }) => {
     const has = item.items,
-      inside = signal<readonly TreeItem[] | "busy" | "failed" | null>(
-        typeof has === "function" ? null : (has ?? null),
-      );
+      inside = insideOf(item);
     const load = async () => {
       if (typeof has !== "function") return;
       try {
         const got = has();
         if (got instanceof Promise) inside.value = "busy";
-        inside.value = await got;
+        const l = await got;
+        inside.value = l;
+        // it was checked before anybody knew what is in it
+        if (checks?.peek().includes(item.id) && l.length)
+          checks.value = [...checks.peek().filter((x) => x !== item.id), ...l.flatMap(ends)];
       } catch {
         inside.value = "failed";
       }
@@ -87,6 +124,12 @@ export function Tree({
         }),
       );
     const choose = () => {
+      if (item.disabled) return;
+      if (checks) {
+        const all = ends(item),
+          on = isChecked(item) !== "true";
+        checks.value = [...checks.peek().filter((id) => !all.includes(id)), ...(on ? all : [])];
+      }
       if (value) value.value = item.id;
       onChoose?.(item);
     };
@@ -96,7 +139,9 @@ export function Tree({
         tabindex="-1"
         aria-label={item.label}
         aria-expanded={has && (() => (isOpen(item.id) ? "true" : "false"))}
-        aria-selected={() => (value?.value === item.id ? "true" : "false")}
+        aria-selected={checks ? undefined : () => (value?.value === item.id ? "true" : "false")}
+        aria-checked={checks && (() => isChecked(item))}
+        aria-disabled={item.disabled ? "true" : undefined}
         data-id={item.id}
       >
         <div
@@ -106,18 +151,30 @@ export function Tree({
             stop(e.currentTarget.parentElement!);
             e.currentTarget.parentElement!.focus({ preventScroll: true });
             // a folder that cannot be chosen opens wherever it is pressed
-            if ((e.target as Element).closest(".tree-turn") || (!value && !onChoose)) {
+            if (
+              (e.target as Element).closest(".tree-turn") ||
+              (has && (leaves || item.disabled)) ||
+              !(value || checks || onChoose)
+            ) {
               if (has) flip(item.id);
             } else choose();
           }}
           onDblclick={(e) => {
-            if (has && (value || onChoose) && !(e.target as Element).closest(".tree-turn"))
+            if (
+              has &&
+              !checks &&
+              !leaves &&
+              !item.disabled &&
+              (value || onChoose) &&
+              !(e.target as Element).closest(".tree-turn")
+            )
               flip(item.id);
           }}
         >
           <span class="tree-turn" aria-hidden="true">
             {has && <i />}
           </span>
+          {checks && <span class="tree-box" aria-hidden="true" />}
           {item.icon && (
             <span class="tree-icon" aria-hidden="true">
               {item.icon}
@@ -192,6 +249,7 @@ export function Tree({
       class="tree"
       role="tree"
       aria-label={label}
+      aria-multiselectable={checks && "true"}
       ref={(el) => {
         box = el;
       }}

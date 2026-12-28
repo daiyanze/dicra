@@ -235,6 +235,40 @@ test("vue: rows that open, with v-model:expanded and #detail", async () => {
   p.end();
 });
 
+test("vue: rows under rows, with v-model:branches", async () => {
+  const s = reactive({
+      rows: [{ id: "b", name: "Books", items: [{ id: "n", name: "Novels" }] }],
+      open: [] as (string | number)[],
+    }),
+    heard: (string | number)[][] = [];
+  const p = await page(
+    () => () =>
+      draw(ui.DataTable, {
+        label: "Goods",
+        rows: s.rows,
+        rowKey: (r: { id: string }) => r.id,
+        columns: [{ key: "name", label: "Name" }],
+        tree: { children: "items" },
+        branches: s.open,
+        "onUpdate:branches": (v: (string | number)[]) => {
+          s.open = v;
+        },
+        onBranch: (v: (string | number)[]) => {
+          heard.push(v);
+        },
+      }),
+  );
+  const names = () => p.$$("tbody .tbl-twig > div").map((x) => x.textContent);
+  await p.click(".tbl-twig button");
+  expect([names(), [...s.open], heard]).toEqual([["Books", "Novels"], ["b"], [["b"]]]);
+  // changed in place
+  s.rows[0].items.push({ id: "t", name: "Atlases" });
+  await tick();
+  expect(names()).toEqual(["Books", "Novels", "Atlases"]);
+  expect(p.said).toEqual([]);
+  p.end();
+});
+
 test("vue: the fields with v-model, also changed in place, their slot, charts and chips", async () => {
   const s = reactive({
       text: {} as Filter,

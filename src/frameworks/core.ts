@@ -269,26 +269,42 @@ export function drawn<P extends object, K extends keyof P>(
 
 /**
  * For frameworks that change data in place (Vue, Svelte): reads the rows, so that the framework sees them read, and gives plain copies. A
- * row that did not change keeps its copy, so only the others are drawn again.
+ * row that did not change keeps its copy, so only the others are drawn again. deep: the lists of rows in a row too, for rows under rows.
  */
 export function copier() {
   const copies = new WeakMap<object, Record<string, unknown>>();
-  return <T>(v: T): T => {
-    if (!Array.isArray(v)) return v;
-    return v.map((x: unknown) => {
-      // neither of them follows what is in an object of a class
-      if (!plain(x)) return x;
-      const next = { ...x } as Record<string, unknown>,
-        had = copies.get(x),
-        keys = Object.keys(next);
-      if (
-        had &&
-        keys.length === Object.keys(had).length &&
-        keys.every((k) => Object.is(next[k], had[k]))
-      )
-        return had;
-      copies.set(x, next);
-      return next;
-    }) as T;
+  return <T>(v: T, deep = false): T => {
+    // each once: rows may stand in one another's lists
+    const seen = new Set<object>();
+    const list = (v: readonly unknown[]) =>
+      v.map((x) => {
+        // neither of them follows what is in an object of a class
+        if (!plain(x)) return x;
+        const had = copies.get(x);
+        if (seen.has(x)) return had ?? x;
+        seen.add(x);
+        const next = { ...x } as Record<string, unknown>,
+          keys = Object.keys(next);
+        if (deep)
+          for (const k of keys) {
+            const inner = next[k],
+              was = had?.[k];
+            if (!Array.isArray(inner) || !plain(inner[0])) continue;
+            const now = list(inner);
+            next[k] =
+              Array.isArray(was) && was.length === now.length && now.every((y, i) => y === was[i])
+                ? was
+                : now;
+          }
+        if (
+          had &&
+          keys.length === Object.keys(had).length &&
+          keys.every((k) => Object.is(next[k], had[k]))
+        )
+          return had;
+        copies.set(x, next);
+        return next;
+      });
+    return Array.isArray(v) ? (list(v) as T) : v;
   };
 }

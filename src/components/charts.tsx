@@ -15,8 +15,9 @@ import { nearest, plot, type Plot, type PlotInput } from "../charts/plot";
 import type { X } from "../charts/scale";
 import { oops } from "../dev";
 import { createChart } from "../headless/chart";
-import { computed, onCleanup, onMount, signal } from "../reactive";
+import { computed, signal } from "../reactive";
 import { CHART_WORDS, type ChartWords } from "../words";
+import { ChartBox } from "../charts/box";
 
 export interface Series<R> {
   label: string;
@@ -129,8 +130,7 @@ function Chart<R>({ p: o, kind }: { p: ChartProps<R>; kind: Kind }) {
       `chart "${label}": two series have the same color, one of them "${twice.label}". Give every series its own from 1 to 6, or none.`,
     );
   const rows = computed(() => (typeof o.data === "function" ? o.data() : o.data)),
-    width = signal(640),
-    open = signal(false);
+    width = signal(640);
   const read = computed(() => ({
     xs: rows.value.map((r) => (typeof x === "function" ? x(r) : r[x]) as X),
     values: series.map(({ key }) =>
@@ -243,84 +243,57 @@ function Chart<R>({ p: o, kind }: { p: ChartProps<R>; kind: Kind }) {
   };
 
   return (
-    <figure class="cht" aria-busy={o.busy}>
-      <figcaption class={{ "ui-sr": o.hideLabel }}>{label}</figcaption>
-      {series.length > 1 && (
-        <ul class="cht-legend">
-          {series.map((s, k) => (
-            <li>
-              <i data-c={color(k)} data-line={!bar} />
-              {s.label}
-            </li>
-          ))}
-        </ul>
+    <ChartBox
+      label={label}
+      hideLabel={o.hideLabel}
+      busy={o.busy}
+      words={words}
+      plot={c.plot}
+      width={width}
+      height={height}
+      some={() => rows.value.length > 0}
+      legend={
+        series.length > 1 && (
+          <ul class="cht-legend">
+            {series.map((s, k) => (
+              <li>
+                <i data-c={color(k)} data-line={!bar} />
+                {s.label}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      tip={Tip}
+      table={() => (
+        <table>
+          <thead>
+            <tr>
+              {o.xName ? <th scope="col">{o.xName}</th> : <td />}
+              {series.map((s) => (
+                <th scope="col">{s.label}</th>
+              ))}
+              {total && <th scope="col">{words.total}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.value.map((_, i) => (
+              <tr>
+                <th scope="row">{now.value.a.full(i)}</th>
+                {series.map((_, k) => (
+                  <td>{say(read.value.values[k][i])}</td>
+                ))}
+                {total && <td>{sum(i)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
-      <div
-        {...c.plot}
-        class="cht-plot"
-        ref={(el) => {
-          onMount(() => {
-            const measure = () => {
-              if (el.clientWidth) width.value = el.clientWidth;
-            };
-            measure();
-            const seen = new ResizeObserver(measure);
-            seen.observe(el);
-            onCleanup(() => seen.disconnect());
-          });
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox={() => `0 0 ${width.value} ${height.value}`}
-          width="100%"
-          height={height}
-        >
-          {Behind}
-          {() => rows.value.length > 0 && <Drawing p={now.value} color={color} o={kind} />}
-          {Over}
-        </svg>
-        {() => (rows.value.length ? null : <p class="cht-none">{words.nothing}</p>)}
-        {Tip}
-      </div>
-      <details
-        class="cht-data"
-        hidden={() => !rows.value.length}
-        onToggle={(e) => {
-          open.value = e.currentTarget.open;
-        }}
-      >
-        <summary>{words.numbers}</summary>
-        {() =>
-          open.value && (
-            <div role="region" aria-label={label} tabindex="0">
-              <table>
-                <thead>
-                  <tr>
-                    {o.xName ? <th scope="col">{o.xName}</th> : <td />}
-                    {series.map((s) => (
-                      <th scope="col">{s.label}</th>
-                    ))}
-                    {total && <th scope="col">{words.total}</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.value.map((_, i) => (
-                    <tr>
-                      <th scope="row">{now.value.a.full(i)}</th>
-                      {series.map((_, k) => (
-                        <td>{say(read.value.values[k][i])}</td>
-                      ))}
-                      {total && <td>{sum(i)}</td>}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
-      </details>
-    </figure>
+    >
+      {Behind}
+      {() => rows.value.length > 0 && <Drawing p={now.value} color={color} o={kind} />}
+      {Over}
+    </ChartBox>
   );
 }
 

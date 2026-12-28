@@ -64,10 +64,10 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Fiel
     /** Any text will do, the options are suggestions. */ free?: boolean;
   };
 
-export const DataTable = DataTableFile as unknown as Of<"selected" | "expanded"> &
+export const DataTable = DataTableFile as unknown as Of<"selected" | "expanded" | "branches"> &
   (new <Row>(
     o: ComponentConstructorOptions<DataTableProps<Row>>,
-  ) => Made<DataTableProps<Row>, "selected" | "expanded">) &
+  ) => Made<DataTableProps<Row>, "selected" | "expanded" | "branches">) &
   (<Row>(this: void, inside: Inside, props: DataTableProps<Row>) => object);
 export const TextFilter = TextFilterFile as Component<parts.TextFilterProps, object, "value">;
 export const NumberRange = NumberRangeFile as Component<parts.NumberRangeProps, object, "value">;
@@ -100,10 +100,10 @@ export const BarChart = BarChartFile as unknown as Of &
   (<Row>(this: void, inside: Inside, props: parts.BarChartProps<Row>) => object);
 export const Sparkline = SparklineFile as Component<parts.SparklineProps>;
 /** Any dicra component, with its own props beside of. It runs once, and reads its props as they are then: props.rows in a function follows them. */
-export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded"> &
+export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded" | "branches"> &
   (new <P extends object>(
     o: ComponentConstructorOptions<{ of: (props: P) => Child } & P>,
-  ) => Made<{ of: (props: P) => Child } & P, "value" | "selected" | "expanded">) &
+  ) => Made<{ of: (props: P) => Child } & P, "value" | "selected" | "expanded" | "branches">) &
   (<P extends object>(
     this: void,
     inside: Inside,

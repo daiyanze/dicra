@@ -44,6 +44,10 @@ export interface Page<R> {
   page: number;
   /** the values of each choice column with how many rows have them */
   choices?: Record<string, [value: string, count: number][]>;
+  /** Of a tree: the rows under a row, in order and filtered as these are. */
+  under?: (row: R) => readonly R[];
+  /** Of a tree: the rows to open, because the filters found something under them. */
+  found?: readonly R[];
 }
 /** The answer at once, or a promise of it. signal aborts when another view is asked for first. */
 export type Source<R, A extends Page<R> = Page<R>> = ((
@@ -52,6 +56,8 @@ export type Source<R, A extends Page<R> = Page<R>> = ((
 ) => A | Promise<A>) & {
   /** The answer comes at once and asks nobody: a server that writes the page as HTML writes the rows too. */
   atHand?: boolean;
+  /** The same source for rows with others under them, when it can sort and filter those too. The table asks for it when it has tree.children. */
+  under?: (children: (row: R) => readonly R[] | undefined) => Source<R, A>;
 };
 
 export type Value = string | number | boolean | null | undefined;
@@ -209,6 +215,90 @@ function count<R>(c: DataColumn<R>, rows: readonly R[]) {
   return [...n.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 }
 
+/** How two values stand. Sorting is by it: a row with no value goes last, whichever way the column is sorted. */
+const compare = (a: Value, b: Value, s: number) =>
+  blank(a) || blank(b) ? Number(blank(a)) - Number(blank(b)) : a! < b! ? -s : a! > b! ? s : 0;
+const lower = (v: Value) => (typeof v === "string" ? v.toLowerCase() : v);
+
+/**
+ * localSource for rows with others under them. Each row's own are sorted among themselves. A row stays when a filter takes it, with all that is under it, or
+ * when the filter takes one of those: then only the way to it stays.
+ */
+function treeSource<R>(
+  rows: readonly R[] | (() => readonly R[]),
+  columns: readonly DataColumn<R>[],
+  children: (row: R) => readonly R[] | undefined,
+): Source<R> {
+  let of: readonly R[] | null = null,
+    key = "",
+    choices: Page<R>["choices"],
+    last: { top: readonly R[]; found: R[]; under: (r: R) => readonly R[] };
+  const every = (list: readonly R[]): R[] => list.flatMap((r) => [r, ...every(children(r) ?? [])]);
+  const source: Source<R> = (v) => {
+    const now = typeof rows === "function" ? rows() : rows,
+      ask = JSON.stringify([v.sort, v.filter]);
+    if (now !== of) {
+      of = now;
+      key = "";
+      const some = columns.filter((c) => c.filter === "choice"),
+        all = some.length ? every(now) : [];
+      choices = Object.fromEntries(some.map((c) => [c.key, count(c, all)]));
+    }
+    if (ask !== key) {
+      key = ask;
+      const c = columns.find((x) => x.key === v.sort?.key),
+        s = v.sort?.dir === "asc" ? 1 : -1,
+        done = new Map<R, readonly R[]>(),
+        kept = new Map<R, readonly R[]>(),
+        found: R[] = [];
+      const order = (list: readonly R[]) =>
+        c
+          ? list
+              .map((r) => [lower(valueOf(c, r)), r] as const)
+              .sort((a, b) => compare(a[0], b[0], s))
+              .map((x) => x[1])
+          : list;
+      const tests = Object.entries(v.filter).flatMap(([k, f]) => {
+        const by = columns.find((x) => x.key === k);
+        if (!by?.filter || !isFilter(f)) return [];
+        const test = passes(by.filter, f);
+        return [(r: R) => test(valueOf(by, r))];
+      });
+      const keep = (list: readonly R[]): readonly R[] =>
+        list.filter((r) => {
+          if (tests.every((t) => t(r))) return true;
+          const some = keep(children(r) ?? []);
+          if (!some.length) return false;
+          kept.set(r, some);
+          found.push(r);
+          return true;
+        });
+      const top = order(tests.length ? keep(now) : now);
+      last = {
+        top,
+        found,
+        // sorted when somebody opens it
+        under(r) {
+          let list = done.get(r);
+          if (!list) done.set(r, (list = order(kept.get(r) ?? children(r) ?? [])));
+          return list;
+        },
+      };
+    }
+    const p = pageOf(last.top.length, v.page, v.size);
+    return {
+      rows: last.top.slice(p.from, p.to),
+      matched: last.top.length,
+      page: p.page,
+      choices,
+      under: last.under,
+      found: last.found,
+    };
+  };
+  source.atHand = true;
+  return source;
+}
+
 /**
  * Rows that are all at hand: an array, or a function (a signal read in it) when they change. What was sorted is
  * remembered, so another page is only cut out and another filter does not sort again. Write a new array instead of changing the old one.
@@ -235,14 +325,7 @@ export function localSource<R>(
       warn(
         `column "${c.key}" cannot be sorted or filtered: a row has no field of that name. Give it value: (r) => ..., or sort: false.`,
       );
-    if (!all)
-      values.set(
-        c.key,
-        (all = of!.map((r) => {
-          const v = valueOf(c, r);
-          return typeof v === "string" ? v.toLowerCase() : v;
-        })),
-      );
+    if (!all) values.set(c.key, (all = of!.map((r) => lower(valueOf(c, r)))));
     return all;
   };
   function order(sort: Sort | null) {
@@ -255,13 +338,8 @@ export function localSource<R>(
     if (c) {
       const v = column(c),
         s = sort.dir === "asc" ? 1 : -1;
-      at.sort((i, j) => {
-        const a = v[i],
-          b = v[j];
-        // a row with no value goes last, whichever way the column is sorted; rows alike keep their order
-        if (blank(a) || blank(b)) return Number(blank(a)) - Number(blank(b)) || i - j;
-        return a! < b! ? -s : a! > b! ? s : i - j;
-      });
+      // rows alike keep their order
+      at.sort((i, j) => compare(v[i], v[j], s) || i - j);
     }
     orders.set(key, at);
     return at;
@@ -313,6 +391,7 @@ export function localSource<R>(
     };
   };
   source.atHand = true;
+  source.under = (children) => treeSource(rows, columns, children);
   return source;
 }
 
@@ -356,8 +435,11 @@ export function answerPage<R>(
 ): Page<R> {
   let had = answers.get(rows);
   if (had?.columns !== columns)
-    answers.set(rows, (had = { columns, source: localSource(rows, columns) as Source<never> }));
-  return (had!.source as Source<R>)(
+    answers.set(
+      rows,
+      (had = { columns, source: localSource(rows, columns) as unknown as Source<never> }),
+    );
+  return (had!.source as unknown as Source<R>)(
     viewFromUrl(p, columns, d),
     new AbortController().signal,
   ) as Page<R>;

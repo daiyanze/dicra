@@ -67,14 +67,17 @@ export {
 } from "./data/view";
 export {
   cellOf,
+  columnGroups,
   createTable,
   type Column,
+  type ColumnGroup,
   type ExpandOptions,
   type PickOptions,
   type Table,
   type TableOptions,
   type TableStatus,
   type TableWords,
+  type TreeOptions,
 } from "./headless/table";
 export {
   Autocomplete,
@@ -166,11 +169,25 @@ export { SortList, Split } from "./components/sort";
 export { QrCode, Timeline, type TimelineItem } from "./components/time";
 export { qrCode } from "./qr";
 export { PieChart, type PiePart } from "./components/pie";
+export { ScatterChart, type ScatterProps } from "./components/scatter";
+export { Heatmap, type HeatmapProps } from "./components/heat";
+export { Gauge, type GaugeBand } from "./components/gauge";
+export { EditCell, type EditNumberProps, type EditTextProps } from "./components/edit";
+export {
+  Cascader,
+  TreeSelect,
+  type CascadeItem,
+  type CascaderProps,
+  type TreeSelectProps,
+} from "./components/branch";
+export { Transfer, type TransferProps } from "./components/transfer";
 export { TagsField } from "./components/tags";
 export { Avatar, Divider, initials, Item, Kbd, List } from "./components/item";
 export {
+  BRANCH_WORDS,
   CARD_WORDS,
   DIALOG_WORDS,
+  EDIT_WORDS,
   ENTRY_WORDS,
   FORM_WORDS,
   INPUT_WORDS,
@@ -178,8 +195,10 @@ export {
   TOUCH_WORDS,
   TREE_WORDS,
   WAY_WORDS,
+  type BranchWords,
   type CardWords,
   type DialogWords,
+  type EditWords,
   type EntryWords,
   type FormWords,
   type InputWords,
