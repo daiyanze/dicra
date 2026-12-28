@@ -9,14 +9,50 @@
  * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicra part go to its
  * error boundary. toPreact() makes such a component of any dicra component; <Slot> in it is a place that Preact fills.
  */
-import { createElement, Fragment, type ComponentChildren, type VNode } from "preact";
-import { createPortal } from "preact/compat";
+import * as preact from "preact";
+import {
+  Component,
+  createElement,
+  Fragment,
+  render,
+  type ComponentChildren,
+  type VNode,
+} from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Child } from "./jsx-runtime";
 import type { SelectItem } from "./headless/select";
 import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
 import * as talk from "./frameworks/talk";
+
+/** Gives what is in a portal the contexts of the page around the part. */
+class Around extends Component<{ context: object; children?: ComponentChildren }> {
+  getChildContext() {
+    return this.props.context;
+  }
+  render() {
+    return this.props.children;
+  }
+}
+
+/** A portal for Preact 10, which has one only in preact/compat. A place keeps its element, so el stays the same. */
+class Portal extends Component<{ child: ComponentChildren; el: Element }> {
+  componentWillUnmount() {
+    render(null, this.props.el);
+  }
+  render() {
+    render(
+      createElement(Around, { context: this.context as object }, this.props.child),
+      this.props.el,
+    );
+    return null;
+  }
+}
+
+// not from preact/compat: loading that changes how Preact writes every element of the page, the order of its attributes too
+const createPortal =
+  (preact as { createPortal?: (child: ComponentChildren, el: Element) => VNode }).createPortal ??
+  ((child: ComponentChildren, el: Element) => createElement(Portal, { child, el }));
 
 /** A dicra component as a Preact one. It runs once, when Preact puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export const toPreact = /* @__PURE__ */ layer({

@@ -112,3 +112,5 @@ soft、quiet、ticket 和 newspaper 四套主题。
 - 在 Cloudflare Workers 里，`dicra/react` 等四个入口也会写出服务器 HTML。以前 wrangler 按浏览器打包，只写出空的元素。
 - 新增 `jsxAnywhere`（`dicra/server`）：服务器启动时调用一次，之后在 `renderToString` 外面也能写 JSX，例如路由先读数据、再返回 `{ status, page: <Page /> }`。组件到写出页面时才运行。
 - JSX 认识更多属性：页面 `<head>` 里用的 `charset`、`content`、`property`、`http-equiv`、`media`、`as`、`crossorigin`、`integrity`、`nonce`、`async`、`defer`，以及 `hreflang`、`enctype`、`formmethod`、`start` 和 SVG 的 `focusable`。
+- `dicra/preact` 不再加载 `preact/compat`。以前引入它以后，整个页面里 Preact 写出的元素都会把 `class` 挪到其他属性后面。Preact 10 和 11 都能用。
+- 图表里的数都是整数时，坐标轴只写整数，不再出现 0.2、0.4 这样的刻度。
