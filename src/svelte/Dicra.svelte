@@ -77,7 +77,8 @@
   });
   /** Svelte draws it here, with the context of here, and it is moved to where the component wants it. */
   const into = (p: Place) => (el: HTMLElement) => {
-    p.el.append(el);
+    // once: moved again it would lose the focus in it
+    if (el.parentNode !== p.el) p.el.append(el);
   };
 </script>
 
@@ -86,5 +87,9 @@
   {@html html}
 </div>
 {#each places as p (p.key)}
-  <span style="display: contents;" {@attach into(p)}>{@render (p.of as any)(p.args)}</span>
+  <span style="display: contents;" {@attach into(p)}
+    >{#key p.turn}
+      {@render (p.of as any)(p.args)}
+    {/key}</span
+  >
 {/each}

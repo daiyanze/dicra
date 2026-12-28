@@ -22,7 +22,7 @@
   label="Orders"
   rows={orders}
   {columns}
-  rowKey={(r) => r.id}
+  rowKey="id"
   select
   bind:selected={picked}
   cells={{ status }}

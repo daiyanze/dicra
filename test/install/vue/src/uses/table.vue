@@ -22,7 +22,7 @@ const picked = ref<Order[]>([]);
     label="Orders"
     :rows="orders"
     :columns="columns"
-    :row-key="(r) => r.id"
+    row-key="id"
     select
     v-model:selected="picked"
   >

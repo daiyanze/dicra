@@ -50,6 +50,8 @@ export interface DataTableProps<R> {
   narrow?: "cards";
   /** virtualRows({ rowHeight }), for thousands of rows on one page. */
   rows?: RowsPart;
+  /** For the layers over other frameworks: what live draws begins anew by itself when its row becomes another (<Slot who>), so another page is written into the rows there too. */
+  anew?: boolean;
 }
 
 /** What import "dicra/filters" brings. A table without filters does not carry the calendar and the lists. */
@@ -77,6 +79,7 @@ export function DataTable<R>({
   pinFirst = true,
   narrow,
   rows,
+  anew,
 }: DataTableProps<R>) {
   const {
       status,
@@ -94,8 +97,8 @@ export function DataTable<R>({
     );
   const lead = Number(!!select) + Number(!!detail),
     all = () => columns.value.length + lead,
-    // rows of text only: another page is written into those that are there
-    reuse = !detail && !table.all.some((c) => c.live);
+    // rows that keep nothing of the reader's: another page is written into those that are there
+    reuse = anew || !table.all.some((c) => c.live);
   const filters = where === "head" && table.all.some((c) => c.filter);
   if ((filters || chips) && !fields)
     throw oops(
@@ -179,7 +182,7 @@ export function DataTable<R>({
       });
     });
   };
-  const line = (r: ReadSignal<R>, place?: () => number, some?: ReadSignal<boolean>) => (
+  const line = (r: ReadSignal<R>, place?: () => number, opens?: ReadSignal<unknown>) => (
     <tr
       {...table.row(r)}
       {...(detail ? {} : { "data-open": undefined })}
@@ -189,7 +192,9 @@ export function DataTable<R>({
     >
       {detail ? (
         <td class="tbl-more" {...role("cell")}>
-          {() => (some!.value ? <button {...untrack(() => table.expander(r.peek()))} /> : null)}
+          {() =>
+            opens!.value !== undefined && <button {...untrack(() => table.expander(r.peek()))} />
+          }
         </td>
       ) : null}
       {select ? (
@@ -213,8 +218,8 @@ export function DataTable<R>({
   const row = !detail
     ? line
     : (r: ReadSignal<R>) => {
-        // worked out as words, so that a row that changes keeps its button and what is open
-        const some = computed(() => !!table.expander(r.value)),
+        // worked out as words, so that a row that changes keeps its button and what is open. When it becomes another row, both are made anew
+        const opens = computed(() => (table.expander(r.value) ? key(r.value) : undefined)),
           id = computed(() =>
             (
               table.expander(r.value)?.["aria-controls"] as (() => string | undefined) | undefined
@@ -222,7 +227,7 @@ export function DataTable<R>({
           );
         return (
           <>
-            {line(r, undefined, some)}
+            {line(r, undefined, opens)}
             {() =>
               id.value && (
                 <tr class="tbl-detail" id={id.value} {...role("row")}>

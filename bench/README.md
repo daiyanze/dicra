@@ -61,6 +61,25 @@ The page of orders (`orders`):
 What the numbers do not show: dicra's own `<DataTable>` (all five pages write their rows themselves), other browsers, a real phone, how fast the bundle
 arrives and hydration of a server's HTML.
 
+## Cells the page draws, in React, Preact, Vue and Svelte
+
+`bun bench/cells/run.ts [rounds] [names...]` puts `<DataTable>` of `dicra/react` and the others in a page of that framework, with seven columns: `text` leaves all cells to dicra,
+`tags` draws two of them with tags of the page (`<b>`), `parts` with a component that keeps a state. It presses Next, waits until the last row is right, and checks at the end that every
+row has its own cells.
+
+2026-12-28, React 19.3.1, Preact 11.3.0, Vue 3.5.48, Svelte 5.63.0, Chrome 159, a 4-core cloud machine, 12 rounds, the middle one. Another page of 200 rows, milliseconds until styles
+and layout are done, and in brackets the scripts alone. Before: each page made its rows anew. Now: it is written into the rows that are there, and only what the framework draws in a cell begins anew.
+
+| | react | preact | vue | svelte |
+| --- | ---: | ---: | ---: | ---: |
+| `text` | 7.2 (2.3) | 7.0 (2.2) | 6.9 (2.1) | 7.0 (2.2) |
+| `tags`, before | 30.2 (22.4) | 15.0 (8.0) | 13.6 (6.3) | 17.7 (10.1) |
+| `tags`, now | 11.4 (5.3) | 10.9 (5.4) | 9.7 (4.0) | 13.4 (7.4) |
+| `parts`, before | 29.5 (22.0) | 14.5 (7.7) | 15.1 (7.9) | 18.9 (10.8) |
+| `parts`, now | 12.1 (5.8) | 10.5 (5.0) | 11.6 (5.5) | 14.6 (8.8) |
+
+The first time the table is drawn did not get faster: 34 ms in React with `parts`, against 15 with `text`. React puts its listeners on every element it draws into, once for each cell.
+
 ## js-framework-benchmark
 
 `app.tsx` is the keyed table of [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), the one most

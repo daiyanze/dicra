@@ -78,7 +78,7 @@ export function layer({
               piece: h(
                 Fragment,
                 { key: p.key },
-                createPortal(h(Fragment, null, p.of(p.args as never)), p.el),
+                createPortal(h(Fragment, { key: p.turn }, p.of(p.args as never)), p.el),
               ),
             };
           return p.drew.piece;

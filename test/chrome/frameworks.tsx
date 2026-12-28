@@ -102,9 +102,12 @@ for (const name of [
     const kept = cell(0);
     kept.click();
     await until("a pressed cell", () => cell(0).textContent!.endsWith("×1"));
+    kept.focus();
     press("Change");
     await until("a changed row", () => rows()[0].textContent!.includes("Changed"));
-    // what the framework drew in the row stays, with its state
+    // what the framework drew in the row stays, with its state and the focus
+    await new Promise((r) => setTimeout(r, 50));
+    expect(doc().activeElement === kept).toBe(true);
     expect(cell(0) === kept && kept.textContent!.endsWith("×1")).toBe(true);
     // a row that opens: what is in it is the framework's, keeps what is typed when the row changes, and goes when another opens
     const opener = (row: number) =>
@@ -145,6 +148,37 @@ for (const name of [
     );
     rows()[1].querySelector("input")!.click();
     await until("a picked row", () => said().includes("1 picked"));
+
+    // another page is written into the rows that are there; what the framework keeps in a cell, and what is open, is not the new row's
+    const number = () => rows()[0].querySelector("th")!.textContent,
+      customer = (row: number) => rows()[row].querySelector("th[scope=row] + td")!.textContent,
+      trs = rows(),
+      top = number(),
+      was = cell(1).textContent;
+    cell(1).click();
+    opener(1).click();
+    await until(
+      "a state in a cell and a row that is open",
+      () => cell(1).textContent !== was && notes().length === 1,
+    );
+    press("Next");
+    await until("the next page", () => number() !== top && !notes().length && cell(7).textContent);
+    expect(trs.filter((r) => r.isConnected).length).toBe(8);
+    expect(rows().map((_, i) => cell(i).textContent!.includes("×"))).toEqual(
+      Array.from({ length: 8 }, () => false),
+    );
+    opener(1).click();
+    await until(
+      "what is under a row of this page",
+      () =>
+        notes().length === 1 &&
+        opener(1).getAttribute("aria-expanded") === "true" &&
+        notes()[0].textContent!.startsWith(`${customer(1)}:`),
+    );
+    opener(1).click();
+    press("Previous");
+    await until("the first page again", () => number() === top && cell(1).textContent);
+    expect(cell(1).textContent!.includes("×")).toBe(false);
 
     press("Break");
     await until(

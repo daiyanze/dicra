@@ -18,6 +18,8 @@ export interface Place {
   el: HTMLElement;
   of: (args: never) => unknown;
   args: unknown;
+  /** Another number: what is drawn there is for another thing (another row), and must begin anew, without the state of the last. */
+  turn: number;
   /** What the framework drew there last, and for which props: a layer may keep it. */
   drew?: { given: unknown; piece: unknown };
 }
@@ -95,9 +97,15 @@ let made = 0;
 
 /**
  * A place in a dicra component that the framework around it fills: <Slot of={props.cell} args={row} />. args may be a function: what it reads is followed, and
- * what the framework drew stays and gets the new one. text stands there in a server's HTML, where the framework cannot fill it.
+ * what the framework drew stays and gets the new one. who: what args is about (a row's key); when that is another, what the framework draws begins anew, in the
+ * same place. text stands there in a server's HTML, where the framework cannot fill it.
  */
-export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text?: Child }): Node {
+export function Slot<A>(p: {
+  of: (args: A) => unknown;
+  args: A | (() => A);
+  who?: () => unknown;
+  text?: Child;
+}): Node {
   const host = Around.use(),
     key = ++made;
   // one the framework has not emptied yet stays out
@@ -112,13 +120,19 @@ export function Slot<A>(p: { of: (args: A) => unknown; args: A | (() => A); text
       },
       children: drawnFirst() ? p.text : null,
     });
+  let turn = 0,
+    was: unknown;
   effect(() => {
+    const who = p.who?.();
+    if (!Object.is(who, was)) turn++;
+    was = who;
     if (host && !again && !host.places.has(key)) el.replaceChildren();
     host?.places.set(key, {
       key,
       el,
       of: p.of,
       args: typeof p.args === "function" ? (p.args as () => A)() : p.args,
+      turn,
     });
     host?.changed();
   });
