@@ -152,7 +152,9 @@ test("Sheet: a short pull springs back, a long one closes it, and mayClose is as
   const head = $(".dlg-head").getBoundingClientRect(),
     at: Point = [head.left + 60, head.top + 20];
   await drag(at, [at[0], at[1] + 40], false, 12);
-  expect(Math.abs(Number.parseFloat(dlg.style.translate.split(" ")[1]) - 40) < 3).toBe(true);
+  // Chrome may hand over the last move a frame later
+  const down = () => Number.parseFloat(dlg.style.translate.split(" ")[1]);
+  expect(await until(() => Math.abs(down() - 40) < 3)).toBe(true);
   await wait(80);
   await touch("touchMove", [at[0], at[1] + 39]); // slowly: no flick
   await touch("touchEnd");
