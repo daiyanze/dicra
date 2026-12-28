@@ -33,7 +33,7 @@ export type Piece<N> = N | (() => N);
 const call = (v: unknown, given: unknown[]) =>
   typeof v === "function" ? (v as (...given: unknown[]) => unknown)(...given) : v;
 /** A place for it, and nothing while there is nothing to draw. */
-function piece(read: () => unknown, otherwise?: Child): () => Child {
+export function piece(read: () => unknown, otherwise?: Child): () => Child {
   const some = computed(() => {
     const v = read();
     return v !== undefined && v !== null && v !== false && v !== "";
@@ -50,7 +50,7 @@ function piece(read: () => unknown, otherwise?: Child): () => Child {
  * value and onChange as the signal dicra's own fields take. Without value the part keeps it by itself. to and from: what the signal holds, when that
  * is something else than the page's value.
  */
-function held<V, H = V>(p: {
+export function held<V, H = V>(p: {
   value: () => V | null | undefined;
   tell: (v: V) => void;
   none: V;

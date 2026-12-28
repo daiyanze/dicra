@@ -14,6 +14,7 @@ const BLOCKS: Record<string, { whole?: true; load: () => Promise<{ default: () =
   "order-list": { load: () => import("./order-list") },
   "order-detail": { load: () => import("./order-detail") },
   "new-product": { load: () => import("./new-product") },
+  "ask-data": { whole: true, load: () => import("./ask-data") },
   settings: { load: () => import("./settings") },
   members: { load: () => import("./members") },
   billing: { load: () => import("./billing") },

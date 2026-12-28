@@ -16,6 +16,7 @@ import type { Child } from "./jsx-runtime";
 import type { SelectItem } from "./headless/select";
 import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
+import * as talk from "./frameworks/talk";
 
 /** A dicra component as a Preact one. It runs once, when Preact puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export const toPreact = /* @__PURE__ */ layer({
@@ -55,6 +56,18 @@ export const BarChart = /* @__PURE__ */ toPreact(parts.BarChart) as <Row>(
 ) => VNode;
 export const Sparkline = /* @__PURE__ */ toPreact(parts.Sparkline);
 
+// a talk with a model: what they draw is in shapes/ai.css
+export const Chat = /* @__PURE__ */ toPreact(talk.Chat) as (p: ChatProps) => VNode;
+export const Message = /* @__PURE__ */ toPreact(talk.Message) as (p: MessageProps) => VNode;
+export const Suggestions = /* @__PURE__ */ toPreact(talk.Suggestions);
+export const Markdown = /* @__PURE__ */ toPreact(talk.Markdown) as (p: MarkdownProps) => VNode;
+export const Sources = /* @__PURE__ */ toPreact(talk.Sources);
+export const Composer = /* @__PURE__ */ toPreact(talk.Composer) as (p: ComposerProps) => VNode;
+export const Thinking = /* @__PURE__ */ toPreact(talk.Thinking);
+export const ToolCall = /* @__PURE__ */ toPreact(talk.ToolCall) as (p: ToolCallProps) => VNode;
+export const Approval = /* @__PURE__ */ toPreact(talk.Approval) as (p: ApprovalProps) => VNode;
+
+export { toolState } from "./frameworks/talk";
 export { Slot } from "./frameworks/core";
 export type DataTableProps<Row> = parts.DataTableProps<Row, ComponentChildren>;
 export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.MultiSelectProps<
@@ -65,6 +78,20 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Auto
   Item,
   ComponentChildren
 >;
+export type ChatProps = talk.ChatProps<ComponentChildren>;
+export type MessageProps = talk.MessageProps<ComponentChildren>;
+export type MarkdownProps = talk.MarkdownProps<ComponentChildren>;
+export type ComposerProps = talk.ComposerProps<ComponentChildren>;
+export type ToolCallProps = talk.ToolCallProps<ComponentChildren>;
+export type ApprovalProps = talk.ApprovalProps<ComponentChildren>;
+export type {
+  SourceItem,
+  SourcesProps,
+  Suggestion,
+  SuggestionsProps,
+  ThinkingProps,
+  ToolState,
+} from "./frameworks/talk";
 export type {
   AreaChartProps,
   BarChartProps,

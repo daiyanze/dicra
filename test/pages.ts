@@ -67,12 +67,13 @@ export async function serveTests(
       if (f.path.endsWith(".html")) apps.set(name, f);
       else appFiles.set(new URL(f.path, "http://x/").pathname, f);
     }
-  // the same page in four frameworks, for chrome/frameworks.tsx
+  // the same two pages in four frameworks, for chrome/frameworks.tsx and chrome/chat.tsx
   for (const name of FRAMEWORKS)
-    for (const f of await buildPage(name)) {
-      if (f.path.endsWith(".html")) apps.set(name, f);
-      else appFiles.set(new URL(f.path, "http://x/").pathname, f);
-    }
+    for (const page of ["index", "chat"] as const)
+      for (const f of await buildPage(name, "/", page)) {
+        if (f.path.endsWith(".html")) apps.set(page === "chat" ? `${name}-chat` : name, f);
+        else appFiles.set(new URL(f.path, "http://x/").pathname, f);
+      }
   // and with the HTML a server wrote in it
   const written = {
     react: await writeApp("react"),

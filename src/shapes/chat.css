@@ -1,0 +1,609 @@
+/* The shapes of components/chat.tsx, composer.tsx, answer.tsx and work.tsx: .chat, .msg, .hints, .send, .chat-text (with .cite), .step (with .tool), .approve. */
+:where([data-ui]) {
+  --chat-pad: initial;
+  --chat-w: initial;
+  --msg-bg: initial;
+  --msg-r: initial;
+  --send-bg: initial;
+  --send-border: initial;
+  --send-r: initial;
+  --step-bg: initial;
+  --step-r: initial;
+}
+/* as high as the place it is in: that needs a height */
+.chat {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.chat-box {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+}
+.chat-box:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.chat-list,
+.chat-foot {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--chat-w, 760px);
+  margin: 0 auto;
+  padding: var(--chat-pad, var(--ui-space-4));
+}
+.chat-list {
+  display: flow-root;
+}
+.chat-foot {
+  position: relative;
+  padding-top: 0;
+  padding-bottom: max(var(--chat-pad, var(--ui-space-4)), var(--safe-bottom));
+}
+/* the page's own part gave nothing to put there */
+.chat-foot:not(:has(> :not(.chat-down, :empty))) {
+  padding-bottom: 0;
+}
+.chat-down {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + var(--ui-space-2));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  padding: 0;
+  border: var(--ui-edge);
+  border-radius: 50%;
+  background: var(--ui-raised);
+  color: var(--ui-fg);
+  box-shadow: var(--ui-shadow-over);
+  cursor: pointer;
+}
+.chat-down[hidden] {
+  display: none;
+}
+.chat-down:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:is(.chat-down, .send) svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ui-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.send svg .full {
+  fill: currentColor;
+}
+
+.msg {
+  display: flex;
+  gap: var(--ui-space-3);
+  margin-bottom: var(--ui-space-5);
+}
+.msg-face {
+  flex: none;
+}
+.msg-face:not(:has(*)) {
+  display: none;
+}
+.msg-main {
+  flex: 1;
+  min-width: 0;
+}
+.msg-body {
+  overflow-wrap: break-word;
+}
+/* the reader's own words, as they were typed */
+.msg[data-from="user"] {
+  flex-direction: row-reverse;
+}
+.msg[data-from="user"] .msg-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.msg[data-from="user"] .msg-body {
+  box-sizing: border-box;
+  max-width: min(100%, 34em);
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--msg-r, var(--ui-r-lg));
+  background: var(--msg-bg, var(--ui-field));
+  white-space: pre-wrap;
+}
+.msg[data-from="assistant"] .msg-body :is(.tbl, .cht, .approve) {
+  margin-block: var(--ui-space-4);
+}
+.msg-more {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: var(--ui-space-3) 2px;
+  border-radius: 50%;
+  background: var(--ui-muted);
+  animation: msg-more 1.2s ease-in-out infinite;
+}
+@keyframes msg-more {
+  50% {
+    opacity: 0.25;
+  }
+}
+.msg-error {
+  margin: var(--ui-space-3) 0 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-bad-bg);
+  color: var(--ui-bad);
+}
+.msg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+  margin: var(--ui-space-1) calc(var(--ui-space-2) * -1) 0;
+}
+.msg-foot[hidden],
+.msg-foot:not(:has(*)) {
+  display: none;
+}
+.msg-foot .btn {
+  color: var(--ui-muted);
+}
+.msg-foot .btn:hover {
+  color: var(--ui-fg);
+}
+
+/* writing in the middle of a page: smaller heads than .prose has, and no line narrower than the place */
+.prose.chat-text {
+  max-width: none;
+  font-size: inherit;
+  line-height: 1.6;
+}
+.chat-text + .chat-text {
+  margin-top: 1em;
+}
+.prose.chat-text :is(h3, h4, h5, h6) {
+  margin: 1.4em 0 0.4em;
+  font-size: var(--ui-text-lg);
+}
+.prose.chat-text :is(h4, h5, h6) {
+  font-size: inherit;
+}
+.prose.chat-text > :first-child {
+  margin-top: 0;
+}
+.cite {
+  display: inline-block;
+  min-width: 1.5em;
+  box-sizing: border-box;
+  margin-inline: 0.15em;
+  padding: 0 0.35em;
+  border-radius: 99px;
+  background: var(--ui-field);
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: 0.15em;
+}
+.prose.chat-text a.cite {
+  text-decoration: none;
+}
+a.cite:hover {
+  background: var(--ui-field-hover);
+}
+.chat-code {
+  overflow: hidden;
+  border-radius: var(--ui-r-md);
+  background: var(--ui-surface);
+}
+.chat-code > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ui-space-1) var(--ui-space-1) 0 var(--ui-space-4);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.prose .chat-code pre {
+  margin: 0;
+  padding-top: var(--ui-space-1);
+  background: none;
+}
+.chat-code pre:focus-visible,
+.step-body pre:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.chat-wait {
+  margin: 0;
+  padding: var(--ui-space-5) var(--ui-space-4);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+}
+
+/* one line that opens */
+.step {
+  margin-bottom: var(--ui-space-2);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.step summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 28px;
+  border-radius: var(--ui-r-sm);
+  color: var(--ui-muted);
+  list-style: none;
+  cursor: pointer;
+}
+.step summary::-webkit-details-marker {
+  display: none;
+}
+.step summary:hover {
+  color: var(--ui-fg);
+}
+.step summary:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.step summary > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.step summary > small {
+  flex: none;
+  font-size: var(--ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.step summary > small:empty {
+  display: none;
+}
+.step summary::after {
+  content: "";
+  box-sizing: content-box;
+  flex: none;
+  width: 0.35em;
+  height: 0.35em;
+  margin-inline: 0.15em;
+  border: solid;
+  border-width: 0 var(--ui-stroke) var(--ui-stroke) 0;
+  transform: translateY(-0.1em) rotate(45deg);
+  transition: transform var(--ui-fast) var(--ui-ease);
+}
+.step[open] > summary::after {
+  transform: translateY(0.1em) rotate(225deg);
+}
+.step-body {
+  max-height: 24em;
+  margin: var(--ui-space-1) 0 var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  overflow: auto;
+  border-radius: var(--step-r, var(--ui-r-md));
+  background: var(--step-bg, var(--ui-surface));
+}
+.step-body > b {
+  display: block;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight);
+}
+.step-body > pre {
+  margin: 0 0 var(--ui-space-3);
+  overflow-x: auto;
+  font: var(--ui-text-sm) / 1.5 var(--ui-mono);
+}
+.step-body > pre:last-child {
+  margin-bottom: 0;
+}
+.step-body > .chat-text {
+  color: var(--ui-muted);
+}
+.step[data-kind="thinking"][data-state="running"] .step-name {
+  animation: msg-more 1.6s ease-in-out infinite;
+}
+.step-mark {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+}
+.step-mark::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+}
+.step[data-state="waiting"] .step-mark::before {
+  inset: 1px;
+  border: var(--ui-stroke) dashed;
+  border-radius: 50%;
+}
+.step[data-state="running"] .step-mark::before {
+  inset: 1px;
+  border: 2px solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: step-turn 0.8s linear infinite;
+}
+@keyframes step-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.step[data-state="done"] .step-mark::before {
+  top: 1px;
+  left: 4px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--ui-good);
+  border-width: 0 2px 2px 0;
+  rotate: 40deg;
+}
+.step[data-state="failed"] .step-mark {
+  color: var(--ui-bad);
+}
+.step[data-state="failed"] .step-mark::before {
+  inset: 0;
+  content: "!";
+  border: var(--ui-stroke) solid;
+  border-radius: 50%;
+  font: var(--ui-strong) 10px / 11px var(--ui-font);
+  text-align: center;
+}
+.step[data-state="denied"] .step-mark::before {
+  top: 6px;
+  right: 2px;
+  left: 2px;
+  border-top: 2px solid;
+}
+.tool-error {
+  margin: 0 0 var(--ui-space-3) calc(14px + var(--ui-space-2));
+  color: var(--ui-bad);
+}
+.sources ol {
+  margin: var(--ui-space-1) 0 var(--ui-space-3);
+  padding-left: 1.8em;
+}
+.sources li {
+  padding-block: 2px;
+}
+.sources li::marker {
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sources a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.sources a:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.sources small {
+  margin-left: var(--ui-space-2);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+
+.approve {
+  padding: var(--ui-space-4);
+  border: var(--ui-rule);
+  border-radius: var(--step-r, var(--ui-r-md));
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.approve:focus {
+  outline: none;
+}
+.approve:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.approve > b {
+  font-weight: var(--ui-strong);
+}
+.approve-text {
+  margin-top: var(--ui-space-1);
+}
+.approve-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+.approve-said {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-muted);
+}
+.approve-said[data-yes] {
+  color: var(--ui-good);
+}
+
+.hints {
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+}
+.hints > span {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.empty .hints ul {
+  justify-content: center;
+}
+.empty .hints ul {
+  justify-content: center;
+}
+.hints ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hints button {
+  min-height: calc(var(--ui-control-h) * var(--ui-density, 1));
+  padding: var(--ui-space-1) var(--ui-space-4);
+  border: var(--ui-rule);
+  border-radius: var(--ui-r-lg);
+  background: none;
+  color: var(--ui-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.hints button:hover {
+  background: var(--ui-hover);
+}
+.hints button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.send {
+  box-sizing: border-box;
+  padding: var(--ui-space-2);
+  border: var(--send-border, var(--ui-rule));
+  border-radius: var(--send-r, var(--ui-r-lg));
+  background: var(--send-bg, var(--ui-raised));
+  color: var(--ui-fg);
+  box-shadow: var(--ui-shadow-field);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+  cursor: text;
+}
+.send:has(textarea:focus-visible),
+.send[data-over] {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -1px;
+}
+.send textarea {
+  display: block;
+  box-sizing: border-box;
+  field-sizing: content;
+  width: 100%;
+  min-height: calc(1lh + var(--ui-space-2) * 2);
+  max-height: 14em;
+  padding: var(--ui-space-2);
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+.send textarea::placeholder {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.send-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.send-go {
+  margin-left: auto;
+}
+.send-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-1);
+  padding: 0;
+  list-style: none;
+}
+.send-files li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 2px 2px var(--ui-space-3);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-field);
+  cursor: default;
+}
+.send-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.send-files small {
+  flex: none;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+.send-files button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.send-files button:hover {
+  background: var(--ui-field-hover);
+}
+.send-files button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+:is(.send, .approve) .ui-error {
+  display: block;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  color: var(--ui-bad);
+  font-size: var(--ui-text-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-more,
+  .step[data-state="running"] .step-name {
+    animation: none !important;
+  }
+  .step[data-state="running"] .step-mark::before {
+    animation-duration: 4s;
+  }
+  .step summary::after {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .step summary,
+  .hints button {
+    min-height: 44px;
+  }
+  .send-files button {
+    width: 40px;
+    height: 40px;
+  }
+  /* under 16px iOS zooms in on a field */
+  .send textarea {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .msg[data-from="user"] .msg-body,
+  .cite,
+  .send,
+  .step-body {
+    border: 1px solid CanvasText;
+  }
+  .step-mark::before {
+    forced-color-adjust: none;
+  }
+}

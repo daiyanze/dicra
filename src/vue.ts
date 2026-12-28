@@ -32,6 +32,7 @@ import type { SelectItem } from "./headless/select";
 import { write } from "#html";
 import { copier, focuser, mountPart, writePart, type Part } from "./frameworks/core";
 import * as parts from "./frameworks/parts";
+import * as talk from "./frameworks/talk";
 
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** A switch that is not given is undefined, as the component's default wants it, and not false. */
@@ -49,7 +50,7 @@ export interface VueOptions {
   model?: string;
   /** Props that are v-model:x, and the event that tells of them: { selected: "select" }. */
   models?: Record<string, string>;
-  /** Slots that are props of the same name. #cell-status is always cells.status. */
+  /** Slots that are props of the same name, the default one is children. #cell-status is always cells.status, and #draw-chart draw.chart. */
   slots?: readonly string[];
 }
 
@@ -110,12 +111,18 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
                 : k.replace(/^aria[A-Z].*/, (s) => `aria-${s.slice(4).toLowerCase()}`)
             ] = snap(v);
         filled = names();
-        const cells = Object.keys(slots).filter((k) => k.startsWith("cell-"));
-        if (cells.length)
-          out.cells = Object.fromEntries(
-            cells.map((k) => [k.slice(5), (row: unknown) => slots[k]?.(row)]),
-          );
-        for (const k of named) if (slots[k]) out[k] = (of: unknown) => slots[k]?.(of);
+        for (const [begins, prop] of [
+          ["cell-", "cells"],
+          ["draw-", "draw"],
+        ]) {
+          const own = Object.keys(slots).filter((k) => k.startsWith(begins));
+          if (own.length)
+            out[prop] = Object.fromEntries(
+              own.map((k) => [k.slice(5), (of: unknown) => slots[k]?.(of)]),
+            );
+        }
+        for (const k of named)
+          if (slots[k]) out[k === "default" ? "children" : k] = (of: unknown) => slots[k]?.(of);
         return out;
       };
       onMounted(() => {
@@ -327,7 +334,103 @@ export const Sparkline = /* @__PURE__ */ toVue(parts.Sparkline, {
   },
 }) as unknown as Vue<parts.SparklineProps>;
 
+// a talk with a model: what they draw is in shapes/ai.css
+interface Inner {
+  default?: () => unknown;
+}
+/** What the page draws comes in slots, and what it is told in events. */
+type Said<P, Slots extends string = never> = Omit<P, Slots | "children">;
+export type ComposerProps = Said<Model<talk.ComposerProps, string>, "tools">;
+export const Chat = /* @__PURE__ */ toVue(talk.Chat, {
+  props: { label: String, words: Object },
+  slots: ["default", "foot"],
+}) as unknown as Vue<Said<talk.ChatProps, "foot">, Inner & { foot?: () => unknown }>;
+export const Message = /* @__PURE__ */ toVue(talk.Message, {
+  props: {
+    from: String,
+    name: String,
+    live: flag,
+    copy: String,
+    error: String,
+    words: Object,
+  },
+  asks: ["retry"],
+  slots: ["default", "avatar", "actions"],
+}) as unknown as Vue<
+  Said<talk.MessageProps, "avatar" | "actions">,
+  Inner & { avatar?: () => unknown; actions?: () => unknown }
+>;
+export const Suggestions = /* @__PURE__ */ toVue(talk.Suggestions, {
+  props: { label: String, hideLabel: flag, items: Array },
+  emits: ["pick"],
+}) as unknown as Vue<talk.SuggestionsProps>;
+export const Markdown = /* @__PURE__ */ toVue(talk.Markdown, {
+  props: { text: String, live: flag, sources: Array, words: Object },
+}) as unknown as Vue<
+  Said<talk.MarkdownProps, "draw">,
+  { [lang: `draw-${string}`]: (code: string) => unknown }
+>;
+export const Sources = /* @__PURE__ */ toVue(talk.Sources, {
+  props: { items: Array, open: flag, words: Object },
+}) as unknown as Vue<talk.SourcesProps>;
+export const Composer = /* @__PURE__ */ toVue(talk.Composer, {
+  props: {
+    label: String,
+    placeholder: String,
+    busy: flag,
+    disabled: flag,
+    attach: { type: [Boolean, Object], default: undefined },
+    words: Object,
+  },
+  emits: ["send"],
+  asks: ["stop"],
+  model: "value",
+  slots: ["tools"],
+}) as unknown as Vue<ComposerProps, { tools?: () => unknown }>;
+export const Thinking = /* @__PURE__ */ toVue(talk.Thinking, {
+  props: { text: String, live: flag, seconds: Number, open: flag, words: Object },
+}) as unknown as Vue<talk.ThinkingProps>;
+export const ToolCall = /* @__PURE__ */ toVue(talk.ToolCall, {
+  props: {
+    label: String,
+    state: String,
+    note: String,
+    input: null,
+    output: null,
+    error: String,
+    open: flag,
+    words: Object,
+  },
+  slots: ["default"],
+}) as unknown as Vue<Said<talk.ToolCallProps>, Inner>;
+export const Approval = /* @__PURE__ */ toVue(talk.Approval, {
+  props: {
+    title: String,
+    yes: String,
+    no: String,
+    danger: flag,
+    answer: { type: Boolean, default: undefined },
+    words: Object,
+  },
+  emits: ["answer"],
+  slots: ["default"],
+}) as unknown as Vue<Said<talk.ApprovalProps>, Inner>;
+
+export { toolState } from "./frameworks/talk";
 export { Slot } from "./frameworks/core";
+export type {
+  ApprovalProps,
+  ChatProps,
+  MarkdownProps,
+  MessageProps,
+  SourceItem,
+  SourcesProps,
+  Suggestion,
+  SuggestionsProps,
+  ThinkingProps,
+  ToolCallProps,
+  ToolState,
+} from "./frameworks/talk";
 export type {
   AreaChartProps,
   BarChartProps,

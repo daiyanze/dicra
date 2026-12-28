@@ -189,7 +189,9 @@ const cells = (line: string) => {
   return out;
 };
 
-function blocks(lines: string[], ctx: Ctx): string {
+/** seen: told of each block as it begins, with its first line, and of what a piece of fenced code holds. */
+type Seen = { at: number; code?: MdCode }[];
+function blocks(lines: string[], ctx: Ctx, seen?: Seen): string[] {
   const out: string[] = [];
   let i = 0;
   const startsBlock = (l: string, next?: string) =>
@@ -206,6 +208,7 @@ function blocks(lines: string[], ctx: Ctx): string {
       i++;
       continue;
     }
+    seen?.push({ at: i });
 
     // ``` fenced code
     const fence = line.match(FENCE);
@@ -214,6 +217,13 @@ function blocks(lines: string[], ctx: Ctx): string {
         code: string[] = [];
       for (i++; i < lines.length && !lines[i].trimStart().startsWith(mark); i++)
         code.push(lines[i]);
+      if (seen)
+        seen[seen.length - 1].code = {
+          lang: fence[2] ?? "",
+          text: code.join("\n"),
+          // the line that ends it may still be on its way
+          whole: i < lines.length - 1,
+        };
       i++;
       const lang = fence[2] ? ` class="language-${esc(fence[2])}"` : "";
       out.push(`<pre><code${lang}>${esc(code.join("\n"))}</code></pre>`);
@@ -263,9 +273,9 @@ function blocks(lines: string[], ctx: Ctx): string {
       if (alert) {
         const kind = alert[1].toUpperCase();
         out.push(
-          `<div class="md-alert md-${kind.toLowerCase()}" role="note"><p class="md-alert-title">${ALERTS[kind]}</p>${blocks(inner.slice(1), ctx)}</div>`,
+          `<div class="md-alert md-${kind.toLowerCase()}" role="note"><p class="md-alert-title">${ALERTS[kind]}</p>${blocks(inner.slice(1), ctx).join("\n")}</div>`,
         );
-      } else out.push(`<blockquote>${blocks(inner, ctx)}</blockquote>`);
+      } else out.push(`<blockquote>${blocks(inner, ctx).join("\n")}</blockquote>`);
       continue;
     }
 
@@ -344,7 +354,7 @@ function blocks(lines: string[], ctx: Ctx): string {
           tick = `<input type="checkbox" disabled${t[1] === " " ? "" : " checked"}> `;
           first = first.slice(t[0].length);
         }
-        let body = blocks([first, ...item.slice(1)], ctx);
+        let body = blocks([first, ...item.slice(1)], ctx).join("\n");
         // a tight list keeps its items' text out of <p>
         if (!loose) body = body.replace(/^<p>([\s\S]*?)<\/p>/, "$1");
         return `<li${tick ? ' class="md-task"' : ""}>${tick}${body}</li>`;
@@ -363,15 +373,108 @@ function blocks(lines: string[], ctx: Ctx): string {
     // a hard break needs the trailing spaces or backslash, so only the start of each line is trimmed
     out.push(`<p>${inline(para.join("\n").replace(/[ \t]+$/, ""), ctx.opts)}</p>`);
   }
-  return out.join("\n");
+  return out;
 }
 
 /** A Markdown document into HTML, with its front matter, title and headings. */
 export function markdown(src: string, opts: MdOptions = {}): MdDoc {
   const { meta, body } = frontMatter(src);
   const ctx: Ctx = { opts, toc: [], ids: new Map(), title: null, dropped: false };
-  const html = blocks(body.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n"), ctx);
+  const html = blocks(body.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n"), ctx).join(
+    "\n",
+  );
   return { meta, title: meta.title ?? ctx.title ?? "", html, toc: ctx.toc };
+}
+
+/** Fenced code in a block of its own. */
+export interface MdCode {
+  lang: string;
+  text: string;
+  /** Its last line has come. */
+  whole: boolean;
+}
+/** A paragraph, a list, a table, a piece of code: what stands between two blank lines. */
+export interface MdBlock {
+  /** Its place among the others. */
+  n: number;
+  html: string;
+  code?: MdCode;
+}
+
+/** What is not finished at the end of a text on its way: a mark that will be closed is closed, a link shows its words. */
+function mend(s: string): string {
+  if (s.includes("```")) return s;
+  s = s
+    .replace(/!?\[([^\]\n]*)(?:\]\([^)\n]*)?$/, (m, t: string) =>
+      m[0] === "!" || /^\d*$/.test(t) ? "" : t,
+    )
+    .replace(/(^|[^*])\*$|(^|[^~])~$/, "$1$2");
+  const close = (mark: string, text: string) => {
+    if (text.split(mark).length % 2) return;
+    s = s.endsWith(mark) ? s.slice(0, -mark.length) : s.trimEnd() + mark;
+  };
+  close("`", s);
+  const words = s.replace(/`[^`]*`/g, "");
+  close("**", words);
+  close("~~", words);
+  return s;
+}
+
+/**
+ * Markdown that is still being written. Call it with all of the text so far, again and again: it gives the blocks, and those that nothing to come
+ * can change are the same objects as the last time and are not read again. live: more is coming.
+ */
+export function markdownStream(opts: MdOptions = {}): (text: string, live: boolean) => MdBlock[] {
+  // head: the text of the blocks in done
+  let head = "",
+    done: MdBlock[] = [];
+  const read = (lines: string[]) => {
+    const seen: Seen = [],
+      html = blocks(
+        lines.map((l) => l.replace(/\r$/, "").replace(/\t/g, "    ")),
+        { opts, toc: [], ids: new Map(), title: null, dropped: false },
+        seen,
+      );
+    return html.map((h, i) => ({ html: h, ...seen[i] }));
+  };
+  return (text, live) => {
+    if (!text.startsWith(head)) {
+      head = "";
+      done = [];
+    }
+    const lines = text.slice(head.length).split("\n"),
+      found = read(lines);
+    // a block is done when the one after it is sure: two lines of that are there
+    let sure = found.length - 1;
+    while (sure > 0 && found[sure].at + 1 >= lines.length - 1) sure--;
+    const last = found[found.length - 1];
+    if (live && last && !last.code) {
+      const own = lines.slice(last.at).join("\n"),
+        whole = mend(own);
+      if (whole !== own)
+        last.html = read(whole.split("\n"))
+          .map((b) => b.html)
+          .join("\n");
+    }
+    const all = [
+      ...done,
+      ...found.map(
+        ({ html, code }, i): MdBlock => ({
+          n: done.length + i,
+          html,
+          code: code && (live ? code : { ...code, whole: true }),
+        }),
+      ),
+    ];
+    if (sure > 0) {
+      done = all.slice(0, done.length + sure);
+      head += lines
+        .slice(0, found[sure].at)
+        .map((l) => `${l}\n`)
+        .join("");
+    }
+    return all;
+  };
 }
 
 /** What a file name starts with to put it in order, not part of its address: a number ("01-") or a day ("2026-12-22-"). */

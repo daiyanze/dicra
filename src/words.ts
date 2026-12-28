@@ -283,3 +283,65 @@ export const TREE_WORDS: TreeWords = {
   move: (name, n, of) => `Move ${name}, ${n} of ${of}. Use the arrow keys`,
   moved: (name, n, of) => `${name} is now ${n} of ${of}`,
 };
+
+/** The words of components/chat.tsx, composer.tsx, answer.tsx and work.tsx. */
+export interface ChatWords {
+  user: string;
+  assistant: string;
+  /** the button that leads to the newest message */
+  latest: string;
+  retry: string;
+  /** <Composer> */
+  send: string;
+  stop: string;
+  attach: string;
+  /** what fences drawn by the page say while they are on their way */
+  drawing: string;
+  source: (n: number, title: string) => string;
+  sources: (n: number) => string;
+  thinking: string;
+  thought: (seconds: number | null) => string;
+  /** the parts and the states of <ToolCall> */
+  input: string;
+  output: string;
+  waiting: string;
+  running: string;
+  done: string;
+  failed: string;
+  denied: string;
+  /** after a long value that is not shown whole */
+  cut: string;
+  /** <Approval> */
+  yes: string;
+  no: string;
+  approved: string;
+  refused: string;
+  notSent: string;
+}
+export const CHAT_WORDS: ChatWords = {
+  user: "You",
+  assistant: "Assistant",
+  latest: "Latest message",
+  retry: "Try again",
+  send: "Send",
+  stop: "Stop",
+  attach: "Attach files",
+  drawing: "Drawing",
+  source: (n, title) => `Source ${n}: ${title}`,
+  sources: (n) => (n === 1 ? "1 source" : `${n} sources`),
+  thinking: "Thinking",
+  thought: (s) => (s === null ? "Thoughts" : `Thought for ${s} s`),
+  input: "Input",
+  output: "Result",
+  waiting: "Waiting",
+  running: "Running",
+  done: "Done",
+  failed: "Failed",
+  denied: "Not allowed",
+  cut: "… and more",
+  yes: "Approve",
+  no: "Refuse",
+  approved: "Approved",
+  refused: "Refused",
+  notSent: "Your answer did not get through. Try again.",
+};

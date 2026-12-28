@@ -59,6 +59,7 @@ const TITLES: Record<string, string> = {
   "sign-up": "Create an account",
   "app-frame": "Overview",
   "phone-orders": "Orders",
+  "ask-data": "Ask the shop",
 };
 test("blocks: each fits a phone, with one <main>, one <h1> and no id twice", async () => {
   for (const [id, title] of Object.entries(TITLES)) {
@@ -222,6 +223,38 @@ test("blocks: sign in, sign up, the frame of an app, orders on a phone", async (
     "it is no longer to ship",
     () => !all("button.item").some((b) => b.textContent === first),
   );
+  expect(errors).toEqual([]);
+  frame.remove();
+});
+
+test("blocks: the shop asked, two emails agreed to, an answer stopped, one that fails and is asked again", async () => {
+  await open("ask-data", "Ask the shop");
+  const over = () => !all(".msg[aria-busy=true]").length && !button("Stop");
+  await press("Which orders are late?");
+  await until("a tool at work", () => all(".tool details[data-state=running]").length === 1);
+  await until("the question", () => button("Send 2 emails"));
+  await until("the answer", over);
+  expect(all(".tbl-box>table>tbody>tr").length).toBe(7);
+  await press("Send 2 emails");
+  await until("what came of it", () => /Both emails are out/.test(text()) && over());
+  expect(all(".approve-said").length).toBe(1);
+
+  const field = all<HTMLTextAreaElement>("textarea")[0];
+  field.value = "Hello";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  await press("Send");
+  await until("some words", () => /This page has/.test(text()));
+  await press("Stop");
+  await until("stopped", over);
+  expect(/it answers anything/.test(text())).toBe(false);
+
+  await press("New chat");
+  await press("What is low in stock?");
+  await until("why not", () => all(".msg-error").length === 1 && over());
+  expect(all(".tool-error").length).toBe(1);
+  await press("Try again");
+  await until("the same answer once more, in its place", () => !all(".msg-error").length);
+  expect(all(".msg").length).toBe(2);
   expect(errors).toEqual([]);
   frame.remove();
 });

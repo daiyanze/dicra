@@ -18,10 +18,14 @@ const fullVue: BunPlugin = {
     }));
   },
 };
-/** The files of one page, with publicPath before the names of its script and styles. */
-export async function buildPage(name: (typeof FRAMEWORKS)[number], publicPath = "/") {
+/** The files of one page, with publicPath before the names of its script and styles. page: "chat" is the talk with a model. */
+export async function buildPage(
+  name: (typeof FRAMEWORKS)[number],
+  publicPath = "/",
+  page: "index" | "chat" = "index",
+) {
   const out = await Bun.build({
-    entrypoints: [join(import.meta.dir, name, "index.html")],
+    entrypoints: [join(import.meta.dir, name, `${page}.html`)],
     publicPath,
     plugins: [sveltePlugin("client", true), fullVue],
     define: VUE,
@@ -69,8 +73,14 @@ export async function writeApp(name: (typeof FRAMEWORKS)[number]): Promise<strin
 if (import.meta.main) {
   const files = new Map<string, Blob>();
   for (const name of FRAMEWORKS)
-    for (const f of await buildPage(name))
-      files.set(f.path.endsWith(".html") ? `/${name}` : new URL(f.path, "http://x/").pathname, f);
+    for (const page of ["index", "chat"] as const)
+      for (const f of await buildPage(name, "/", page))
+        files.set(
+          f.path.endsWith(".html")
+            ? `/${name}${page === "chat" ? "/chat" : ""}`
+            : new URL(f.path, "http://x/").pathname,
+          f,
+        );
   const server = Bun.serve({
     port: Number(process.env.PORT ?? 3000),
     fetch: (r) => {
@@ -80,5 +90,7 @@ if (import.meta.main) {
         : new Response("Not found", { status: 404 });
     },
   });
-  console.log(FRAMEWORKS.map((f) => `${server.url}${f}`).join("\n"));
+  console.log(
+    FRAMEWORKS.flatMap((f) => [`${server.url}${f}`, `${server.url}${f}/chat`]).join("\n"),
+  );
 }

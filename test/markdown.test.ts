@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { docHref, frontMatter, inline, markdown, slugify } from "../src/markdown";
+import { docHref, frontMatter, inline, markdown, markdownStream, slugify } from "../src/markdown";
 import { fillVars, slugOf, writeDocs } from "../src/docs";
 
 describe("markdown", () => {
@@ -118,4 +118,78 @@ describe("docs folder", () => {
     });
     expect(await readFile(join(dir, "out/en/b.md"), "utf8")).toContain("1,000 users");
   });
+});
+
+const LONG = `Intro with **bold** and \`code\`, a [link](https://a.b/c) and *more*.
+A second line - 5 degrees
+-5 is not a list
+
+# A head
+- one
+
+- two
+  - under two
+
+  still two
+1. first
+2. second
+
+| a | b |
+|---|--:|
+| 1 | \`x|y\` |
+
+> quoted
+> text
+
+\`\`\`sql
+select 1;
+
+- no list
+\`\`\`
+After the code ~~gone~~ [1].
+
+---
+\tindented
+The end`;
+
+test("markdownStream: at every length the blocks are those of the whole text so far, and at the end markdown()'s", () => {
+  const read = markdownStream();
+  for (let i = 0; i <= LONG.length; i++) {
+    const so = LONG.slice(0, i),
+      joined = read(so, false)
+        .map((b) => b.html)
+        .join("\n");
+    expect(joined.replace(/ id="[^"]*"/g, "")).toBe(markdown(so).html.replace(/ id="[^"]*"/g, ""));
+  }
+});
+
+test("markdownStream: what is behind stays the same object, also while the text grows live, and another text begins anew", () => {
+  const read = markdownStream();
+  let had = read("", true);
+  for (let i = 1; i <= LONG.length; i++) {
+    const now = read(LONG.slice(0, i), true);
+    // all but the last three: the one being written, and those that its first two lines may still change
+    for (const b of had.slice(0, -3)) expect(now[b.n]).toBe(b);
+    had = now;
+  }
+  expect(had.length).toBeGreaterThan(9);
+  expect(had.map((b) => b.n)).toEqual(had.map((_, i) => i));
+  expect(read("Other", true)).toEqual([{ n: 0, html: "<p>Other</p>", code: undefined }]);
+});
+
+test("markdownStream: marks that are open at the end are closed while more is coming, and shown as they are when nothing is", () => {
+  const live = (s: string) => markdownStream()(s, true).at(-1)!.html;
+  expect(live("a **bol")).toBe("<p>a <strong>bol</strong></p>");
+  expect(live("a **bold*")).toBe("<p>a <strong>bold</strong></p>");
+  expect(live("a **")).toBe("<p>a</p>");
+  expect(live("a `co")).toBe("<p>a <code>co</code></p>");
+  expect(live("see [the do")).toBe("<p>see the do</p>");
+  expect(live("see [the docs](https://exa")).toBe("<p>see the docs</p>");
+  expect(live("as in [1")).toBe("<p>as in</p>");
+  expect(live("![a pict")).toBe("");
+  expect(markdownStream()("a **bol", false)[0].html).toBe("<p>a **bol</p>");
+  const code = (s: string, l: boolean) => markdownStream()(s, l)[0].code;
+  expect(code("```js\nlet a", true)).toEqual({ lang: "js", text: "let a", whole: false });
+  expect(code("```js\nlet a", false)!.whole).toBe(true);
+  expect(code("```js\nlet a\n```\n", true)!.whole).toBe(true);
 });
