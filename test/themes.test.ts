@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const src = join(import.meta.dir, "../src");
 /** Several shapes at once, no rules of their own. */
-const BUNDLES = ["all.css", "data.css"];
+const BUNDLES = ["ai.css", "all.css", "data.css"];
 const read = async (dir: string) =>
   Object.fromEntries(
     await Promise.all(

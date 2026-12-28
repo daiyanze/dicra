@@ -197,7 +197,7 @@ let failed = 1;
 let end!: (n: number) => void;
 const done = new Promise<number>((ok, no) => {
   end = ok;
-  setTimeout(() => no(new Error("no answer from the page in 150 seconds")), 150_000).unref();
+  setTimeout(() => no(new Error("no answer from the page in 5 minutes")), 300_000).unref();
 });
 const server = await serveTests(tmp, {
   say: (line) => console.log(line),

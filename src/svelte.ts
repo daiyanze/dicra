@@ -14,6 +14,7 @@ import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent }
 import type { Child } from "./jsx-runtime";
 import type { SelectItem } from "./headless/select";
 import type * as parts from "./frameworks/parts";
+import type * as talk from "./frameworks/talk";
 import DataTableFile from "./svelte/DataTable.svelte";
 import TextFilterFile from "./svelte/TextFilter.svelte";
 import NumberRangeFile from "./svelte/NumberRange.svelte";
@@ -25,6 +26,15 @@ import LineChartFile from "./svelte/LineChart.svelte";
 import AreaChartFile from "./svelte/AreaChart.svelte";
 import BarChartFile from "./svelte/BarChart.svelte";
 import SparklineFile from "./svelte/Sparkline.svelte";
+import ChatFile from "./svelte/Chat.svelte";
+import MessageFile from "./svelte/Message.svelte";
+import SuggestionsFile from "./svelte/Suggestions.svelte";
+import MarkdownFile from "./svelte/Markdown.svelte";
+import SourcesFile from "./svelte/Sources.svelte";
+import ComposerFile from "./svelte/Composer.svelte";
+import ThinkingFile from "./svelte/Thinking.svelte";
+import ToolCallFile from "./svelte/ToolCall.svelte";
+import ApprovalFile from "./svelte/Approval.svelte";
 import DicraFile from "./svelte/Dicra.svelte";
 
 type Inside = Parameters<Component>[0];
@@ -99,6 +109,26 @@ export const BarChart = BarChartFile as unknown as Of &
   ) => Made<parts.BarChartProps<Row>>) &
   (<Row>(this: void, inside: Inside, props: parts.BarChartProps<Row>) => object);
 export const Sparkline = SparklineFile as Component<parts.SparklineProps>;
+// a talk with a model: what they draw is in shapes/ai.css
+type Drawn = Snippet<[]>;
+/** What the page draws is a snippet; draw = { chart }, with {#snippet chart(code)}. */
+export type MarkdownProps = Omit<talk.MarkdownProps, "draw"> & {
+  draw?: { [lang: string]: Snippet<[string]> };
+};
+export type ChatProps = talk.ChatProps<Drawn>;
+export type MessageProps = talk.MessageProps<Drawn>;
+export type ComposerProps = talk.ComposerProps<Drawn>;
+export type ToolCallProps = talk.ToolCallProps<Drawn>;
+export type ApprovalProps = talk.ApprovalProps<Drawn>;
+export const Chat = ChatFile as Component<ChatProps>;
+export const Message = MessageFile as Component<MessageProps>;
+export const Suggestions = SuggestionsFile as Component<talk.SuggestionsProps>;
+export const Markdown = MarkdownFile as Component<MarkdownProps>;
+export const Sources = SourcesFile as Component<talk.SourcesProps>;
+export const Composer = ComposerFile as Component<ComposerProps, object, "value">;
+export const Thinking = ThinkingFile as Component<talk.ThinkingProps>;
+export const ToolCall = ToolCallFile as Component<ToolCallProps>;
+export const Approval = ApprovalFile as Component<ApprovalProps>;
 /** Any dicra component, with its own props beside of. It runs once, and reads its props as they are then: props.rows in a function follows them. */
 export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded" | "branches"> &
   (new <P extends object>(
@@ -110,7 +140,16 @@ export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded
     props: { of: (props: P) => Child } & P,
   ) => object);
 
+export { toolState } from "./frameworks/talk";
 export { Slot } from "./frameworks/core";
+export type {
+  SourceItem,
+  SourcesProps,
+  Suggestion,
+  SuggestionsProps,
+  ThinkingProps,
+  ToolState,
+} from "./frameworks/talk";
 export type {
   AreaChartProps,
   BarChartProps,

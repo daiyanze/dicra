@@ -28,6 +28,7 @@ import type { SelectItem } from "./headless/select";
 import type { PartHandle } from "./frameworks/core";
 import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
+import * as talk from "./frameworks/talk";
 
 /** A dicra component as a React one. It runs once, when React puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export const toReact = /* @__PURE__ */ layer({
@@ -72,6 +73,20 @@ export const BarChart = /* @__PURE__ */ toReact(parts.BarChart) as <Row>(
 ) => ReactNode;
 export const Sparkline = /* @__PURE__ */ toReact(parts.Sparkline);
 
+// a talk with a model: what they draw is in shapes/ai.css
+export const Chat = /* @__PURE__ */ toReact(talk.Chat) as (p: ChatProps) => ReactNode;
+export const Message = /* @__PURE__ */ toReact(talk.Message) as (p: MessageProps) => ReactNode;
+export const Suggestions = /* @__PURE__ */ toReact(talk.Suggestions);
+export const Markdown = /* @__PURE__ */ toReact(talk.Markdown) as (p: MarkdownProps) => ReactNode;
+export const Sources = /* @__PURE__ */ toReact(talk.Sources);
+export const Composer = /* @__PURE__ */ toReact(talk.Composer) as (
+  p: ComposerProps & { ref?: Ref<PartHandle> },
+) => ReactNode;
+export const Thinking = /* @__PURE__ */ toReact(talk.Thinking);
+export const ToolCall = /* @__PURE__ */ toReact(talk.ToolCall) as (p: ToolCallProps) => ReactNode;
+export const Approval = /* @__PURE__ */ toReact(talk.Approval) as (p: ApprovalProps) => ReactNode;
+
+export { toolState } from "./frameworks/talk";
 export { Slot, type PartHandle } from "./frameworks/core";
 export type DataTableProps<Row> = parts.DataTableProps<Row, ReactNode>;
 export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.MultiSelectProps<
@@ -82,6 +97,20 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Auto
   Item,
   ReactNode
 >;
+export type ChatProps = talk.ChatProps<ReactNode>;
+export type MessageProps = talk.MessageProps<ReactNode>;
+export type MarkdownProps = talk.MarkdownProps<ReactNode>;
+export type ComposerProps = talk.ComposerProps<ReactNode>;
+export type ToolCallProps = talk.ToolCallProps<ReactNode>;
+export type ApprovalProps = talk.ApprovalProps<ReactNode>;
+export type {
+  SourceItem,
+  SourcesProps,
+  Suggestion,
+  SuggestionsProps,
+  ThinkingProps,
+  ToolState,
+} from "./frameworks/talk";
 export type {
   AreaChartProps,
   BarChartProps,

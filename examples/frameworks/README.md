@@ -7,6 +7,8 @@ bun examples/frameworks/build.ts     # http://localhost:3000/react, /preact, /vu
 bun examples/frameworks/size.ts      # what the parts add to a page
 ```
 
+`/chat` after each address is a second page, a talk with a model (a script answers in its place): thoughts, a tool, a table and a chart in the answer, and a question before something is sent. `test/chrome/chat.tsx` walks through it.
+
 `test/chrome/frameworks.tsx` walks through each page, drawn in the browser and taken over from a server's HTML.
 
 ## What they add

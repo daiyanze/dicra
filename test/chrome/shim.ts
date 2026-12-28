@@ -95,9 +95,13 @@ for (const type of ["keydown", "keyup", "pointerdown", "click", "focusin", "scro
 export async function start() {
   let bad = 0,
     out = 0;
+  const took: [ms: number, name: string][] = [];
   for (const t of tests) {
     document.body.replaceChildren();
     seen.length = 0;
+    const began = performance.now(),
+      // when the whole run gets no answer, this says where it stands
+      late = setTimeout(() => tell(JSON.stringify({ say: `(still running) ${t.name}` })), 30_000);
     try {
       await t.fn();
     } catch (e) {
@@ -113,8 +117,20 @@ export async function start() {
           say: `(fail) ${t.file}: ${t.name}\n  ${e}\n  ${(e as Error).stack ?? ""}\n  at ${Math.round(performance.now())}, focus ${document.hasFocus()}, seen: ${seen.slice(-14).join("; ")}`,
         }),
       );
+    } finally {
+      clearTimeout(late);
+      took.push([performance.now() - began, t.name]);
     }
   }
+  took.sort((a, b) => b[0] - a[0]);
+  tell(
+    JSON.stringify({
+      say: `slowest: ${took
+        .slice(0, 5)
+        .map(([ms, name]) => `${(ms / 1000).toFixed(1)} s ${name.slice(0, 60)}`)
+        .join("; ")}`,
+    }),
+  );
   for (const f of after) await f();
   tell(
     JSON.stringify({

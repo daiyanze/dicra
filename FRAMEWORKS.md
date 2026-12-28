@@ -1,6 +1,6 @@
 # dicra in React, Preact, Vue and Svelte
 
-dicra is a framework by itself. Its table, filter fields and charts also come as components of other frameworks, in the same package: a page stays as it is, and takes
+dicra is a framework by itself. Its table, filter fields, charts and the parts of a talk with a model also come as components of other frameworks, in the same package: a page stays as it is, and takes
 only these parts from dicra.
 
 ```sh
@@ -36,7 +36,7 @@ function Orders({ orders }: { orders: Order[] | undefined }) {
 }
 ```
 
-`shapes/data.css` has the shapes of these parts only. A page that also uses dicra's buttons, dialogs and the rest takes `shapes/all.css` instead.
+`shapes/data.css` has the shapes of these parts only, and `shapes/ai.css` those of a talk with a model. A page that also uses dicra's buttons, dialogs and the rest takes `shapes/all.css` instead.
 
 ```vue
 <script setup lang="ts">
@@ -81,6 +81,8 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 | `Chips` | `items`, `onRemove`, `onClear` |
 | `LineChart`, `AreaChart`, `BarChart`, `Sparkline` | those of dicra's own; `data` is a list, `busy` a boolean |
 
+| `Chat`, `Message`, `Suggestions`, `Markdown`, `Sources`, `Composer`, `Thinking`, `ToolCall`, `Approval` | those of dicra's own ([agents/chat.md](agents/chat.md)), with plain values in place of functions: `text={t.text}`, `live={t.live}`. `Composer`: `value` and `onChange` with a string |
+
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
 In Vue and Svelte the names are the same, and written as those have them:
@@ -95,6 +97,10 @@ In Vue and Svelte the names are the same, and written as those have them:
 | `detail={(r) => ...}` | `<template #detail="row">` | `{#snippet detail(row)}` in the table |
 | `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
 | `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` | `onRemove`, `onClear` |
+| children of `Chat`, `Message`, `ToolCall`, `Approval` | the default slot | what stands inside |
+| `foot`, `avatar`, `actions`, `tools` | slots of those names | snippets of those names |
+| `onSend`, `onStop`, `onPick`, `onRetry`, `onAnswer` | `@send`, `@stop`, `@pick`, `@retry`, `@answer` | the same as in React |
+| `draw={{ chart: (code) => ... }}` | `<template #draw-chart="code">` | `draw={{ chart }}`, a snippet |
 
 ## Rules
 
@@ -115,6 +121,25 @@ In Vue and Svelte the names are the same, and written as those have them:
 - **Without `value` a field keeps its own**, and `onChange` still tells. Once it had one, `undefined` empties it: a form that is reset gives that.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
+## A talk with a model
+
+```tsx
+import "dicra/shapes/ai.css";                                 // beside data.css, when an answer holds a table or a chart
+import { Chat, Composer, Markdown, Message } from "dicra/react";
+
+<Chat label="Ask about orders" foot={<Composer label="Question" onSend={ask} busy={busy} onStop={stop} />}>
+  {turns.map((t) => <Message key={t.id} from={t.from} live={t.live} copy={t.text}>
+    {t.from === "user" ? t.text : <Markdown text={t.text} live={t.live} />}
+  </Message>)}
+</Chat>
+```
+
+- **`text` is all that has come so far**, and `<Chat>` stands in a place with a height. The page talks to its server; whole samples for the four frameworks are in `examples/frameworks` (`chat`) and on the documentation's page.
+- **React and Preact, hundreds of messages**: make a message a component of yours in `memo()`, which gets its turn as one prop. Without it each word that comes draws all of them again: with 1,000 messages 11 ms a word against 3 (bench/README.md).
+- **`draw`**: which languages there are is read once. What is drawn has the page's context.
+- **What an event returns**: in Vue nothing hears it, so `@send` cannot keep the text and `@answer` cannot keep the button busy. Hold the answer in `answer` (null while nobody answered), and set `disabled` where sending is not possible.
+- A table of an answer goes between two `<Markdown>`, as in any page.
+
 ## Filters in the table
 
 A column with `filter`, or `chips`, needs `import "dicra/filters";` once in the app, in every framework: where the style sheets are imported, or in the file with the table (in Next.js,
@@ -124,7 +149,7 @@ Nuxt and SvelteKit there, so that the server has it too). Without filters leave 
 
 Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `renderToString` of your own writes, and the browser takes it over without drawing it again. Except:
 
-- What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `detail`, `tools`, `banner` and `empty` are left out.
+- What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `detail`, `tools`, `banner` and `empty` are left out, and so are the children of `Chat`, `Message`, `ToolCall` and `Approval`: a talk that a server writes is drawn in the browser.
 - A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
 - The part of dicra that takes the HTML over is a file of its own, loaded when there is such HTML: the table can be read at once, and used when that has come.
 - With `url`, an address that asks for another view than the first is only known in the browser: the table is drawn again there.

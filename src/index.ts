@@ -181,11 +181,22 @@ export {
   type TreeSelectProps,
 } from "./components/branch";
 export { Transfer, type TransferProps } from "./components/transfer";
+export {
+  Chat,
+  Message,
+  Suggestions,
+  type MessageProps,
+  type Suggestion,
+} from "./components/chat";
+export { Composer, type ComposerProps } from "./components/composer";
+export { Markdown, Sources, type MarkdownProps, type SourceItem } from "./components/answer";
+export { Approval, Thinking, ToolCall, toolState, type ToolState } from "./components/work";
 export { TagsField } from "./components/tags";
 export { Avatar, Divider, initials, Item, Kbd, List } from "./components/item";
 export {
   BRANCH_WORDS,
   CARD_WORDS,
+  CHAT_WORDS,
   DIALOG_WORDS,
   EDIT_WORDS,
   ENTRY_WORDS,
@@ -197,6 +208,7 @@ export {
   WAY_WORDS,
   type BranchWords,
   type CardWords,
+  type ChatWords,
   type DialogWords,
   type EditWords,
   type EntryWords,
@@ -297,8 +309,11 @@ export {
   frontMatter,
   inline,
   markdown,
+  markdownStream,
   slugify,
   type DocEntry,
+  type MdBlock,
+  type MdCode,
   type MdDoc,
   type MdOptions,
   type TocEntry,

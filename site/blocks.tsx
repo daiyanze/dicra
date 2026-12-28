@@ -30,6 +30,19 @@ export const BLOCK_PAGES: BlockPage[] = [
     ),
   },
   {
+    id: "ask-data",
+    title: t("问数据", "Ask the data"),
+    about: t(
+      "用一句话问店里的数据，边查边答：先说查了什么，再给能排序筛选的表格或图表，发邮件之前先请人同意。",
+      "Ask the shop's data in a sentence. The answer says what was looked up, brings a table to sort and filter or a chart, and asks before any email is sent.",
+    ),
+    tries: t(
+      "依次点三个问题。回答由写好的脚本给出，没有接真的模型；把 ask() 换成你的服务器就能用。",
+      "Press each of the three questions. A script answers, not a real model: put your own server behind ask().",
+    ),
+    whole: true,
+  },
+  {
     id: "order-list",
     title: t("订单列表", "List of orders"),
     about: t(

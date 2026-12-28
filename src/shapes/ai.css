@@ -1,0 +1,5 @@
+/* all that the parts of a talk with a model draw, in dicra/react, dicra/preact, dicra/vue and dicra/svelte: beside data.css, for the tables and charts in the answers */
+@import "./base.css";
+@import "./button.css";
+@import "./chat.css";
+@import "./text.css";

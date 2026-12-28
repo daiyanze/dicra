@@ -4,6 +4,15 @@
  */
 import "dicra/filters";
 import {
+  Approval,
+  Chat,
+  Composer,
+  Markdown,
+  Message,
+  Sources,
+  Suggestions,
+  Thinking,
+  ToolCall,
   Cascader,
   ColorField,
   EditCell,
@@ -1789,6 +1798,162 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: "chat",
+    title: "Chat, Message, Composer, Suggestions, Markdown, Sources, Thinking, ToolCall, Approval",
+    states: [
+      {
+        name: "a talk",
+        wide: true,
+        draw: () => (
+          <div style="height:460px">
+            <Chat label="Ask about orders" foot={<Composer label="Question" onSend={() => {}} />}>
+              <Message from="user">Which orders are late?</Message>
+              <Message from="assistant" copy={LATE} onRetry={() => {}}>
+                <Thinking text="Late means older than three days and not sent." seconds={4} />
+                <ToolCall
+                  label="Look up the open orders"
+                  state="done"
+                  note="7 of 64 orders"
+                  input={{ table: "orders", where: { sent: null } }}
+                />
+                <Markdown text={LATE} sources={FOUND} />
+                <Sources items={FOUND} />
+              </Message>
+            </Chat>
+          </div>
+        ),
+      },
+      {
+        name: "questions to begin with",
+        draw: () => (
+          <Suggestions
+            label="Try asking"
+            items={[
+              "Which orders are late?",
+              { label: "Sales by month", text: "Show the sales of this year, month by month" },
+              "What is low in stock?",
+            ]}
+            onPick={(text) => toast(text)}
+          />
+        ),
+      },
+      {
+        name: "a list, a table, code, a source",
+        wide: true,
+        draw: () => <Markdown text={WRITTEN} sources={FOUND} />,
+      },
+      {
+        name: "a chart in the text",
+        draw: () => (
+          <Markdown
+            text={DRAWN}
+            draw={{
+              chart: (code) => (
+                <BarChart
+                  label="Sales by month"
+                  data={JSON.parse(code) as { month: string; sales: number }[]}
+                  x="month"
+                  series={[{ key: "sales", label: "Sales" }]}
+                  height={180}
+                />
+              ),
+            }}
+          />
+        ),
+      },
+      {
+        name: "still being written",
+        draw: () => (
+          <Message from="assistant" live>
+            <Markdown text="Sales nearly **doubled since Ju" live />
+          </Message>
+        ),
+      },
+      {
+        name: "an answer that broke off",
+        draw: () => (
+          <Message
+            from="assistant"
+            error="The connection was lost."
+            onRetry={() => toast("Asked again")}
+          >
+            <Markdown text="Sales nearly **doubled** since" />
+          </Message>
+        ),
+      },
+      {
+        name: "where to write, with files",
+        draw: () => (
+          <Composer
+            label="Question"
+            placeholder="Ask about orders"
+            attach={{ accept: ".csv,image/*", maxSize: 5e6 }}
+            onSend={(text, files) => toast(files.length ? `${text} (${files.length})` : text)}
+          />
+        ),
+      },
+      {
+        name: "an answer is on its way",
+        draw: () => (
+          <Composer label="Question" busy onSend={() => {}} onStop={() => toast("Stopped")} />
+        ),
+      },
+      {
+        name: "what it thought",
+        draw: () => (
+          <div>
+            <Thinking text="First I need" live />
+            <Thinking text="Late means older than **three days**." seconds={4} open />
+          </div>
+        ),
+      },
+      {
+        name: "a tool, in every state",
+        draw: () => (
+          <div>
+            <ToolCall label="Write the letter" state="waiting" />
+            <ToolCall label="Look up the orders" state="running" input={{ sent: null }} />
+            <ToolCall
+              label="Add up the sales"
+              state="done"
+              note="6 months"
+              input={{ sum: "total", by: "month" }}
+              output={[{ month: "Dec", total: 38600 }]}
+              open
+            />
+            <ToolCall
+              label="Look up the stock"
+              state="failed"
+              error="The warehouse did not answer in time."
+            />
+            <ToolCall label="Send the emails" state="denied" />
+          </div>
+        ),
+      },
+      {
+        name: "asks before it does something",
+        draw: () => (
+          <div class="stack">
+            <Approval title="Write to 2 customers?" yes="Send 2 emails" onAnswer={() => {}}>
+              Mio Jansen and Omar Diaz are told that their order leaves tomorrow.
+            </Approval>
+            <Approval title="Refund order 1041?" yes="Refund" danger onAnswer={() => {}}>
+              $142.50 goes back to Mio Jansen. This cannot be undone.
+            </Approval>
+          </div>
+        ),
+      },
+      {
+        name: "it was answered",
+        draw: () => <Approval title="Write to 2 customers?" answer onAnswer={() => {}} />,
+      },
+      {
+        name: "where it comes from",
+        draw: () => <Sources items={FOUND} open />,
+      },
+    ],
+  },
+  {
     id: "branch",
     title: "TreeSelect, Cascader, Transfer",
     states: [
@@ -2060,6 +2225,34 @@ function Stock() {
     />
   );
 }
+const LATE =
+  "**7 orders** are paid and still here after three days [2], worth $687.90 together [1]. Three of them go to *Porto*, so it may be one carrier.";
+const FOUND = [
+  { title: "Orders", url: "/orders", note: "64 rows, read just now" },
+  { title: "Delivery promise", url: "/help/delivery", note: "3 working days" },
+];
+const WRITTEN = `The two oldest [1]:
+
+1. Mio Jansen, **9 days**
+2. Omar Diaz, **7 days**
+
+| Order | City | Total |
+| --- | --- | ---: |
+| 1041 | Utrecht | $142.50 |
+| 1036 | Porto | $86.00 |
+
+To see them all:
+
+\`\`\`sql
+select * from orders where sent is null
+\`\`\``;
+const DRAWN = `Sales went up again:
+
+\`\`\`chart
+[{"month":"Oct","sales":24800},{"month":"Nov","sales":33900},{"month":"Dec","sales":38600}]
+\`\`\`
+
+December is not over yet.`;
 const GOODS = Array.from({ length: 48 }, (_, i) => {
   const kind = ["Tea", "Pots", "Cups"][i % 3],
     price = Math.round((i % 3 === 1 ? 28 : 8) + 34 * wave(i * 2, i % 3));

@@ -1,6 +1,6 @@
 /**
- * The table, the filters and the charts in the other frameworks: the samples of test/install/<framework>/src/uses, where test:package checks their types and
- * draws them. A page of a component shows its own; /frameworks shows all three.
+ * The table, the filters, the charts and a talk with a model in the other frameworks: the samples of test/install/<framework>/src/uses, where test:package checks their types and
+ * draws them. A page of a component shows its own; /frameworks shows all of them.
  */
 import { signal, store, type Child } from "dicra";
 import { t, zh } from "./lang";
@@ -78,6 +78,40 @@ const PARTS: { id: string; title: string; about: Child }[] = [
       <>
         They are drawn again when the data changes; while <code>busy</code> the old drawing stays.
         The components: <a href="/line-chart">Line chart</a>.
+      </>
+    ),
+  },
+  {
+    id: "chat",
+    title: t("AI 对话", "AI chat"),
+    about: zh ? (
+      <>
+        样式在 <code>dicra/shapes/ai.css</code>
+        ，和表格的那一份一起引入。每来几个字，把到现在为止的全文交给 <code>Markdown</code>
+        ，只有最后一段会重画。组件见
+        <a href="/chat">消息列表</a>。
+      </>
+    ) : (
+      <>
+        The styles are in <code>dicra/shapes/ai.css</code>, beside those of the table. Give{" "}
+        <code>Markdown</code> all of the text so far each time more comes: only the last block is
+        drawn again. The components: <a href="/chat">Chat</a>.
+      </>
+    ),
+  },
+  {
+    id: "agent",
+    title: t("AI 做了什么", "What the AI does"),
+    about: zh ? (
+      <>
+        思考、查数据、给出表格，发出去之前先问人。没有人同意的事，你的服务器也要拒绝。组件见
+        <a href="/tool-call">工具调用</a>和<a href="/approval">执行前确认</a>。
+      </>
+    ) : (
+      <>
+        It thinks, looks something up, brings a table, and asks before anything is sent. Your server
+        must refuse what nobody agreed to as well. The components:{" "}
+        <a href="/tool-call">Tool call</a> and <a href="/approval">Approval</a>.
       </>
     ),
   },

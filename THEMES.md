@@ -7,7 +7,7 @@ Three layers, each in its own files:
 - **Theme** (`src/themes/`): values for the variables, nothing else.
 
 ```html
-<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; or base.css and the ones the page uses -->
+<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses -->
 <link rel="stylesheet" href="dicra/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
 <link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the others: only the ones the page uses -->
 <link rel="stylesheet" href="dicra/themes/ticket.css">
@@ -150,6 +150,7 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | a pie | `--pie-gap` | .pie (`<PieChart>`) |
 | dots, squares by strength, a gauge | `--gauge-bg` `--gauge-fg` `--heat-r` `--sct-dot` `--sct-wash` | .sct-dots (`<ScatterChart>`), .heat-cell (`<Heatmap>`), .gauge (`<Gauge>`) |
 | a tree in a field, a list for each level | `--branch-col` `--branch-h` `--branch-on` | .branch (`<TreeSelect>`, `<Cascader>`) |
+| a talk with a model | `--chat-pad` `--chat-w` `--msg-bg` `--msg-r` `--send-bg` `--send-border` `--send-r` `--step-bg` `--step-r` | .chat, .msg, .hints, .send, .chat-text, .step, .approve (components/chat.tsx, composer.tsx, answer.tsx, work.tsx) |
 | two lists side by side | `--transfer-bg` `--transfer-h` `--transfer-on` `--transfer-r` | .transfer (`<Transfer>`) |
 | a value changed where it stands | `--edit-bg` `--edit-line` `--edit-r` | .edit (`<EditCell>`) |
 | tags, colours | `--swatch-r` | .tags (`<TagsField>`), .swatches (`<ColorField>`) |
