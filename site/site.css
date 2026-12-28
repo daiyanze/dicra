@@ -181,7 +181,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(860px, 100% - 24px);
+  width: min(920px, 100% - 24px);
   margin: 12px auto 0;
   padding: 6px 6px 6px 16px;
   border-radius: 99px;
@@ -1336,6 +1336,104 @@ body {
   color: var(--ui-muted);
 }
 
+/* blocks: whole pages in a frame, small in the list and in full on their own page */
+.b-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+.b-list li {
+  position: relative;
+}
+.docs .b-list a {
+  text-decoration: none;
+}
+/* the whole tile leads there */
+.docs .b-list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+}
+.docs .b-list a:focus-visible {
+  outline: none;
+}
+.b-list a:focus-visible::after {
+  outline: 2px solid var(--ui-fg);
+  outline-offset: 2px;
+}
+.b-list li:hover a {
+  text-decoration: underline;
+}
+.b-thumb {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.docs .b-thumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 800px;
+  border-radius: 0;
+  transform: scale(var(--b-scale, 0.3));
+  transform-origin: 0 0;
+}
+.b-thumb[data-phone] {
+  background: var(--sunk);
+}
+.docs .b-thumb[data-phone] iframe {
+  top: 24px;
+  left: 29%;
+  width: 390px;
+  border-radius: 28px;
+}
+.b-one .tray {
+  height: auto;
+}
+.b-tray > .stage {
+  overflow: hidden;
+}
+.docs .b-frame iframe {
+  height: min(800px, 86vh);
+  border-radius: 0;
+}
+.b-frame[data-width="phone"] {
+  padding: 24px 12px;
+  background: var(--desk);
+}
+.docs .b-frame[data-width="phone"] iframe {
+  width: min(390px, 100%);
+  margin-inline: auto;
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--ui-line);
+}
+.docs .b-try {
+  padding: 12px 14px 8px;
+  font-size: 15px;
+}
+.docs .b-one h2 small {
+  color: var(--ui-muted);
+  font: 400 15px / 1.4 var(--ui-mono);
+  letter-spacing: 0;
+}
+.docs .b-code pre {
+  max-height: 560px;
+  overflow: auto;
+}
+.docs .b-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.b-parts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+}
+
 /* code and text */
 .docs code:where(:not(.specimen *)) {
   font-family: var(--ui-mono);
@@ -1906,7 +2004,7 @@ body {
     padding-top: 6px;
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .docs :is(h2, h3):where(:not(.specimen *)) {
     scroll-margin-top: 112px;
   }
@@ -1930,13 +2028,48 @@ body {
     white-space: nowrap;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 440px) {
+  .d-top nav {
+    margin-left: -6px;
+  }
   .d-top nav a {
-    padding: 0 6px;
-    font-size: 14px;
+    padding: 0 5px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .d-top nav {
+    justify-content: space-between;
+    margin: 0;
+    padding-right: 8px;
+    box-sizing: border-box;
+  }
+  .d-top nav a {
+    padding: 0;
+  }
+  /* no room for the pill */
+  .d-top nav a[aria-current] {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 }
 @media (max-width: 640px) {
+  /* the screen is as wide as a phone already */
+  .b-width {
+    display: none;
+  }
+  .docs .b-frame iframe {
+    height: 74vh;
+  }
+  .docs .b-frame[data-width="phone"] {
+    padding: 0;
+  }
+  .docs .b-frame[data-width="phone"] iframe {
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .docs .tray .code pre {
     padding-top: 52px;
   }

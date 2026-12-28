@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>Corner shop</title>
+    <link rel="stylesheet" href="../../src/shapes/all.css">
+    <link rel="stylesheet" href="../../src/themes/soft.css">
+    <link rel="stylesheet" href="../../src/themes/quiet.css">
+    <link rel="stylesheet" href="../../src/themes/ticket.css">
+    <style>
+      body {
+        margin: 0;
+      }
+      #page {
+        box-sizing: border-box;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--ui-space-5);
+      }
+      @media (max-width: 760px) {
+        #page {
+          padding: var(--ui-space-4);
+        }
+      }
+    </style>
+  </head>
+  <body class="ui-page">
+    <script type="module" src="./app.tsx"></script>
+  </body>
+</html>

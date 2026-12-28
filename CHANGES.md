@@ -46,6 +46,7 @@ soft、quiet 和 ticket 三套主题。
   - 图表：`ScatterChart`（散点图，点的大小可以是第三个数）、`Heatmap`（热力图）、`Gauge`（仪表盘）。
 - `createChart` 新增 `row`：格子排成行的图，方向键可以上下走。
 - `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
+- 新增 11 个能直接抄的整页，在文档站点的“区块”里：数据看板、订单列表、订单详情、分步新建、设置、成员管理、套餐和账单、登录、注册、应用外框、手机上的订单。每个是 `examples/blocks` 里的一个文件，只从 `dicra` 引入，不用另写样式。
 - 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
 - 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
 - 和 Tailwind CSS 一起用时，对话框仍在正中，箭头、转圈、文件框不会缩小，`Prose` 的列表和链接样子不变。怎么引入见 THEMES.md 的 “Beside Tailwind CSS”。
@@ -65,6 +66,8 @@ soft、quiet 和 ticket 三套主题。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
 
+- 要核对：直接放在 `Card` 里的 `List` 现在左右贴到卡片的边，没有自己的左右边框和圆角，行里的文字和卡片标题对齐；它是卡片里最后一样东西时，下面也贴到边。以前是卡片里再套一个框。想要原来的样子，在外面包一层 `<div>`。
+- 修好 `DataTable` 写了 `narrow="cards"` 时，窄屏上第一列的字被截断。
 - 要核对：不写主题时的样子换成了 `soft`：圆按钮、更大的圆角、会滑动的选中项、有回弹的动效。页面要载入 `themes/soft.css`，它放着默认值。想保持原来的样子，再载入 `themes/quiet.css`，在 `<html>` 上写 `data-ui="quiet"`。
 - 要核对：自己写的主题没写到的全局变量现在取 `soft` 的值，例如正文从 13px 变成 14px，控件高度从 32px 变成 36px。要取回原来的值，把 `quiet.css` 里的那几行抄进自己的主题。
 - 主题新增两个全局变量：`--ui-spring` 是按下、滑动和打开时的曲线，`--ui-open` 是下拉和日历打开要多久。标签页、对话框、表格的按钮和输入框也多了几个自己的变量，见 THEMES.md。

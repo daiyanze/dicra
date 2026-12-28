@@ -12,6 +12,11 @@ import { readCheckout, type Checkout } from "./read";
 import { documents, readWords, sayApi, sayMarkdown } from "./translate";
 
 const root = join(import.meta.dir, "..");
+/** The files of examples/blocks that are a page to copy. app.tsx only shows them. */
+const BLOCKS = [...new Bun.Glob("*.tsx").scanSync(join(root, "examples/blocks"))]
+  .map((f) => f.replace(".tsx", ""))
+  .filter((id) => id !== "app")
+  .sort();
 /** Where the count begins: the first stage as it was merged, before anything was released. */
 const FIRST = { version: "0.0.0", ref: "ae78826baaf5159609ae741d38c20919fb248ed3" };
 export const REPO = "https://github.com/daiyanze/dicra";
@@ -168,6 +173,11 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         ]),
       ),
     ) as SiteData["uses"];
+    const blocks = Object.fromEntries(
+      await Promise.all(
+        BLOCKS.map(async (id) => [id, (await text(`examples/blocks/${id}.tsx`)).trimEnd()]),
+      ),
+    ) as SiteData["blocks"];
     const docs = await documents(text),
       data: SiteData = {
         version: seen.at(-1)!.version,
@@ -180,6 +190,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         sizes: now.sizes,
         docs,
         uses,
+        blocks,
         changes,
         frames,
       };
@@ -201,6 +212,10 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         changes: changes.map((c) => ({ ...c, notes: sayMarkdown(c.notes, en.changes) })),
       },
     };
+    await bundle({
+      entrypoints: [join(root, "examples/blocks/index.html")],
+      outdir: join(out, "blocks"),
+    });
     await bundle({ entrypoints: [join(import.meta.dir, "index.html")], outdir: join(out, "zh") });
     await cp(join(out, "zh"), join(out, "en"), { recursive: true });
     for (const { id, lang } of LANGS) {

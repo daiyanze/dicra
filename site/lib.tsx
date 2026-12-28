@@ -355,14 +355,14 @@ export function Page({
   );
 }
 
-/** The page as Markdown: to copy for an AI, and to look at. */
-export function ForAI({ text }: { text: () => string }) {
+/** The page as Markdown: to copy for an AI, and to look at. code: the code alone, to copy first. */
+export function ForAI({ text, code }: { text: () => string; code?: string }) {
   const open = signal(false),
     said = signal("");
-  const copy = async () => {
+  const copy = async (what: string, done: string) => {
     try {
-      await navigator.clipboard.writeText(text());
-      said.value = t("已复制，贴给 AI 就行", "Copied. Paste it to your AI.");
+      await navigator.clipboard.writeText(what);
+      said.value = done;
     } catch {
       open.value = true;
       said.value = t("没能复制，请从下面选中复制", "Could not copy. Select the text below.");
@@ -370,7 +370,20 @@ export function ForAI({ text }: { text: () => string }) {
   };
   return (
     <div class="d-ai">
-      <button type="button" class="soft" onClick={copy}>
+      {code && (
+        <button
+          type="button"
+          class="main"
+          onClick={() => copy(code, t("代码已复制", "The code is copied."))}
+        >
+          {t("复制代码", "Copy the code")}
+        </button>
+      )}
+      <button
+        type="button"
+        class="soft"
+        onClick={() => copy(text(), t("已复制，贴给 AI 就行", "Copied. Paste it to your AI."))}
+      >
         {t("复制给 AI", "Copy for an AI")}
       </button>
       <button

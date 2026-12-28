@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { pageForAI, varsOf } from "../site/ai";
 import { AGENTS, BUNDLES, type Line, MEMORY, ORDERS, ROWS, WHOLE } from "../site/bench";
 import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
+import { BLOCK_PAGES, partsIn } from "../site/blocks";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words, codeFor } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
@@ -325,4 +326,24 @@ test("a document is translated piece by piece: its code stays, and its headings 
   expect(md).toContain("# 字 {#a-table}\n");
   expect(md).toContain("- 字");
   expect(md).toContain("```ts\nconst a = 1;\n```");
+});
+
+test("every file of examples/blocks has a page, takes all it needs from dicra, and is drawn by app.tsx the way its page says", async () => {
+  const at = join(root, "examples/blocks"),
+    ids = [...new Bun.Glob("*.tsx").scanSync(at)]
+      .map((f) => f.replace(".tsx", ""))
+      .filter((id) => id !== "app");
+  expect(BLOCK_PAGES.map((b) => b.id).sort()).toEqual(ids.sort());
+  const app = await Bun.file(join(at, "app.tsx")).text();
+  for (const b of BLOCK_PAGES) {
+    const code = await Bun.file(join(at, `${b.id}.tsx`)).text();
+    expect([b.id, [...code.matchAll(/ from "([^"]+)"/g)].map((m) => m[1])]).toEqual([
+      b.id,
+      ["dicra"],
+    ]);
+    expect(code).toMatch(/^export default function \w+/m);
+    expect(partsIn(code).length).toBeGreaterThan(1);
+    const line = app.split("\n").find((l) => l.includes(`import("./${b.id}")`))!;
+    expect([b.id, line.includes("whole: true")]).toEqual([b.id, !!b.whole]);
+  }
 });

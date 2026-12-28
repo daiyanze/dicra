@@ -90,6 +90,8 @@ export interface SiteData {
   docs: { rules: string; themes: string; frameworks: string; kits: string };
   /** By part, then by framework: how it is written there. */
   uses: Record<string, Record<FrameworkId, string>>;
+  /** The files of examples/blocks, by name without the ending. */
+  blocks: Record<string, string>;
   /** The newest first. */
   changes: Change[];
   /** The versions with a frame to look at: v/<version>/index.html */

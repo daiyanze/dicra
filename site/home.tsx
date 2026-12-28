@@ -525,9 +525,14 @@ export function Start({ d }: { d: SiteData }) {
             a={t("直接在这里试，", "Try them here. ")}
             b={t("每一格都是真的组件。", "Every tile is the real component.")}
           />
-          <a class="soft" href="/table">
-            {t("看文档", "Documentation")}
-          </a>
+          <div class="acts">
+            <a class="soft" href="/table">
+              {t("看文档", "Documentation")}
+            </a>
+            <a class="soft" href="/blocks">
+              {t("抄整块页面", "Copy whole pages")}
+            </a>
+          </div>
         </div>
         <Tiles />
       </section>

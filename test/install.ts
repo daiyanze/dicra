@@ -9,6 +9,7 @@ import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writePackage } from "../scripts/package";
+import { SETTINGS } from "../site/compiled";
 
 const latest = process.argv.includes("--latest"),
   tmp = await mkdtemp(join(tmpdir(), "package-")),
@@ -123,6 +124,31 @@ try {
       );
       for (const has of ["Save</button>", ">2026-12-01</th>", "dicra: error 20, https"])
         if (!out.includes(has)) throw new Error(`${has} is not in ${out.slice(0, 1500)}`);
+    }),
+    // as somebody has them who copied them, with the settings the documentation gives
+    check("blocks: the types of examples/blocks, copied into a project", async () => {
+      const at = join(tmp, "blocks");
+      await cp(join(import.meta.dir, "../examples/blocks"), at, {
+        recursive: true,
+        filter: (from) => !/(app\.tsx|\.html)$/.test(from),
+      });
+      await cp(join(tmp, "package"), join(at, "node_modules/dicra"), { recursive: true });
+      const { compilerOptions } = JSON.parse(SETTINGS) as { compilerOptions: object };
+      await Bun.write(
+        join(at, "tsconfig.json"),
+        JSON.stringify({
+          compilerOptions: {
+            target: "es2022",
+            module: "esnext",
+            moduleResolution: "bundler",
+            strict: true,
+            noEmit: true,
+            types: [],
+            ...compilerOptions,
+          },
+        }),
+      );
+      await run(join(here, "strict"), process.execPath, "x", "tsc", "-p", at);
     }),
     ...Object.entries(APPS).map(([app, checks]) =>
       check(`${app}: types${app === "strict" ? "" : ", build, page"}`, async () => {
