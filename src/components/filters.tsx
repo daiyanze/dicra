@@ -27,7 +27,26 @@ import { FILTER_WORDS, type FilterWords } from "../words";
 import { Month } from "./month";
 
 let made = 0;
-interface FieldProps {
+type Live<T> = T | (() => T);
+/** What a form says of a field. A function is followed. */
+export interface FieldState {
+  disabled?: Live<boolean | undefined>;
+  /** It holds something wrong: the red edge. */
+  "aria-invalid"?: Live<boolean | "true" | "false" | undefined>;
+  "aria-required"?: Live<boolean | "true" | "false" | undefined>;
+  /** The id of the message about it. */
+  "aria-describedby"?: Live<string | undefined>;
+  /** The focus went elsewhere, and not into the field's own list or calendar. */
+  onBlur?: () => void;
+}
+const read = <T,>(v: Live<T>) => (typeof v === "function" ? (v as () => T)() : v);
+const stateOf = (p: FieldState) => ({
+  disabled: () => !!read(p.disabled),
+  "aria-invalid": () => read(p["aria-invalid"]),
+  "aria-required": () => read(p["aria-required"]),
+  "aria-describedby": () => read(p["aria-describedby"]),
+});
+interface FieldProps extends FieldState {
   label: string;
   /** The label is only for screen readers. */
   hideLabel?: boolean;
@@ -47,13 +66,54 @@ const Name = ({
   </label>
 );
 
+/** The box round a field. open: its list or calendar is, and then the focus is not gone yet, wherever it is. */
+function Fld({
+  p,
+  open,
+  children,
+  ...set
+}: { p: FieldProps; open?: ReadSignal<boolean>; children: Child } & Record<string, unknown>) {
+  return (
+    <div
+      {...set}
+      class="fld"
+      ref={(el) => {
+        if (!p.onBlur) return;
+        const active = () => (el.getRootNode() as Document | ShadowRoot).activeElement;
+        let within = false;
+        const left = () => {
+          within = false;
+          p.onBlur!();
+        };
+        el.addEventListener("focusin", () => {
+          within = true;
+        });
+        el.addEventListener("focusout", (e) => {
+          // still the active one: only the window lost the focus
+          if (within && !open?.peek() && e.target !== active())
+            if (!el.contains(e.relatedTarget as Node | null)) left();
+        });
+        // Safari gives a pressed button no focus: it was gone before the calendar closed
+        if (open)
+          effect(() => {
+            if (!open.value && within && !el.contains(active())) left();
+          });
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function TextFilter(p: FieldProps & { value: Signal<Filter>; placeholder?: string }) {
   const id = idFor(p);
   return (
-    <div class="fld">
+    <Fld p={p}>
       <Name p={p} for={id} />
       <input
+        {...stateOf(p)}
         id={id}
+        aria-label={p.hideLabel ? p.label : undefined}
         type="search"
         autocomplete="off"
         placeholder={p.placeholder}
@@ -68,23 +128,24 @@ export function TextFilter(p: FieldProps & { value: Signal<Filter>; placeholder?
           });
         }}
       />
-    </div>
+    </Fld>
   );
 }
 
 export function NumberRange(p: FieldProps & { value: Signal<Filter> }) {
-  const r = createNumberRange(p),
-    id = idFor(p);
+  const r = createNumberRange({ ...p, invalid: () => String(read(p["aria-invalid"])) === "true" }),
+    id = idFor(p),
+    state = stateOf(p);
   return (
-    <div class="fld" role="group" aria-labelledby={id}>
-      <span id={id} class={{ "fld-label": true, "ui-sr": p.hideLabel }}>
+    <Fld p={p} role="group" aria-labelledby={`${id}-label`}>
+      <span id={`${id}-label`} class={{ "fld-label": true, "ui-sr": p.hideLabel }}>
         {p.label}
       </span>
       <span class="fld-pair">
-        <input {...r.input("min")} />
-        <input {...r.input("max")} />
+        <input {...state} {...r.input("min")} id={id} />
+        <input {...state} {...r.input("max")} />
       </span>
-    </div>
+    </Fld>
   );
 }
 
@@ -146,9 +207,14 @@ export function MultiSelect<T extends SelectItem>(
   };
   const m = createMultiSelect({ ...p, id: idFor(p), value });
   return (
-    <div class="fld">
+    <Fld p={p} open={m.open}>
       <Name p={p} {...m.label} />
-      <button {...m.trigger} class="fld-btn" aria-labelledby={`${m.label.id} ${m.trigger.id}`}>
+      <button
+        {...stateOf(p)}
+        {...m.trigger}
+        class="fld-btn"
+        aria-labelledby={`${m.label.id} ${m.trigger.id}`}
+      >
         <span>
           {() => {
             const s = m.selected.value;
@@ -185,7 +251,7 @@ export function MultiSelect<T extends SelectItem>(
           )}
         </Inside>
       </div>
-    </div>
+    </Fld>
   );
 }
 
@@ -200,9 +266,14 @@ export function Autocomplete<T extends SelectItem>(
   const words = { ...FILTER_WORDS, ...p.words },
     a = createAutocomplete({ ...p, id: idFor(p) });
   return (
-    <div class="fld">
+    <Fld p={p} open={a.open}>
       <Name p={p} {...a.label} />
-      <input {...a.input} placeholder={p.placeholder} />
+      <input
+        {...stateOf(p)}
+        {...a.input}
+        aria-label={p.hideLabel ? p.label : undefined}
+        placeholder={p.placeholder}
+      />
       <div {...a.panel} class="cmb">
         <Inside open={a.open}>
           {() => (
@@ -217,7 +288,7 @@ export function Autocomplete<T extends SelectItem>(
           )}
         </Inside>
       </div>
-    </div>
+    </Fld>
   );
 }
 
@@ -231,9 +302,14 @@ export function DateRange(
   const words = { ...FILTER_WORDS, ...p.words },
     d = createDateRange({ ...p, id: idFor(p) });
   return (
-    <div class="fld">
+    <Fld p={p} open={d.open}>
       <Name p={p} {...d.label} />
-      <button {...d.trigger} class="fld-btn" aria-labelledby={`${d.label.id} ${d.trigger.id}`}>
+      <button
+        {...stateOf(p)}
+        {...d.trigger}
+        class="fld-btn"
+        aria-labelledby={`${d.label.id} ${d.trigger.id}`}
+      >
         <span>{() => spanText(p.value.value) || words.anyDate}</span>
       </button>
       <div {...d.panel} class="date">
@@ -257,7 +333,7 @@ export function DateRange(
           )}
         </Inside>
       </div>
-    </div>
+    </Fld>
   );
 }
 

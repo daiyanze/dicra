@@ -229,7 +229,7 @@ startRouter({
 ## In a React, Preact, Vue or Svelte app
 
 `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips` and the charts as components of that framework: write them as any other there, not with signals. Props
-and rules: FRAMEWORKS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
+and rules: FRAMEWORKS.md. Beside Ant Design, shadcn/ui or Element Plus, or in a form library: KITS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
 and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
 
 ## Where the app runs

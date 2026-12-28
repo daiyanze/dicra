@@ -71,6 +71,8 @@ Both can be on one page, and neither needs a setting. Load them in any order:
 - The names do not meet: no variable and no class of dicra is one of Tailwind's. Plugins and kits are another matter: daisyUI has `.btn`, `.card` and `.badge` as dicra does, and Tailwind's typography plugin has `.prose`.
 - Tailwind 3 has no layers in what it writes. The same holds there, in either order.
 
+Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS.md).
+
 ## For everything
 
 | Variable | What it is |

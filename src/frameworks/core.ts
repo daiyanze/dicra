@@ -191,6 +191,16 @@ export function mountPart<P extends object>(
   };
 }
 
+/** What a page holds of a part, by ref: a form puts the focus on the first field that is wrong. */
+export interface PartHandle {
+  /** On its first field or button. */
+  focus: (o?: FocusOptions) => void;
+}
+export const focuser = (box: () => Element | null | undefined): PartHandle => ({
+  focus: (o) =>
+    box()?.querySelector<HTMLElement>("input,button,select,textarea,[tabindex='0']")?.focus(o),
+});
+
 const plain = (v: unknown): v is Record<string, unknown> =>
   !!v &&
   typeof v === "object" &&

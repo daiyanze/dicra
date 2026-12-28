@@ -69,3 +69,33 @@ export function listen(
   onCleanup(off);
   return off;
 }
+
+/** Who waits for Escape, the last to ask at the end. */
+const waiting: { fn: () => void; hears: (t: Node) => boolean }[] = [];
+function escape(e: KeyboardEvent) {
+  if (e.key !== "Escape" || e.isComposing) return;
+  // not e.target: seen from the window, that is the host of a shadow tree
+  const t = e.composedPath()[0] as Node,
+    top = [...waiting].reverse().find((w) => w.hears(t));
+  if (!top) return;
+  e.preventDefault();
+  e.stopPropagation();
+  top.fn();
+}
+/**
+ * fn runs when Escape is pressed where hears(target) is true, and nobody else hears that press: of those that wait, the last to ask. It is
+ * taken at the window, before it reaches the document: there the dialogs of Radix and others listen first (capture), and would close with what
+ * is open in them. Returns the function that ends it; a page that is left ends it too.
+ */
+export function onEscape(fn: () => void, hears: (t: Node) => boolean = () => true): () => void {
+  const me = { fn, hears };
+  waiting.push(me);
+  addEventListener("keydown", escape, true);
+  const off = () => {
+    const i = waiting.indexOf(me);
+    if (i >= 0) waiting.splice(i, 1);
+    if (!waiting.length) removeEventListener("keydown", escape, true);
+  };
+  onCleanup(off);
+  return off;
+}

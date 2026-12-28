@@ -16,7 +16,7 @@ Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, 
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
 ([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
-The table, the filter fields and the charts also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md).
+The table, the filter fields and the charts also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md). Beside Ant Design, shadcn/ui or Element Plus, and in form libraries: [KITS.md](KITS.md).
 
 ## When to use it
 

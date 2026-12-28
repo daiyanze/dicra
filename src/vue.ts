@@ -29,7 +29,7 @@ import type { Child } from "./jsx-runtime";
 import type { Filter } from "./data/view";
 import type { SelectItem } from "./headless/select";
 import { write } from "#html";
-import { copier, mountPart, writePart, type Part } from "./frameworks/core";
+import { copier, focuser, mountPart, writePart, type Part } from "./frameworks/core";
 import * as parts from "./frameworks/parts";
 
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -64,11 +64,12 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
       ...(model ? ["update:modelValue"] : []),
       ...Object.keys(models).map((k) => `update:${k}`),
     ],
-    setup(props, { emit, slots }) {
+    setup(props, { emit, expose, slots }) {
       const box = shallowRef<HTMLElement>(),
         part = shallowRef<Part<object>>(),
         failed = shallowRef<{ error: unknown }>(),
         copy = copier();
+      expose(focuser(() => box.value));
       const handlers: Record<string, unknown> = {},
         listens = getCurrentInstance()?.vnode.props;
       for (const e of [...emits, ...asks.filter((e) => listens?.[`on${big(e)}`])]) {
@@ -100,7 +101,13 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
       const now = () => {
         const out = { ...handlers };
         for (const [k, v] of Object.entries(props))
-          if (v !== undefined) out[k === "modelValue" ? model! : k] = snap(v);
+          if (v !== undefined)
+            // Vue calls aria-invalid ariaInvalid
+            out[
+              k === "modelValue"
+                ? model!
+                : k.replace(/^aria[A-Z].*/, (s) => `aria-${s.slice(4).toLowerCase()}`)
+            ] = snap(v);
         filled = names();
         const cells = Object.keys(slots).filter((k) => k.startsWith("cell-"));
         if (cells.length)
@@ -144,7 +151,7 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
 /** A Vue component for templates and TSX: its props with the listeners, and its slots. */
 type Vue<P, S = object> = new (props: P) => { $props: P; $slots: S };
 type Model<P, V = Filter> = Omit<P, "value" | "onChange"> & {
-  modelValue?: V;
+  modelValue?: V | null;
   "onUpdate:modelValue"?: (value: V) => void;
 };
 
@@ -185,7 +192,17 @@ export interface OptionSlots<Item> {
 
 /** Props of several. A call marked pure, and not {...a}: a bundler keeps that, and with it a part nobody uses. */
 const and = <A extends object, B extends object>(a: A, b: B): A & B => ({ ...a, ...b });
-const FIELD = { label: String, hideLabel: flag, id: String, words: Object },
+const word = { type: [Boolean, String], default: undefined };
+const FIELD = {
+    label: String,
+    hideLabel: flag,
+    id: String,
+    words: Object,
+    disabled: flag,
+    "aria-invalid": word,
+    "aria-required": word,
+    "aria-describedby": String,
+  },
   CHOICE = /* @__PURE__ */ and(FIELD, {
     items: Array,
     search: Function,
@@ -242,18 +259,22 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
 ) => { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> };
 export const TextFilter = /* @__PURE__ */ toVue(parts.TextFilter, {
   props: /* @__PURE__ */ and(FIELD, { placeholder: String }),
+  emits: ["blur"],
   model: "value",
 }) as unknown as Vue<TextFilterProps>;
 export const NumberRange = /* @__PURE__ */ toVue(parts.NumberRange, {
   props: FIELD,
+  emits: ["blur"],
   model: "value",
 }) as unknown as Vue<NumberRangeProps>;
 export const DateRange = /* @__PURE__ */ toVue(parts.DateRange, {
   props: /* @__PURE__ */ and(FIELD, { min: String, max: String }),
+  emits: ["blur"],
   model: "value",
 }) as unknown as Vue<DateRangeProps>;
 export const MultiSelect = /* @__PURE__ */ toVue(parts.MultiSelect, {
   props: /* @__PURE__ */ and(CHOICE, { one: flag }),
+  emits: ["blur"],
   model: "value",
   slots: ["option"],
 }) as unknown as new <Item extends SelectItem>(
@@ -261,6 +282,7 @@ export const MultiSelect = /* @__PURE__ */ toVue(parts.MultiSelect, {
 ) => { $props: MultiSelectProps<Item>; $slots: OptionSlots<Item> };
 export const Autocomplete = /* @__PURE__ */ toVue(parts.Autocomplete, {
   props: /* @__PURE__ */ and(CHOICE, { free: flag }),
+  emits: ["blur"],
   model: "value",
   slots: ["option"],
 }) as unknown as new <Item extends SelectItem>(

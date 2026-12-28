@@ -1,6 +1,7 @@
 /**
  * The package as an app gets it: bun run test:package. It is written, packed and unpacked into test/install, where there is an app for each of React, Preact,
  * Vue and Svelte with the settings of Vite's own template, unchanged. Each is type checked, built and opened in Chrome; Node imports the package too.
+ * kits-react and kits-vue have dicra beside antd, shadcn's Radix and Base UI, Element Plus and form libraries, and walk through their page themselves (shared/kits.ts).
  *
  * With --latest the apps are copied elsewhere and get the newest versions on npm instead of those in their package.json: the workflow `latest` does it each week.
  */
@@ -18,6 +19,9 @@ const latest = process.argv.includes("--latest"),
     preact: [["tsc", "-b"]],
     vue: [["vue-tsc", "-b"]],
     svelte: [["svelte-check", "--tsconfig", "./tsconfig.app.json"]],
+    // beside component libraries and form libraries: the samples of KITS.md
+    "kits-react": [["tsc", "-b"]],
+    "kits-vue": [["vue-tsc", "-b"]],
     // settings that the source of dicra itself would not pass
     strict: [["tsc", "-p", "."]],
   };
@@ -132,16 +136,42 @@ try {
           code += await Bun.file(join(dist, f)).text();
         if (code.includes("Give the column value") || !code.includes("ERRORS.md"))
           throw new Error("the production build has dicra's messages in words, not as numbers");
+        let walked!: (how: string) => void;
+        const walk = new Promise<string>((ok) => (walked = ok));
         const server = Bun.serve({
           port: 0,
-          fetch: (r) => {
+          fetch: async (r) => {
             const p = new URL(r.url).pathname;
+            if (p === "/walked") {
+              walked(await r.text());
+              return new Response();
+            }
             return p === "/favicon.ico"
               ? new Response(null, { status: 404 })
               : new Response(Bun.file(join(dist, p === "/" ? "index.html" : p)));
           },
         });
+        // not --dump-dom: its clock runs ahead of the frames that these libraries wait for when they close something
+        const walks = async () => {
+          const chrome = Bun.spawn(
+            [
+              process.env.CHROME ?? "google-chrome",
+              "--headless=new",
+              "--no-sandbox",
+              "--disable-gpu",
+              "--no-first-run",
+              `--user-data-dir=${join(tmp, `${app}-profile`)}`,
+              server.url.href,
+            ],
+            { stdout: "ignore", stderr: "ignore" },
+          );
+          const how = await Promise.race([walk, Bun.sleep(45_000).then(() => "no word from it")]);
+          chrome.kill();
+          await chrome.exited;
+          if (how) throw new Error(how);
+        };
         try {
+          if (app.startsWith("kits")) return await walks();
           const page = await run(
             cwd,
             process.env.CHROME ?? "google-chrome",

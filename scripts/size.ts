@@ -160,10 +160,10 @@ const CSS = [
  */
 const LIMITS: Record<string, number> = {
   "<DataTable>, remoteSource": 12_300,
-  "in React: DataTable": 15_400,
-  "in React: DataTable, dicra/filters": 20_800,
-  "in React: all of dicra/react": 26_800,
-  "in Preact: DataTable": 15_400,
+  "in React: DataTable": 15_600,
+  "in React: DataTable, dicra/filters": 21_300,
+  "in React: all of dicra/react": 27_400,
+  "in Preact: DataTable": 15_600,
   "in Vue: DataTable": 15_950,
   "in Svelte: DataTable": 15_950,
   "shapes/data.css": 6_000,

@@ -13,7 +13,7 @@
  * ArrowUp: the last, unless arrowsOpenOn is "current"); the arrows, Home and End move and wrap; letters jump to the item that starts with them; Tab
  * closes. The items are the panel's buttons.
  */
-import { listen, stepKey } from "./dom";
+import { listen, onEscape, stepKey } from "./dom";
 
 export interface PopoverOptions {
   button: HTMLElement;
@@ -98,6 +98,11 @@ export function popover(o: PopoverOptions): Popover {
       listen(document, "pointerdown", (e) => {
         if (!inside(e.target)) end(true, false);
       }),
+      // the focus may still be on the button that opened it
+      onEscape(
+        () => end(true, true),
+        (t) => button.contains(t) || panel.contains(t),
+      ),
     );
     if (o.fixed)
       offs.push(
@@ -121,14 +126,6 @@ export function popover(o: PopoverOptions): Popover {
       if (e.detail) button.focus({ preventScroll: true });
       if (isOpen()) end(false, false);
       else open();
-    });
-  // the focus may still be on the button that opened it
-  for (const at of [button, panel])
-    at.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !isOpen()) return;
-      e.preventDefault();
-      e.stopPropagation();
-      end(true, true);
     });
   return {
     open,
