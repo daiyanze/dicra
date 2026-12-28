@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 test("the documentation: components, exports, and a version next to the one before", async () => {
   const frame = document.createElement("iframe");
   frame.style.cssText = "width:1240px;height:900px";
-  frame.src = "/site/index.html";
+  frame.src = "/site/zh/index.html";
   document.body.replaceChildren(frame);
   const doc = () => frame.contentDocument!,
     all = <E extends HTMLElement = HTMLElement>(s: string) => [...doc().querySelectorAll<E>(s)],
@@ -37,11 +37,11 @@ test("the documentation: components, exports, and a version next to the one befo
   await until("a row that is picked", () => touched() > 0);
   expect(touched() < 6).toBe(true);
   all(".hero .app-top button")
-    .find((b) => b.textContent === "open")!
+    .find((b) => b.textContent === "待付款")!
     .click();
   await until(
     "another state",
-    () => touched() > 20 && all(".hero tbody .badge").every((b) => b.textContent === "open"),
+    () => touched() > 20 && all(".hero tbody .badge").every((b) => b.textContent === "待付款"),
   );
   // one kind of tile
   all(".seg button")
@@ -179,5 +179,19 @@ test("the documentation: components, exports, and a version next to the one befo
   field.dispatchEvent(new Event("input", { bubbles: true }));
   expect(all(".pal-item .pal-name")[0].textContent).toBe("多选");
   expect(errors).toEqual([]);
+
+  // the same page in the other language, and an address of before the two leads to the one chosen last
+  await go("/dialog", "对话框");
+  all(".d-top .d-lang")[0].click();
+  await until("the page in English", () => h1() === "Dialog");
+  expect(frame.contentWindow!.location.pathname + frame.contentWindow!.location.hash).toBe(
+    "/site/en/#/dialog",
+  );
+  expect(doc().documentElement.lang).toBe("en");
+  expect(/\p{Script=Han}/u.test(doc().querySelector("main")!.textContent!)).toBe(false);
+  frame.src = "/site/index.html#/table";
+  await until("the language chosen last", () => h1() === "Data table");
+  expect(frame.contentWindow!.location.pathname).toBe("/site/en/");
+  localStorage.removeItem("lang");
   frame.remove();
 });

@@ -1,10 +1,14 @@
 /** One component as it is written, and what a bundler makes of it: test/site.test.ts compiles it again and compares. */
+import { t } from "./lang";
+
+const BEFORE = t("点了", "Pressed"),
+  AFTER = t("次", "times");
 export const SOURCE = `import { signal } from "dicra";
 
 const n = signal(0);
 const Counter = () => (
   <button class="add" onClick={() => n.value++}>
-    点了 {() => n.value} 次
+    ${BEFORE} {() => n.value} ${AFTER}
   </button>
 );
 document.body.append(<Counter />);`;
@@ -16,7 +20,7 @@ const n = signal(0);
 const Counter = () => jsxs("button", {
   class: "add",
   onClick: () => n.value++,
-  children: ["点了 ", () => n.value, " 次"],
+  children: ["${BEFORE} ", () => n.value, " ${AFTER}"],
 });
 document.body.append(jsx(Counter, {}));`;
 

@@ -1,6 +1,7 @@
 /** Every export of dicra, to search, and one of them. */
 import { createTable, DataTable, localSource, notFound, type Column } from "dicra";
 import { Head, KIND, Members, TABLE_WORDS } from "./lib";
+import { t } from "./lang";
 import type { SiteData } from "./model";
 import { pageOf } from "./parts";
 
@@ -13,7 +14,7 @@ interface Row {
 const columns: Column<Row>[] = [
   {
     key: "name",
-    label: "名字",
+    label: t("名字", "Name"),
     filter: "text",
     width: "15rem",
     cell: (r) => (
@@ -22,14 +23,14 @@ const columns: Column<Row>[] = [
       </a>
     ),
   },
-  { key: "kind", label: "种类", filter: "choice", width: "8rem" },
-  { key: "file", label: "文件", filter: "text", width: "13rem" },
+  { key: "kind", label: t("种类", "Kind"), filter: "choice", width: "8rem" },
+  { key: "file", label: t("文件", "File"), filter: "text", width: "13rem" },
   {
     key: "doc",
-    label: "说明",
+    label: t("说明", "What it is"),
     sort: false,
     width: "26rem",
-    cell: (r) => <span lang="en">{r.doc}</span>,
+    cell: (r) => <span class="d-doc">{r.doc}</span>,
   },
 ];
 
@@ -39,7 +40,7 @@ export function ApiList({ d }: { d: SiteData }) {
       name,
       kind: KIND[e.kind],
       file: e.file,
-      doc: (e.doc ?? "").split(/(?<=\.)\s/)[0],
+      doc: (e.doc ?? "").split(/(?<=\.)\s|(?<=。)/)[0],
     }),
   );
   const table = createTable({
@@ -53,10 +54,16 @@ export function ApiList({ d }: { d: SiteData }) {
   });
   return (
     <div class="w d-one">
-      <Head title="全部接口" back={{ href: "/framework", label: "框架" }}>
-        能从 <code>dicra</code> 导入的所有东西，从源码读出来，所以说明是英文。
+      <Head
+        title={t("全部接口", "Every export")}
+        back={{ href: "/framework", label: t("框架", "Framework") }}
+      >
+        {t(
+          "能从 dicra 导入的所有东西，从源码读出来。",
+          "Everything that can be imported from dicra, read from the source.",
+        )}
       </Head>
-      <DataTable table={table} label="全部接口" />
+      <DataTable table={table} label={t("全部接口", "Every export")} />
     </div>
   );
 }
@@ -68,15 +75,15 @@ export function ApiOne({ d, name }: { d: SiteData; name: string }) {
     <div class="w d-one">
       <Head
         title={<code>{name}</code>}
-        back={{ href: "/api", label: "全部接口" }}
+        back={{ href: "/api", label: t("全部接口", "Every export") }}
         facts={
           <dl class="d-dl">
             <div>
-              <dt>种类</dt>
+              <dt>{t("种类", "Kind")}</dt>
               <dd>{KIND[e.kind]}</dd>
             </div>
             <div>
-              <dt>源码</dt>
+              <dt>{t("源码", "Source")}</dt>
               <dd>
                 <a
                   href={`${d.repo}/blob/main/src/${e.file}.ts${/^components\/|headless\/virtual$/.test(e.file) ? "x" : ""}`}
@@ -87,7 +94,7 @@ export function ApiOne({ d, name }: { d: SiteData; name: string }) {
             </div>
             {page && (
               <div>
-                <dt>组件页</dt>
+                <dt>{t("组件页", "Component")}</dt>
                 <dd>
                   <a href={`/${page.id}`}>{page.title}</a>
                 </dd>
@@ -96,7 +103,7 @@ export function ApiOne({ d, name }: { d: SiteData; name: string }) {
           </dl>
         }
       >
-        {e.doc && <span lang="en">{e.doc}</span>}
+        {e.doc}
       </Head>
       {e.members && !e.sig.startsWith("<") && (
         <p>

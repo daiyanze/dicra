@@ -4,7 +4,7 @@ import type { Api, ApiChange, Export, Line, SizeChange } from "./model";
 const CARE = { care: true } as const;
 /** The member's line as a reader would write it. */
 const said = (m: { type: string; optional?: true; first?: string }) =>
-  `${m.type}${m.first ? ` = ${m.first}` : ""}${m.optional ? "（可不写）" : ""}`;
+  `${m.type}${m.first ? ` = ${m.first}` : ""}${m.optional ? " (optional)" : ""}`;
 
 /** "a | (() => b)" in its parts. */
 function either(type: string): string[] {
@@ -154,8 +154,8 @@ export function points(md: string): string[] {
 export const names = (text: string, name: string) =>
   new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(text);
 /** How a point begins that asks the reader to look at something the types do not show. */
-const LOOK_AT = /^要核对[：:]\s*/;
+const LOOK_AT = /^(?:要核对[：:]|To check:)\s*/;
 export const lookAt = (md: string) =>
   points(md)
     .filter((p) => LOOK_AT.test(p))
-    .map((p) => p.replace(LOOK_AT, ""));
+    .map((p) => p.replace(LOOK_AT, "").replace(/^[a-z]/, (c) => c.toUpperCase()));

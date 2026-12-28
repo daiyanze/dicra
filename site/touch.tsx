@@ -1,5 +1,7 @@
 /** Shows what a change touched: the elements the browser was really told to change, counted with a MutationObserver, each lit for a moment. */
 import { onCleanup, onMount, signal, type Child } from "dicra";
+import { t, zh } from "./lang";
+
 export function Touched({
   children,
   note = true,
@@ -101,12 +103,20 @@ export function Touched({
           <p role="status">
             {() => {
               const l = last.value;
-              return l ? (
+              if (!l)
+                return (
+                  label ??
+                  t("点一下，看哪些元素被动过。", "Press something to see which elements change.")
+                );
+              return zh ? (
                 <>
                   刚才那一下动了 <b>{l.n}</b> 个元素，这一块共 {l.all} 个。没动的原样留着。
                 </>
               ) : (
-                (label ?? "点一下，看哪些元素被动过。")
+                <>
+                  That changed <b>{l.n}</b> of the {l.all} elements here. The others were left
+                  alone.
+                </>
               );
             }}
           </p>
@@ -119,7 +129,7 @@ export function Touched({
                 on.value = e.currentTarget.checked;
               }}
             />
-            <span>标出动过的地方</span>
+            <span>{t("标出动过的地方", "Show what changed")}</span>
           </label>
         </div>
       )}

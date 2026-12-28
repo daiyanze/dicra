@@ -10,9 +10,11 @@ import {
   render,
   signal,
   store,
+  type ChartWords,
   type Child,
   type TableWords,
 } from "dicra";
+import { LOCALE, t, zh } from "./lang";
 import type { Export, Line, SiteData } from "./model";
 import { namesOf, PART_GROUPS, PART_PAGES } from "./parts";
 import { between, type usage } from "./words";
@@ -28,12 +30,12 @@ export const LOOKS = {
 } as const;
 export type LookKey = keyof typeof LOOKS;
 const SAYS: Record<string, string> = {
-  "": "跟随系统",
-  light: "浅",
-  dark: "深",
-  compact: "紧凑",
-  normal: "正常",
-  roomy: "宽松",
+  "": t("跟随系统", "System"),
+  light: t("浅", "Light"),
+  dark: t("深", "Dark"),
+  compact: t("紧凑", "Compact"),
+  normal: t("正常", "Normal"),
+  roomy: t("宽松", "Roomy"),
 };
 const kept = (k: LookKey, first: string) => {
   const v = store.get(k) ?? first;
@@ -83,8 +85,8 @@ export const Pick = ({ k, label }: { k: LookKey; label: string }) => (
 );
 export const Picks = () => (
   <>
-    <Pick k="ui" label="主题" />
-    <Pick k="density" label="疏密" />
+    <Pick k="ui" label={t("主题", "Theme")} />
+    <Pick k="density" label={t("疏密", "Density")} />
   </>
 );
 /** A box to tick that looks like a switch. */
@@ -164,7 +166,7 @@ export function show(title: string, page: () => Child) {
   render(frame.outlet!, () => {
     const drawn = page();
     onMount(() => {
-      document.title = `${title} · dicra 文档`;
+      document.title = `${title} · ${t("dicra 文档", "dicra docs")}`;
     });
     return drawn;
   });
@@ -209,12 +211,12 @@ export interface Part {
 }
 /** The pages in the list at the left. mark: the version that changed it. */
 export const FRAME = [
-  { href: "/framework", label: "怎么工作" },
-  { href: "/frameworks", label: "用在 React、Vue 里" },
-  { href: "/kits", label: "和别的组件库一起用" },
-  { href: "/themes", label: "主题" },
-  { href: "/rules", label: "写法规则" },
-  { href: "/api", label: "全部接口" },
+  { href: "/framework", label: t("怎么工作", "How it works") },
+  { href: "/frameworks", label: t("用在 React、Vue 里", "In React, Vue and others") },
+  { href: "/kits", label: t("和别的组件库一起用", "With other libraries") },
+  { href: "/themes", label: t("主题", "Themes") },
+  { href: "/rules", label: t("写法规则", "Rules for code") },
+  { href: "/api", label: t("全部接口", "Every export") },
 ];
 export const COMPONENT_GROUPS = PART_GROUPS.map(
   ([name, ids]) =>
@@ -281,7 +283,9 @@ export function Page({
             {l.code && <code>{l.code}</code>}
             {marks[l.href] && (
               <i class="d-dot">
-                <span class="ui-sr">{marks[l.href]} 动过</span>
+                <span class="ui-sr">
+                  {t(`${marks[l.href]} 动过`, `Changed in ${marks[l.href]}`)}
+                </span>
               </i>
             )}
           </a>
@@ -303,13 +307,13 @@ export function Page({
     <div class="w d-page">
       <nav
         class="d-side"
-        aria-label="文档"
+        aria-label={t("文档", "Documentation")}
         ref={(el) => {
           side = el;
         }}
       >
         {note}
-        <h2>框架</h2>
+        <h2>{t("框架", "Framework")}</h2>
         {links(FRAME)}
         {COMPONENT_GROUPS.map(([name, pages]) => (
           <>
@@ -319,20 +323,20 @@ export function Page({
         ))}
       </nav>
       <label class="d-jump">
-        <span class="ui-sr">打开哪一页</span>
+        <span class="ui-sr">{t("打开哪一页", "Open a page")}</span>
         <select
           onChange={(e) => {
             location.href = address.href(e.currentTarget.value);
           }}
         >
-          {options("框架", FRAME)}
+          {options(t("框架", "Framework"), FRAME)}
           {COMPONENT_GROUPS.map(([name, pages]) => options(name, pages))}
         </select>
       </label>
       <article class="d-body">{children}</article>
       {parts.length > 1 && (
-        <nav class="d-toc" aria-label="这一页">
-          <h2>这一页</h2>
+        <nav class="d-toc" aria-label={t("这一页", "On this page")}>
+          <h2>{t("这一页", "On this page")}</h2>
           <ul>
             {parts.map((p) => (
               <li>
@@ -358,16 +362,16 @@ export function ForAI({ text }: { text: () => string }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text());
-      said.value = "已复制，贴给 AI 就行";
+      said.value = t("已复制，贴给 AI 就行", "Copied. Paste it to your AI.");
     } catch {
       open.value = true;
-      said.value = "没能复制，请从下面选中复制";
+      said.value = t("没能复制，请从下面选中复制", "Could not copy. Select the text below.");
     }
   };
   return (
     <div class="d-ai">
       <button type="button" class="soft" onClick={copy}>
-        复制给 AI
+        {t("复制给 AI", "Copy for an AI")}
       </button>
       <button
         type="button"
@@ -377,7 +381,9 @@ export function ForAI({ text }: { text: () => string }) {
           open.value = !open.peek();
         }}
       >
-        {() => (open.value ? "收起 Markdown" : "看 Markdown")}
+        {() =>
+          open.value ? t("收起 Markdown", "Hide Markdown") : t("看 Markdown", "Show Markdown")
+        }
       </button>
       <span role="status">{() => said.value}</span>
       {() => open.value && <pre tabindex="0">{text()}</pre>}
@@ -386,8 +392,13 @@ export function ForAI({ text }: { text: () => string }) {
 }
 
 export const versionName = (v: string) =>
-  v === "next" ? "未发布" : v === "0.0.0" ? "第一阶段" : v;
-export const KIND = { component: "组件", function: "函数", type: "类型", value: "值" } as const;
+  v === "next" ? t("未发布", "Not released") : v === "0.0.0" ? t("第一阶段", "The first stage") : v;
+export const KIND = {
+  component: t("组件", "component"),
+  function: t("函数", "function"),
+  type: t("类型", "type"),
+  value: t("值", "value"),
+} as const;
 export const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 const TOKENS =
@@ -407,16 +418,16 @@ function coloured(code: string): Child[] {
   return [...out, code.slice(at)];
 }
 export function Code({ children }: { children: string }) {
-  const said = signal("复制");
+  const said = signal(t("复制", "Copy"));
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(children);
-      said.value = "已复制";
+      said.value = t("已复制", "Copied");
     } catch {
-      said.value = "没能复制";
+      said.value = t("没能复制", "Not copied");
     }
     setTimeout(() => {
-      said.value = "复制";
+      said.value = t("复制", "Copy");
     }, 1600);
   };
   return (
@@ -433,9 +444,7 @@ export function Code({ children }: { children: string }) {
 
 /** The comment at the top of a file. */
 export const Prose = ({ of }: { of: ReturnType<typeof usage> }) => (
-  <div class="d-usage" lang="en">
-    {of.map((b) => (b.code ? <Code>{b.text}</Code> : <p>{b.text}</p>))}
-  </div>
+  <div class="d-usage">{of.map((b) => (b.code ? <Code>{b.text}</Code> : <p>{b.text}</p>))}</div>
 );
 
 /** Markdown of the repository, and its headings for the contents. A link to a file that has a page here leads to it, any other to the repository. */
@@ -456,10 +465,9 @@ export function read(md: string, repo: string) {
         : `${repo}/blob/main/${docHref(h, "").replace(/^\//, "")}`),
   });
 }
-export const Text = ({ html, lang }: { html: string; lang?: string }) => (
+export const Text = ({ html }: { html: string }) => (
   <div
     class="text"
-    lang={lang}
     ref={(el) =>
       onMount(() => {
         for (const c of el.querySelectorAll("pre")) {
@@ -491,12 +499,12 @@ export function Members({
         <Code>{of.sig}</Code>
       ) : (
         all.length > 0 && (
-          <div class="scroll" tabindex="0" role="group" aria-label="参数">
+          <div class="scroll" tabindex="0" role="group" aria-label={t("参数", "Props")}>
             <table class="members">
               <thead>
                 <tr>
-                  <th scope="col">名字和类型</th>
-                  <th scope="col">说明</th>
+                  <th scope="col">{t("名字和类型", "Name and type")}</th>
+                  <th scope="col">{t("说明", "What it is")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -506,20 +514,20 @@ export function Members({
                     <tr>
                       <th scope="row">
                         <code class="d-strong">{name}</code>
-                        {!m.optional && <span class="must">必填</span>}
+                        {!m.optional && <span class="must">{t("必填", "required")}</span>}
                         <code>{m.type}</code>
                       </th>
                       <td>
-                        {m.doc && <p lang="en">{m.doc}</p>}
+                        {m.doc && <p class="d-doc">{m.doc}</p>}
                         {m.first && (
                           <p>
-                            不写就是 <code>{m.first}</code>
+                            {t("不写就是", "Default:")} <code>{m.first}</code>
                           </p>
                         )}
                         {l && (
                           <p>
                             <a href={`/changes/${version}`}>
-                              {version === "next" ? "未发布" : version} {what(l.what)}
+                              {versionName(version)} {what(l.what)}
                             </a>
                           </p>
                         )}
@@ -532,21 +540,32 @@ export function Members({
           </div>
         )
       )}
-      {of.html && <p class="quiet">还可以写对应 HTML 标签的属性。</p>}
+      {of.html && (
+        <p class="quiet">
+          {t("还可以写对应 HTML 标签的属性。", "It takes the attributes of its HTML element too.")}
+        </p>
+      )}
     </>
   );
 }
 
-const SIGN = { added: "新增", removed: "删掉", changed: "改了" } as const;
+const SIGN = {
+  added: t("新增", "new"),
+  removed: t("删掉", "removed"),
+  changed: t("改了", "changed"),
+} as const;
 export const what = (w: Line["what"]) => SIGN[w];
+/** What the build says of a value in English. */
+const told = (s: string) =>
+  t(s.replace(/ \(optional\)$/, "（可不写）").replace(/^a component's own$/, "组件变量"), s);
 /** One of the two, with the words that are only in it marked. */
 const Marked = ({ l, side }: { l: Line; side: "was" | "now" }) => (
   <code>
     {l.was && l.now
-      ? between(l.was, l.now)
+      ? between(told(l.was), told(l.now))
           .filter((b) => b.in === "both" || b.in === side)
           .map((b) => (b.in === "both" ? b.text : <mark>{b.text}</mark>))
-      : l[side]}
+      : told(l[side] ?? "")}
   </code>
 );
 export const Lines = ({ of }: { of: readonly Line[] }) => (
@@ -573,9 +592,26 @@ export const Lines = ({ of }: { of: readonly Line[] }) => (
   </ul>
 );
 
-const n = (x: number) => x.toLocaleString("zh-CN");
-export const TABLE_WORDS: Partial<TableWords> = {
+const n = (x: number) => x.toLocaleString(LOCALE);
+/** The words of the parts that stand on the site itself; the examples keep those of dicra. */
+const ZH_WORDS: Partial<TableWords> = {
   filter: (label) => `筛选${label}`,
+  min: "最小",
+  max: "最大",
+  from: "从",
+  to: "到",
+  anyDate: "不限日期",
+  searchFailed: "没能搜索。",
+  previousMonth: "上个月",
+  nextMonth: "下个月",
+  previousYear: "上一年",
+  nextYear: "下一年",
+  spans: [
+    ["最近 7 天", 7],
+    ["最近 30 天", 30],
+    ["最近 90 天", 90],
+    ["最近 365 天", 365],
+  ],
   all: "全部",
   search: "搜索",
   loading: "加载中",
@@ -598,3 +634,13 @@ export const TABLE_WORDS: Partial<TableWords> = {
   size: "每页",
   locale: "zh-CN",
 };
+export const TABLE_WORDS = t(ZH_WORDS, {});
+/** The words of the charts on the site itself. */
+const ZH_CHARTS: Partial<ChartWords> = {
+  numbers: "看数字",
+  nothing: "没有数据",
+  total: "合计",
+  spark: (first, last, low, high) => `从 ${first} 到 ${last}，最低 ${low}，最高 ${high}`,
+  locale: "zh-CN",
+};
+export const CHARTS = t(ZH_CHARTS, {});

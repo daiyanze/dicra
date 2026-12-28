@@ -110,7 +110,9 @@ export async function serveTests(
             : appFiles.get(url.pathname);
       if (f) return new Response(f, { headers: { "content-type": f.type } });
       if (url.pathname.startsWith("/site/") && !url.pathname.includes(".."))
-        return new Response(Bun.file(join(site, url.pathname.slice(6))));
+        return new Response(
+          Bun.file(join(site, url.pathname.slice(6).replace(/\/$/, "/index.html"))),
+        );
       if (url.pathname === "/all.js")
         return new Response(code, { headers: { "content-type": "text/javascript" } });
       if (url.pathname === "/tell" && hear) {
