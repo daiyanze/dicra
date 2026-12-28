@@ -3,10 +3,22 @@
 每个版本一节，最新的在最上面，写给用 dicra 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
-## 未发布
+## 0.1.0 · 2026-12-28
 
-- 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
-- AGENTS.md 按组件拆开：AGENTS.md 只留每个页面都要知道的规则（37 KB 减到 16 KB），表格、筛选、图表、按钮和对话框、表单等各成一份，放在 `agents/`，包里也有。AI 先读 AGENTS.md，再按开头的表只读要用的那几份。内容没有改。如果你把 AGENTS.md 抄进了自己的项目，把 `agents/` 也抄过去。
+第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及
+soft、quiet 和 ticket 三套主题。
+
+- 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
+- React、Preact、Vue 和 Svelte 的项目可以直接用 dicra 的表格、筛选和图表：`dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里有 `DataTable`、`TextFilter`、`NumberRange`、`DateRange`、`MultiSelect`、`Autocomplete`、`Chips` 和四种图表，写法和那个框架自己的组件一样，单元格里能放页面自己的组件。用法见 FRAMEWORKS.md。
+- 在服务器上写 HTML 时，`localSource` 的 `DataTable` 会写出表格的行，浏览器直接接过来。以前只写出“载入中”。四个框架的入口也一样，Next.js、Nuxt 和 SvelteKit 里可用。
+- `DataTable` 新增 `detail`：每一行多一个按钮，按下去在行下面展开更多内容。怎么展开写在 `TableOptions` 的 `expand`（`ExpandOptions`）里：一次只开一行、哪些行能开、一开始开着哪些。`Table` 因此多了 `expanded`、`expand` 和 `expander`，`TableWords` 多了 `details`。四个框架的入口里也有，写法见 FRAMEWORKS.md。
+- `Column` 新增 `live`：单元格只画一次，行的数据变了也留着，适合放输入框或打开的菜单。
+- `DataTable` 换页、勾选和第一次显示更快：新行整行复制，勾选一行只更新那一行，日历的文字格式只建一次；行变了时，文字没变的单元格不再重写。信号占的内存也少了。`dicra/react` 里自己画的单元格，换页时接着用原来的位置，没变的行不再重画。不用改代码。
+- 要改代码：表格的列写了 `filter`，或者 `DataTable` 用了 `chips`，要在入口文件加一行 `import "dicra/filters";`。没有筛选的表格不再下载日历和选项列表，少约 5 KB。漏写时会报错，报错里写着要加哪一行。单独放的 `TextFilter`、`TableFilter` 等不用加。
+- 要核对：正式版里，dicra 的报错只写编号，例如 `dicra: error 12`，编号的意思在 ERRORS.md；写错用法时的提醒不再出现在控制台。开发时还是完整的说明。Vite、webpack 按 `production` 条件选用，别的打包工具要自己加上这个条件，没加也能用，只是文件大一些。
+- 接管服务器 HTML 的代码单独成一个文件（约 1.6 KB），`dicra/react` 等四个入口只在页面带着服务器写的 HTML 时才下载它。不用改代码；这种页面上，表格要等它下载完才能操作，在那之前内容已经看得到。
+- 表格换到另一页时，内容写进已有的行，不再拆掉重建（有 `detail` 或列里有 `live` 的表格照旧）。不用改代码；如果你自己的代码按行元素记东西，要改成按行的 id 记。自己写的列表可以用 `<For reuse>` 得到同样的效果，`table.row()` 和 `table.pick()` 也可以直接收行的 signal。
+- 筛选的弹出面板第一次打开时才画。如果你的测试直接去点没打开的选项，要先点开它。
 - 新增 `dicra/webview`：页面放进原生应用的 WebView（包括 React Native）时，在最前面调用 `startWebview()`。手机的返回键先关掉打开的菜单和对话框，再退一页，最后才离开应用；地址放在 # 后面，不需要服务器；`tellApp` 和 `onApp` 和应用互相传话。应用那一边可以抄 `examples/react-native/native/DicraView.tsx`。真手机上还没有试过。
 - 新增 `hashAddress`：把地址放在 # 后面，交给 `setPlatform`，用于没有服务器的页面。
 - `Shell`、`Dialog`、`toast` 和命令面板避开刘海、底部横条和键盘。页面的 viewport 写了 `viewport-fit=cover` 才会有变化。自己固定在边上的东西加上 `--safe-top`、`--safe-bottom` 等变量，见 THEMES.md。
@@ -25,33 +37,11 @@
   - 列表：`PullRefresh`、`LoadMore`、`SwipeActions`（`Item` 用 `swipe` 放）。
   - 图片：`Carousel`、`viewImages()`（全屏看图，双指放大）。
   - `data-press` 让自己的元素有按下反馈；`dicra/webview` 的 `buzz()` 让手机轻震一下。
-- `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
 - 新增 `Tree`（树，可以打开时再取）、`SortList`（拖动排序）、`Split`（可拖动分栏）、`Timeline`、`QrCode`（函数是 `qrCode`，不请求外部服务）、`PieChart`（饼图和环图）、`TagsField`（标签输入）、`ColorField`（颜色）。
-- `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
-- 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
-- `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。
-- `createDateRange` 新增 `one`：按一下就选定一天。
+- `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
 - 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
+- 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
 - 和 Tailwind CSS 一起用时，对话框仍在正中，箭头、转圈、文件框不会缩小，`Prose` 的列表和链接样子不变。怎么引入见 THEMES.md 的 “Beside Tailwind CSS”。
-- 修好 `CodeField`：放在比它窄的地方时不再伸出去。
-- 修好用 `bun build` 打包时，多行输入框上下没有留白，`PieChart` 表格的名字靠了右。
-
-## 0.1.0 · 2026-12-25
-
-第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框，以及
-soft、quiet 和 ticket 三套主题。
-
-- 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
-- React、Preact、Vue 和 Svelte 的项目可以直接用 dicra 的表格、筛选和图表：`dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里有 `DataTable`、`TextFilter`、`NumberRange`、`DateRange`、`MultiSelect`、`Autocomplete`、`Chips` 和四种图表，写法和那个框架自己的组件一样，单元格里能放页面自己的组件。用法见 FRAMEWORKS.md。
-- 在服务器上写 HTML 时，`localSource` 的 `DataTable` 会写出表格的行，浏览器直接接过来。以前只写出“载入中”。四个框架的入口也一样，Next.js、Nuxt 和 SvelteKit 里可用。
-- `DataTable` 新增 `detail`：每一行多一个按钮，按下去在行下面展开更多内容。怎么展开写在 `TableOptions` 的 `expand`（`ExpandOptions`）里：一次只开一行、哪些行能开、一开始开着哪些。`Table` 因此多了 `expanded`、`expand` 和 `expander`，`TableWords` 多了 `details`。四个框架的入口里也有，写法见 FRAMEWORKS.md。
-- `Column` 新增 `live`：单元格只画一次，行的数据变了也留着，适合放输入框或打开的菜单。
-- `DataTable` 换页、勾选和第一次显示更快：新行整行复制，勾选一行只更新那一行，日历的文字格式只建一次；行变了时，文字没变的单元格不再重写。信号占的内存也少了。`dicra/react` 里自己画的单元格，换页时接着用原来的位置，没变的行不再重画。不用改代码。
-- 要改代码：表格的列写了 `filter`，或者 `DataTable` 用了 `chips`，要在入口文件加一行 `import "dicra/filters";`。没有筛选的表格不再下载日历和选项列表，少约 5 KB。漏写时会报错，报错里写着要加哪一行。单独放的 `TextFilter`、`TableFilter` 等不用加。
-- 要核对：正式版里，dicra 的报错只写编号，例如 `dicra: error 12`，编号的意思在 ERRORS.md；写错用法时的提醒不再出现在控制台。开发时还是完整的说明。Vite、webpack 按 `production` 条件选用，别的打包工具要自己加上这个条件，没加也能用，只是文件大一些。
-- 接管服务器 HTML 的代码单独成一个文件（约 1.6 KB），`dicra/react` 等四个入口只在页面带着服务器写的 HTML 时才下载它。不用改代码；这种页面上，表格要等它下载完才能操作，在那之前内容已经看得到。
-- 表格换到另一页时，内容写进已有的行，不再拆掉重建（有 `detail` 或列里有 `live` 的表格照旧）。不用改代码；如果你自己的代码按行元素记东西，要改成按行的 id 记。自己写的列表可以用 `<For reuse>` 得到同样的效果，`table.row()` 和 `table.pick()` 也可以直接收行的 signal。
-- 筛选的弹出面板第一次打开时才画。如果你的测试直接去点没打开的选项，要先点开它。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
@@ -76,3 +66,9 @@ soft、quiet 和 ticket 三套主题。
 - `Card` 的 `title` 可以放链接。
 - 修好 `<Shell>`：页面里的 `<nav>` 不再被套上侧栏链接的样子。
 - 修好 `createPalette`：在应用画出来之前创建的命令面板，现在也能打开。它只在打开时才在页面里，所以一个页面可以有两个，`id` 不会重复；关着的时候用 `.pal` 找不到它。
+- AGENTS.md 按组件拆开：AGENTS.md 只留每个页面都要知道的规则（37 KB 减到 16 KB），表格、筛选、图表、按钮和对话框、表单等各成一份，放在 `agents/`，包里也有。AI 先读 AGENTS.md，再按开头的表只读要用的那几份。内容没有改。如果你把 AGENTS.md 抄进了自己的项目，把 `agents/` 也抄过去。
+- `toast` 可以带类型和一个按钮：`toast("Deleted", { action: { label: "Undo", run } })`，同时最多三条，指着它时不会消失。原来的写法照常能用。返回值从没有变成一个关掉它的函数。
+- 要核对：自己给 `#toast` 写过样式的，改成 `.toast`；它现在放在 `#toasts` 里。
+- `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。
+- `createDateRange` 新增 `one`：按一下就选定一天。
+- 修好用 `bun build` 打包时，多行输入框上下没有留白。
