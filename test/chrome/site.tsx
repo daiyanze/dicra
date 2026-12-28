@@ -97,6 +97,14 @@ test("the documentation: components, exports, and a version next to the one befo
         all("#try .specimen > *").length > 0 && all("#try .code pre")[0].textContent!.length > 5,
       ).toBe(true);
   }
+  // the list at the left stays where it is, down to the foot of the page
+  await go("/badge", "状态标签");
+  const list = () => doc().querySelector(".d-side")!.getBoundingClientRect(),
+    placed = list().top;
+  frame.contentWindow!.scrollTo(0, 1e6);
+  await until("the foot", () => frame.contentWindow!.scrollY > 100);
+  expect(list().top).toBe(placed);
+  expect(list().right < doc().querySelector(".d-foot-in")!.getBoundingClientRect().left).toBe(true);
   // a setting changes what is drawn and its code
   await go("/table", "数据表格");
   all("#try button")

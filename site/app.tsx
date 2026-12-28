@@ -48,6 +48,7 @@ import { PartView } from "./part";
 import { MOVED, namesOf, PART_PAGES } from "./parts";
 import { themeParts, Themes } from "./themes";
 import { useParts, Uses } from "./uses";
+import mossLarge from "./logo/moss.svg";
 import moss from "./logo/moss-small.svg";
 
 setPlatform({ address: hashAddress() });
@@ -77,6 +78,31 @@ const PAGES = [
   { href: "/", label: t("首页", "Home") },
   ...FRAME,
   { href: "/changes", label: t("更改", "Changes") },
+];
+const REPO = "https://github.com/daiyanze/dicra";
+/** The columns at the foot. Of the components the ones most looked for, each the way into its group. */
+const FOOT: [title: string, links: { href: string; label: string }[]][] = [
+  [t("框架", "Framework"), FRAME.filter((l) => !["/rules", "/api"].includes(l.href))],
+  [
+    t("组件", "Components"),
+    ["/table", "/line-chart", "/form", "/dialog", "/screen"].map(
+      (href) => COMPONENTS.find((l) => l.href === href)!,
+    ),
+  ],
+  [
+    t("查阅", "Reference"),
+    [
+      ...FRAME.filter((l) => ["/rules", "/api"].includes(l.href)),
+      { href: "/changes", label: t("更改", "Changes") },
+    ],
+  ],
+  [
+    t("项目", "Project"),
+    [
+      { href: REPO, label: "GitHub" },
+      { href: `${REPO}/issues`, label: t("提问题", "Report a problem") },
+    ],
+  ],
 ];
 const to =
   (group: string) =>
@@ -187,10 +213,42 @@ render(document.body, () => (
       }}
     />
     <footer class="w d-foot">
-      <span>dicra {() => version.value}</span>
-      <a href="https://github.com/daiyanze/dicra">GitHub</a>
-      <Languages />
-      <Pick k="theme" label={t("明暗", "Light or dark")} />
+      <div class="d-foot-in">
+        <div class="d-foot-top">
+          <div class="d-foot-own">
+            <a href="/" class="d-mark">
+              <img src={mossLarge} alt="" width="44" height="44" />
+              dicra
+            </a>
+            <p>
+              {t(
+                "写网页和 App 页面用的前端框架，自带表格、图表和手机组件，没有依赖。",
+                "A framework for pages on the web and in apps, with a table, charts and parts for phones. It has no dependencies.",
+              )}
+            </p>
+          </div>
+          {FOOT.map(([title, links]) => (
+            <nav aria-label={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map((l) => (
+                  <li>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div class="d-foot-end">
+          <span>
+            {() => version.value && <a href="/changes">dicra {version.value}</a>}
+            <a href={`${REPO}/blob/main/LICENSE`}>{t("MIT 许可", "MIT licence")}</a>
+          </span>
+          <Languages />
+          <Pick k="theme" label={t("明暗", "Light or dark")} />
+        </div>
+      </div>
     </footer>
   </div>
 ));

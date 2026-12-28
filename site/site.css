@@ -258,21 +258,83 @@ body {
   font: 13px var(--ui-mono);
 }
 .d-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 28px;
-  padding-block: 24px 36px;
+  container-type: inline-size;
   color: var(--ui-muted);
   font-size: 15px;
 }
-.d-foot .knob {
-  margin-left: auto;
+.d-foot-in {
+  border-top: var(--ui-rule);
 }
-.d-foot a {
+.d-foot-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) repeat(4, minmax(0, 1fr));
+  gap: 36px 28px;
+  padding-block: 48px 40px;
+}
+.docs .d-foot .d-mark {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  gap: 10px;
+  color: var(--ui-fg);
+  font: 600 22px / 1 var(--ui-mono);
+  text-decoration: none;
+}
+/* the drawing has some room at its left */
+.d-foot-own img {
+  margin-left: -5px;
+}
+.docs .d-foot-own p {
+  max-width: 22em;
+  margin-top: 14px;
+  text-wrap: pretty;
+}
+.docs .d-foot h2 {
+  margin: 0 0 6px;
+  color: var(--ui-fg);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.docs .d-foot :is(li, .d-foot-end) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  text-decoration: none;
+}
+.docs .d-foot :is(li, .d-foot-end) a:hover {
+  color: var(--ui-fg);
+  text-decoration: underline;
+}
+.d-foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding-block: 16px 28px;
+  border-top: var(--ui-rule);
+}
+.d-foot-end > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-right: auto;
+}
+@container (max-width: 860px) {
+  .d-foot-top {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .d-foot-own {
+    grid-column: 1 / -1;
+  }
+  .docs .d-foot-own p {
+    max-width: 34em;
+  }
+}
+@container (max-width: 520px) {
+  .d-foot-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 36px 32px;
+  }
 }
 
 /* one of a few: the pill slides to the one that is chosen */
@@ -944,17 +1006,25 @@ body {
   gap: 44px;
   align-items: start;
   width: min(1600px, 100% - 64px);
-  padding-top: 48px;
+  padding-top: 32px;
+}
+.d-page > .d-body {
+  grid-column: 2;
 }
 .d-page > .d-body:last-child {
   grid-column: 2 / -1;
+}
+/* where there is a list at the left, the foot stands under what is beside it */
+.docs:has(.d-side) > .d-foot {
+  width: min(1600px, 100% - 64px);
+  padding-left: 292px;
 }
 .d-jump {
   display: none;
 }
 :is(.d-side, .d-toc) {
   position: sticky;
-  top: 84px;
+  top: 96px;
   box-sizing: border-box;
   max-height: calc(100dvh - 96px);
   padding: 2px;
@@ -969,7 +1039,12 @@ body {
   font-weight: 500;
   letter-spacing: 0;
 }
+/* It never moves with the page, not where the page ends either: the foot stands beside it. Without left it is at the edge of .d-page. */
 .d-side {
+  position: fixed;
+  width: 248px;
+  height: calc(100dvh - 96px);
+  padding-bottom: 24px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--sunk-on) transparent;
@@ -1774,6 +1849,12 @@ body {
     grid-template-columns: 232px minmax(0, 1fr);
     gap: 36px;
   }
+  .d-side {
+    width: 232px;
+  }
+  .docs:has(.d-side) > .d-foot {
+    padding-left: 268px;
+  }
   .d-toc {
     display: none;
   }
@@ -1785,8 +1866,13 @@ body {
     width: calc(100% - 48px);
     padding-top: 28px;
   }
+  .d-page > .d-body,
   .d-page > .d-body:last-child {
     grid-column: auto;
+  }
+  .docs:has(.d-side) > .d-foot {
+    width: calc(100% - 48px);
+    padding-left: 0;
   }
   .d-side {
     display: none;
@@ -1855,7 +1941,8 @@ body {
     padding-top: 52px;
   }
   .w,
-  .d-page {
+  .d-page,
+  .docs:has(.d-side) > .d-foot {
     width: calc(100% - 28px);
   }
   .docs main {
@@ -1951,7 +2038,8 @@ body {
   .seg::before {
     border-radius: 22px !important;
   }
-  .docs :is(.d-side li a, .d-toc a, .sw) {
+  .docs :is(.d-side li a, .d-toc a, .sw),
+  .docs .d-foot :is(li, .d-foot-end) a {
     min-height: 44px;
   }
   .docs .d-toc a {
