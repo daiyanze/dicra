@@ -117,6 +117,8 @@ export async function writePackage(out = join(root, "dist/npm")) {
         files: ["lib", ...TEXTS],
         imports: {
           "#html": {
+            // Cloudflare's builder says "browser" too, and it is a server
+            workerd: js("frameworks/html"),
             browser: "./lib/frameworks/html.browser.js",
             ...js("frameworks/html"),
           },

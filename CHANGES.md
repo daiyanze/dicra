@@ -97,3 +97,4 @@ soft、quiet、ticket 和 newspaper 四套主题。
 - 新增 `newspaper` 主题：报纸灰的底，夜里是深蓝；直角、细线、衬线标题。字体 Fraunces 和 Instrument Sans 由页面自己加载，没有就用系统的衬线和无衬线字体。
 - 主题可以给标题单独选字体：`--head-font`（页面标题）、`--card-font`、`--dlg-font`、`--prose-font` 和 `--cht-font`，不写就用 `--ui-font`。
 - `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 包在外面的元素改用 `ui-part` 类，不再写 `style` 属性，禁止行内样式（CSP 的 `style-src`）的网站也能用。样式在 `shapes/base.css` 里，`all.css` 和 `data.css` 已经带上；只引单个样式文件的页面要加上它。
+- 在 Cloudflare Workers 里，`dicra/react` 等四个入口也会写出服务器 HTML。以前 wrangler 按浏览器打包，只写出空的元素。
