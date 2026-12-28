@@ -13,7 +13,8 @@
 - `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里也有这 9 个组件，写法见 FRAMEWORKS.md。样式单独一份 `shapes/ai.css`（约 4.5 KB），和 `shapes/data.css` 一起引入；`shapes/all.css` 里也有。
 - 新增 `markdownStream`：自己画还没写完的 Markdown 时用，它给出一段一段的 `MdBlock`（代码是 `MdCode`），已经写完的不会再变。
 - 新增一个能直接抄的整页“问数据”（`examples/blocks/ask-data.tsx`）。回答由写好的脚本给出，换成你的服务器就能用。
-- 只用表格的页面不用改，也几乎没有变大（Vue 里多 43 字节）。
+- 只用表格的页面不用改，也几乎没有变大（Vue 里多约 40 字节）。
+- `renderToString` 写的 HTML 短了一些：没有值的属性只写名字（`checked`，不是 `checked=""`），正文和属性里的 `>` 和 `'` 不再转义。浏览器读到的内容一样，不用改代码；测试里逐字对照 HTML 的，要更新对照的文字。
 
 ## 0.1.0 · 2026-12-28
 

@@ -161,12 +161,21 @@ export const dataTag = (id: string, data: unknown) =>
 /** The value of the <select> being written: its options are marked by it. */
 let chosen: Set<string> | null = null;
 
+/** Text, or a value between double quotes: ' and > need no escape there, and most pages are full of them. */
+const safe = (s: unknown) =>
+  String(s ?? "").replace(/[&<"]/g, (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&quot;"));
+/** An attribute: its name alone where the value is empty. */
+const put = (k: string, v: unknown) => {
+  const s = safe(v);
+  return s ? ` ${k}="${s}"` : ` ${k}`;
+};
+
 const now = (v: unknown) => (isLive(v) ? read(v) : v);
 
 function write(list: Item[]): string {
   let out = "";
   for (const x of list) {
-    if (typeof x === "string") out += esc(x);
+    if (typeof x === "string") out += safe(x);
     else if (x instanceof Raw) out += OPEN + x.value + CLOSE;
     else if (x instanceof Plan)
       out +=
@@ -225,7 +234,7 @@ function element(type: string, props: Props): string {
     // an option without a value stands for its text
     const v =
       "value" in props ? now(props.value) : text(props.children).trim().replace(/\s+/g, " ");
-    if (chosen.has(String(v ?? ""))) out += ' selected=""';
+    if (chosen.has(String(v ?? ""))) out += " selected";
   }
   if (VOID.test(tag) && tag === type) return out + ">";
   if (TEXT_ONLY.test(tag) && tag === type) {
@@ -236,9 +245,9 @@ function element(type: string, props: Props): string {
     // the parser drops a first line break in a textarea; code may not end its own tag
     body =
       tag === "textarea"
-        ? (t[0] === "\n" ? "\n" : "") + esc(t)
+        ? (t[0] === "\n" ? "\n" : "") + safe(t)
         : tag === "title"
-          ? esc(t)
+          ? safe(t)
           : t.replace(/<(?=\/|!--)/g, tag === "script" ? "\\u003c" : "\\3c ");
   } else {
     const was = chosen;
@@ -277,18 +286,18 @@ function attr(k: string, v: unknown, tag: string): string {
     throw oops(`${JSON.stringify(k)} is not an attribute name.`);
   if (k === "class") {
     const c = cls(v as ClassValue);
-    return c ? ` class="${esc(c)}"` : "";
+    return c ? put("class", c) : "";
   }
   if (k === "style" && v && typeof v === "object") {
     const s = styles(v)
       .map(([n, x]) => `${n}: ${x}`)
       .join("; ");
-    return s ? ` style="${esc(s)}"` : "";
+    return s ? put("style", s) : "";
   }
-  if (LATE.has(k) && k !== "value") return v ? ` ${k}=""` : "";
+  if (LATE.has(k) && k !== "value") return v ? ` ${k}` : "";
   if (typeof v === "boolean" && k.startsWith("aria-")) return ` ${k}="${v}"`;
   if (v === null || v === undefined || v === false || typeof v === "function") return "";
   // an object for a custom element is set as a property, in the browser
   if (typeof v === "object" && tag.includes("-")) return "";
-  return ` ${k}="${v === true ? "" : esc(v)}"`;
+  return put(k, v === true ? "" : v);
 }
