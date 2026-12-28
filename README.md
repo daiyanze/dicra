@@ -28,12 +28,12 @@ are web pages: in a WebView of React Native, or of iOS and Android themselves ([
 
 Poor fit: real-time collaboration, large editors, apps where most of the screen is shared state. Use React,
 Svelte or similar there. It draws web pages, not the native controls of a phone. The general components are for pages written with dicra;
-in React, Preact, Vue and Svelte there are the table, the filters and the charts. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
+in React, Preact, Vue and Svelte there are the table, the filters, the charts and the talk with an AI. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
 Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 5.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
-project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds. All of it together is 61 KB and 20 KB of CSS;
-a page in React with one table takes 15 KB.
+project imports; [size.json](size.json) has each part, and `bun run size` says what a change adds. All of it together is 76 KB and 24 KB of CSS;
+a page in React with one table takes 17 KB.
 
 ## Parts
 

@@ -3,20 +3,7 @@
 每个版本一节，最新的在最上面，写给用 dicra 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
-## 未发布
-
-- 新增一组 AI 对话的组件，用来做“会给出表格和图表的 AI”。dicra 不调用模型，也不碰密钥：页面向自己的服务器要回答，把收到的字写进 signal。说明在 `agents/chat.md`。
-  - 对话：`Chat`（消息列表，新的字出来时停在最下面，往上翻就不再跟着走）、`Message`（单条消息，带复制和重试）、`Composer`（输入框，中文输入法选词时按回车不会误发，可以带文件）、`Suggestions`（推荐问题）。
-  - 回答：`Markdown`（边收边画，只重画正在写的那一段，`draw` 把一段代码画成图表）、`Sources`（引用来源，文字里的 `[1]` 指向它）。模型写的 HTML 不会运行，图片变成链接。
-  - 过程：`Thinking`（思考过程）、`ToolCall`（工具调用）、`Approval`（发送、付款、删除之前请人同意）。`toolState` 把 Vercel AI SDK 的状态换成 `ToolCall` 的。
-  - 类型有 `MessageProps`、`ComposerProps`、`MarkdownProps`、`Suggestion`、`SourceItem`、`ToolState`，改文字用 `ChatWords`（默认的在 `CHAT_WORDS`）。
-- `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里也有这 9 个组件，写法见 FRAMEWORKS.md。样式单独一份 `shapes/ai.css`（约 4.5 KB），和 `shapes/data.css` 一起引入；`shapes/all.css` 里也有。
-- 新增 `markdownStream`：自己画还没写完的 Markdown 时用，它给出一段一段的 `MdBlock`（代码是 `MdCode`），已经写完的不会再变。
-- 新增一个能直接抄的整页“问数据”（`examples/blocks/ask-data.tsx`）。回答由写好的脚本给出，换成你的服务器就能用。
-- 只用表格的页面不用改，也几乎没有变大（Vue 里多约 40 字节）。
-- `renderToString` 写的 HTML 短了一些：没有值的属性只写名字（`checked`，不是 `checked=""`），正文和属性里的 `>` 和 `'` 不再转义。浏览器读到的内容一样，不用改代码；测试里逐字对照 HTML 的，要更新对照的文字。
-
-## 0.1.0 · 2026-12-28
+## 0.1.0 · 2026-12-29
 
 第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及
 soft、quiet、ticket 和 newspaper 四套主题。
@@ -57,11 +44,19 @@ soft、quiet、ticket 和 newspaper 四套主题。
   - 单元格编辑：`EditCell`，放在列的 `live` 里。保存失败时填的内容还在，并写出原因。
   - 选择：`Cascader`（级联选择）、`TreeSelect`（树形下拉，`many` 是多选）、`Transfer`（穿梭框）。`Tree` 新增 `checks`（勾选框）、`leaves`（只能选最末一层）和 `disabled`。
   - 图表：`ScatterChart`（散点图，点的大小可以是第三个数）、`Heatmap`（热力图）、`Gauge`（仪表盘）。
+- 新增一组 AI 对话的组件，用来做“会给出表格和图表的 AI”。dicra 不调用模型，也不碰密钥：页面向自己的服务器要回答，把收到的字写进 signal。说明在 `agents/chat.md`。
+  - 对话：`Chat`（消息列表，新的字出来时停在最下面，往上翻就不再跟着走）、`Message`（单条消息，带复制和重试）、`Composer`（输入框，中文输入法选词时按回车不会误发，可以带文件）、`Suggestions`（推荐问题）。
+  - 回答：`Markdown`（边收边画，只重画正在写的那一段，`draw` 把一段代码画成图表）、`Sources`（引用来源，文字里的 `[1]` 指向它）。模型写的 HTML 不会运行，图片变成链接。
+  - 过程：`Thinking`（思考过程）、`ToolCall`（工具调用）、`Approval`（发送、付款、删除之前请人同意）。`toolState` 把 Vercel AI SDK 的状态换成 `ToolCall` 的。
+  - 类型有 `MessageProps`、`ComposerProps`、`MarkdownProps`、`Suggestion`、`SourceItem`、`ToolState`，改文字用 `ChatWords`（默认的在 `CHAT_WORDS`）。
+- `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里也有这 9 个组件，写法见 FRAMEWORKS.md。样式单独一份 `shapes/ai.css`（约 4.5 KB），和 `shapes/data.css` 一起引入；`shapes/all.css` 里也有。
+- 新增 `markdownStream`：自己画还没写完的 Markdown 时用，它给出一段一段的 `MdBlock`（代码是 `MdCode`），已经写完的不会再变。
+- 新增一个能直接抄的整页“问数据”（`examples/blocks/ask-data.tsx`）。回答由写好的脚本给出，换成你的服务器就能用。
 - `createChart` 新增 `row`：格子排成行的图，方向键可以上下走。
 - `Dialog` 的 `side` 多了 `bottom` 和 `full`（占满屏幕）。
 - 新增 11 个能直接抄的整页，在文档站点的“区块”里：数据看板、订单列表、订单详情、分步新建、设置、成员管理、套餐和账单、登录、注册、应用外框、手机上的订单。每个是 `examples/blocks` 里的一个文件，只从 `dicra` 引入，不用另写样式。
 - 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
-- 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
+- 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.9 KB，`shapes/all.css` 有全部组件，约 24 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
 - 和 Tailwind CSS 一起用时，对话框仍在正中，箭头、转圈、文件框不会缩小，`Prose` 的列表和链接样子不变。怎么引入见 THEMES.md 的 “Beside Tailwind CSS”。
 - 能和 Ant Design、shadcn、Element Plus 放在同一页，也能放进 React Hook Form、TanStack Form、Formik、VeeValidate 和 Ant Design、Element Plus 自己的表单。每种搭配有一个可以直接抄的例子，见 KITS.md。
 - `TextFilter`、`NumberRange`、`DateRange`、`MultiSelect` 和 `Autocomplete` 新增 `disabled`、`onBlur`、`aria-invalid`、`aria-describedby` 和 `aria-required`，四个框架的入口里也有。`onBlur` 在字段自己的列表或日历开着时不会响。
@@ -115,3 +110,4 @@ soft、quiet、ticket 和 newspaper 四套主题。
 - JSX 认识更多属性：页面 `<head>` 里用的 `charset`、`content`、`property`、`http-equiv`、`media`、`as`、`crossorigin`、`integrity`、`nonce`、`async`、`defer`，以及 `hreflang`、`enctype`、`formmethod`、`start` 和 SVG 的 `focusable`。
 - `dicra/preact` 不再加载 `preact/compat`。以前引入它以后，整个页面里 Preact 写出的元素都会把 `class` 挪到其他属性后面。Preact 10 和 11 都能用。
 - 图表里的数都是整数时，坐标轴只写整数，不再出现 0.2、0.4 这样的刻度。
+- `renderToString` 写的 HTML 短了一些：没有值的属性只写名字（`checked`，不是 `checked=""`），正文和属性里的 `>` 和 `'` 不再转义。浏览器读到的内容一样，不用改代码；测试里逐字对照 HTML 的，要更新对照的文字。
