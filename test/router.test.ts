@@ -6,7 +6,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { startRouter, pageSignal } = await import("../src/router");
+const { go, running, startRouter, pageSignal } = await import("../src/router");
 const { createLoader } = await import("../src/data");
 const { effect, signal } = await import("../src/reactive");
 const { listen } = await import("../src/ui/dom");
@@ -224,6 +224,16 @@ test("a page that finds its address names nothing draws the notFound page", asyn
   await settle();
   expect(outlet.textContent).toBe("not found");
   expect(errors).toBe(0);
+});
+
+test("go() moves from anywhere in the app, and says so when no router runs", async () => {
+  const was = running.router;
+  running.router = undefined;
+  expect(() => go("/day/1")).toThrow("Call startRouter() first");
+  running.router = was;
+  go("/day/12");
+  await settle();
+  expect([location.pathname, outlet.textContent]).toEqual(["/day/12", "day 12"]);
 });
 
 test("pointing at a link to a page file reads its code, then the files its reads() names", async () => {

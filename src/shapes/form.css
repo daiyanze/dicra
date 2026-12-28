@@ -63,6 +63,7 @@
   font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
 }
 .check input {
+  font-size: inherit;
   width: 1.2em;
   height: 1.2em;
   margin: 0;

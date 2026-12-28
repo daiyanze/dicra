@@ -19,6 +19,8 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 - The form brings its button, "Save" or `submit="Send"`, and with it the errors: add no button of your own.
 - `<Field type>`: text, email, number, date, url, tel, password, textarea.
 - In a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">`. `changed={signal}` is true while it is not saved.
+- `values` may be left out, or hold some of the fields, with numbers and booleans as they are. A field with a `value` signal and no `name` (`<Slider>`, `<TagsField>`) stands in a form too: read the signal
+  in the action. With names, a slider of two ends is `price-min` and `price-max`, and `<TagsField>` is text for one word and a list for more.
 - `<Field>` is for a form that is sent; `<TextFilter>`, `<MultiSelect>` and the like are for a filter that works as you type.
 - A select in your own markup: `createSelect({ id, items, value })` (headless/select.ts), then spread its sets, `<button {...s.trigger}>`, `<div {...s.option(x)}>`.
   Call it in the component's body. A set brings its own `ref`, `onKeyDown` and `onClick`: one of yours on the same element replaces it and
@@ -43,6 +45,10 @@ const rename = action((name: string) => send("/api/account/name", { name }, { cl
 
 - Every change on the server is an `action()` (send.ts) around the app's `send()`: no `fetch` with a method, no hand-kept `busy`
   or error variable, no try around `run`. It never throws: a failure is in `error`, and `run()` gives undefined.
+- `send<Order>(url, body, { method: "DELETE", clears })`: the type of the answer; `method` is POST when left out, the body and the last part may be left out. A body is JSON.
+- Without a `send`, to read again what `load()` has kept: `clear("/api/orders")`, one address with all its queries, then `load()` it.
+- `run()` clears the last error; `rename.clear()` does so by itself, when a dialog opens again. A second `run()` while one runs is not done.
+- A submit button outside its form, in a dialog, does not turn by itself: `busy={() => rename.busy.value}`.
 - `clears` names the addresses whose kept answers the change made old, each with all its queries: `/api/orders` takes `/api/orders?page=2` along, not
   `/api/orders/5`. Then `load()` them again, call `table.reload()`, or set the signal the page draws from. `done` is given the server's answer.
 - A failed answer is an `HttpError` with `status` and `body`, from `load()` too: `e instanceof HttpError && e.status === 404`.

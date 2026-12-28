@@ -28,6 +28,9 @@ export const chrome = (method: string, params: object = {}) =>
     tell(JSON.stringify({ call: calls, method, params }));
   });
 
+/** Whether a finger scrolls: a WebDriver's does not (../pages.ts says so). */
+export const scrolls = !(globalThis as unknown as { still?: boolean }).still;
+
 const show = (v: unknown) => {
   try {
     return JSON.stringify(v) ?? String(v);

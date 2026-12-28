@@ -42,6 +42,7 @@
   grid-column: 2;
 }
 .radios input {
+  font-size: inherit;
   width: 1.2em;
   height: 1.2em;
   margin: 0;

@@ -44,6 +44,7 @@
   pointer-events: none;
 }
 .pull-arrow {
+  box-sizing: content-box;
   width: 9px;
   height: 9px;
   border: solid var(--ui-muted);

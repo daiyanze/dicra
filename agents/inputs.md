@@ -43,6 +43,8 @@ const save = action((v: Values) => {
 });
 ```
 
+- `label` of a `<Rating>` with a number is only for screen readers: write what should be seen beside it.
+- `<CodeField>`: `onFull` runs each time the last sign comes in; `code.value = ""` empties it for another try. What the server said about it: `<Alert tone="bad">`.
 - Files are in no form's values: the action reads the signal. What is too large or of another kind is left out, and said under the field.
 - A `<Slider>` with two ends in a form has two names: `name="price"` gives `price-min` and `price-max`. For an exact number `<NumberField>` is better.
 - `<TagsField>` is for words no list holds; to choose from a list of yours: `<MultiSelect>`. `check={(t) => !t.includes("@") && "An address has an @"}` turns one away.

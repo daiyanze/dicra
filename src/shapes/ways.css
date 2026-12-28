@@ -22,6 +22,7 @@
 }
 .crumbs li + li::before {
   content: "";
+  box-sizing: content-box;
   width: 0.36em;
   height: 0.36em;
   margin: 0 var(--ui-space-2);
@@ -149,6 +150,7 @@
 }
 .stages li[data-state="done"] .stages-n::before {
   content: "";
+  box-sizing: content-box;
   width: 5px;
   height: 10px;
   margin-top: -3px;
@@ -172,6 +174,7 @@
 }
 .stages a {
   color: inherit;
+  text-decoration-line: underline;
   text-underline-offset: 0.2em;
 }
 .stages a:focus-visible {

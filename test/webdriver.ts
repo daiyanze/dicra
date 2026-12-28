@@ -1,7 +1,7 @@
 /**
  * The same tests as chrome.ts, in Firefox or Safari: bun run test:firefox, bun run test:safari (on a Mac, after "safaridriver --enable" once).
- * They are driven over WebDriver, which has real keys, a real pointer and a real finger, but no input method: the tests that write with one are
- * left out, and said to be. DRIVER names another geckodriver, FIREFOX another Firefox.
+ * They are driven over WebDriver, which has real keys, a real pointer and real fingers, but no input method: the tests that write with one are
+ * left out, and said to be. Its fingers scroll nothing: where the browser scrolls, the test does it (push in chrome/touch.tsx). DRIVER names another geckodriver, FIREFOX another Firefox.
  */
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -78,6 +78,26 @@ const move = (p: { x: number; y: number }) => ({
   x: Math.round(p.x),
   y: Math.round(p.y),
 });
+/** One finger or more, each going down, moving or going up: those that are down stay down between the calls. */
+let fingers: number[] = [];
+function touch(type: string, points: { x: number; y: number; id?: number }[]) {
+  const all = type === "touchEnd" ? fingers.map((id) => ({ id })) : points;
+  if (type === "touchStart") fingers = points.map((p, i) => p.id ?? i);
+  return wd("/actions", {
+    actions: all.map((p, i) => ({
+      type: "pointer",
+      id: `finger-${p.id ?? i}`,
+      parameters: { pointerType: "touch" },
+      actions:
+        type === "touchEnd"
+          ? [{ type: "pointerUp", button: 0 }]
+          : [
+              move(p as { x: number; y: number }),
+              ...(type === "touchStart" ? [{ type: "pointerDown", button: 0 }] : []),
+            ],
+    })),
+  });
+}
 /** What the tests ask of Chrome, said to WebDriver. */
 const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
   "Input.dispatchKeyEvent": (p) => {
@@ -118,22 +138,18 @@ const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
           move(p as { x: number; y: number }),
           ...(p.type === "mouseMoved"
             ? []
-            : [{ type: p.type === "mousePressed" ? "pointerDown" : "pointerUp", button: 0 }]),
+            : [
+                {
+                  type: p.type === "mousePressed" ? "pointerDown" : "pointerUp",
+                  button: p.button === "right" ? 2 : 0,
+                },
+              ]),
         ],
         "mouse",
       ),
     ),
   "Input.dispatchTouchEvent": (p) =>
-    act(
-      "pointer",
-      p.type === "touchStart"
-        ? [
-            move((p.touchPoints as { x: number; y: number }[])[0]),
-            { type: "pointerDown", button: 0 },
-          ]
-        : [{ type: "pointerUp", button: 0 }],
-      "touch",
-    ),
+    touch(p.type as string, p.touchPoints as { x: number; y: number }[]),
   "Emulation.setTouchEmulationEnabled": async () => {},
   // the size asked for is the page's, the one set is the window's
   "Emulation.setDeviceMetricsOverride": async (p) => {

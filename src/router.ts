@@ -100,6 +100,15 @@ export const isAbort = (e: unknown) =>
 /** The app's router once it runs, for the dev server (hot.ts). */
 export const running: { router?: Router } = {};
 
+/** Move to an address inside the app from code, as a link would: go("/orders/5"). */
+export function go(href: string): void {
+  if (!running.router)
+    throw oops(
+      `go("${href}") moves in an app with pages, and no router runs. Call startRouter() first; without one, use a plain link.`,
+    );
+  running.router.go(href);
+}
+
 export function startRouter(o: RouterOptions): Router {
   const { outlet } = o,
     scroller = o.scroller ?? outlet;
@@ -245,7 +254,7 @@ export function startRouter(o: RouterOptions): Router {
     else if (!y) toHash();
   }
 
-  function go(href: string) {
+  function move(href: string) {
     scrolls.set(here(), scrollPos());
     address.push(href);
     current = here();
@@ -291,7 +300,7 @@ export function startRouter(o: RouterOptions): Router {
     // the link is a real address: the browser follows it by itself
     if (o.whole?.()) return;
     e.preventDefault();
-    go(to);
+    move(to);
   });
 
   document.addEventListener("pointerover", (e) => {
@@ -330,7 +339,7 @@ export function startRouter(o: RouterOptions): Router {
   });
 
   show(o.startAt ?? 0);
-  return (running.router = { go, here, refresh: () => show(scrollPos()) });
+  return (running.router = { go: move, here, refresh: () => show(scrollPos()) });
 }
 
 /** The link an event happened in: an HTML <a href> or an SVG one (a bar in a chart), its address resolved. */

@@ -44,3 +44,4 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 39. <PieChart label="…"> has … parts. It takes up to six: add the small ones up into one called "Other", or draw a <BarChart across>.
 40. <PieChart label="…">: a part is less than nothing, or no number. Parts of a whole are 0 or more.
 41. <QrCode> holds 2331 bytes and was given …. Give it a short address.
+42. go("…") moves in an app with pages, and no router runs. Call startRouter() first; without one, use a plain link.

@@ -57,6 +57,7 @@
   justify-self: end;
 }
 .navbar-back {
+  box-sizing: content-box;
   display: block;
   width: 9px;
   height: 9px;
@@ -98,6 +99,7 @@
   white-space: nowrap;
 }
 .tabbar-icon {
+  box-sizing: content-box;
   position: relative;
   display: grid;
   place-items: center;

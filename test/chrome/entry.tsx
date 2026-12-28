@@ -229,6 +229,16 @@ test("Slider with two ends: each knob is taken where it is drawn", async () => {
   end();
 });
 
+test("CodeField: in a place too narrow for it, it stays inside", async () => {
+  const { $, end } = await make(() => (
+    <div id="box" style="width:290px">
+      <CodeField label="Code" />
+    </div>
+  ));
+  expect([$(".fld").offsetWidth, $("#box").scrollWidth]).toEqual([290, 290]);
+  end();
+});
+
 test("CodeField: the signs stand in their boxes", async () => {
   const { $, end } = await make(() => <CodeField label="Code" />);
   const input = $<HTMLInputElement>("input"),

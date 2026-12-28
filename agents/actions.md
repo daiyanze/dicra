@@ -41,6 +41,7 @@ toast("Saved");  toast("3 orders deleted", { action: { label: "Undo", run: undo 
 - Open and close a dialog by its signal. `mayClose={() => !changed.value}` keeps one with changes open. Do not write a `<Portal>` for a dialog.
 - A form in a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">` (agents/form.md).
 - What a reader must know stands on the page, not in a `<Tip>`: a finger cannot point.
+- To copy from a menu or a handler: `await copyText(text)`, from "dicra"; false when the browser did not let it.
 - `toast()` says for a moment that something happened. What went wrong with a form or a list stays on the page, beside what it is about (`<Alert>`).
 - `button` of `<Menu>` and `<Popup>` is one `<Button>`, with no `onClick` of its own. The child of `<Popup>` is a **function**. `items` may be a function, asked each time it opens.
 - A menu is for things to do. To choose a value: `<Field options>`, `<Segmented>` or `createSelect`.

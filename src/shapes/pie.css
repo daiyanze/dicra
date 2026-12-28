@@ -41,11 +41,13 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.pie tr > th {
+/* twice .pie: see .fld.fld in field.css */
+.pie.pie tr > th {
   padding-left: 0;
   text-align: left;
 }
 .pie td + td {
+  box-sizing: content-box;
   width: 3.5em;
   color: var(--ui-muted);
 }

@@ -327,7 +327,9 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 
 `bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
 having read AGENTS.md and the pages of agents/ it needs, and tried nothing, and `judge.ts` type checks, builds and uses the results in Chrome. After a change to AGENTS.md or to the way a component is
-used, do it again. On 2026-12-25, two agents (Claude Opus 5.6) a task: 8 of 12 right, then, with what they had to guess written down, 12 of 12. Since then AGENTS.md was split (2026-12-27); it has not been measured again.
+used, do it again. On 2026-12-25, two agents (Claude Opus 5.6) a task: 8 of 12 right, then, with what they had to guess written down, 12 of 12. On 2026-12-27, with AGENTS.md split into pages and five
+more tasks for other parts (`parts.ts`: a form with all kinds of fields, a sign-in in steps, an app for a phone, a tree of files, a thing in a shop), two agents each and one each for invoices and products: 9 of 12 right. Then, with what they had to guess written down, the two tasks with misses again by new agents: 4 of 4. Of the three misses two had imported a `go` that did not exist
+and does now, and one had drawn a tree anew.
 
 A listener a page puts on `document` or `window` goes through `listen(target, type, fn)` (ui/dom.ts): it is taken off when the page is left.
 `bun run typecheck` checks the framework, its tests and the examples.

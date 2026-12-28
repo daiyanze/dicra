@@ -197,11 +197,13 @@ test("the keyboard makes the frame shorter and the field stays in view; two fing
     view.dispatchEvent(new Event("resize"));
     await wait();
   };
+  // Safari counts in parts of a pixel
+  const high = () => Math.round(el.querySelector(".shell")!.getBoundingClientRect().height);
   await covers(200);
-  expect(el.querySelector(".shell")!.getBoundingClientRect().height).toBe(innerHeight - 200);
+  expect(high()).toBe(innerHeight - 200);
   expect(field.getBoundingClientRect().bottom <= innerHeight - 200).toBe(true);
   await covers(200, 2);
-  expect(el.querySelector(".shell")!.getBoundingClientRect().height).toBe(innerHeight);
+  expect(high()).toBe(innerHeight);
 });
 
 test("words of the app's own go both ways; without an app nothing is sent and nothing breaks", async () => {

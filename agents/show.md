@@ -62,6 +62,12 @@ const tab = signal("sales");
 <QrCode label="Open this page on your phone" text={location.href} />
 ```
 
+- `tone` of `<Alert>` and `<Progress>`: "good", "warn", "bad". `title` or the text alone will do; "warn" and "bad" are read out at once.
+- `now` of `<Steps>` takes a function: `now={() => step.value}`.
+- `<Tree>`: `value` is "" for none, and a folder can be chosen too, so look at what it is. Pressed on its name a folder is chosen; its arrow, or a double press, opens it. **When rows change** (a new name, one less) give `items` a
+  function that reads a signal, `items={() => tree(files.value)}`: do not draw a new `<Tree>`, which shuts every folder. A folder that has been read is given its rows as a list then, one that has not a function. `open`, a
+  `signal<readonly string[]>([])` of ids, opens some from outside.
+- `<SortList>`: `onMove` may be left out, the order is in `items`. `<Split>` fills the height of its box, each part scrolls by itself and brings no padding.
 - What stays wrong or must be known is an `<Alert>`; what went well and needs nothing is `toast()`. Without `tone` it is something to know.
 - Waiting for rows, cards or a page: `<Skeleton>`, which keeps the place. `<Spinner>` is for a small spot. A button that works: `<Button busy>`.
 - `quiet` on an `<Avatar>` when the name stands beside it.

@@ -16,6 +16,7 @@
   flex-direction: column;
   gap: var(--ui-space-1);
   min-width: 0;
+  max-width: 100%;
   font: var(--ui-weight) var(--fld-text, var(--ui-text-md)) / var(--ui-leading) var(--ui-font);
   color: var(--ui-fg);
 }
@@ -57,6 +58,7 @@
 }
 .fld-btn::after {
   content: "";
+  box-sizing: content-box;
   flex: none;
   width: 0.4em;
   height: 0.4em;
@@ -87,7 +89,8 @@
 .fld :is([type="range"], [type="color"]) {
   accent-color: var(--ui-accent);
 }
-.fld textarea {
+/* twice .fld: bun build writes :is() for old browsers too, and there the rule for all fields counts for more than this one */
+.fld.fld textarea {
   padding: var(--ui-space-2) var(--fld-pad, var(--ui-space-2));
   line-height: var(--ui-leading);
   resize: vertical;

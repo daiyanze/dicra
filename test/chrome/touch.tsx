@@ -27,7 +27,7 @@ import slides from "../../src/shapes/slides.css" with { type: "text" };
 import touching from "../../src/shapes/touch.css" with { type: "text" };
 import wheel from "../../src/shapes/wheel.css" with { type: "text" };
 import soft from "../../src/themes/soft.css" with { type: "text" };
-import { chrome } from "./shim";
+import { chrome, scrolls } from "./shim";
 
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 async function make(draw: () => Child) {
@@ -120,12 +120,25 @@ const drag = async (from: Point, to: Point, up = true, steps = 8) => {
   }
   if (up) await touch("touchEnd");
 };
+const safari = !scrolls && /Version\//.test(navigator.userAgent);
+/** A finger that pushes what the browser itself scrolls. A WebDriver's finger scrolls nothing: there the box goes as far by itself, and what dicra does then is the same. */
+const push = async (el: Element, from: Point, to: Point) => {
+  if (scrolls) return drag(from, to);
+  el.scrollBy({ left: from[0] - to[0], top: from[1] - to[1], behavior: "smooth" });
+};
 const until = async (ok: () => boolean, ms = 2500) => {
   for (const end = Date.now() + ms; !ok() && Date.now() < end; ) await wait(30);
   return ok();
 };
 
 test("Sheet: a short pull springs back, a long one closes it, and mayClose is asked", async () => {
+  // narrow: on a wide screen with a mouse it stands in the middle
+  await chrome("Emulation.setDeviceMetricsOverride", {
+    width: 600,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   const open = signal(true);
   let may = true;
   const { $, end } = await make(() => (
@@ -153,9 +166,12 @@ test("Sheet: a short pull springs back, a long one closes it, and mayClose is as
   await drag(at, [at[0], at[1] + 220]);
   expect(open.value).toBe(false);
   end();
+  await chrome("Emulation.clearDeviceMetricsOverride", {});
 });
 
 test("PullRefresh: a long pull runs it once, a short one does not, and the list still scrolls", async () => {
+  // Safari on a Mac has no touch events: only its phones have
+  if (safari) throw new Error("touch events: not in WebDriver");
   let ran = 0;
   const { $, end } = await make(() => (
     <div id="box" style="height:300px;width:320px;overflow-y:auto">
@@ -176,7 +192,7 @@ test("PullRefresh: a long pull runs it once, a short one does not, and the list 
   expect(ran).toBe(1);
   expect(pull.hasAttribute("data-busy")).toBe(true);
   expect(await until(() => !pull.hasAttribute("data-busy"))).toBe(true);
-  await drag([100, 250], [100, 60]);
+  await push($("#box"), [100, 250], [100, 60]);
   expect(await until(() => $("#box").scrollTop > 100)).toBe(true);
   await drag([100, 40], [100, 160]); // not at its top: it scrolls back
   expect(ran).toBe(1);
@@ -203,7 +219,7 @@ test("SwipeActions: pushed aside they show, a press beside puts the row back", a
   const [one, two] = [...document.querySelectorAll("li")];
   expect([one.scrollLeft, one.offsetWidth]).toEqual([0, 320]);
   const [, y] = middle(one);
-  await drag([280, y], [120, y]);
+  await push(one, [280, y], [120, y]);
   expect(await until(() => one.scrollLeft > 60)).toBe(true);
   await wait(300);
   const b = one.querySelector(".swipe button")!.getBoundingClientRect();
@@ -235,7 +251,7 @@ test("Wheel: it stands where its value is, and takes what it comes to rest on", 
   };
   expect([w.scrollTop, middleOne()]).toEqual([5 * h, "5"]);
   const [x, y] = middle(w);
-  await drag([x, y], [x, y - h * 2 - 4]);
+  await push(w, [x, y], [x, y - h * 2 - 4]);
   expect(await until(() => v.value !== "5")).toBe(true);
   await wait(200);
   expect(middleOne()).toBe(v.value);
@@ -259,7 +275,7 @@ test("Carousel: pushed on, by its signal, and the last of a row where the next l
     </div>
   ));
   const row = $(".slides-row");
-  await drag([250, 60], [60, 60]);
+  await push(row, [250, 60], [60, 60]);
   expect(await until(() => at.value === 1)).toBe(true);
   at.value = 2;
   expect(await until(() => row.scrollLeft >= row.scrollWidth - row.clientWidth - 1)).toBe(true);
@@ -285,15 +301,35 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
   const row = document.querySelector<HTMLElement>(".viewer .slides-row")!,
     one = document.querySelectorAll<HTMLElement>(".viewer-one")[1],
     [x, y] = [innerWidth / 2, innerHeight / 2];
-  expect(row.scrollLeft > 100).toBe(true);
-  await touch("touchStart", [x - 40, y], [x + 40, y]);
-  for (let i = 1; i <= 6; i++) {
-    await touch("touchMove", [x - 40 - i * 10, y], [x + 40 + i * 10, y]);
-    await wait(16);
+  const tell = (type: string, ...at: Point[]) =>
+    at.forEach(([clientX, clientY], i) => {
+      const pointerId = 71 + i;
+      one.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          clientX,
+          clientY,
+          pointerType: "touch",
+          bubbles: true,
+        }),
+      );
+    });
+  expect(row.scrollLeft > 100 ? "the second" : `at ${row.scrollLeft}`).toBe("the second");
+  if (safari) {
+    // its WebDriver has one finger, and calls it a mouse: they are told to the page as events
+    tell("pointerdown", [x - 40, y], [x + 40, y]);
+    for (let i = 1; i <= 6; i++) tell("pointermove", [x - 40 - i * 10, y], [x + 40 + i * 10, y]);
+    tell("pointerup", [x - 100, y], [x + 100, y]);
+  } else {
+    await touch("touchStart", [x - 40, y], [x + 40, y]);
+    for (let i = 1; i <= 6; i++) {
+      await touch("touchMove", [x - 40 - i * 10, y], [x + 40 + i * 10, y]);
+      await wait(16);
+    }
+    await touch("touchEnd");
   }
-  await touch("touchEnd");
   const scale = Number(/scale\(([\d.]+)\)/.exec(one.querySelector("img")!.style.transform)?.[1]);
-  expect(scale > 2 && scale < 3).toBe(true);
+  expect(scale > 2 && scale < 3 ? "larger" : `scale ${scale}`).toBe("larger");
   // twice pressed: as it was
   for (const _ of [1, 2]) {
     await touch("touchStart", [x, y]);
@@ -301,7 +337,11 @@ test("viewImages: two fingers make it larger, pulled down it goes", async () => 
     await wait(60);
   }
   expect(one.hasAttribute("data-large")).toBe(false);
-  await drag([x, y - 100], [x, y + 80]);
+  if (safari) {
+    tell("pointerdown", [x, y - 100]);
+    tell("pointermove", [x, y + 80]);
+    tell("pointerup", [x, y + 80]);
+  } else await drag([x, y - 100], [x, y + 80]);
   expect(await until(() => over)).toBe(true);
   expect(document.querySelectorAll("dialog").length).toBe(0);
   end();

@@ -40,6 +40,7 @@
 }
 .fold summary::after {
   content: "";
+  box-sizing: content-box;
   flex: none;
   width: 0.4em;
   height: 0.4em;

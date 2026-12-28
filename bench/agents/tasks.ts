@@ -1,9 +1,10 @@
 /**
  * Six tasks for a coding agent that has read AGENTS.md, what it needs of agents/, and nothing else: a list with filters and a page for one of its rows, each with something
- * more. bun bench/agents/tasks.ts 2 writes out/<task>-<n>/TASK.md for two agents each; bun bench/agents/judge.ts looks at what they wrote.
+ * more. Five for other parts are in parts.ts. bun bench/agents/tasks.ts 2 writes out/<task>-<n>/TASK.md for two agents each; bun bench/agents/judge.ts looks at what they wrote.
  */
 import { join } from "node:path";
 import { customers, events, invoices, products, sensors, tickets } from "./data";
+import { PARTS } from "./parts";
 
 export interface Task {
   id: string;
@@ -144,6 +145,16 @@ if (import.meta.main) {
       await Bun.write(
         join(out, "data.ts"),
         `export { ${t.id}${t.id === "sensors" ? ", readings" : ""}${t.remote ? ", server" : ""} } from "../../data";\n`,
+      );
+      console.log(out);
+    }
+  for (const t of PARTS)
+    for (let n = 1; n <= Number(process.argv[2] ?? 1); n++) {
+      const out = join(import.meta.dir, "out", `${t.id}-${n}`);
+      await Bun.write(join(out, "TASK.md"), t.prompt);
+      await Bun.write(
+        join(out, "data.ts"),
+        `export { ${t.id === "product" ? "product" : "server"} } from "../../parts";\n`,
       );
       console.log(out);
     }

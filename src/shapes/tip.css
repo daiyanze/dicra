@@ -5,6 +5,7 @@
   --tip-r: initial;
 }
 #tip {
+  box-sizing: content-box;
   position: fixed;
   z-index: 70;
   display: none;
