@@ -121,7 +121,7 @@
   position: static;
 }
 @container (max-width: 40rem) {
-  .tbl[data-pin] > .tbl-box > table > tbody > tr > th {
+  .tbl[data-pin]:not([data-narrow="cards"]) > .tbl-box > table > tbody > tr > th {
     max-width: 45cqw;
     overflow: hidden;
     text-overflow: ellipsis;

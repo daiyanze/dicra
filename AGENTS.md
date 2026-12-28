@@ -224,6 +224,7 @@ startRouter({
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 - Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
+- Whole pages to copy, one file each, that import only from "dicra": `examples/blocks` (dashboard, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
 - A whole app to copy from: `examples/shop` (overview, list, detail, form).
 
 ## In a React, Preact, Vue or Svelte app

@@ -20,6 +20,7 @@ import {
   type PaletteItem,
 } from "dicra";
 import { ApiList, ApiOne } from "./api";
+import { BLOCK_PAGES, BlockOne, Blocks } from "./blocks";
 import { ChangeOne } from "./changes";
 import { Framework } from "./framework";
 import { Start } from "./home";
@@ -71,11 +72,14 @@ const TOP = [
     begins: ["/framework", "/frameworks", "/kits", "/rules", "/api"],
   },
   { href: "/table", label: t("组件", "Components"), begins: PART_PAGES.map((p) => `/${p.id}`) },
+  { href: "/blocks", label: t("区块", "Blocks"), begins: ["/blocks"] },
   { href: "/themes", label: t("主题", "Themes"), begins: ["/themes"] },
   { href: "/changes", label: t("更改", "Changes"), begins: ["/changes"] },
 ];
 const PAGES = [
   { href: "/", label: t("首页", "Home") },
+  { href: "/blocks", label: t("页面区块", "Blocks") },
+  ...BLOCK_PAGES.map((b) => ({ href: `/blocks/${b.id}`, label: b.title })),
   ...FRAME,
   { href: "/changes", label: t("更改", "Changes") },
 ];
@@ -85,9 +89,12 @@ const FOOT: [title: string, links: { href: string; label: string }[]][] = [
   [t("框架", "Framework"), FRAME.filter((l) => !["/rules", "/api"].includes(l.href))],
   [
     t("组件", "Components"),
-    ["/table", "/line-chart", "/form", "/dialog", "/screen"].map(
-      (href) => COMPONENTS.find((l) => l.href === href)!,
-    ),
+    [
+      ...["/table", "/line-chart", "/form", "/dialog", "/screen"].map(
+        (href) => COMPONENTS.find((l) => l.href === href)!,
+      ),
+      { href: "/blocks", label: t("页面区块", "Blocks") },
+    ],
   ],
   [
     t("查阅", "Reference"),
@@ -374,6 +381,14 @@ startRouter({
         (d, c) => <ChangeOne d={d} version={c.params.version} />,
       ),
     ],
+    ["/blocks", page(t("页面区块", "Blocks"), () => <Blocks />)],
+    ...BLOCK_PAGES.map(
+      (b) =>
+        [`/blocks/${b.id}`, page(b.title, (d) => <BlockOne b={b} d={d} />)] as [
+          string,
+          ReturnType<typeof page>,
+        ],
+    ),
     ["/api", page(t("全部接口", "Every export"), (d) => <ApiList d={d} />)],
     [
       "/api/:name",

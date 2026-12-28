@@ -41,6 +41,21 @@
   font-size: var(--ui-text-lg);
   font-weight: var(--ui-strong);
 }
+/* a <List> in it: the card is the box, the rows go from edge to edge of it, their text in line with its title */
+.card > .items {
+  margin-inline: calc(-1 * var(--card-pad, var(--ui-space-4)));
+  border-inline: 0;
+  border-radius: 0;
+}
+/* the last thing in it: its rows end where the card ends */
+.card > .items:last-child {
+  margin-bottom: calc(-1 * var(--card-pad, var(--ui-space-4)));
+  border-bottom: 0;
+  border-radius: 0 0 var(--card-r, var(--ui-r-lg)) var(--card-r, var(--ui-r-lg));
+}
+.card > .items > li > .item {
+  padding-inline: var(--card-pad, var(--ui-space-4));
+}
 .stat {
   position: relative;
   display: flex;
