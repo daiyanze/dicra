@@ -4,7 +4,7 @@
  *   import { DataTable, TextFilter } from "dicra/vue";
  *
  *   <TextFilter label="Customer" v-model="name" />
- *   <DataTable label="Orders" :rows="rows" :columns="columns" :row-key="(r) => r.id" @select="picked = $event">
+ *   <DataTable label="Orders" :rows="rows" :columns="columns" row-key="id" @select="picked = $event">
  *     <template #cell-status="row"><Status :order="row" /></template>
  *   </DataTable>
  *
@@ -13,6 +13,7 @@
  */
 import {
   defineComponent,
+  Fragment,
   getCurrentInstance,
   h,
   isProxy,
@@ -139,9 +140,12 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
             : {};
         return [
           h("div", { ref: box, style: "display:contents", ...html }),
-          ...[...(part.value?.places.values() ?? [])].map((p) =>
-            h(Teleport, { key: p.key, to: p.el }, p.of(p.args as never) as VNode[]),
-          ),
+          ...[...(part.value?.places.values() ?? [])].map((p) => {
+            const drew = p.of(p.args as never) as VNode | VNode[];
+            return h(Teleport, { key: p.key, to: p.el }, [
+              h(Fragment, { key: p.turn }, Array.isArray(drew) ? drew : [drew]),
+            ]);
+          }),
         ];
       };
     },
@@ -232,7 +236,7 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
     source: Function,
     version: [String, Number],
     columns: Array,
-    rowKey: Function,
+    rowKey: [String, Function],
     sort: Object,
     size: Number,
     sizes: Array,

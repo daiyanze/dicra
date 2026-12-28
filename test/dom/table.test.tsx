@@ -532,6 +532,53 @@ test("rows that open: what is under one is made once, stays when its row changes
   stop();
 });
 
+test("another page is written into rows that open: each button and what is under a row is the new row's own", async () => {
+  const { DataTable, createTable, localSource } = await import("../../src/index");
+  const el = document.createElement("div"),
+    rows = Array.from({ length: 6 }, (_, id) => ({ id, name: `row ${id}` })),
+    cols = [{ key: "name", label: "Name" }],
+    open = signal<ReadonlySet<string | number>>(new Set([0, 3]));
+  document.body.replaceChildren(el);
+  const stop = render(el, () => {
+    const table = createTable({
+      columns: cols,
+      key: (r) => r.id,
+      source: localSource(() => rows, cols),
+      size: 3,
+      expand: {
+        value: open,
+        can: (r) => r.id !== 1 && r.id !== 5,
+        label: (r) => `More of ${r.id}`,
+      },
+    });
+    return (
+      <DataTable table={table} label="Rows" detail={(r) => <input name={`of ${r.peek().id}`} />} />
+    );
+  });
+  await wait();
+  const lines = () => [...el.querySelectorAll("tbody tr:has(> th)")],
+    buttons = () => lines().map((x) => x.querySelector("button")?.getAttribute("aria-label")),
+    fields = () => [...el.querySelectorAll<HTMLInputElement>(".tbl-detail input")],
+    turn = (to: string) =>
+      [...el.querySelectorAll("button")].find((b) => b.textContent === to)!.click();
+  const was = lines();
+  expect([buttons(), fields().map((f) => f.name)]).toEqual([
+    ["More of 0", undefined, "More of 2"],
+    ["of 0"],
+  ]);
+  fields()[0].value = "typed";
+  turn("Next");
+  expect(lines().every((x, i) => x === was[i])).toBe(true);
+  expect([buttons(), fields().map((f) => [f.name, f.value])]).toEqual([
+    ["More of 3", "More of 4", undefined],
+    [["of 3", ""]],
+  ]);
+  lines()[1].querySelector("button")!.click();
+  expect([...open.value]).toEqual([0, 3, 4]);
+  expect(fields().map((f) => f.name)).toEqual(["of 3", "of 4"]);
+  stop();
+});
+
 test("one row open at a time; not with rows of one height", async () => {
   const { all, table, stop } = await make({ expand: { one: true } });
   expect(all(".tbl-more").length).toBe(0); // nothing to draw under a row: no button

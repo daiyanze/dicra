@@ -3,7 +3,9 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { computed, createApp, h, reactive, onErrorCaptured, ref } = await import("vue");
+const { computed, createApp, defineComponent, h, reactive, onErrorCaptured, ref } = await import(
+  "vue"
+);
 const ui = await import("../../src/vue");
 await import("../../src/filters");
 type Filter = import("../../src/index").Filter;
@@ -136,6 +138,60 @@ test("vue: a table follows rows changed in place, its slots, and v-model:selecte
   s.rows.length = 0;
   await tick();
   expect(p.$(".tbl-none em").textContent).toBe("No orders.");
+  expect(p.said).toEqual([]);
+  p.end();
+});
+
+test("vue: another page takes over the rows, and no cell keeps what the one before had", async () => {
+  const Cell = defineComponent({
+    props: { name: String },
+    setup(props) {
+      const n = ref(0);
+      return () =>
+        h("button", { class: "own", onClick: () => n.value++ }, `${props.name}:${n.value}`);
+    },
+  });
+  const s = reactive({ rows: [...ROWS, { id: 4, name: "Di", total: 1 }].map((r) => ({ ...r })) });
+  const p = await page(
+    () => () =>
+      draw(
+        ui.DataTable,
+        {
+          label: "Orders",
+          rows: s.rows,
+          rowKey: "id",
+          size: 2,
+          columns: [
+            { key: "name", label: "Name" },
+            { key: "total", label: "Total" },
+          ],
+        },
+        // words alone will do too
+        {
+          "cell-name": (r: Row) => h(Cell, { name: r.name }),
+          "cell-total": (r: Row) => `${r.total} pcs`,
+        },
+      ),
+  );
+  const texts = () => p.$$("tbody tr").map((x) => x.textContent),
+    turn = async (to: string) => {
+      p.$$("button")
+        .find((b) => b.textContent === to)!
+        .click();
+      await tick();
+    },
+    was = p.$$("tbody tr");
+  await p.click(".own");
+  expect(texts()).toEqual(["Ada:13 pcs", "Bo:05 pcs"]);
+  // the same row with other data keeps its state
+  s.rows[0].total = 9;
+  await tick();
+  expect(texts()).toEqual(["Ada:19 pcs", "Bo:05 pcs"]);
+  await turn("Next");
+  expect(texts()).toEqual(["Cy:04 pcs", "Di:01 pcs"]);
+  expect(p.$$("tbody tr").every((x, i) => x === was[i])).toBe(true);
+  await turn("Previous");
+  expect(texts()).toEqual(["Ada:09 pcs", "Bo:05 pcs"]);
   expect(p.said).toEqual([]);
   p.end();
 });

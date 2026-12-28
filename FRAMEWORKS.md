@@ -29,7 +29,7 @@ const columns: TableColumn<Order>[] = [
 
 function Orders({ orders }: { orders: Order[] | undefined }) {
   const [picked, setPicked] = useState<Order[]>([]);
-  return <DataTable label="Orders" rows={orders} columns={columns} rowKey={(r) => r.id}
+  return <DataTable label="Orders" rows={orders} columns={columns} rowKey="id"
     select selected={picked} onSelect={setPicked}
     cells={{ status: (r) => <Status order={r} /> }}
     tools={picked.length > 0 && <Ship orders={picked} />} />;
@@ -47,7 +47,7 @@ const name = ref<Filter>({}), picked = ref<Order[]>([]);
 
 <template>
   <TextFilter label="Customer" v-model="name" />
-  <DataTable label="Orders" :rows="orders" :columns="columns" :row-key="(r) => r.id" select v-model:selected="picked">
+  <DataTable label="Orders" :rows="orders" :columns="columns" row-key="id" select v-model:selected="picked">
     <template #cell-status="row"><Status :order="row" /></template>
     <template #tools><Ship v-if="picked.length" :orders="picked" /></template>
   </DataTable>
@@ -63,7 +63,7 @@ const name = ref<Filter>({}), picked = ref<Order[]>([]);
 {#snippet status(row: Order)}<Status order={row} />{/snippet}
 
 <TextFilter label="Customer" bind:value={name} />
-<DataTable label="Orders" rows={orders} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ status }}>
+<DataTable label="Orders" rows={orders} {columns} rowKey="id" select bind:selected={picked} cells={{ status }}>
   {#snippet tools()}{#if picked.length}<Ship orders={picked} />{/if}{/snippet}
 </DataTable>
 ```
@@ -101,6 +101,9 @@ In Vue and Svelte the names are the same, and written as those have them:
   tree, with its context and its error boundary.
 - **`detail` gives each row a button** that opens what it draws under the row. It is drawn when the row opens. `expand={{ one: true, can: (r) => r.lines.length > 0, label: (r) => `Lines of order ${r.id}` }}`
   says how, and `expanded` holds the keys of the open rows. Not together with `virtual`.
+- **`rowKey` names the field with a row's id**, `rowKey="id"`. When the id is made of several, give a function: `` rowKey={(r) => `${r.shop}-${r.no}`} ``.
+- **What a component in a cell keeps belongs to its row.** It stays when the row's data change, and begins anew when another page puts another row there. The table row itself is used
+  again: do not remember anything by its element.
 - **`columns` and the settings are better constants.** Written in the component they work too: the table compares their words and numbers. When one of them changes
   (another label, another `size`), the table is drawn anew and begins at its first page, without its filters; picked rows stay only when the page holds them in `selected`.
 - **A function in `columns` that reads the page's state** is asked again only when its row changes. Use `cells` for what follows the page.
@@ -128,7 +131,7 @@ In React's StrictMode, which is for development, parts are drawn twice, so the s
 ## Components of your own
 
 A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. In Svelte: `<Dicra of={component} left={3} />`. It runs once, `() => props.rows` in it follows the page, and
-`<Slot of={props.cell} args={row} />` is a place the page fills.
+`<Slot of={props.cell} args={row} />` is a place the page fills. With `args={() => row.value}` it follows a signal, and with `who={() => row.value.id}` what the page keeps there begins anew for another id.
 
 ```tsx
 /** @jsxRuntime automatic */

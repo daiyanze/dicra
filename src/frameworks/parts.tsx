@@ -90,8 +90,8 @@ export interface TableSettings<R> {
   label: string;
   /** Better a constant outside the component. Other keys, labels or settings draw the table anew. */
   columns: readonly TableColumn<R>[];
-  /** What makes a row the same row when the rows change: its id. */
-  rowKey: (row: R) => string | number;
+  /** What makes a row the same row when the rows change: the name of the field with its id, "id", or a function that gives it. */
+  rowKey: (keyof R & string) | ((row: R) => string | number);
   /** The order when nobody has chosen one. */
   sort?: Sort;
   /** Rows on a page (50). */
@@ -149,8 +149,14 @@ export type TableRows<R> =
 export type DataTableProps<R, N = never> = TableSettings<R> & TableDrawn<R, N> & TableRows<R>;
 
 export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
-  const rowsBy = (rows: readonly R[]): ReadonlyMap<string | number, R> =>
-    new Map(rows.map((r) => [untrack(() => p.rowKey)(r), r]));
+  const keyBy =
+    (k: DataTableProps<R>["rowKey"]) =>
+    (r: R): string | number =>
+      typeof k === "function" ? k(r) : (r[k] as string | number);
+  const rowsBy = (rows: readonly R[]): ReadonlyMap<string | number, R> => {
+    const key = keyBy(untrack(() => p.rowKey));
+    return new Map(rows.map((r) => [key(r), r]));
+  };
   const picked = held<readonly R[], ReadonlyMap<string | number, R>>({
     value: () => p.selected,
     tell: (rows) => p.onSelect?.([...rows]),
@@ -191,6 +197,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
       "source",
     ],
     (now) => {
+      const key = keyBy(now.rowKey);
       // the rest: Svelte hands a snippet more than the row
       const columns = now.columns.map(
         (c): Column<R> =>
@@ -201,6 +208,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
                   <Slot
                     of={(...given: [R]) => now.cells![c.key](...given)}
                     args={() => row.value}
+                    who={() => key(row.value)}
                     text={cellOf(c, row.peek())}
                   />
                 ),
@@ -214,7 +222,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
       rows.atHand = true;
       const table = createTable<R>({
         columns,
-        key: now.rowKey,
+        key,
         sort: now.sort,
         size: now.size ?? (now.virtual ? Infinity : undefined),
         sizes: now.sizes,
@@ -241,6 +249,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
           pinFirst={now.pinFirst}
           narrow={now.narrow}
           rows={now.virtual}
+          anew
           detail={
             now.detail &&
             ((row) => <Slot of={(...given: [R]) => now.detail!(...given)} args={() => row.value} />)

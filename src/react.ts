@@ -5,7 +5,7 @@
  *   import { DataTable, TextFilter } from "dicra/react";
  *
  *   <TextFilter label="Customer" value={name} onChange={setName} />
- *   <DataTable label="Orders" rows={rows} columns={columns} rowKey={(r) => r.id} cells={{ status: (r) => <Status order={r} /> }} />
+ *   <DataTable label="Orders" rows={rows} columns={columns} rowKey="id" cells={{ status: (r) => <Status order={r} /> }} />
  *
  * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicra part go to its
  * error boundary. toReact() makes such a component of any dicra component; <Slot> in it is a place that React fills.

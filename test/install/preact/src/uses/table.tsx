@@ -20,7 +20,7 @@ export function Orders({ orders }: { orders: Order[] }) {
       label="Orders"
       rows={orders}
       columns={columns}
-      rowKey={(r) => r.id}
+      rowKey="id"
       select
       selected={picked}
       onSelect={setPicked}

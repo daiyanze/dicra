@@ -745,6 +745,57 @@ for (const f of FRAMEWORKS) {
   });
 }
 
+for (const f of FRAMEWORKS)
+  test(`${f.name}: another page takes over the rows, and no cell keeps what the one before had`, async () => {
+    const { ui, h } = f;
+    let ended = 0;
+    const effectOf = f.name === "react" ? React.useEffect : PreactHooks.useEffect;
+    const Cell = ({ name }: { name: string }) => {
+      const [n, set] = f.useState(0);
+      effectOf(
+        () => () => {
+          ended++;
+        },
+        [],
+      );
+      return h(
+        "button",
+        { className: "own", onClick: () => set(n + 1) },
+        `${name}:${n}`,
+        h("input"),
+      );
+    };
+    const p = await page(f, { rows: [...ROWS, { id: 4, name: "Di", total: 1 }] }, (s) =>
+      h(ui.DataTable<Row>, {
+        label: "Orders",
+        rows: s.rows,
+        rowKey: "id",
+        size: 2,
+        columns: [
+          { key: "name", label: "Name" },
+          { key: "total", label: "Total" },
+        ],
+        cells: { name: (r) => h(Cell, { name: r.name }) },
+      }),
+    );
+    const texts = () => p.$$("tbody tr").map((x) => x.textContent),
+      turn = (to: string) => p.click(p.$$("button").find((b) => b.textContent === to)!),
+      was = p.$$("tbody tr"),
+      typed = () => p.$$("tbody input").map((i) => (i as HTMLInputElement).value);
+    await p.click(".own");
+    p.$<HTMLInputElement>("tbody input").value = "typed";
+    expect(texts()).toEqual(["Ada:13", "Bo:05"]);
+    // the same row with other data keeps its state
+    await p.set({ rows: p.state().rows.map((r) => (r.id === 1 ? { ...r, total: 9 } : r)) });
+    expect([texts(), typed(), ended]).toEqual([["Ada:19", "Bo:05"], ["typed", ""], 0]);
+    await turn("Next");
+    expect([texts(), typed(), ended]).toEqual([["Cy:04", "Di:01"], ["", ""], 2]);
+    expect(p.$$("tbody tr").every((x, i) => x === was[i])).toBe(true);
+    await turn("Previous");
+    expect([texts(), typed(), ended]).toEqual([["Ada:09", "Bo:05"], ["", ""], 4]);
+    p.end();
+  });
+
 test("dicra/react: cells of rows that did not change are not drawn again, and a new page takes over the places of the old", async () => {
   const { DataTable } = await import("../../src/react");
   interface Item {

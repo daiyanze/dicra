@@ -5,7 +5,7 @@
  *
  *   <TextFilter label="Customer" bind:value={name} />
  *   {#snippet status(row)}<Status order={row} />{/snippet}
- *   <DataTable label="Orders" {rows} {columns} rowKey={(r) => r.id} select bind:selected={picked} cells={{ status }} />
+ *   <DataTable label="Orders" {rows} {columns} rowKey="id" select bind:selected={picked} cells={{ status }} />
  *
  * Snippets (cells, detail, tools, banner, empty, option) stay in the page's own tree: they have its context, and errors of a dicra part go to its
  * <svelte:boundary>. <Dicra of={component} ... /> puts any dicra component in the page; <Slot> in it is a place that a snippet fills.

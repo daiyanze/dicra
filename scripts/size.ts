@@ -164,7 +164,7 @@ const LIMITS: Record<string, number> = {
   "in React: DataTable, dicra/filters": 21_300,
   "in React: all of dicra/react": 27_400,
   "in Preact: DataTable": 15_600,
-  "in Vue: DataTable": 15_950,
+  "in Vue: DataTable": 16_100,
   "in Svelte: DataTable": 15_950,
   "shapes/data.css": 6_000,
 };
