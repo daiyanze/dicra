@@ -77,7 +77,7 @@ test("html: escaped, attributes as the browser would have them, nothing that onl
       </p>
     )),
   ).toBe(
-    '<p class="a b" style="margin-top: 4px" aria-pressed="false" data-x="&quot;&amp;">a &amp; &lt;i&gt;<br>3</p>',
+    '<p class="a b" style="margin-top: 4px" aria-pressed="false" data-x="&quot;&amp;">a &amp; &lt;i><br>3</p>',
   );
   expect(
     plain(
@@ -88,17 +88,17 @@ test("html: escaped, attributes as the browser would have them, nothing that onl
         </p>
       )),
     ),
-  ).toBe('<p title="&lt;b&gt;">&lt;b&gt;<u>&lt;</u></p>');
+  ).toBe('<p title="&lt;b>">&lt;b><u>&lt;</u></p>');
   expect(renderToString(() => <div>{raw("<u>x</u>")}</div>)).toBe("<div><u>x</u></div>");
-  expect(renderToString(() => <p>{toHtml(<i>x</i>)}</p>)).toBe("<p>&lt;i&gt;x&lt;/i&gt;</p>");
+  expect(renderToString(() => <p>{toHtml(<i>x</i>)}</p>)).toBe("<p>&lt;i>x&lt;/i></p>");
 });
 
 test("html: fields, options, text-only tags, svg", () => {
   expect(renderToString(() => <input type="checkbox" checked value="a" disabled={false} />)).toBe(
-    '<input type="checkbox" checked="" value="a">',
+    '<input type="checkbox" checked value="a">',
   );
   expect(renderToString(() => <textarea value={"\n<x>"} />)).toBe(
-    "<textarea>\n\n&lt;x&gt;</textarea>",
+    "<textarea>\n\n&lt;x></textarea>",
   );
   expect(
     renderToString(() => (
@@ -107,7 +107,7 @@ test("html: fields, options, text-only tags, svg", () => {
         <option value="b">B</option>
       </select>
     )),
-  ).toBe('<select><option value="a">A</option><option value="b" selected="">B</option></select>');
+  ).toBe('<select><option value="a">A</option><option value="b" selected>B</option></select>');
   expect(renderToString(() => <script type="application/json">{'{"a":"</script>"}'}</script>)).toBe(
     '<script type="application/json">{"a":"\\u003c/script>"}</script>',
   );

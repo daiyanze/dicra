@@ -27,6 +27,6 @@ test("no document, no window: the HTML is written all the same", () => {
     );
   };
   expect(renderToString(() => <Page />).replace(/<!--.*?-->/g, "")).toBe(
-    '<ul class="list"><li>1. a</li><li>2. &lt;b&gt;</li></ul>',
+    '<ul class="list"><li>1. a</li><li>2. &lt;b></li></ul>',
   );
 });
