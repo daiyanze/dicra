@@ -3,8 +3,8 @@
 /** A place along a chart: a name, a number, or a moment (a Date, or text as in 2026-12, 2026-12-05, 2026-12-05T10:00). */
 export type X = string | number | Date;
 
-/** Round numbers from below min to above max, about n of them. */
-export function ticks(min: number, max: number, n: number): number[] {
+/** Round numbers from below min to above max, about n of them. whole: none between two whole numbers, for what is counted. */
+export function ticks(min: number, max: number, n: number, whole = false): number[] {
   if (min === max) {
     if (max > 0 && min >= 0) min = 0;
     else if (min < 0) max = 0;
@@ -12,7 +12,11 @@ export function ticks(min: number, max: number, n: number): number[] {
   }
   const rough = (max - min) / Math.max(1, n),
     ten = 10 ** Math.floor(Math.log10(rough)),
-    step = [1, 2, 2.5, 5, 10].find((m) => m * ten >= rough * 0.999)! * ten;
+    round = [1, 2, 2.5, 5, 10].map((m) => m * ten),
+    step =
+      round.find((s) => s >= rough * 0.999 && (!whole || Number.isInteger(s))) ??
+      // under 0.1 a step, no round one is whole
+      1;
   const first = Math.floor(min / step + 1e-9),
     last = Math.ceil(max / step - 1e-9);
   // by whole steps and rounded, so 0.1 + 0.2 stays 0.3
