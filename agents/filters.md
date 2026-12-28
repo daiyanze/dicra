@@ -20,6 +20,7 @@ const day = signal<Filter>({ from: "2026-12-01" }), kind = signal<Filter>({}), p
 - Options: `items` (an array, or a function that reads a signal) or `search` (a promise of `{ value, label }[]`), never both.
 - `free` on `<Autocomplete>`: any text will do and the options only suggest. Without it, text that is no option goes back to the last choice.
 - Test a value of your own data with `passes("number", price.value)(row.price)`.
+- In a form of your own checks: `disabled`, `aria-invalid`, `aria-describedby`, `aria-required`, each a value or a function, and `onBlur`, which is quiet while the field's own list is open.
 - `id` when the page is drawn on a server first; otherwise leave it out.
 - One of few options, always one chosen: a plain `<select>` or `createSelect`, not these.
 - A picked row or date that changes what a page shows: `const sales = liveData<Sales>(load, () => `/api/sales?from=${day.value.from ?? ""}`, first)`, then

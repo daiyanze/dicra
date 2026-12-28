@@ -12,16 +12,20 @@
  */
 import {
   createElement,
+  forwardRef,
   Fragment,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { createPortal } from "react-dom";
 import type { Child } from "./jsx-runtime";
 import type { SelectItem } from "./headless/select";
+import type { PartHandle } from "./frameworks/core";
 import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
 
@@ -30,12 +34,16 @@ export const toReact = /* @__PURE__ */ layer({
   createElement,
   Fragment,
   createPortal,
+  forwardRef,
+  useImperativeHandle,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   reuse: true,
-}) as <P extends object>(component: (props: P) => Child) => (props: P) => ReactNode;
+}) as <P extends object>(
+  component: (props: P) => Child,
+) => (props: P & { ref?: Ref<PartHandle> }) => ReactNode;
 
 // marked pure: a page that takes one of them does not carry the others
 export const DataTable = /* @__PURE__ */ toReact(parts.DataTable) as <Row>(
@@ -45,12 +53,12 @@ export const TextFilter = /* @__PURE__ */ toReact(parts.TextFilter),
   NumberRange = /* @__PURE__ */ toReact(parts.NumberRange),
   DateRange = /* @__PURE__ */ toReact(parts.DateRange);
 export const MultiSelect = /* @__PURE__ */ toReact(parts.MultiSelect) as <Item extends SelectItem>(
-  p: MultiSelectProps<Item>,
+  p: MultiSelectProps<Item> & { ref?: Ref<PartHandle> },
 ) => ReactNode;
 export const Autocomplete = /* @__PURE__ */ toReact(parts.Autocomplete) as <
   Item extends SelectItem,
 >(
-  p: AutocompleteProps<Item>,
+  p: AutocompleteProps<Item> & { ref?: Ref<PartHandle> },
 ) => ReactNode;
 export const Chips = /* @__PURE__ */ toReact(parts.Chips);
 export const LineChart = /* @__PURE__ */ toReact(parts.LineChart) as <Row>(
@@ -64,7 +72,7 @@ export const BarChart = /* @__PURE__ */ toReact(parts.BarChart) as <Row>(
 ) => ReactNode;
 export const Sparkline = /* @__PURE__ */ toReact(parts.Sparkline);
 
-export { Slot } from "./frameworks/core";
+export { Slot, type PartHandle } from "./frameworks/core";
 export type DataTableProps<Row> = parts.DataTableProps<Row, ReactNode>;
 export type MultiSelectProps<Item extends SelectItem = SelectItem> = parts.MultiSelectProps<
   Item,

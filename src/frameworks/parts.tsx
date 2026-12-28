@@ -50,7 +50,7 @@ function piece(read: () => unknown, otherwise?: Child): () => Child {
  * is something else than the page's value.
  */
 function held<V, H = V>(p: {
-  value: () => V | undefined;
+  value: () => V | null | undefined;
   tell: (v: V) => void;
   none: V;
   to?: (v: V) => H;
@@ -60,12 +60,14 @@ function held<V, H = V>(p: {
     from = p.from ?? ((h: H) => h as unknown as V);
   let told = untrack(p.value) ?? p.none;
   const s = signal<H>(to(told), (a, b) => alike(from(a), from(b)));
+  // a form that is reset gives undefined or null for "nothing": one that never gave a value leaves it to the part
+  let given = false;
   effect(() => {
     const v = p.value();
-    if (v !== undefined) {
-      told = v;
-      s.value = to(v);
-    }
+    if (v === undefined && !given) return;
+    given = true;
+    told = v ?? p.none;
+    s.value = to(told);
   });
   effect(() => {
     const v = from(s.value);
@@ -256,35 +258,55 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
 
 export interface FieldProps<V> {
   label: string;
+  disabled?: boolean;
+  /** It holds something wrong: the red edge. The three aria-* are what form libraries hand to a field. */
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-required"?: boolean | "true" | "false";
+  /** The id of the message about it. */
+  "aria-describedby"?: string;
+  /** The focus went elsewhere, and not into the field's own list or calendar. */
+  onBlur?: () => void;
   /** The label is only for screen readers. */
   hideLabel?: boolean;
   id?: string;
-  /** Without it the field keeps its value by itself. */
-  value?: V;
+  /** Without it the field keeps its value by itself. null is none. */
+  value?: V | null;
   onChange?: (value: V) => void;
   /** Words in another language. */
   words?: Partial<FilterWords>;
 }
 export type FilterProps = FieldProps<Filter>;
 const NAME = ["label", "hideLabel", "id", "words"] as const;
+/** What a form says of it is followed: the field stays the same one. */
+const state = (p: Omit<FieldProps<unknown>, "value" | "onChange">): fields.FieldState => ({
+  disabled: () => p.disabled,
+  "aria-invalid": () => p["aria-invalid"],
+  "aria-required": () => p["aria-required"],
+  "aria-describedby": () => p["aria-describedby"],
+  onBlur: () => p.onBlur?.(),
+});
 const filterOf = (p: FilterProps) =>
   held<Filter>({ value: () => p.value, tell: (v) => p.onChange?.(v), none: {} });
 
 export type TextFilterProps = FilterProps & { placeholder?: string };
 export function TextFilter(p: TextFilterProps): Child {
   const value = filterOf(p);
-  return drawn(p, [...NAME, "placeholder"], (now) => <fields.TextFilter {...now} value={value} />);
+  return drawn(p, [...NAME, "placeholder"], (now) => (
+    <fields.TextFilter {...now} {...state(p)} value={value} />
+  ));
 }
 export type NumberRangeProps = FilterProps;
 export function NumberRange(p: NumberRangeProps): Child {
   const value = filterOf(p);
-  return drawn(p, NAME, (now) => <fields.NumberRange {...now} value={value} />);
+  return drawn(p, NAME, (now) => <fields.NumberRange {...now} {...state(p)} value={value} />);
 }
 /** min, max: the first and the last day that can be picked, "2026-12-05". */
 export type DateRangeProps = FilterProps & { min?: string; max?: string };
 export function DateRange(p: DateRangeProps): Child {
   const value = filterOf(p);
-  return drawn(p, [...NAME, "min", "max"], (now) => <fields.DateRange {...now} value={value} />);
+  return drawn(p, [...NAME, "min", "max"], (now) => (
+    <fields.DateRange {...now} {...state(p)} value={value} />
+  ));
 }
 
 export interface ChoiceSettings {
@@ -319,7 +341,7 @@ export type MultiSelectProps<T extends SelectItem = SelectItem, N = never> = Fil
 export function MultiSelect<T extends SelectItem>(p: MultiSelectProps<T, unknown>): Child {
   const value = filterOf(p);
   return drawn(p, [...CHOICE, "one"], (now) => (
-    <fields.MultiSelect<T> {...now} {...choices(p, now)} value={value} />
+    <fields.MultiSelect<T> {...now} {...state(p)} {...choices(p, now)} value={value} />
   ));
 }
 /** free: any text will do, the options are suggestions. */
@@ -328,7 +350,7 @@ export type AutocompleteProps<T extends SelectItem = SelectItem, N = never> = Fi
 export function Autocomplete<T extends SelectItem>(p: AutocompleteProps<T, unknown>): Child {
   const value = held<string>({ value: () => p.value, tell: (v) => p.onChange?.(v), none: "" });
   return drawn(p, [...CHOICE, "free"], (now) => (
-    <fields.Autocomplete<T> {...now} {...choices(p, now)} value={value} />
+    <fields.Autocomplete<T> {...now} {...state(p)} {...choices(p, now)} value={value} />
   ));
 }
 

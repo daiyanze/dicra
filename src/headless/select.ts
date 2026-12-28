@@ -154,10 +154,7 @@ export function createSelect<T extends SelectItem>(o: SelectOptions<T>): Select<
       last = all.length - 1;
     if (letter) type(k);
     else if (k === "Enter" || k === " " || (k === "ArrowUp" && e.altKey)) choose(active.peek());
-    else if (k === "Escape") {
-      e.stopPropagation();
-      box.close();
-    } else if (k === "ArrowDown") move(all[Math.min(at + 1, last)]);
+    else if (k === "ArrowDown") move(all[Math.min(at + 1, last)]);
     else if (k === "ArrowUp") move(all[Math.max(at - 1, 0)]);
     else if (k === "PageDown") move(all[Math.min(at + PAGE, last)]);
     else if (k === "PageUp") move(all[Math.max(at - PAGE, 0)]);

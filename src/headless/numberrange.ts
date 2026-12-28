@@ -5,7 +5,7 @@
  */
 import type { Filter } from "../data/view";
 import type { JSX } from "../jsx-runtime";
-import { effect, type Signal } from "../reactive";
+import { effect, signal, type Signal } from "../reactive";
 import { FILTER_WORDS, type FilterWords } from "../words";
 
 /** How far an arrow key moves a number: 1 below 100, then one unit of the second digit (1,234 moves by 100). */
@@ -22,14 +22,17 @@ export function createNumberRange(o: {
   value: Signal<Filter>;
   label: string;
   words?: Partial<FilterWords>;
+  /** Wrong for another reason than that it is no number. */
+  invalid?: () => boolean;
 }) {
   const words = { ...FILTER_WORDS, ...o.words };
   return {
     input(end: "min" | "max"): Omit<JSX.IntrinsicElements["input"], "children"> {
+      const bad = signal(false);
       const set = (el: HTMLInputElement) => {
         const n = typedNumber(el.value),
           { min, max }: Filter = { ...o.value.peek(), [end]: n ?? undefined };
-        el.setAttribute("aria-invalid", String(n === null));
+        bad.value = n === null;
         o.value.value = { ...(min !== undefined && { min }), ...(max !== undefined && { max }) };
       };
       return {
@@ -38,6 +41,7 @@ export function createNumberRange(o: {
         autocomplete: "off",
         placeholder: words[end],
         "aria-label": `${o.label}, ${words[end]}`,
+        "aria-invalid": () => bad.value || !!o.invalid?.(),
         // changed elsewhere (cleared, a link): the field follows. "1." and "1,000" are left as they were typed
         ref: (el) => {
           effect(() => {
@@ -47,7 +51,7 @@ export function createNumberRange(o: {
               (v === undefined && typedNumber(el.value) !== null)
             ) {
               el.value = String(v ?? "");
-              el.removeAttribute("aria-invalid");
+              bad.value = false;
             }
           });
         },

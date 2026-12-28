@@ -1,7 +1,7 @@
 /** The layer that React and Preact share: they differ only in where these functions come from. */
 import type { Child } from "../jsx-runtime";
 import { write } from "#html";
-import { mountPart, writePart, type Part } from "./core";
+import { focuser, mountPart, writePart, type Part } from "./core";
 
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- each framework's own types stand in react.ts and preact.ts */
 type Any = any;
@@ -9,6 +9,9 @@ export interface Hooks {
   createElement: (type: Any, props: Any, ...children: Any[]) => Any;
   Fragment: Any;
   createPortal: (child: Any, el: Any) => Any;
+  /** React's: with it a part takes a ref. */
+  forwardRef?: (draw: (props: Any, ref: Any) => Any) => Any;
+  useImperativeHandle?: (ref: Any, make: () => Any, on: unknown[]) => void;
   useEffect: (run: () => void | (() => void), on: unknown[]) => void;
   useLayoutEffect: (run: () => void | (() => void), on: unknown[]) => void;
   useRef: <T>(first: T) => { current: T };
@@ -23,19 +26,22 @@ export function layer({
   createElement: h,
   Fragment,
   createPortal,
+  forwardRef,
+  useImperativeHandle,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   reuse,
 }: Hooks & { reuse?: boolean }) {
-  return <P extends object>(component: (props: P) => Child) =>
-    function DicraPart(given: P): Any {
+  return <P extends object>(component: (props: P) => Child) => {
+    function DicraPart(given: P, ref?: Any): Any {
       const box = useRef<HTMLElement | null>(null),
         part = useRef<Part<P> | null>(null),
         set = useRef<P | null>(null),
         [, draw] = useState(0),
         [failed, fail] = useState<{ error: unknown } | null>(null);
+      useImperativeHandle?.(ref, () => focuser(() => box.current), []);
       if (failed) throw failed.error;
       // on a server React 18 warns of the other one, and neither runs
       const server = typeof document === "undefined",
@@ -84,5 +90,7 @@ export function layer({
           return p.drew.piece;
         }),
       );
-    };
+    }
+    return forwardRef ? forwardRef(DicraPart) : DicraPart;
+  };
 }

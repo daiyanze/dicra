@@ -9,7 +9,8 @@
  * another, and Down goes to the next.
  */
 import type { JSX } from "../jsx-runtime";
-import { computed, signal, type ReadSignal } from "../reactive";
+import { computed, onCleanup, signal, type ReadSignal } from "../reactive";
+import { onEscape } from "../ui/dom";
 
 export interface ChartOptions {
   label: string;
@@ -31,6 +32,8 @@ export interface Chart {
 export function createChart(o: ChartOptions): Chart {
   const set = signal<number | null>(null),
     kept = signal(o.from === "first" ? 0 : Infinity);
+  let off = () => {};
+  onCleanup(() => off());
   // the rows may have become fewer
   const clamp = (i: number) => Math.max(0, Math.min(o.count() - 1, i)),
     at = computed(() => (set.value === null || !o.count() ? null : clamp(set.value))),
@@ -55,10 +58,19 @@ export function createChart(o: ChartOptions): Chart {
       "aria-valuenow": () => now.value + 1,
       "aria-valuetext": () => (o.count() ? o.says(now.value) : ""),
       "aria-disabled": () => !o.count(),
-      onFocus: () => {
+      onFocus: (e) => {
+        const plot = e.currentTarget;
+        off();
+        off = onEscape(
+          () => {
+            set.value = null;
+          },
+          (t) => t === plot && set.peek() !== null,
+        );
         if (set.peek() === null && o.count()) go(kept.peek());
       },
       onBlur: () => {
+        off();
         set.value = null;
       },
       onPointerMove: point,
@@ -81,11 +93,7 @@ export function createChart(o: ChartOptions): Chart {
           Home: 0,
           End: Infinity,
         }[e.key];
-        if (e.key === "Escape" && set.peek() !== null) {
-          e.preventDefault();
-          e.stopPropagation();
-          set.value = null;
-        } else if (to !== undefined) {
+        if (to !== undefined) {
           e.preventDefault();
           go(to);
         }

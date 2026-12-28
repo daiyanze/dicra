@@ -287,3 +287,32 @@ test("vue: an error in a dicra part reaches onErrorCaptured, and all ends with t
   expect(said).toBe("It broke.");
   p.end();
 });
+
+test("vue: a field in a form: @blur, aria-invalid, disabled, and the focus by a template ref", async () => {
+  const s = reactive({ wrong: false, off: false }),
+    field = ref<{ focus: () => void } | null>(null);
+  let left = 0;
+  const p = await page(() => () => [
+    draw(ui.TextFilter, {
+      ref: field,
+      id: "text",
+      label: "Name",
+      disabled: s.off,
+      "aria-invalid": s.wrong,
+      onBlur: () => {
+        left++;
+      },
+    }),
+    draw("button", { id: "after" }),
+  ]);
+  const input = p.$("#text");
+  field.value!.focus();
+  expect(document.activeElement === input).toBe(true);
+  p.$("#after").focus();
+  expect(left).toBe(1);
+  s.wrong = s.off = true;
+  await tick();
+  expect([input.getAttribute("aria-invalid"), input.matches(":disabled")]).toEqual(["true", true]);
+  expect(p.said).toEqual([]);
+  p.end();
+});

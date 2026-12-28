@@ -102,3 +102,24 @@ test("dropdown: ArrowDown on the button opens on the first item, ArrowUp on the 
   key(button, "ArrowUp");
   expect(document.activeElement).toBe(items[2]);
 });
+
+test("Escape is not heard by a dialog around it that listens at the document first, and closes only what opened last", () => {
+  const outer = make(),
+    inner = make();
+  outer.panel.append(inner.box);
+  let heard = 0;
+  const dialog = () => heard++;
+  document.addEventListener("keydown", dialog, true);
+  popover(outer);
+  popover(inner);
+  outer.button.click();
+  inner.button.click();
+  inner.items[0].focus();
+  key(inner.items[0], "Escape");
+  expect([inner.panel.hidden, outer.panel.hidden, heard]).toEqual([true, false, 0]);
+  key(inner.button, "Escape");
+  expect([outer.panel.hidden, heard]).toEqual([true, 0]);
+  key(outer.button, "Escape");
+  expect(heard).toBe(1);
+  document.removeEventListener("keydown", dialog, true);
+});

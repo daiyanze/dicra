@@ -62,7 +62,11 @@ effect(() => {
 
 /** The bar at the top. begins: the addresses under which each is marked. */
 const TOP = [
-  { href: "/framework", label: "框架", begins: ["/framework", "/frameworks", "/rules", "/api"] },
+  {
+    href: "/framework",
+    label: "框架",
+    begins: ["/framework", "/frameworks", "/kits", "/rules", "/api"],
+  },
   { href: "/table", label: "组件", begins: PART_PAGES.map((p) => `/${p.id}`) },
   { href: "/themes", label: "主题", begins: ["/themes"] },
   { href: "/changes", label: "更改", begins: ["/changes"] },
@@ -246,6 +250,18 @@ startRouter({
         >
           <Uses d={d} />
         </Doc>
+      )),
+    ],
+    [
+      "/kits",
+      page("和别的组件库一起用", (d) => (
+        <Doc
+          at="/kits"
+          title="和别的组件库一起用"
+          about="页面已经有 Ant Design、shadcn 或 Element Plus 时，怎么让 dicra 的表格和筛选跟着它的颜色和深浅走，怎么放进 React Hook Form、VeeValidate 等表单库。例子都能直接抄。下面是仓库里的 KITS.md（英文）。"
+          md={d.docs.kits}
+          d={d}
+        />
       )),
     ],
     [
