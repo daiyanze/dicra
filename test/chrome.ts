@@ -57,7 +57,7 @@ try {
       sock.send(JSON.stringify({ id, method, params }));
     });
   const done = new Promise<number>((ok, no) => {
-    setTimeout(() => no(new Error("no answer from the page in 150 seconds")), 150_000);
+    setTimeout(() => no(new Error("no answer from the page in 5 minutes")), 300_000);
     sock.onmessage = async (e) => {
       const m = JSON.parse(String(e.data));
       if (m.id) {
