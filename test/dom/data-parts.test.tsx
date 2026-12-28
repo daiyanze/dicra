@@ -153,7 +153,12 @@ test("DataTable: rows under rows open, are sorted among their own, and a filter 
 });
 
 test("DataTable: rows under a row are asked for when it opens, again after another order, and after a failure", async () => {
-  let fail = false;
+  let fail = false,
+    answer = () => {};
+  // the first answer comes when the test lets it: how long a moment is differs from browser to browser
+  let held: Promise<void> | undefined = new Promise((ok) => {
+    answer = ok;
+  });
   const asked: string[] = [];
   let table!: ReturnType<typeof createTable<Row>>;
   const { all, $, stop } = await draw(() => {
@@ -165,7 +170,7 @@ test("DataTable: rows under a row are asked for when it opens, again after anoth
         has: (r) => !!r.items,
         load: async (r, view) => {
           asked.push(`${r.id} ${view.sort?.key ?? "-"}`);
-          await wait();
+          await (held ?? wait());
           if (fail) throw new Error("The line is down.");
           return r.items ?? [];
         },
@@ -175,8 +180,10 @@ test("DataTable: rows under a row are asked for when it opens, again after anoth
   });
   const names = () => all("tbody .tbl-twig > div").map((x) => x.textContent);
   $(".tbl-twig button").click();
-  await wait(0);
+  await wait();
   expect($(".tbl-twig button").getAttribute("aria-busy")).toBe("true");
+  held = undefined;
+  answer();
   await wait(20);
   expect(names()).toEqual(["Books", "Novels", "Atlases", "Art"]);
   table.sortBy("n");
