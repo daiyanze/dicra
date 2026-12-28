@@ -334,8 +334,9 @@ test("ScatterChart: as wide as its place, and the pointer finds the nearest dot"
       el.style.width = `${width}px`;
       await wait();
       const r = plot.getBoundingClientRect(),
-        dots = $(".sct-dots").getBoundingClientRect();
-      expect(dots.right <= r.right && dots.right > r.right - 30).toBe(true);
+        // from what is drawn: the box of a line of no length differs from browser to browser
+        last = r.left + Number(/.*M([\d.]+)/.exec($(".sct-dots").getAttribute("d")!)![1]);
+      expect(last <= r.right - 4 && last > r.right - 30).toBe(true);
       await chrome("Input.dispatchMouseEvent", {
         type: "mouseMoved",
         x: r.right - 60,
@@ -346,7 +347,7 @@ test("ScatterChart: as wide as its place, and the pointer finds the nearest dot"
       const tip = $(".cht-tip").getBoundingClientRect(),
         on = $(".sct-on").getBoundingClientRect();
       expect(tip.left >= r.left && tip.right <= r.right).toBe(true);
-      expect(Math.abs(on.right - dots.right) < 8).toBe(true);
+      expect(Math.abs(on.left + on.width / 2 - last) < 1).toBe(true);
     }
   } finally {
     end();

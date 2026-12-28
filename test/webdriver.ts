@@ -130,8 +130,38 @@ const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
         ]),
       ),
     ),
-  "Input.dispatchMouseEvent": (p) =>
-    settle(
+  "Input.dispatchMouseEvent": (p) => {
+    // with Shift held: all of it in one call with the release, as safaridriver loses a key held from one call to the next
+    if (p.modifiers) {
+      if (p.modifiers !== 8) throw new Error("only Shift can be held with the mouse here");
+      if (p.type !== "mouseReleased") return Promise.resolve();
+      const pause = { type: "pause", duration: 0 },
+        value = "\uE008";
+      return settle(
+        wd("/actions", {
+          actions: [
+            {
+              type: "key",
+              id: "key",
+              actions: [{ type: "keyDown", value }, pause, pause, pause, { type: "keyUp", value }],
+            },
+            {
+              type: "pointer",
+              id: "mouse",
+              parameters: { pointerType: "mouse" },
+              actions: [
+                pause,
+                move(p as { x: number; y: number }),
+                { type: "pointerDown", button: 0 },
+                { type: "pointerUp", button: 0 },
+                pause,
+              ],
+            },
+          ],
+        }),
+      );
+    }
+    return settle(
       act(
         "pointer",
         [
@@ -147,7 +177,8 @@ const DO: Record<string, (p: Record<string, unknown>) => Promise<unknown>> = {
         ],
         "mouse",
       ),
-    ),
+    );
+  },
   "Input.dispatchTouchEvent": (p) =>
     touch(p.type as string, p.touchPoints as { x: number; y: number }[]),
   "Emulation.setTouchEmulationEnabled": async () => {},
