@@ -22,19 +22,30 @@ function Step(p: {
   open?: boolean;
   line: Child;
   body: () => Child;
+  /** There is nothing to open. */
+  bare?: () => boolean;
 }) {
-  const seen = signal(!!p.open);
+  const seen = signal(!!p.open),
+    bare = () => !!p.bare?.();
   return (
     <details
       class="step"
       data-kind={p.kind}
       data-state={p.state}
+      data-bare={bare}
       open={p.open}
       onToggle={(e) => {
         if (e.currentTarget.open) seen.value = true;
       }}
     >
-      <summary>{p.line}</summary>
+      <summary
+        tabindex={() => (bare() ? -1 : undefined)}
+        onClick={(e) => {
+          if (bare()) e.preventDefault();
+        }}
+      >
+        {p.line}
+      </summary>
       <div class="step-body">{() => seen.value && untrack(p.body)}</div>
     </details>
   );
@@ -141,6 +152,7 @@ export function ToolCall(p: {
         kind="tool"
         state={state}
         open={untrack(() => p.open)}
+        bare={() => !p.children && now(p.input) === undefined && now(p.output) === undefined}
         line={
           <>
             <span class="step-mark" aria-hidden="true" />

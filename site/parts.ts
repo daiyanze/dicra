@@ -20,6 +20,8 @@ interface One {
   vars?: string[];
   /** Its name in size.json, where that is not the first of names. null: it is no code of its own. */
   size?: string | null;
+  /** Its samples for other frameworks, where they are not those of its family. */
+  uses?: string;
   /** Where the comment at the top of the file tells of others only. */
   untold?: true;
 }
@@ -1226,6 +1228,129 @@ const FAMILIES: Family[] = [
     ],
   },
   {
+    part: "chat",
+    files: ["components/chat"],
+    shapes: ["chat"],
+    uses: "chat",
+    pages: [
+      {
+        id: "chat",
+        title: t("消息列表", "Chat"),
+        names: "Chat",
+        about: t(
+          "装下一段对话的框：新的字出来时停在最下面，往上翻就不再跟着走，有按钮回到最新的一条。",
+          "Holds a talk: it stays at the newest words while they come, lets go when the reader scrolls up, and has a button back.",
+        ),
+        states: ["a talk"],
+        vars: ["--chat"],
+      },
+      {
+        id: "message",
+        title: t("单条消息", "Message"),
+        names: "Message",
+        about: t(
+          "对话里的一条，自己的或 AI 的。里面放文字、表格、图表都行，下面有复制和重试。",
+          "One message, the reader's or the model's. It holds text, a table or a chart, with copy and retry under it.",
+        ),
+        also: ["MessageProps"],
+        states: ["a talk", "still being written", "an answer that broke off"],
+        vars: ["--msg"],
+      },
+      {
+        id: "composer",
+        title: t("输入框", "Composer"),
+        names: "Composer",
+        about: t(
+          "写问题的地方：回车发送，中文输入法选词时不会误发；可以带文件，AI 正在回答时按钮变成停止。",
+          "Where a question is written. Enter sends, but not while an input method is choosing a word; files can go along, and the button stops an answer that is on its way.",
+        ),
+        also: ["ComposerProps"],
+        files: ["components/composer"],
+        states: ["where to write, with files", "an answer is on its way"],
+        vars: ["--send"],
+      },
+      {
+        id: "suggestions",
+        title: t("推荐问题", "Suggestions"),
+        names: "Suggestions",
+        about: t(
+          "几个可以直接点的问题，用来开头，或者接着往下问。",
+          "A few questions to press, to begin with or to go on.",
+        ),
+        also: ["Suggestion"],
+        states: ["questions to begin with"],
+        vars: ["--chat"],
+      },
+      {
+        id: "markdown",
+        title: t("回答的文字", "Answer text"),
+        names: "Markdown",
+        about: t(
+          "边收边画的 Markdown：只重画正在写的那一段。里面的 HTML 不会运行，图片变成链接。写好的内容页用富文本排版。",
+          "Markdown that is drawn while it comes: only the block being written is drawn again. HTML in it does not run, and a picture becomes a link. For a finished article, use prose.",
+        ),
+        also: ["MarkdownProps"],
+        files: ["components/answer"],
+        states: ["a list, a table, code, a source", "a chart in the text", "still being written"],
+        vars: ["--chat"],
+      },
+      {
+        id: "sources",
+        title: t("引用来源", "Sources"),
+        names: "Sources",
+        about: t(
+          "回答是根据什么来的，按文中的编号列出。文字里的 [1] 会指向第一条。",
+          "What an answer is based on, in the order of the numbers in it. [1] in the text leads to the first.",
+        ),
+        also: ["SourceItem"],
+        files: ["components/answer"],
+        uses: "agent",
+        states: ["where it comes from"],
+        vars: ["--step"],
+      },
+      {
+        id: "thinking",
+        title: t("思考过程", "Thinking"),
+        names: "Thinking",
+        about: t(
+          "AI 回答之前想了什么，平时收成一行，写着想了多久，点开才看全文。",
+          "What the model thought before it answered: one line with how long it took, and all of it when opened.",
+        ),
+        files: ["components/work"],
+        uses: "agent",
+        states: ["what it thought"],
+        vars: ["--step"],
+      },
+      {
+        id: "tool-call",
+        title: t("工具调用", "Tool call"),
+        names: "ToolCall",
+        about: t(
+          "AI 去查了什么、做了什么：一行写清楚事情和结果，点开看传进去和拿回来的数据。失败的原因直接写在外面。",
+          "What the model looked up or did: a line with the thing and what came of it, and the data in and out when opened. Why it failed is in sight.",
+        ),
+        also: ["ToolState", "toolState"],
+        files: ["components/work"],
+        uses: "agent",
+        states: ["a tool, in every state"],
+        vars: ["--step"],
+      },
+      {
+        id: "approval",
+        title: t("执行前确认", "Approval"),
+        names: "Approval",
+        about: t(
+          "AI 要发送、付款或删除之前，先请人同意。写清楚会发生什么，没送到就再问一次。自己的操作要确认，用确认框。",
+          "Asks a person before the model sends, pays or deletes. It says what will happen, and asks again when the answer did not get through. For an action of the reader's own, use a confirmation.",
+        ),
+        files: ["components/work"],
+        uses: "agent",
+        states: ["asks before it does something", "it was answered"],
+        vars: ["--step"],
+      },
+    ],
+  },
+  {
     part: "branch",
     files: ["components/branch"],
     shapes: ["branch", "field", "combo", "tree"],
@@ -1356,6 +1481,20 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
     ],
   ],
   [
+    t("AI 对话", "AI chat"),
+    [
+      "chat",
+      "message",
+      "composer",
+      "suggestions",
+      "markdown",
+      "sources",
+      "thinking",
+      "tool-call",
+      "approval",
+    ],
+  ],
+  [
     t("填写", "Input"),
     [
       "form",
@@ -1427,6 +1566,19 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. */
 const STATES: Record<string, string> = {
+  "a talk": "一段对话",
+  "questions to begin with": "用来开头的问题",
+  "still being written": "还在写",
+  "an answer that broke off": "回答中断了",
+  "a list, a table, code, a source": "列表、表格、代码和来源",
+  "a chart in the text": "文字里的图表",
+  "where to write, with files": "写问题，可以带文件",
+  "an answer is on its way": "正在回答",
+  "what it thought": "想了什么",
+  "a tool, in every state": "工具的每种状态",
+  "asks before it does something": "做之前先问",
+  "it was answered": "已经回答",
+  "where it comes from": "根据什么来的",
   kinds: "种类",
   small: "小号",
   disabled: "不可用",

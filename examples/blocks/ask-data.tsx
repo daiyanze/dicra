@@ -223,7 +223,7 @@ const ByMonth = ({ rows }: { rows: Month[] }) => (
     ]}
     stacked
     height={220}
-    format={(n, short) => (short ? `$${n / 1000}K` : `$${n.toLocaleString("en-US")}`)}
+    format={(n, short) => (short ? `$${n ? `${n / 1000}K` : 0}` : `$${n.toLocaleString("en-US")}`)}
   />
 );
 

@@ -248,6 +248,11 @@ test("Composer attach: files by the button, the wrong ones named, taken out agai
 test("Thinking and ToolCall: a line that opens, its state in words, the reason of a failure in sight", async () => {
   const state = signal<import("../../src/index").ToolState>("running"),
     live = signal(true);
+  const bare = await draw(() => <ToolCall label="Write" state="waiting" />);
+  const line = bare.$("summary");
+  line.click();
+  expect([line.tabIndex, bare.$<HTMLDetailsElement>("details").open]).toEqual([-1, false]);
+  bare.stop();
   const loop: Record<string, unknown> = {};
   loop.self = loop;
   const { all, $, stop } = await draw(() => (
@@ -277,6 +282,7 @@ test("Thinking and ToolCall: a line that opens, its state in words, the reason o
   state.value = "done";
   expect(tool.querySelector("summary")!.textContent).toBe("Look upDone3 rows");
   state.value = "failed";
+  expect(tool.dataset.bare).toBe(undefined);
   expect($(".tool-error").textContent).toBe("No answer");
   expect(
     ["input-streaming", "input-available", "approval-requested", "output-error"].map(toolState),

@@ -9,7 +9,7 @@ the fix. Do what the message says.
 
 ## Which page to read
 
-This page is for every task. Then read only the pages for what you build; each has the code, the rules and where the props are.
+This page is for every task. Of the others, read only those for what you build.
 
 | You need | Read |
 | --- | --- |
@@ -21,12 +21,13 @@ This page is for every task. Then read only the pages for what you build; each h
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
 | `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
 | For a phone: `<Screen>`, `<NavBar>`, `<TabBar>`, `<Fab>`, `<Sheet>`, `choose`, `<Wheel>`, `<Wheels>`, `<Keypad>`, `<PullRefresh>`, `<LoadMore>`, `<SwipeActions>`, `<Carousel>`, `viewImages` | [agents/touch.md](agents/touch.md) |
+| AI chat: `<Chat>`, `<Message>`, `<Composer>`, `<Markdown>`, `<Suggestions>`, `<Thinking>`, `<ToolCall>`, `<Approval>`, `<Sources>` | [agents/chat.md](agents/chat.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |
-| A page inside a native app (React Native, a WebView): `startWebview`, `tellApp`, `onApp`, `buzz` | [agents/webview.md](agents/webview.md) |
+| A page inside a native app (a WebView): `startWebview`, `tellApp`, `onApp`, `buzz` | [agents/webview.md](agents/webview.md) |
 | To change dicra itself | [agents/dicra.md](agents/dicra.md) |
 
-`components/table` and the like on those pages is `src/components/table.tsx` in the repository and `lib/components/table.d.ts` in the installed package.
+`components/table` there is `src/components/table.tsx` in the repository, `lib/components/table.d.ts` in the package.
 
 ## JSX
 
@@ -224,12 +225,12 @@ startRouter({
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 - Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
-- Whole pages to copy, one file each, that import only from "dicra": `examples/blocks` (dashboard, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
+- Whole pages to copy, a file each, from "dicra" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
 - A whole app to copy from: `examples/shop` (overview, list, detail, form).
 
 ## In a React, Preact, Vue or Svelte app
 
-`dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips` and the charts as components of that framework: write them as any other there, not with signals. Props
+`dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips`, the charts and AI chat as components of that framework: write them as any other there, not with signals. Props
 and rules: FRAMEWORKS.md. Beside Ant Design, shadcn/ui or Element Plus, or in a form library: KITS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
 and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
 

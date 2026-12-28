@@ -338,8 +338,8 @@ startRouter({
           at="/frameworks"
           title={t("用在 React、Vue 里", "In React, Vue and others")}
           about={t(
-            "React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选和图表当自己的组件写。后半页讲全部参数、写法规则和服务端渲染。",
-            "A page in React, Preact, Vue or Svelte stays as it is and uses dicra's table, filters and charts like components of its own. The second half has every prop, the rules, and rendering on a server.",
+            "React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选、图表和 AI 对话当自己的组件写。后半页讲全部参数、写法规则和服务端渲染。",
+            "A page in React, Preact, Vue or Svelte stays as it is and uses dicra's table, filters, charts and AI chat like components of its own. The second half has every prop, the rules, and rendering on a server.",
           )}
           md={d.docs.frameworks}
           d={d}

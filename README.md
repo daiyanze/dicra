@@ -16,7 +16,10 @@ Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, 
 mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
 ([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
-The table, the filter fields and the charts also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md). Beside Ant Design, shadcn/ui or Element Plus, and in form libraries: [KITS.md](KITS.md).
+For a talk with a model there are the messages, the field, text that is drawn while it comes, tools, sources and a question to a person before anything is done, with dicra's tables and charts in
+the answers. dicra does not call a model: your server does. A page to begin from: `examples/blocks/ask-data.tsx`.
+
+The table, the filter fields, the charts and the parts of such a talk also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md). Beside Ant Design, shadcn/ui or Element Plus, and in form libraries: [KITS.md](KITS.md).
 
 ## When to use it
 
@@ -73,9 +76,10 @@ The files are in `src/`.
 | `components/menu.tsx`, `over.tsx`, `bars.tsx`, `notice.tsx`, `ui/toast.ts` | `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`, `toast()` |
 | `components/item.tsx`, `fold.tsx`, `ways.tsx`, `text.tsx`, `tree.tsx`, `sort.tsx`, `time.tsx`, `pie.tsx` | lists, faces, folds, the way here, pages, steps, writing, trees, an order to drag, two parts with a line, time, QR codes, a pie |
 | `components/appbar.tsx`, `sheet.tsx`, `wheel.tsx`, `touch.tsx`, `slides.tsx` | for a phone: bars, sheets, wheels, pull to refresh, load more, swiped rows, a keypad, a carousel, pictures. `bun run dev examples/gallery` shows every component in every theme |
+| `components/chat.tsx`, `composer.tsx`, `answer.tsx`, `work.tsx` | a talk with a model: `<Chat>`, `<Message>`, `<Suggestions>`, `<Composer>`, `<Markdown>`, `<Sources>`, `<Thinking>`, `<ToolCall>`, `<Approval>` |
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
-| `react.ts`, `preact.ts`, `vue.ts`, `svelte.ts`, `svelte/*`, `frameworks/*` | the table, the fields and the charts as components of React, Preact, Vue and Svelte, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |
+| `react.ts`, `preact.ts`, `vue.ts`, `svelte.ts`, `svelte/*`, `frameworks/*` | the table, the fields, the charts and the parts of a talk with a model as components of React, Preact, Vue and Svelte, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |
 | `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicra: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
 | `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
 | `examples/blocks` | whole pages to copy, one file each: a dashboard, a list, a detail, a form in steps, settings, a team, a plan, signing in and up, the frame of an app, a page for a phone. `bun run dev examples/blocks` |

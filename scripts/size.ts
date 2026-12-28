@@ -103,6 +103,11 @@ const PARTS: Record<string, Record<string, string[]>> = {
   Transfer: { "components/transfer": ["Transfer"] },
   TagsField: { "components/tags": ["TagsField"] },
   ColorField: { "components/input": ["ColorField"] },
+  "Chat, Message, Composer, Markdown": {
+    "components/chat": ["Chat", "Message"],
+    "components/composer": ["Composer"],
+    "components/answer": ["Markdown"],
+  },
   // each on its page in the documentation
   TableFilter: { "components/filters": ["TableFilter"] },
   TextFilter: { "components/filters": ["TextFilter"] },
@@ -153,12 +158,24 @@ const PARTS: Record<string, Record<string, string[]>> = {
   viewImages: { "components/slides": ["viewImages"] },
   Timeline: { "components/time": ["Timeline"] },
   QrCode: { "components/time": ["QrCode"] },
+  Chat: { "components/chat": ["Chat"] },
+  Message: { "components/chat": ["Message"] },
+  Suggestions: { "components/chat": ["Suggestions"] },
+  Composer: { "components/composer": ["Composer"] },
+  Markdown: { "components/answer": ["Markdown"] },
+  Sources: { "components/answer": ["Sources"] },
+  Thinking: { "components/work": ["Thinking"] },
+  ToolCall: { "components/work": ["ToolCall"] },
+  Approval: { "components/work": ["Approval"] },
   answerPage: { "data/view": ["answerPage"] },
   webview: { webview: ["startWebview", "tellApp", "onApp"] },
   palette: { "ui/palette": ["createPalette"] },
   "in React: DataTable": { react: ["DataTable"] },
   "in React: DataTable, dicra/filters": { react: ["DataTable"], filters: [] },
   "in React: all of dicra/react": { react: ["*"] },
+  "in React: Chat, Message, Composer, Markdown": {
+    react: ["Chat", "Message", "Composer", "Markdown"],
+  },
   "in Preact: DataTable": { preact: ["DataTable"] },
   "in Vue: DataTable": { vue: ["DataTable"] },
   "in Svelte: DataTable": { svelte: ["DataTable"] },
@@ -167,6 +184,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
 const CSS = [
   "shapes/all.css",
   "shapes/data.css",
+  "shapes/ai.css",
   "shapes/base.css",
   "shapes/button.css",
   "shapes/tabs.css",
@@ -212,6 +230,7 @@ const CSS = [
   "shapes/edit.css",
   "shapes/branch.css",
   "shapes/transfer.css",
+  "shapes/chat.css",
   "themes/soft.css",
   "themes/quiet.css",
   "themes/ticket.css",
@@ -222,12 +241,13 @@ const CSS = [
  * more raises the number here, in the same pull request, and says why.
  *
  * Raised for rows under rows and names over several columns: 1.2 KB here, 1.8 KB in a framework. They are drawn, sorted and filtered where the other rows are.
+ * Raised for all of dicra/react only: the nine parts of a talk with a model, 7.9 KB that a page with a table does not load.
  */
 const LIMITS: Record<string, number> = {
   "<DataTable>, remoteSource": 13_500,
   "in React: DataTable": 17_300,
   "in React: DataTable, dicra/filters": 23_000,
-  "in React: all of dicra/react": 29_200,
+  "in React: all of dicra/react": 37_200,
   "in Preact: DataTable": 17_300,
   "in Vue: DataTable": 18_000,
   "in Svelte: DataTable": 17_900,

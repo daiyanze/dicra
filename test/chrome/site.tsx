@@ -131,7 +131,7 @@ test("the documentation: components, exports, and a version next to the one befo
   await until("the sample in Vue", () => use().includes("<template #detail="));
   await go("/frameworks", "用在 React、Vue 里");
   expect(
-    use().includes("<BarChart") &&
+    all(".use .code pre").some((p) => p.textContent!.includes("<BarChart")) &&
       all(".use .code pre")
         .slice(1)
         .every((p) => p.textContent!.includes(`from "dicra/vue"`)),

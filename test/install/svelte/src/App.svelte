@@ -1,9 +1,11 @@
 <script lang="ts">
   import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicra/svelte";
   import Sales from "./uses/charts.svelte";
+  import LateOrders from "./uses/agent.svelte";
+  import Ask from "./uses/chat.svelte";
   import FindOrders from "./uses/filters.svelte";
   import Orders from "./uses/table.svelte";
-  import { months, orders as sampleOrders } from "../../shared/uses";
+  import { late, months, orders as sampleOrders } from "../../shared/uses";
 
   interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
   let orders = $state<Order[]>([
@@ -28,4 +30,4 @@
   {#snippet detail(row)}<p>{row.day}</p>{/snippet}
   {#snippet tools()}{picked[0]?.customer}{/snippet}
 </DataTable>
-<Orders orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales {months} loading={false} />
+<Orders orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales {months} loading={false} /><Ask /><LateOrders answer={late} onAgree={async () => {}} />

@@ -105,6 +105,8 @@
   "a pie": "饼图",
   "dots, squares by strength, a gauge": "点、按深浅着色的方块、仪表盘",
   "a tree in a field, a list for each level": "字段里的一棵树，每层一个列表",
+  "a talk with a model": "AI 对话",
+  ".chat, .msg, .hints, .send, .chat-text, .step, .approve (components/chat.tsx, composer.tsx, answer.tsx, work.tsx)": ".chat, .msg, .hints, .send, .chat-text, .step, .approve（components/chat.tsx、composer.tsx、answer.tsx、work.tsx）",
   "two lists side by side": "并排的两个列表",
   "a value changed where it stands": "就地修改的值",
   "tags, colours": "标签、颜色",

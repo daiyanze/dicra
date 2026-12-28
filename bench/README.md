@@ -80,6 +80,42 @@ and layout are done, and in brackets the scripts alone. Before: each page made i
 
 The first time the table is drawn did not get faster: 34 ms in React with `parts`, against 15 with `text`. React puts its listeners on every element it draws into, once for each cell.
 
+## One more word in a long talk
+
+`bun bench/chat/run.ts [words] [names...]` puts a talk into a page of each framework, with `<Chat>`, `<Message>` and `<Markdown>`, every answer with a list, a small table and a block of
+code. The last answer grows by one word at a time. `react` and `preact` draw every message again for each word, as a page written plainly does; with `?memo` each message is a component
+in `memo()`, which skips those that did not change.
+
+2026-12-28, React 19.3.1, Preact 11.3.0, Vue 3.5.48, Svelte 5.63.0, Chrome 159, a 4-core cloud machine, 200 words, the middle one. Milliseconds until styles and layout are done, and in
+brackets the scripts alone. A screen with 60 frames a second leaves 16.7.
+
+| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1000 | 0.4 (0.1) | 0.7 (0.4) | 0.5 (0.3) | 0.6 (0.4) | 0.4 (0.2) | 0.5 (0.3) | 0.4 (0.2) |
+| 200 | 1000 | 1.0 (0.1) | 2.4 (1.8) | 1.0 (0.3) | 2.9 (2.3) | 0.9 (0.3) | 1.9 (1.3) | 0.8 (0.2) |
+| 1000 | 1000 | 3.8 (0.2) | 11.2 (8.8) | 3.2 (0.7) | 14.5 (11.9) | 2.8 (0.5) | 8.6 (6.1) | 2.6 (0.3) |
+| 20 | 50000 | 1.3 (0.5) | 2.2 (1.4) | 2.1 (1.2) | 1.5 (0.7) | 1.3 (0.5) | 1.5 (0.7) | 1.3 (0.6) |
+
+The slowest of the 200 words:
+
+| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1000 | 1.3 | 1.5 | 1.8 | 1.4 | 1.0 | 1.2 | 1.1 |
+| 200 | 1000 | 4.8 | 8.2 | 6.4 | 9.3 | 4.6 | 6.2 | 4.0 |
+| 1000 | 1000 | 10.0 | 18.4 | 13.2 | 17.2 | 11.9 | 14.1 | 15.5 |
+| 20 | 50000 | 2.8 | 5.1 | 5.1 | 4.7 | 5.5 | 4.3 | 4.9 |
+
+To open the talk, all of it at once:
+
+| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1000 | 33 | 59 | 59 | 59 | 45 | 67 | 71 |
+| 200 | 1000 | 55 | 77 | 80 | 75 | 73 | 81 | 143 |
+| 1000 | 1000 | 218 | 370 | 404 | 331 | 320 | 384 | 936 |
+| 20 | 50000 | 40 | 47 | 58 | 53 | 48 | 56 | 55 |
+
+A long answer costs little, since only its last block is drawn again. Many messages cost more where the framework goes through all of them. Not measured: a phone, other browsers, painting.
+
 ## js-framework-benchmark
 
 `app.tsx` is the keyed table of [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), the one most

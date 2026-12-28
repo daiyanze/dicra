@@ -159,6 +159,7 @@ export function Composer(p: ComposerProps) {
             <>
               <input
                 type="file"
+                aria-label={words.attach}
                 hidden
                 accept={rules().accept}
                 multiple={rules().multiple ?? true}

@@ -83,6 +83,17 @@
 | [数据看板](https://recent.design/i/qbsvs1j-spacing-visualization-dashboard) | 一排数字，一张主图，旁边放窄的列表 |
 | [发票](https://recent.design/i/slwg0ri-minimal-invoice-design) | 金额靠右对齐，层次靠字重和留白 |
 
+AI 对话（“问数据”区块和那 9 个组件）是 2026-12-28 看的：
+
+| 参考 | 取了什么 |
+| --- | --- |
+| [AI 助手卡片](https://recent.design/i/7aizkgn) | 只有读者自己的话有底色，回答直接写在页面上；每次用工具占一行 |
+| [AI 任务输入](https://recent.design/i/3edl2eq) | 开头的问题和输入框一起出现 |
+
+- 回答里的表格和图表是主角，所以思考、工具和来源都只是一行灰字，点开才有底色。
+- 只有请人确认的那一块有边框，因为那里要读者做决定。
+- ui-ux-pro-max 推荐的紫色和青色“AI 风格”没有用：颜色跟着页面的主题，AI 的部分和别的部分一个样。
+
 前两版的参考：
 
 2026-12-25 在 recent.design 上看的。只取做法，不照搬样子。

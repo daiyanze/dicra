@@ -151,7 +151,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-1);
-  margin: var(--ui-space-1) calc(var(--ui-space-2) * -1) 0;
+  margin: var(--ui-space-1) 0 0 calc(var(--ui-space-2) * -1);
 }
 .msg-foot[hidden],
 .msg-foot:not(:has(*)) {
@@ -273,7 +273,14 @@ a.cite:hover {
 .step summary > small:empty {
   display: none;
 }
-.step summary::after {
+.step[data-bare] summary {
+  color: var(--ui-muted);
+  cursor: default;
+}
+.chat-text + .sources {
+  margin-top: var(--ui-space-2);
+}
+.step:not([data-bare]) summary::after {
   content: "";
   box-sizing: content-box;
   flex: none;
