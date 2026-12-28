@@ -1,6 +1,7 @@
 /* The shape of <Dialog> (components/dialog.tsx): .dlg > .dlg-head, .dlg-body, .dlg-foot; data-side="right|left|bottom" for a panel along the edge, "full" for the whole screen. */
 :where([data-ui]) {
   --dlg-bg: initial;
+  --dlg-font: initial;
   --dlg-gap: initial;
   --dlg-grow: initial;
   --dlg-max-h: initial;
@@ -46,6 +47,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
+  font-family: var(--dlg-font, var(--ui-font));
   font-size: var(--ui-text-lg);
   font-weight: var(--ui-strong);
   overflow-wrap: anywhere;

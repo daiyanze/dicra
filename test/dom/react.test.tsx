@@ -932,7 +932,7 @@ test("a server's HTML is taken over once the file for it has come: the same elem
     ],
     cells = { n: (r: Row) => h("b", null, r.n) },
     props = { label: "Rows", rows, columns, rowKey: (r: Row) => r.id, cells };
-  const written = `<div style="display:contents">${writePart(table.DataTable as never, props, renderToString)}</div>`;
+  const written = `<div class="ui-part">${writePart(table.DataTable as never, props, renderToString)}</div>`;
   const page = () => {
     const el = box();
     el.innerHTML = written;

@@ -71,7 +71,7 @@ export function layer({
         null,
         h("div", {
           ref: box,
-          style: { display: "contents" },
+          className: "ui-part",
           suppressHydrationWarning: true,
           dangerouslySetInnerHTML:
             server && write ? { __html: writePart(component, given, write) } : KEEP,

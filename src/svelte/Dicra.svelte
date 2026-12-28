@@ -62,7 +62,7 @@
     return out as P;
   };
   // on a server with the part's HTML in it. In the browser that HTML stays: Svelte leaves {@html} as the server wrote it
-  const html = `<div style="display:contents">${typeof document === "undefined" && write ? untrack(() => writePart(component, now(), write!)) : ""}</div>`;
+  const html = `<div class="ui-part">${typeof document === "undefined" && write ? untrack(() => writePart(component, now(), write!)) : ""}</div>`;
 
   onMount(() => {
     const mine = mountPart(around.firstElementChild!, component, untrack(now), {
@@ -91,12 +91,12 @@
   };
 </script>
 
-<div bind:this={around} style="display: contents;">
+<div bind:this={around} class="ui-part">
   <!-- svelte-ignore hydration_html_changed -->
   {@html html}
 </div>
 {#each places as p (p.key)}
-  <span style="display: contents;" {@attach into(p)}
+  <span class="ui-part" {@attach into(p)}
     >{#key p.turn}
       {@render (p.of as any)(p.args)}
     {/key}</span

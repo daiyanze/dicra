@@ -29,6 +29,7 @@
   ],
   "imports": {
     "#html": {
+      "workerd": "./src/frameworks/html.ts",
       "browser": "./src/frameworks/html.browser.ts",
       "default": "./src/frameworks/html.ts"
     }

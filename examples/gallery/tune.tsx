@@ -2,7 +2,7 @@
 import { Button, effect, Field, onCleanup, signal, store, toast } from "dicra";
 
 const root = document.documentElement,
-  LOOKS = ["soft", "quiet", "ticket", "moss"];
+  LOOKS = ["soft", "quiet", "ticket", "newspaper", "moss"];
 /** The variables that can be moved, with what an <input> needs and what the number means. */
 const KNOBS: {
   name: string;

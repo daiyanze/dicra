@@ -114,7 +114,7 @@ export function Slot<A>(p: {
   const place =
     again ??
     jsx("span", {
-      style: "display:contents",
+      class: "ui-part",
       ref: (x) => {
         el = x as HTMLElement;
       },
