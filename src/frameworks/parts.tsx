@@ -18,6 +18,7 @@ import {
   type Column,
   type ExpandOptions,
   type TableWords,
+  type TreeOptions,
 } from "../headless/table";
 import type { SelectItem } from "../headless/select";
 import type { RowsPart } from "../headless/virtual";
@@ -110,6 +111,13 @@ export interface TableSettings<R> {
   /** The keys of the open rows, when the page holds them. Without it the table does. */
   expanded?: readonly (string | number)[];
   onExpand?: (keys: (string | number)[]) => void;
+  /** Rows under rows. children: the name of the field with them, or a function that gives them; or load, which asks for them when a row is opened. */
+  tree?: Omit<TreeOptions<R>, "value" | "children"> & {
+    children?: (keyof R & string) | ((row: R) => readonly R[] | undefined);
+  };
+  /** Of a tree: the keys of the rows whose rows are on show, when the page holds them. Without it the table does. */
+  branches?: readonly (string | number)[];
+  onBranch?: (keys: (string | number)[]) => void;
   /** The row a link came for, by its key; index is its place in the whole list, from 0. */
   at?: { key: string | number; index?: number };
   /** How long typing in a filter rests before the rows are asked for, in ms (250). */
@@ -164,13 +172,25 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
     to: rowsBy,
     from: (m) => [...m.values()],
   });
-  const open = held<readonly (string | number)[], ReadonlySet<string | number>>({
-    value: () => p.expanded,
-    tell: (keys) => p.onExpand?.([...keys]),
-    none: [],
-    to: (keys) => new Set(keys),
-    from: (keys) => [...keys],
-  });
+  const keys = (
+    value: () => readonly (string | number)[] | undefined,
+    tell: (keys: readonly (string | number)[]) => void,
+  ) =>
+    held<readonly (string | number)[], ReadonlySet<string | number>>({
+      value,
+      tell,
+      none: [],
+      to: (keys) => new Set(keys),
+      from: (keys) => [...keys],
+    });
+  const open = keys(
+      () => p.expanded,
+      (keys) => p.onExpand?.([...keys]),
+    ),
+    branches = keys(
+      () => p.branches,
+      (keys) => p.onBranch?.([...keys]),
+    );
   return drawn(
     p,
     [
@@ -180,6 +200,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
       "cells",
       "detail",
       "expand",
+      "tree",
       "sort",
       "size",
       "sizes",
@@ -220,6 +241,14 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
       const rows: Source<R> = (view, stop) =>
         p.rows ? local(view, stop) : new Promise<Page<R>>(() => {});
       rows.atHand = true;
+      const under = now.tree?.children;
+      rows.under = (children) => {
+        const inner = local.under!(children),
+          all: Source<R> = (view, stop) =>
+            p.rows ? inner(view, stop) : new Promise<Page<R>>(() => {});
+        all.atHand = true;
+        return all;
+      };
       const table = createTable<R>({
         columns,
         key,
@@ -232,6 +261,11 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
         words: now.words,
         select: now.select && { ...(now.select === true ? {} : now.select), value: picked },
         expand: { ...now.expand, value: open },
+        tree: now.tree && {
+          ...now.tree,
+          children: typeof under === "string" ? (r) => r[under] as readonly R[] : under,
+          value: branches,
+        },
         source: source
           ? (view, stop) => {
               void p.version;

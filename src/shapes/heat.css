@@ -1,0 +1,48 @@
+/* The shape of <Heatmap> (components/heat.tsx), over chart.css: .heat-cell, its colour as strong as --heat says; .heat-none where there is no number; .heat-key the scale. */
+:where([data-ui]) {
+  --heat-r: initial;
+}
+.heat-cell {
+  fill: color-mix(in oklab, var(--cht-c) var(--heat), var(--ui-bg));
+  forced-color-adjust: none;
+}
+.cht :is(.heat-cell, .heat-none, .heat-on) {
+  rx: var(--heat-r, min(3px, var(--ui-r-sm)));
+}
+.heat-none {
+  fill: none;
+  stroke: var(--ui-muted);
+  stroke-dasharray: 2 3;
+}
+.heat-on {
+  fill: none;
+  stroke: var(--ui-fg);
+  stroke-width: 2px;
+}
+.heat-key {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-2);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cht .heat-key i {
+  width: 96px;
+  height: 8px;
+  margin: 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--ui-chart-1) 5%, var(--ui-bg)),
+    var(--ui-chart-1)
+  );
+}
+.cht .heat-key i[data-both] {
+  background: linear-gradient(
+    to right,
+    var(--ui-chart-2),
+    color-mix(in oklab, var(--ui-chart-1) 5%, var(--ui-bg)),
+    var(--ui-chart-1)
+  );
+}

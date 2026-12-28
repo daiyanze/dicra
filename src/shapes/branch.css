@@ -1,0 +1,91 @@
+/* The shape of what opens under <TreeSelect> and <Cascader> (components/branch.tsx): .cmb.branch > .branch-tree > .tree, or .levels > [role=group] > [role=treeitem]. */
+:where([data-ui]) {
+  --branch-col: initial;
+  --branch-h: initial;
+  --branch-on: initial;
+}
+.branch {
+  width: max-content;
+}
+.branch-tree {
+  min-width: min(18em, 100%);
+  max-height: min(var(--branch-h, 280px), 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.levels {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.levels > [role="group"] {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--branch-col, 11em);
+  max-height: min(var(--branch-h, 280px), 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.levels > [role="group"] + [role="group"] {
+  margin-left: var(--ui-space-1);
+  padding-left: var(--ui-space-1);
+  border-left: var(--ui-rule);
+}
+.levels [role="treeitem"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  min-height: calc(var(--ui-row-h) * var(--ui-density, 1));
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-r-sm);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.levels [role="treeitem"]:is(:hover, [aria-expanded="true"]) {
+  background: var(--ui-hover);
+}
+.levels [role="treeitem"][aria-selected="true"] {
+  background: var(--branch-on, var(--ui-selected));
+  font-weight: var(--ui-strong);
+}
+.levels [role="treeitem"]:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.levels [role="treeitem"][aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.levels [role="treeitem"][aria-expanded]::after {
+  content: "";
+  box-sizing: content-box;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border: solid var(--ui-muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+.levels .cmb-says button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .levels [role="treeitem"] {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .levels [role="treeitem"]:is([aria-selected="true"], [aria-expanded="true"]) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

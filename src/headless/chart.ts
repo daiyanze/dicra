@@ -6,7 +6,7 @@
  *
  * The plot is one stop of the Tab key and a slider to a screen reader, which so hands it the arrows and reads what it says. Left and Right
  * go to the point beside, Page Up and Page Down a tenth, Home and End to the ends; Escape puts the point away. down: the points lie one under
- * another, and Down goes to the next.
+ * another, and Down goes to the next. row: they lie in rows of so many, and Up and Down go to the one above and below.
  */
 import type { JSX } from "../jsx-runtime";
 import { computed, onCleanup, signal, type ReadSignal } from "../reactive";
@@ -21,6 +21,8 @@ export interface ChartOptions {
   /** The point nearest to a place in the plot, in px from its corner; -1 for none. */
   find: (x: number, y: number) => number;
   down?: boolean;
+  /** How many points stand in a row of a grid. */
+  row?: () => number;
   /** Where the keys begin: the last point, unless "first". */
   from?: "first" | "last";
 }
@@ -82,19 +84,23 @@ export function createChart(o: ChartOptions): Chart {
       onKeyDown: (e) => {
         if (e.altKey || e.ctrlKey || e.metaKey || !o.count()) return;
         const i = now.peek(),
-          far = Math.max(1, Math.round(o.count() / 10));
+          far = o.row ? o.row() * 5 : Math.max(1, Math.round(o.count() / 10)),
+          line = o.row?.() ?? 1,
+          low = o.down || o.row;
         const to = {
           ArrowRight: i + 1,
           ArrowLeft: i - 1,
-          ArrowDown: o.down ? i + 1 : i - 1,
-          ArrowUp: o.down ? i - 1 : i + 1,
-          PageDown: o.down ? i + far : i - far,
-          PageUp: o.down ? i - far : i + far,
+          ArrowDown: low ? i + line : i - 1,
+          ArrowUp: low ? i - line : i + 1,
+          PageDown: low ? i + far : i - far,
+          PageUp: low ? i - far : i + far,
           Home: 0,
           End: Infinity,
         }[e.key];
         if (to !== undefined) {
           e.preventDefault();
+          // in a grid the column stays: past the last row there is none
+          if (o.row && /Up|Down/.test(e.key) && (to < 0 || to >= o.count())) return;
           go(to);
         }
       },

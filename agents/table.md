@@ -1,6 +1,6 @@
-# A list with a table: createTable, <DataTable>
+# A list with a table: createTable, <DataTable>, <EditCell>
 
-Every prop with its type and a comment: `components/table`, `headless/table`, `data/view`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/table`, `components/edit`, `headless/table`, `data/view`. Nothing else of dicra needs reading to use what is on this page.
 
 A list page is `createTable()` and `<DataTable>`. Do not write paging, sorting, filters or a loading state by hand, and no `<table>` for rows that
 are sorted or filtered.
@@ -50,6 +50,13 @@ function Orders({ orders }: { orders: Order[] }) {
 - More to show of a row than fits in it: `<DataTable table={table} label="Orders" detail={(row) => <Lines of={() => row.value.lines} />} />`. Each row gets a button; `row` is a signal, and what is
   drawn stays when the row changes. In `createTable`: `expand: { one: true, can: (r) => r.lines.length > 0, label: (r) => `Lines of order ${r.id}` }`; `value`, a `signal<ReadonlySet<string | number>>(new Set([5]))`, opens
   some at first. What is read from the server goes in `<Wait>` in there: it is asked when the row opens. Not with `virtualRows`. In your own markup: `table.expander(row)`.
+- **Rows under rows** (folders, an account with its accounts): `createTable({ ..., tree: { children: (r) => r.items } })`. The first column gets the buttons and the steps in. `key` is one of a kind among all of
+  them; pages and `matched` count the first level. `localSource` sorts each row's own among themselves, and a filter keeps and opens the way to what it finds. Asked for when a row is opened:
+  `tree: { load: (r, view, signal) => ..., has: (r) => r.count > 0 }`. `value` is a signal of the open keys, as with `expand`; `table.openBranch(key, true)` opens one. Things without columns are a `<Tree>`.
+- **Names over several columns**: `group: "2026"` on those that stand side by side, or `group: ["2026", "Spring"]` for two rows of names. `label` stays short, "Orders": lists of columns say all of it.
+- **Cells that are changed where they stand**: `live: (row) => <EditCell label="Note" value={() => row.value.note} save={(note) => update(row.value.id, { note })} />`. `save` writes the rows of a `localSource`, or returns
+  the promise of a request: the new value shows at once, and when it fails the field is back with what was typed and the error's message. `type="number"` gives and takes a number or null, `type="date"` a day,
+  `options` one of a list; `check={(v) => !v && "It needs a name."}` turns a value away, `show` writes it. It is no `<Field>`, and several fields at once are a `<Dialog>` with a `<Form>`.
 - A row over the others that is none of them (a sponsor, sums): `<DataTable banner={...}>`. Text that must not break: `nowrap: true` on the column; days and numbers have it.
 - `chooser` adds the Columns menu, `hidden: true` starts a column left out. `narrow="cards"` turns rows into cards in a narrow place. `sizes: [25, 50, 100]` lets the reader choose.
 - Thousands of rows on one page: `size: Infinity` with `rows={virtualRows({ rowHeight: 36 })}`. Pages are the better default.

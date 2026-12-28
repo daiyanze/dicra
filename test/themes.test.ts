@@ -57,6 +57,7 @@ const JS_SET = [
   "--tone",
   "--split",
   "--swatch",
+  "--heat",
 ]; // measured by the component, or set beside it from data-c
 
 const values = (css: string) => {

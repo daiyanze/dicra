@@ -13,13 +13,13 @@ This page is for every task. Then read only the pages for what you build; each h
 
 | You need | Read |
 | --- | --- |
-| A list with rows: `createTable`, `<DataTable>`, `<TableFilter>`, `<FilterChips>` | [agents/table.md](agents/table.md) |
+| A list with rows: `createTable`, `<DataTable>`, `<EditCell>`, `<TableFilter>`, `<FilterChips>` | [agents/table.md](agents/table.md) |
 | Filters for a chart or cards: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`, `<Chips>`; `liveData` | [agents/filters.md](agents/filters.md) |
-| `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<PieChart>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
+| `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<PieChart>`, `<ScatterChart>`, `<Heatmap>`, `<Gauge>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
 | `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`, `<CopyButton>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
 | `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>`; `<Tree>`, `<SortList>`, `<Split>`, `<Timeline>`, `<QrCode>` | [agents/show.md](agents/show.md) |
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
-| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>` | [agents/inputs.md](agents/inputs.md) |
+| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
 | For a phone: `<Screen>`, `<NavBar>`, `<TabBar>`, `<Fab>`, `<Sheet>`, `choose`, `<Wheel>`, `<Wheels>`, `<Keypad>`, `<PullRefresh>`, `<LoadMore>`, `<SwipeActions>`, `<Carousel>`, `viewImages` | [agents/touch.md](agents/touch.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |

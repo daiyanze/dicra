@@ -9,11 +9,13 @@
  *
  *   <DataTable table={table} label="Orders" detail={(row) => <Lines of={() => row.value.lines} />} />
  *
+ * Rows under rows (tree of createTable) are drawn in the first column, each deeper than the one it belongs to. Names over several columns are their group.
+ *
  * The header and the first column stay in view while the box scrolls (--tbl-max-h sets its height).
  */
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicra */
-import { cellOf, type Column, type Table } from "../headless/table";
+import { cellOf, nameOf, type Column, type Table } from "../headless/table";
 import { popover } from "../ui/popover";
 import type { FilterChips, TableFilter } from "./filters";
 import type { RowsPart } from "../headless/virtual";
@@ -87,7 +89,8 @@ export function DataTable<R>({
       words,
       view,
       matched,
-      options: { select, key, sizes, at },
+      groups,
+      options: { select, key, sizes, at, tree },
     } = table,
     cards = narrow === "cards",
     max = typeof select === "object" ? select.max : undefined;
@@ -104,6 +107,8 @@ export function DataTable<R>({
     throw oops(
       'this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicra/filters"; or leave them out with filters="none".',
     );
+  /** The first row's place among all of the table's, after those of the header. */
+  const over = () => 2 + Number(filters) + groups.value.length;
   let box!: HTMLDivElement;
   /** A row laid out as a card is no table row to a screen reader unless it says so. */
   const role = (name: string) => (cards ? { role: name } : {});
@@ -140,9 +145,28 @@ export function DataTable<R>({
       {c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}
     </th>
   );
+  /** The first cell of a row in a tree: the button for the rows under it, and what it says. */
+  const Twig = ({ r, children }: { r: ReadSignal<R>; children?: Child }) => {
+    const level = computed(() => table.levelOf(r.value)),
+      // another row, or it has rows under it now: another button
+      has = computed(() => (table.brancher(r.value) ? key(r.value) : undefined));
+    return (
+      <div class="tbl-twig" style={() => `--deep:${level.value}`}>
+        <span>
+          {() => has.value !== undefined && <button {...untrack(() => table.brancher(r.peek()))} />}
+        </span>
+        {() => level.value > 0 && <span class="ui-sr">{words.level(level.value + 1)}</span>}
+        <div>{children}</div>
+      </div>
+    );
+  };
   const cell = (c: Column<R>, i: number, shows?: Child) =>
     i ? (
-      <td {...table.cell(c)} {...role("cell")} data-label={cards ? c.label : undefined}>
+      <td
+        {...table.cell(c)}
+        {...role("cell")}
+        data-label={cards ? (c.group ? nameOf(c) : c.label) : undefined}
+      >
         {shows}
       </td>
     ) : (
@@ -159,12 +183,18 @@ export function DataTable<R>({
   /** Fills a row, and again when the row or the columns change: a cell whose text is the same is left alone. */
   const fill = (tr: Element, r: ReadSignal<R>) => {
     let cells: Element[] = [];
+    let had: Element[] = [];
     let shown: Child[] = [];
     fx(() => {
       const list = columns.value,
         f = blank.value.cloneNode(true);
-      for (const x of cells) x.remove();
+      for (const x of had) x.remove();
       cells = [...f.childNodes] as Element[];
+      had = [...cells];
+      if (tree) {
+        cells[0].append(...untrack(() => nodes(<Twig r={r} />)));
+        cells[0] = cells[0].firstElementChild!.lastElementChild!;
+      }
       list.forEach((c, i) => {
         if (c.live) cells[i].append(...untrack(() => nodes(c.live!(r))));
       });
@@ -188,7 +218,7 @@ export function DataTable<R>({
       {...(detail ? {} : { "data-open": undefined })}
       {...role("row")}
       ref={plan.make ? undefined : (tr) => fill(tr, r)}
-      aria-rowindex={place && (() => place() + 2 + Number(filters))}
+      aria-rowindex={place && (() => place() + over())}
     >
       {detail ? (
         <td class="tbl-more" {...role("cell")}>
@@ -210,7 +240,9 @@ export function DataTable<R>({
             x = stay ? null : r.value;
           const shows = (c: Column<R>) =>
             stay ? (c.live ? c.live(r) : () => cellOf(c, r.value)) : cellOf(c, x!);
-          return list.map((c, i) => cell(c, i, shows(c)));
+          return list.map((c, i) =>
+            cell(c, i, tree && !i ? <Twig r={r}>{shows(c)}</Twig> : shows(c)),
+          );
         })}
     </tr>
   );
@@ -295,7 +327,7 @@ export function DataTable<R>({
                   disabled={() => on() && columns.value.length === 1}
                   onChange={(e) => table.showColumn(c.key, e.currentTarget.checked)}
                 />
-                {c.label || c.key}
+                {nameOf(c)}
               </label>
             );
           })}
@@ -348,10 +380,29 @@ export function DataTable<R>({
           aria-busy={() => status.value === "loading" || status.value === "refreshing"}
           data-virtual={!!rows}
           data-lead={lead || undefined}
-          aria-rowcount={rows && (() => matched.value + 1 + Number(filters))}
+          aria-rowcount={
+            rows && (() => (tree ? table.rows.value.length : matched.value) + over() - 1)
+          }
           style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}
         >
           <thead {...role("rowgroup")}>
+            {() =>
+              groups.value.map((g) => (
+                <tr class="tbl-groups" {...role("row")}>
+                  {detail ? <td class="tbl-more" {...role("cell")} /> : null}
+                  {select ? <td class="tbl-pick" {...role("cell")} /> : null}
+                  {g.map((x) =>
+                    x.label ? (
+                      <th scope="colgroup" colspan={x.span > 1 && x.span} {...role("columnheader")}>
+                        {x.label}
+                      </th>
+                    ) : (
+                      <td colspan={x.span > 1 && x.span} {...role("cell")} />
+                    ),
+                  )}
+                </tr>
+              ))
+            }
             <tr {...role("row")}>
               {detail ? (
                 <th class="tbl-more" scope="col" {...role("columnheader")}>

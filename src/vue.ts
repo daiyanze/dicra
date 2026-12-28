@@ -87,7 +87,7 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
       const snap = (v: unknown): unknown =>
         Array.isArray(v)
           ? isProxy(v) || isProxy(v[0])
-            ? copy(v)
+            ? copy(v, !!props.tree)
             : v
           : isProxy(v)
             ? Object.fromEntries(
@@ -163,6 +163,7 @@ export type DataTableProps<Row> = parts.TableSettings<Row> &
   parts.TableRows<Row> & {
     "onUpdate:selected"?: (rows: Row[]) => void;
     "onUpdate:expanded"?: (keys: (string | number)[]) => void;
+    "onUpdate:branches"?: (keys: (string | number)[]) => void;
   };
 export interface DataTableSlots<Row> {
   [cell: `cell-${string}`]: (row: Row) => unknown;
@@ -245,6 +246,8 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
     selected: Array,
     expand: Object,
     expanded: Array,
+    tree: Object,
+    branches: Array,
     at: Object,
     pause: Number,
     chooser: flag,
@@ -255,8 +258,8 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
     virtual: Object,
     words: Object,
   },
-  emits: ["select", "expand"],
-  models: { selected: "select", expanded: "expand" },
+  emits: ["select", "expand", "branch"],
+  models: { selected: "select", expanded: "expand", branches: "branch" },
   slots: ["detail", "tools", "banner", "empty"],
 }) as unknown as new <Row>(
   props: DataTableProps<Row>,

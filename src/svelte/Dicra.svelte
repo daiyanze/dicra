@@ -1,4 +1,4 @@
-<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect, bind:expanded the same with onExpand. svelte.ts has the ready ones. -->
+<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect, bind:expanded the same with onExpand, bind:branches with onBranch. svelte.ts has the ready ones. -->
 <script lang="ts" generics="P extends object">
   import { onMount, untrack } from "svelte";
   import { write } from "#html";
@@ -10,11 +10,15 @@
     value = $bindable(),
     selected = $bindable(),
     expanded = $bindable(),
+    branches = $bindable(),
     ...rest
-  }: { of: (props: P) => Child; value?: unknown; selected?: unknown; expanded?: unknown } & Omit<
-    P,
-    "value" | "selected" | "expanded"
-  > = $props();
+  }: {
+    of: (props: P) => Child;
+    value?: unknown;
+    selected?: unknown;
+    expanded?: unknown;
+    branches?: unknown;
+  } & Omit<P, "value" | "selected" | "expanded" | "branches"> = $props();
   let around: HTMLElement,
     part = $state.raw<Part<P>>(),
     places = $state.raw<Place[]>([]),
@@ -24,7 +28,7 @@
   /** Read here, so that Svelte follows it: also what is changed in place. */
   const snap = (v: unknown): unknown =>
     Array.isArray(v)
-      ? copy(v)
+      ? copy(v, !!(rest as Record<string, unknown>).tree)
       : v && Object.getPrototypeOf(v) === Object.prototype
         ? Object.fromEntries(
             Object.entries(v).map(([k, x]) => [k, Array.isArray(x) ? [...x] : snap(x)]),
@@ -37,6 +41,7 @@
     if (value !== undefined) out.value = snap(value);
     if (selected !== undefined) out.selected = snap(selected);
     if (expanded !== undefined) out.expanded = snap(expanded);
+    if (branches !== undefined) out.branches = snap(branches);
     // a copy: the page may change it in place, and the part would not see that its own had changed
     out.onChange = (v: unknown) => {
       value = structuredClone(v);
@@ -49,6 +54,10 @@
     out.onExpand = (v: unknown) => {
       expanded = v;
       own.onExpand?.(v);
+    };
+    out.onBranch = (v: unknown) => {
+      branches = v;
+      own.onBranch?.(v);
     };
     return out as P;
   };

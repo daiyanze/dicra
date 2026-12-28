@@ -122,7 +122,7 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | tooltip | `--tip-bg` `--tip-fg` `--tip-r` | made by it |
 | toast | `--toast-bg` `--toast-fg` `--toast-r` | made by it |
 | the busy line | `--busy-color` | .busy, set by the router |
-| data table | `--tbl-bg` `--tbl-border` `--tbl-btn-pad` `--tbl-btn-r` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
+| data table | `--tbl-bg` `--tbl-border` `--tbl-btn-pad` `--tbl-btn-r` `--tbl-cell-x` `--tbl-field-bg` `--tbl-field-border` `--tbl-first-weight` `--tbl-head-bg` `--tbl-head-case` `--tbl-head-fg` `--tbl-head-on` `--tbl-head-weight` `--tbl-in` `--tbl-max-h` `--tbl-r` `--tbl-row-h` `--tbl-row-on` `--tbl-row-picked` `--tbl-rule` `--tbl-shadow` | .tbl (`<DataTable>`) |
 | a field with its label | `--fld-bg` `--fld-bg-on` `--fld-border` `--fld-h` `--fld-pad` `--fld-r` `--fld-shadow` `--fld-text` `--fld-w` | .fld (components/filters.tsx) |
 | the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-pad` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
@@ -148,6 +148,10 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | an order, two parts with a line | `--sort-gap` `--sort-lift` `--sort-r` `--split-line` | .sort (`<SortList>`), .split (`<Split>`) |
 | one after another, a code | `--qr-r` `--time-dot` `--time-line` | .time (`<Timeline>`), .qr (`<QrCode>`) |
 | a pie | `--pie-gap` | .pie (`<PieChart>`) |
+| dots, squares by strength, a gauge | `--gauge-bg` `--gauge-fg` `--heat-r` `--sct-dot` `--sct-wash` | .sct-dots (`<ScatterChart>`), .heat-cell (`<Heatmap>`), .gauge (`<Gauge>`) |
+| a tree in a field, a list for each level | `--branch-col` `--branch-h` `--branch-on` | .branch (`<TreeSelect>`, `<Cascader>`) |
+| two lists side by side | `--transfer-bg` `--transfer-h` `--transfer-on` `--transfer-r` | .transfer (`<Transfer>`) |
+| a value changed where it stands | `--edit-bg` `--edit-line` `--edit-r` | .edit (`<EditCell>`) |
 | tags, colours | `--swatch-r` | .tags (`<TagsField>`), .swatches (`<ColorField>`) |
 | writing, a box that scrolls | `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |

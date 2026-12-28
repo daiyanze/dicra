@@ -136,6 +136,56 @@ export const INPUT_WORDS: InputWords = {
   calendar: "Open the calendar",
 };
 
+/** The words of <EditCell>. */
+export interface EditWords {
+  /** after a value that can be changed, for a screen reader */
+  edit: string;
+  /** when saving failed without a word */
+  failed: string;
+}
+export const EDIT_WORDS: EditWords = { edit: "Edit", failed: "Could not save it." };
+
+/** The words of <TreeSelect>, <Cascader> and <Transfer>. */
+export interface BranchWords {
+  choose: string;
+  search: string;
+  noMatch: string;
+  clear: string;
+  loading: string;
+  failed: string;
+  again: string;
+  /** between the names of a way: "Italy / Rome" */
+  way: string;
+  /** the two lists of <Transfer>, its buttons, and what is said of them */
+  there: string;
+  chosen: string;
+  add: string;
+  takeOut: string;
+  nothing: string;
+  count: (picked: number, of: number) => string;
+  moved: (n: number, to: string) => string;
+  /** how many of them are drawn */
+  more: (shown: number, of: number) => string;
+}
+export const BRANCH_WORDS: BranchWords = {
+  choose: "Choose",
+  search: "Search",
+  noMatch: "No matches",
+  clear: "Clear",
+  loading: "Loading",
+  failed: "Could not load it.",
+  again: "Try again",
+  way: " / ",
+  there: "Available",
+  chosen: "Chosen",
+  add: "Add",
+  takeOut: "Take out",
+  nothing: "Nothing here",
+  count: (picked, of) => (picked ? `${picked} of ${of}` : `${of}`),
+  moved: (n, to) => `${n} moved to ${to}`,
+  more: (a, b) => `${a} of ${b.toLocaleString("en-US")}. Type to find others.`,
+};
+
 /** The words of <Breadcrumbs>, <Pagination> and <Steps>. */
 export interface WayWords {
   way: string;

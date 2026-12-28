@@ -500,6 +500,37 @@ for (const f of FRAMEWORKS) {
     p.end();
   });
 
+  test(`${f.name}: rows under rows by the name of a field, and the page holds which are open`, async () => {
+    type Part = { id: string; name: string; items?: Part[] };
+    const rows: Part[] = [
+      { id: "b", name: "Books", items: [{ id: "n", name: "Novels" }] },
+      { id: "a", name: "Art" },
+    ];
+    const p = await page(f, { open: [] as (string | number)[], rows }, (s, set) =>
+      h(ui.DataTable<Part>, {
+        label: "Goods",
+        rows: s.rows,
+        rowKey: (r) => r.id,
+        columns: [{ key: "name", label: "Name", group: "What it is" }],
+        tree: { children: "items" },
+        branches: s.open,
+        onBranch: (open) => set({ open }),
+      }),
+    );
+    const names = () => p.$$("tbody .tbl-twig > div").map((x) => x.textContent),
+      table = p.$(".tbl");
+    expect([names(), p.$(".tbl-groups th").textContent]).toEqual([["Books", "Art"], "What it is"]);
+    await p.click("[aria-label='Rows under Books']");
+    expect([names(), p.state().open]).toEqual([["Books", "Novels", "Art"], ["b"]]);
+    await p.set({
+      rows: [{ ...rows[0], items: [...rows[0].items!, { id: "t", name: "Atlases" }] }, rows[1]],
+    });
+    expect([names(), p.$(".tbl") === table]).toEqual([["Books", "Novels", "Atlases", "Art"], true]);
+    await p.set({ open: [] });
+    expect(names()).toEqual(["Books", "Art"]);
+    p.end();
+  });
+
   test(`${f.name}: a source is asked once however often the page is drawn, and again for another version`, async () => {
     let asked = 0;
     const p = await page(f, { version: 1, by: 1 }, (s) =>

@@ -1,4 +1,4 @@
-# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>
+# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>, <TreeSelect>, <Cascader>, <Transfer>
 
 Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`, `components/tags`. Nothing else of dicra needs reading to use what is on this page.
 
@@ -34,6 +34,10 @@ const view = signal("list"), q = signal(""), seats = signal<number | null>(2), d
 <TagsField name="labels" label="Labels" value={labels} suggest={["urgent", "gift"]} />    // labels = signal<string[]>([]); words of the reader's own
 <ColorField name="color" label="Colour" swatches={["#3a7d44", "#c9a66b"]} />           // "#3a7d44"
 
+<TreeSelect name="dep" label="Department" value={dep} items={[{ id: "sales", label: "Sales", items: [{ id: "north", label: "North" }] }]} />     // dep = signal(""); many: signal<readonly string[]>([])
+<Cascader name="place" label="Place" value={way} items={[{ value: "it", label: "Italy", items: [{ value: "rome", label: "Rome" }] }]} />        // way = signal<readonly string[]>([]): ["it", "rome"]
+<Transfer name="who" label="Members" value={members} items={people.map((p) => ({ value: p.id, label: p.name }))} />                       // members = signal<readonly string[]>([])
+
 const photos = signal<File[]>([]);
 <FileField label="Photos" value={photos} accept="image/*" multiple maxSize={5e6} />
 const save = action((v: Values) => {
@@ -47,4 +51,8 @@ const save = action((v: Values) => {
 - `<CodeField>`: `onFull` runs each time the last sign comes in; `code.value = ""` empties it for another try. What the server said about it: `<Alert tone="bad">`.
 - Files are in no form's values: the action reads the signal. What is too large or of another kind is left out, and said under the field.
 - A `<Slider>` with two ends in a form has two names: `name="price"` gives `price-min` and `price-max`. For an exact number `<NumberField>` is better.
+- `<TreeSelect>` for one of things within things that may stand at any level, `<Cascader>` for a choice that goes level by level and always as deep. What `items` holds in a function is asked when it is opened; give
+  `nameOf` then, for a value that is chosen before its part has been read. In a form a `<Cascader>` sends its last value, the others the ids.
+- `<TreeSelect many>` holds the ids of the things with nothing in them, never those of the folders. The same boxes on a page, without a field: `<Tree checks={signal<readonly string[]>([])} />`.
+- `<Transfer>` is wide, for many things of which many are chosen; a few of a list are a `<MultiSelect>`. Its value keeps the order in which they were moved.
 - `<TagsField>` is for words no list holds; to choose from a list of yours: `<MultiSelect>`. `check={(t) => !t.includes("@") && "An address has an @"}` turns one away.

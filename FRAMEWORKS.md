@@ -74,7 +74,7 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 
 | | Props beside the obvious |
 | --- | --- |
-| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tree`, `branches`, `onBranch`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
 | each field below | `label`, `hideLabel`, `id`, `disabled`, `onBlur`, `aria-invalid`, `aria-describedby`, `aria-required`: what a form library hands to a field |
 | `TextFilter`, `NumberRange`, `DateRange`, `MultiSelect` | `value` and `onChange` with a `Filter`: `{ text }`, `{ min, max }`, `{ from, to }`, `{ in: [...] }`, `{}` for none |
 | `Autocomplete` | `value` and `onChange` with a string |
@@ -90,6 +90,7 @@ In Vue and Svelte the names are the same, and written as those have them:
 | `value`, `onChange` | `v-model` | `bind:value` |
 | `selected`, `onSelect` | `v-model:selected`, `@select` | `bind:selected`, `onSelect` |
 | `expanded`, `onExpand` | `v-model:expanded`, `@expand` | `bind:expanded`, `onExpand` |
+| `branches`, `onBranch` | `v-model:branches`, `@branch` | `bind:branches`, `onBranch` |
 | `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` | `cells={{ status }}`, a snippet |
 | `detail={(r) => ...}` | `<template #detail="row">` | `{#snippet detail(row)}` in the table |
 | `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
@@ -99,6 +100,8 @@ In Vue and Svelte the names are the same, and written as those have them:
 
 - **What the page draws goes in `cells`, `detail`, `tools`, `banner`, `empty` and `option`**, not in a column's `cell`: that one gives text. Those parts stay in the page's own
   tree, with its context and its error boundary.
+- **`tree={{ children: "items" }}`** puts the rows in that field under each row, or `{ load: (r, view, signal) => ..., has: (r) => r.count > 0 }` asks for them when a row opens. `branches` holds the
+  keys of the open ones. `rowKey` must be one of a kind among all of them. `group: "2026"` on columns side by side writes that name over them.
 - **`detail` gives each row a button** that opens what it draws under the row. It is drawn when the row opens. `expand={{ one: true, can: (r) => r.lines.length > 0, label: (r) => `Lines of order ${r.id}` }}`
   says how, and `expanded` holds the keys of the open rows. Not together with `virtual`.
 - **`rowKey` names the field with a row's id**, `rowKey="id"`. When the id is made of several, give a function: `` rowKey={(r) => `${r.shop}-${r.no}`} ``.
