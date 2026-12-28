@@ -6,6 +6,8 @@
     "preact",
     "vue",
     "svelte",
-    "strict"
+    "strict",
+    "kits-react",
+    "kits-vue"
   ]
 }

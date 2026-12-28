@@ -211,6 +211,7 @@ export interface Part {
 export const FRAME = [
   { href: "/framework", label: "怎么工作" },
   { href: "/frameworks", label: "用在 React、Vue 里" },
+  { href: "/kits", label: "和别的组件库一起用" },
   { href: "/themes", label: "主题" },
   { href: "/rules", label: "写法规则" },
   { href: "/api", label: "全部接口" },
@@ -412,6 +413,7 @@ export function read(md: string, repo: string) {
     "THEMES.md": "/themes",
     "CHANGES.md": "/changes",
     "FRAMEWORKS.md": "/frameworks",
+    "KITS.md": "/kits",
   };
   return markdown(md, {
     dropTitle: true,

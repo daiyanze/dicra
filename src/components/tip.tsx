@@ -11,7 +11,7 @@
 import { warn } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount } from "../reactive";
-import { listen } from "../ui/dom";
+import { listen, onEscape } from "../ui/dom";
 
 let made = 0;
 const FOCUS = "a[href],button,input,select,textarea,summary,[tabindex]";
@@ -61,20 +61,7 @@ export function Tip({
               h = tip.offsetHeight;
             tip.style.left = `${Math.max(8, Math.min(b.left + b.width / 2 - w / 2, innerWidth - w - 8))}px`;
             tip.style.top = `${b.top - h - 6 > 8 ? b.top - h - 6 : b.bottom + 6}px`;
-            const offs = [
-              listen(
-                document,
-                "keydown",
-                (e) => {
-                  if (e.key === "Escape") {
-                    e.stopPropagation();
-                    hide();
-                  }
-                },
-                true,
-              ),
-              listen(document, "scroll", hide, true),
-            ];
+            const offs = [onEscape(hide), listen(document, "scroll", hide, true)];
             off = () => offs.forEach((f) => f());
           };
           const later = (fn: () => void, ms: number) => () => {

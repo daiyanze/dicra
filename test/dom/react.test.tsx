@@ -523,6 +523,63 @@ for (const f of FRAMEWORKS) {
     p.end();
   });
 
+  test(`${f.name}: a form empties a field with undefined or null, says what is wrong, hears that it was left, and gives it the focus`, async () => {
+    let left = 0;
+    const handle: { current: { focus: () => void } | null } = { current: null };
+    const p = await page(
+      f,
+      {
+        kind: undefined as Filter | null | undefined,
+        who: "Ada" as string | null | undefined,
+        wrong: false,
+      },
+      (s, set) =>
+        h(
+          "div",
+          null,
+          h(ui.MultiSelect, {
+            id: "kind",
+            label: "Kind",
+            value: s.kind,
+            onChange: (kind) => set({ kind }),
+            items: [{ value: "a", label: "Apple" }],
+            "aria-invalid": s.wrong,
+            onBlur: () => {
+              left++;
+            },
+            ...(f.name === "react" && { ref: handle }),
+          }),
+          h(ui.Autocomplete, {
+            id: "who",
+            label: "Who",
+            value: s.who,
+            free: true,
+            items: [],
+            onChange: (who) => set({ who }),
+          }),
+        ),
+    );
+    const button = p.$("#kind");
+    await p.click("#kind");
+    await p.click("#kind-list [role=option]");
+    expect([button.textContent, p.state().kind]).toEqual(["Apple", { in: ["a"] }]);
+    p.$("#who").focus();
+    expect(left).toBe(1);
+    await p.set({ kind: undefined, who: null, wrong: true });
+    expect([
+      button.textContent,
+      p.$<HTMLInputElement>("#who").value,
+      button.getAttribute("aria-invalid"),
+    ]).toEqual(["All", "", "true"]);
+    // the same button all along
+    expect(p.$("#kind") === button).toBe(true);
+    if (f.name === "react") {
+      handle.current!.focus();
+      expect(document.activeElement === button).toBe(true);
+    }
+    p.end();
+  });
+
   test(`${f.name}: the fields give and take their value, and keep it when they are drawn anew`, async () => {
     const p = await page(
       f,

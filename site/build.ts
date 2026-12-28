@@ -188,6 +188,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         themes: await text("THEMES.md"),
         changes: await text("CHANGES.md"),
         frameworks: await text("FRAMEWORKS.md"),
+        kits: await text("KITS.md"),
       },
       uses,
       changes,

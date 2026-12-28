@@ -1,0 +1,23 @@
+{
+  "name": "install-kits-react",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@hookform/resolvers": "7.0.36",
+    "@tanstack/react-form": "1.33.6",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "antd": "6.7.5",
+    "formik": "2.4.9",
+    "radix-ui": "1.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "zod": "4.6.7"
+  }
+}

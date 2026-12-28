@@ -68,13 +68,14 @@ const name = ref<Filter>({}), picked = ref<Order[]>([]);
 </DataTable>
 ```
 
-How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the page's body gives it the theme's colours and text too.
+Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](KITS.md). How the style sheets work is in [THEMES.md](THEMES.md); `class="ui-page"` on the page's body gives it the theme's colours and text too.
 
 ## The components
 
 | | Props beside the obvious |
 | --- | --- |
 | `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| each field below | `label`, `hideLabel`, `id`, `disabled`, `onBlur`, `aria-invalid`, `aria-describedby`, `aria-required`: what a form library hands to a field |
 | `TextFilter`, `NumberRange`, `DateRange`, `MultiSelect` | `value` and `onChange` with a `Filter`: `{ text }`, `{ min, max }`, `{ from, to }`, `{ in: [...] }`, `{}` for none |
 | `Autocomplete` | `value` and `onChange` with a string |
 | `Chips` | `items`, `onRemove`, `onClear` |
@@ -108,7 +109,7 @@ In Vue and Svelte the names are the same, and written as those have them:
 - **A function in `columns` that reads the page's state** is asked again only when its row changes. Use `cells` for what follows the page.
 - **Handlers need no `useCallback`.** A new list with the same rows in it counts as the same list.
 - **Rows changed in place** (`rows.value[0].name = "x"`) are followed in Vue and Svelte, one level deep. Handlers and slots there get a copy of the row: find yours by its id.
-- **Without `value` a field keeps its own**, and `onChange` still tells.
+- **Without `value` a field keeps its own**, and `onChange` still tells. Once it had one, `undefined` empties it: a form that is reset gives that.
 - **`url: true` writes the address by itself**; the page's router does not hear of it.
 
 ## Filters in the table
@@ -143,4 +144,4 @@ export const Stock = toReact((props: { left: number }) => <Badge>{() => `${props
 
 ## Not yet
 
-- Not tried: other server frameworks than Next.js, Nuxt and SvelteKit, hot reloading, the styles of a component library beside dicra's, Safari and Firefox.
+- Not tried: other server frameworks than Next.js, Nuxt and SvelteKit, hot reloading, Safari and Firefox.

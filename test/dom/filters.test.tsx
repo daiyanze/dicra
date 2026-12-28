@@ -364,3 +364,52 @@ test("TextFilter follows its value, and options must come one way", async () => 
     'dicra: "x" needs its options one way',
   );
 });
+
+test("in a form: disabled, wrong and its message are followed, and onBlur waits until the focus is out of the field's own list", async () => {
+  const off = signal(false),
+    wrong = signal(false),
+    left: string[] = [];
+  const state = (name: string) => ({
+    label: name,
+    disabled: () => off.value,
+    "aria-invalid": () => wrong.value,
+    "aria-describedby": "why",
+    onBlur: () => left.push(name),
+  });
+  const { $, all, key, stop } = await make(() => (
+    <>
+      <TextFilter {...state("text")} id="t" value={signal<Filter>({})} />
+      <NumberRange {...state("number")} id="n" value={signal<Filter>({})} />
+      <DateRange {...state("date")} id="d" value={signal<Filter>({})} />
+      <MultiSelect {...state("choice")} id="m" value={signal<Filter>({})} items={FRUIT} />
+      <Autocomplete {...state("word")} id="a" value={signal("")} items={FRUIT} />
+      <button id="after">after</button>
+    </>
+  ));
+  const fields = all("#t, .fld-pair input, #d, #m, #a");
+  const say = (name: string) => fields.map((f) => f.getAttribute(name));
+  expect(fields.length).toBe(6);
+  expect(say("aria-describedby")).toEqual(fields.map(() => "why"));
+  expect(say("aria-invalid")).toEqual(fields.map(() => "false"));
+  wrong.value = true;
+  expect(say("aria-invalid")).toEqual(fields.map(() => "true"));
+  off.value = true;
+  expect(fields.every((f) => f.matches(":disabled"))).toBe(true);
+  off.value = false;
+
+  $("#t").focus();
+  $("#n").focus();
+  // from one end to the other is still the same field
+  fields[2].focus();
+  expect(left).toEqual(["text"]);
+  $("#m").focus();
+  key($("#m"), "ArrowDown");
+  expect(document.activeElement!.closest("[role=dialog]")!.id).toBe("m-panel");
+  expect(left).toEqual(["text", "number"]);
+  key(document.activeElement!, "Escape");
+  expect([document.activeElement!.id, left.length]).toEqual(["m", 2]);
+  $("#a").focus();
+  $("#after").focus();
+  expect(left).toEqual(["text", "number", "choice", "word"]);
+  stop();
+});

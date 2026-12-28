@@ -1,0 +1,32 @@
+/* dicra in the colours of shadcn/ui: it takes shadcn's own variables, so a change of those, or class="dark" on <html>, reaches both. */
+:root {
+  color-scheme: light;
+  --ui-bg: var(--background);
+  --ui-surface: var(--muted);
+  --ui-raised: var(--popover);
+  --ui-field: var(--background);
+  --ui-field-hover: var(--muted);
+  --ui-fg: var(--foreground);
+  --ui-muted: var(--muted-foreground);
+  --ui-line: var(--border);
+  --ui-edge: 1px solid var(--input);
+  --ui-accent: var(--primary);
+  --ui-on-accent: var(--primary-foreground);
+  --ui-focus: var(--ring);
+  --ui-hover: var(--muted);
+  --ui-selected: var(--accent);
+  --ui-bad: var(--destructive);
+  --ui-font: var(--font-sans);
+  --ui-control-h: 32px;
+  --ui-r-sm: calc(var(--radius) * 0.6);
+  --ui-r-md: var(--radius);
+  --ui-r-lg: var(--radius);
+  --cmb-r: var(--radius);
+  --chip-r: var(--radius);
+  --tbl-r: var(--radius);
+  --tbl-btn-r: var(--radius);
+  --tbl-field-border: 1px solid var(--input);
+}
+.dark {
+  color-scheme: dark;
+}

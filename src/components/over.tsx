@@ -12,7 +12,7 @@
 import type { MenuBehaviour } from "../headless/menu";
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount, signal, untrack } from "../reactive";
-import { listen } from "../ui/dom";
+import { onEscape } from "../ui/dom";
 import { away, MenuPanel, type MenuEntry } from "./menu";
 
 /** A right press, the menu key, or a finger held on it opens the menu there. */
@@ -136,19 +136,7 @@ export function HoverCard({
             box.style.margin = "0";
             box.style.left = `${Math.max(8, Math.min(b.left, innerWidth - w - 8))}px`;
             box.style.top = `${b.bottom + 6 + h > innerHeight - 8 && b.top - 6 - h > 8 ? b.top - 6 - h : b.bottom + 6}px`;
-            offs = [
-              ...away(at, hide),
-              listen(
-                document,
-                "keydown",
-                (e) => {
-                  if (e.key !== "Escape") return;
-                  e.stopPropagation();
-                  hide();
-                },
-                true,
-              ),
-            ];
+            offs = [...away(at, hide), onEscape(hide)];
           };
           const later = (fn: () => void, ms: number) => {
             clearTimeout(timer);

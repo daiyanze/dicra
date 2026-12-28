@@ -16,6 +16,7 @@ import type { Filter } from "../data/view";
 import { createDateRange } from "../headless/daterange";
 import type { Child, JSX } from "../jsx-runtime";
 import { computed, effect, onCleanup, onMount, signal, untrack, type Signal } from "../reactive";
+import { onEscape } from "../ui/dom";
 import { FILTER_WORDS, INPUT_WORDS, type FilterWords, type InputWords } from "../words";
 import { Month } from "./month";
 
@@ -318,7 +319,8 @@ export interface SearchFieldProps extends TextFieldProps {
 /** Words to look for. Its cross and Escape empty it. */
 export function SearchField({ value, onSearch, ...p }: SearchFieldProps) {
   const words = { ...INPUT_WORDS, ...p.words };
-  let input!: HTMLInputElement;
+  let input!: HTMLInputElement,
+    off = () => {};
   const empty = () => {
     put(input, "");
     input.focus();
@@ -339,17 +341,19 @@ export function SearchField({ value, onSearch, ...p }: SearchFieldProps) {
       set={{
         ...text(value, (el) => {
           input = el;
+          // not the dialog it stands in, while there is something to empty
+          el.addEventListener("focus", () => {
+            off();
+            off = onEscape(empty, (t) => t === el && !!el.value);
+          });
+          el.addEventListener("blur", () => off());
+          onCleanup(() => off());
         }),
         onKeyDown: (e: KeyboardEvent) => {
           if (e.isComposing) return;
           if (e.key === "Enter" && onSearch) {
             e.preventDefault();
             onSearch(input.value);
-          } else if (e.key === "Escape" && input.value) {
-            // and not the dialog it stands in
-            e.preventDefault();
-            e.stopPropagation();
-            empty();
           }
         },
       }}

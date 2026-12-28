@@ -8,7 +8,7 @@
  */
 import type { JSX } from "../jsx-runtime";
 import { onCleanup } from "../reactive";
-import { stepKey } from "../ui/dom";
+import { onEscape, stepKey } from "../ui/dom";
 
 type Tag<K extends keyof HTMLElementTagNameMap> = Omit<JSX.IntrinsicElements[K], "children">;
 
@@ -38,7 +38,8 @@ export function createMenu(o: {
     open: { menu: MenuBehaviour; at: HTMLElement } | undefined,
     rest = 0,
     typed = "",
-    typedAt = 0;
+    typedAt = 0,
+    off = () => {};
   const items = () =>
     [...el.querySelectorAll<HTMLElement>("[role^=menuitem]")].filter(
       (b) => b.closest("[role=menu]") === el && !b.matches(":disabled"),
@@ -72,10 +73,6 @@ export function createMenu(o: {
           used();
           shut();
           all[to].focus();
-        } else if (e.key === "Escape") {
-          used();
-          if (o.back) o.back();
-          else o.close(true);
         } else if (e.key === "Tab") {
           e.stopPropagation();
           o.close(true);
@@ -145,6 +142,10 @@ export function createMenu(o: {
       if (el.hidden) {
         o.onShow?.();
         el.hidden = false;
+        off = onEscape(
+          () => (o.back ? o.back() : o.close(true)),
+          (t) => el.contains(t),
+        );
         if (el.popover) el.showPopover();
         const w = el.offsetWidth,
           h = el.offsetHeight,
@@ -168,6 +169,7 @@ export function createMenu(o: {
       if (el.hidden) return;
       if (el.popover && el.isConnected) el.hidePopover();
       el.hidden = true;
+      off();
       o.onHide?.();
     },
     isOpen: () => !el.hidden,

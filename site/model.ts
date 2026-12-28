@@ -85,7 +85,7 @@ export interface SiteData {
   vars: Record<string, string[]>;
   /** size.json: bytes of each part bundled alone, gzipped. */
   sizes: Record<string, number>;
-  docs: { agents: string; themes: string; changes: string; frameworks: string };
+  docs: { agents: string; themes: string; changes: string; frameworks: string; kits: string };
   /** By part, then by framework: how it is written there. */
   uses: Record<string, Record<FrameworkId, string>>;
   /** The newest first. */

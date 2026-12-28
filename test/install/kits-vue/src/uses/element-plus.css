@@ -1,0 +1,33 @@
+/* dicra in the colours of Element Plus: it takes its variables, so a theme of yours, or class="dark" on <html>, reaches both. */
+:root {
+  color-scheme: light;
+  --ui-bg: var(--el-bg-color);
+  --ui-surface: var(--el-fill-color-light);
+  --ui-raised: var(--el-bg-color-overlay);
+  --ui-field: var(--el-fill-color-blank);
+  --ui-field-hover: var(--el-fill-color-light);
+  --ui-fg: var(--el-text-color-primary);
+  --ui-muted: var(--el-text-color-regular);
+  --ui-line: var(--el-border-color-lighter);
+  --ui-edge: 1px solid var(--el-border-color);
+  --ui-accent: var(--el-color-primary);
+  --ui-on-accent: var(--el-color-white);
+  --ui-focus: var(--el-color-primary);
+  --ui-hover: var(--el-fill-color-light);
+  --ui-selected: var(--el-color-primary-light-9);
+  --ui-bad: var(--el-color-danger);
+  --ui-font: var(--el-font-family);
+  --ui-text-md: var(--el-font-size-base);
+  --ui-control-h: var(--el-component-size);
+  --ui-r-sm: var(--el-border-radius-small);
+  --ui-r-md: var(--el-border-radius-base);
+  --ui-r-lg: var(--el-border-radius-base);
+  --cmb-r: var(--el-border-radius-base);
+  --chip-r: var(--el-border-radius-base);
+  --tbl-r: var(--el-border-radius-base);
+  --tbl-btn-r: var(--el-border-radius-base);
+  --tbl-field-border: 1px solid var(--el-border-color);
+}
+.dark {
+  color-scheme: dark;
+}

@@ -11,7 +11,7 @@
 import type { Child } from "../jsx-runtime";
 import { For } from "../list";
 import { onCleanup, signal, type ReadSignal, type Signal } from "../reactive";
-import { stepKey } from "../ui/dom";
+import { onEscape, stepKey } from "../ui/dom";
 import { TREE_WORDS, type TreeWords } from "../words";
 
 export function SortList<T>({
@@ -108,19 +108,13 @@ export function SortList<T>({
     const end = (x: PointerEvent) => {
       if (x.pointerId === pointer) drop?.(x.type === "pointerup");
     };
-    const key = (x: KeyboardEvent) => {
-      if (x.key !== "Escape") return;
-      x.preventDefault();
-      x.stopPropagation();
-      drop?.(false);
-    };
     row.toggleAttribute("data-lifted", true);
     box.toggleAttribute("data-moving", true);
     grip.setPointerCapture?.(pointer);
     document.addEventListener("pointermove", go);
     document.addEventListener("pointerup", end);
     document.addEventListener("pointercancel", end);
-    document.addEventListener("keydown", key, true);
+    const off = onEscape(() => drop?.(false));
     frame = requestAnimationFrame(edge);
     drop = (keep) => {
       drop = undefined;
@@ -128,7 +122,7 @@ export function SortList<T>({
       document.removeEventListener("pointermove", go);
       document.removeEventListener("pointerup", end);
       document.removeEventListener("pointercancel", end);
-      document.removeEventListener("keydown", key, true);
+      off();
       row.removeAttribute("data-lifted");
       box.removeAttribute("data-moving");
       for (const r of rows) r.style.translate = "";

@@ -1,18 +1,27 @@
 /**
  * The package as an app gets it: bun run test:package. It is written, packed and unpacked into test/install, where there is an app for each of React, Preact,
  * Vue and Svelte with the settings of Vite's own template, unchanged. Each is type checked, built and opened in Chrome; Node imports the package too.
+ * kits-react and kits-vue have dicra beside antd, shadcn's Radix and Base UI, Element Plus and form libraries, and walk through their page themselves (shared/kits.ts).
+ *
+ * With --latest the apps are copied elsewhere and get the newest versions on npm instead of those in their package.json: the workflow `latest` does it each week.
  */
 import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writePackage } from "../scripts/package";
 
-const here = join(import.meta.dir, "install"),
+const latest = process.argv.includes("--latest"),
+  tmp = await mkdtemp(join(tmpdir(), "package-")),
+  source = join(import.meta.dir, "install"),
+  here = latest ? join(tmp, "apps") : source,
   APPS: Record<string, string[][]> = {
     react: [["tsc", "-b"]],
     preact: [["tsc", "-b"]],
     vue: [["vue-tsc", "-b"]],
     svelte: [["svelte-check", "--tsconfig", "./tsconfig.app.json"]],
+    // beside component libraries and form libraries: the samples of KITS.md
+    "kits-react": [["tsc", "-b"]],
+    "kits-vue": [["vue-tsc", "-b"]],
     // settings that the source of dicra itself would not pass
     strict: [["tsc", "-p", "."]],
   };
@@ -27,7 +36,37 @@ async function run(cwd: string, ...cmd: string[]) {
   return out;
 }
 
-const tmp = await mkdtemp(join(tmpdir(), "package-"));
+type Versions = Record<string, string>;
+const versions = async (app: string): Promise<Versions> =>
+  (await Bun.file(join(source, app, "package.json")).json()).dependencies;
+
+/** The apps in `here`, asking for the newest of everything. TypeScript keeps its major version: vue-tsc and svelte-check follow a new one months later. */
+async function copyLatest() {
+  await cp(source, here, {
+    recursive: true,
+    filter: (from) => !/[\\/](node_modules|bun\.lock)$/.test(from),
+  });
+  for (const app of Object.keys(APPS)) {
+    const file = Bun.file(join(here, app, "package.json")),
+      json = await file.json();
+    for (const [name, version] of Object.entries<string>(json.dependencies))
+      json.dependencies[name] = name === "typescript" ? `^${version}` : "latest";
+    await file.write(JSON.stringify(json, null, 2));
+  }
+}
+/** What is newer than in test/install, for whoever reads that a check failed. */
+async function tellNewer() {
+  const lines: string[] = [];
+  for (const app of Object.keys(APPS))
+    for (const [name, had] of Object.entries(await versions(app))) {
+      const own = Bun.file(join(here, app, "node_modules", name, "package.json")),
+        shared = Bun.file(join(here, "node_modules", name, "package.json")),
+        has = (await ((await own.exists()) ? own : shared).json()).version;
+      if (has !== had) lines.push(`(newer) ${app}: ${name} ${had} -> ${has}`);
+    }
+  console.log(lines.join("\n") || "(newer) nothing: test/install has the newest versions");
+}
+
 let bad = 0;
 const check = async (what: string, fn: () => Promise<unknown>) => {
   try {
@@ -39,12 +78,14 @@ const check = async (what: string, fn: () => Promise<unknown>) => {
   }
 };
 try {
+  if (latest) await copyLatest();
   const [, name] = await Promise.all([
-    run(here, process.execPath, "install", "--frozen-lockfile"),
+    run(here, process.execPath, "install", ...(latest ? [] : ["--frozen-lockfile"])),
     writePackage(join(tmp, "npm")).then((dir) =>
       run(dir, "npm", "pack", "--silent", "--pack-destination", tmp),
     ),
   ]);
+  if (latest) await tellNewer();
   await run(tmp, "tar", "xzf", name.trim());
   // beside each app's own framework, as an install puts it: from the folder above, dicra/react would find another React than the app's
   await Promise.all(
@@ -95,16 +136,42 @@ try {
           code += await Bun.file(join(dist, f)).text();
         if (code.includes("Give the column value") || !code.includes("ERRORS.md"))
           throw new Error("the production build has dicra's messages in words, not as numbers");
+        let walked!: (how: string) => void;
+        const walk = new Promise<string>((ok) => (walked = ok));
         const server = Bun.serve({
           port: 0,
-          fetch: (r) => {
+          fetch: async (r) => {
             const p = new URL(r.url).pathname;
+            if (p === "/walked") {
+              walked(await r.text());
+              return new Response();
+            }
             return p === "/favicon.ico"
               ? new Response(null, { status: 404 })
               : new Response(Bun.file(join(dist, p === "/" ? "index.html" : p)));
           },
         });
+        // not --dump-dom: its clock runs ahead of the frames that these libraries wait for when they close something
+        const walks = async () => {
+          const chrome = Bun.spawn(
+            [
+              process.env.CHROME ?? "google-chrome",
+              "--headless=new",
+              "--no-sandbox",
+              "--disable-gpu",
+              "--no-first-run",
+              `--user-data-dir=${join(tmp, `${app}-profile`)}`,
+              server.url.href,
+            ],
+            { stdout: "ignore", stderr: "ignore" },
+          );
+          const how = await Promise.race([walk, Bun.sleep(45_000).then(() => "no word from it")]);
+          chrome.kill();
+          await chrome.exited;
+          if (how) throw new Error(how);
+        };
         try {
+          if (app.startsWith("kits")) return await walks();
           const page = await run(
             cwd,
             process.env.CHROME ?? "google-chrome",
