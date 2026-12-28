@@ -127,11 +127,11 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | the list of a multi-select, an autocomplete | `--cmb-bg` `--cmb-h` `--cmb-pad` `--cmb-r` `--cmb-row-on` `--cmb-w` | .cmb |
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
 | the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<Chips>`, `<FilterChips>`) |
-| charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |
+| charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-font` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |
 | button | `--btn-bg` `--btn-bg-on` `--btn-border` `--btn-fg` `--btn-h` `--btn-lift` `--btn-main-bg` `--btn-main-fg` `--btn-pad` `--btn-press` `--btn-r` `--btn-shadow` `--btn-weight` | .btn (`<Button>`) |
 | tabs | `--tabs-bg` `--tabs-bg-on` `--tabs-edge-on` `--tabs-fg-on` `--tabs-gap` `--tabs-h` `--tabs-hover` `--tabs-line` `--tabs-line-w` `--tabs-pad` `--tabs-pill` `--tabs-pill-shadow` `--tabs-r` `--tabs-rule` `--tabs-slide` `--tabs-w` `--tabs-weight-on` | .tabs (`<Tabs>`, `<LinkTabs>`) |
-| dialog | `--dlg-bg` `--dlg-gap` `--dlg-grow` `--dlg-max-h` `--dlg-pad` `--dlg-r` `--dlg-rule` `--dlg-side-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
-| cards, a number, what waits | `--card-bg` `--card-border` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
+| dialog | `--dlg-bg` `--dlg-font` `--dlg-gap` `--dlg-grow` `--dlg-max-h` `--dlg-pad` `--dlg-r` `--dlg-rule` `--dlg-side-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
+| cards, a number, what waits | `--card-bg` `--card-border` `--card-font` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
 | the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |
 | a form, a checkbox, a switch | `--check-bg` `--check-knob` `--check-r` `--form-gap` `--form-w` | .form, .check (`<Form>`, `<Check>`) |
 | a few to choose from, side by side in one box | `--segm-bg` `--segm-h` `--segm-on` `--segm-on-fg` `--segm-pad` `--segm-r` `--segm-shadow` | .segm (`<Segmented>`) |
@@ -153,6 +153,6 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | two lists side by side | `--transfer-bg` `--transfer-h` `--transfer-on` `--transfer-r` | .transfer (`<Transfer>`) |
 | a value changed where it stands | `--edit-bg` `--edit-line` `--edit-r` | .edit (`<EditCell>`) |
 | tags, colours | `--swatch-r` | .tags (`<TagsField>`), .swatches (`<ColorField>`) |
-| writing, a box that scrolls | `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
+| writing, a box that scrolls | `--prose-font` `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
-| a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |
+| a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-font` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |

@@ -6,7 +6,7 @@
 ## 0.1.0 · 2026-12-28
 
 第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及
-soft、quiet 和 ticket 三套主题。
+soft、quiet、ticket 和 newspaper 四套主题。
 
 - 包里是编译好的 JavaScript 和类型文件，Node 里可以直接 `import`。在 Vite 的 React、Preact、Vue、Svelte 模板里装上就能用，不用改设置。
 - React、Preact、Vue 和 Svelte 的项目可以直接用 dicra 的表格、筛选和图表：`dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 里有 `DataTable`、`TextFilter`、`NumberRange`、`DateRange`、`MultiSelect`、`Autocomplete`、`Chips` 和四种图表，写法和那个框架自己的组件一样，单元格里能放页面自己的组件。用法见 FRAMEWORKS.md。
@@ -94,3 +94,6 @@ soft、quiet 和 ticket 三套主题。
 - `soft` 主题深色时，输入框和普通按钮的底色亮了一点，在对话框和弹出面板里看得清边界。
 - `createDateRange` 新增 `one`：按一下就选定一天。
 - 修好用 `bun build` 打包时，多行输入框上下没有留白。
+- 新增 `newspaper` 主题：报纸灰的底，夜里是深蓝；直角、细线、衬线标题。字体 Fraunces 和 Instrument Sans 由页面自己加载，没有就用系统的衬线和无衬线字体。
+- 主题可以给标题单独选字体：`--head-font`（页面标题）、`--card-font`、`--dlg-font`、`--prose-font` 和 `--cht-font`，不写就用 `--ui-font`。
+- `dicra/react`、`dicra/preact`、`dicra/vue` 和 `dicra/svelte` 包在外面的元素改用 `ui-part` 类，不再写 `style` 属性，禁止行内样式（CSP 的 `style-src`）的网站也能用。样式在 `shapes/base.css` 里，`all.css` 和 `data.css` 已经带上；只引单个样式文件的页面要加上它。

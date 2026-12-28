@@ -72,8 +72,8 @@ export const Themes = () => (
       <h2 id="moves">{t("动效", "Movement")}</h2>
       <p>
         {t(
-          "soft 会动，每一下不超过三分之一秒。quiet 和 ticket 的列表直接出现。系统里关了动画的人，看到的都是直接换过去。",
-          "soft moves, never for more than a third of a second at a time. In quiet and ticket, lists are simply there. Who has turned movement off in the system sees none of it.",
+          "soft 会动，每一下不超过三分之一秒。quiet、ticket 和 newspaper 的列表直接出现。系统里关了动画的人，看到的都是直接换过去。",
+          "soft moves, never for more than a third of a second at a time. In quiet, ticket and newspaper, lists are simply there. Who has turned movement off in the system sees none of it.",
         )}
       </p>
       <div class="scroll" tabindex="0" role="group" aria-label={t("动效", "Movement")}>
