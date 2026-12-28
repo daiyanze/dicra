@@ -5,6 +5,7 @@
   --cht-band: initial;
   --cht-bar-r: initial;
   --cht-bg: initial;
+  --cht-font: initial;
   --cht-line: initial;
   --cht-tip-bg: initial;
   --cht-wash: initial;
@@ -21,6 +22,7 @@
 }
 .cht figcaption:not(.ui-sr) {
   margin-bottom: var(--ui-space-2);
+  font-family: var(--cht-font, var(--ui-font));
   font-weight: var(--ui-strong);
 }
 .cht[aria-busy="true"] :is(svg, .cht-tip) {

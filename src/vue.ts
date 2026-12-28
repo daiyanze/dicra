@@ -146,7 +146,7 @@ export function toVue(component: (props: never) => Child, o: VueOptions) {
             ? { innerHTML: writePart(component as never, now(), write) }
             : {};
         return [
-          h("div", { ref: box, style: "display:contents", ...html }),
+          h("div", { ref: box, class: "ui-part", ...html }),
           ...[...(part.value?.places.values() ?? [])].map((p) => {
             const drew = p.of(p.args as never) as VNode | VNode[];
             return h(Teleport, { key: p.key, to: p.el }, [

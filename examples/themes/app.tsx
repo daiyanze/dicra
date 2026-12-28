@@ -54,7 +54,7 @@ const Panel = ({ ui, theme, density }: { ui: string; theme: string; density?: st
 
 render(document.getElementById("app")!, () => (
   <>
-    {["soft", "quiet", "ticket", "moss"].flatMap((ui) =>
+    {["soft", "quiet", "ticket", "newspaper", "moss"].flatMap((ui) =>
       ["light", "dark"].map((theme) => <Panel ui={ui} theme={theme} />),
     )}
     <Panel ui="quiet" theme="light" density="compact" />

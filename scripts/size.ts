@@ -234,6 +234,7 @@ const CSS = [
   "themes/soft.css",
   "themes/quiet.css",
   "themes/ticket.css",
+  "themes/newspaper.css",
 ];
 
 /**

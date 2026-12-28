@@ -24,7 +24,7 @@ const loader = createLoader();
 export const data = () => loader.load<SiteData>("./data.json");
 
 export const LOOKS = {
-  ui: ["soft", "quiet", "ticket"],
+  ui: ["soft", "quiet", "ticket", "newspaper"],
   theme: ["", "light", "dark"],
   density: ["compact", "normal", "roomy"],
 } as const;
