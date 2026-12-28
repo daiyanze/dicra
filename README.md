@@ -323,6 +323,8 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 `bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
 `bun run test:package` tries the package as an app gets it: written, packed and installed into an app each for React, Preact, Vue and Svelte with the settings of Vite's templates
 (`test/install`), type checked, built and opened in Chrome.
+`bun run test:package --latest` does it with the newest versions on npm of the frameworks, Vite and their plugins. The workflow `latest` runs that every Monday, and when it fails
+it opens an issue with what is newer and what broke; when it passes again it closes the issue.
 `bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
 
 `bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
