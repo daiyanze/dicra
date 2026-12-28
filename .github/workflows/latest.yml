@@ -1,0 +1,77 @@
+# The package in apps with the newest React, Preact, Vue, Svelte and Vite, each week, so that we know of a break before a user does. CI itself keeps to the
+# versions in test/install. A failure opens an issue for the owner of the repository, or adds to the one that is open; the next pass closes it.
+# GitHub turns a schedule off after 60 days without activity in the repository: Actions, latest, Enable workflow.
+name: latest
+on:
+  schedule:
+    - cron: "17 1 * * 1" # Monday, 01:17 UTC
+  workflow_dispatch:
+  # tries the check itself; no issue comes of it
+  pull_request:
+    paths: [test/install.ts, .github/workflows/latest.yml]
+permissions: {}
+concurrency:
+  group: latest-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # it runs packages that nobody here has looked at, so it may only read
+    permissions:
+      contents: read
+    outputs:
+      log: ${{ steps.try.outputs.log }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - id: try
+        shell: bash
+        run: |
+          # twice, as npm or Chrome can fail for a moment
+          for wait in 60 0; do
+            code=0
+            bun run test:package --latest 2>&1 | tee log.txt || code=$?
+            [ $code = 0 ] && break
+            sleep $wait
+          done
+          end=$(openssl rand -hex 16)
+          { echo "log<<$end"; head -c 20000 log.txt; echo; echo "$end"; } >> "$GITHUB_OUTPUT"
+          exit $code
+  tell:
+    needs: test
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.test.result }}
+          LOG: ${{ needs.test.outputs.log }}
+          ISSUES: repos/${{ github.repository }}/issues
+          OWNER: ${{ github.repository_owner }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="dicra 和各框架的最新版不兼容"
+          open=$(gh api "$ISSUES?state=open&creator=github-actions%5Bbot%5D&per_page=100" | jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
+          if [ "$RESULT" = success ]; then
+            [ -z "$open" ] && exit
+            gh api "$ISSUES/$open/comments" -f body="这次又通过了，关闭。[运行记录]($RUN)" --silent
+            gh api -X PATCH "$ISSUES/$open" -f state=closed --silent
+            exit
+          fi
+          fence='~~~~~~~~'
+          printf -v body '%s\n' \
+            "每周检查没有通过：用 npm 上各框架的最新版装 dicra，有地方出错。[运行记录]($RUN)" "" \
+            "\`(newer)\` 是比 CI 平时用的更新的版本，\`(fail)\` 是出错的地方。在本地重现：\`bun run test:package --latest\`" "" \
+            "$fence" "${LOG:-没有输出：还没开始检查就出错了，看运行记录。}" "$fence"
+          if [ -n "$open" ]; then
+            gh api "$ISSUES/$open/comments" -f body="$body" --silent
+          else
+            gh api "$ISSUES" -f title="$title" -f body="$body" -f "assignees[]=$OWNER" --silent
+          fi
