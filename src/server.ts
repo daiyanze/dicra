@@ -26,13 +26,14 @@ import {
   isEvent,
   isLive,
   LATE,
+  type Node_,
   plan,
   type Props,
   read,
   styles,
 } from "./jsx-runtime";
 import { For, type ForProps } from "./list";
-import { items, type Item, oneElement, Plan, planning, TEXT_ONLY } from "./plan";
+import { items, type Item, Later, oneElement, Plan, planning, TEXT_ONLY } from "./plan";
 import { currentOwner, holdEffects, Owner, signal, untrack } from "./reactive";
 
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
@@ -52,6 +53,28 @@ export function renderToString(fn: () => Child): string {
     root.stop();
     chosen = null;
   }
+}
+
+/**
+ * For a server whose pages make JSX before they are written: call it once, where the server starts.
+ *
+ *   jsxAnywhere();
+ *   async function itemPage(id: string) {
+ *     const item = await read(id);
+ *     return { status: 200, page: <Page item={item} /> };   // written later: renderToString(() => made.page)
+ *   }
+ *
+ * Without it JSX outside renderToString makes elements, which a server has none of. With it JSX only says what is meant, and components run when the page is
+ * written. In a browser it does nothing. What it returns takes it back, for a test.
+ */
+export function jsxAnywhere(): () => void {
+  const was = { ...plan };
+  if (typeof document !== "undefined") return () => {};
+  plan.make = (type, props) => new Plan(type, props as Props) as unknown as Node_;
+  plan.later = (type, props) => new Later(type as never, props) as unknown as Node_;
+  return () => {
+    Object.assign(plan, was);
+  };
 }
 
 /**
