@@ -3,16 +3,6 @@
 每个版本一节，最新的在最上面，写给用 dicra 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
-## 未发布
-
-- 能和 Ant Design、shadcn、Element Plus 放在同一页，也能放进 React Hook Form、TanStack Form、Formik、VeeValidate 和 Ant Design、Element Plus 自己的表单。每种搭配有一个可以直接抄的例子，见 KITS.md。
-- `TextFilter`、`NumberRange`、`DateRange`、`MultiSelect` 和 `Autocomplete` 新增 `disabled`、`onBlur`、`aria-invalid`、`aria-describedby` 和 `aria-required`，四个框架的入口里也有。`onBlur` 在字段自己的列表或日历开着时不会响。
-- `dicra/react` 的组件可以写 `ref`，`dicra/vue` 的可以写模板 ref，拿到的 `PartHandle` 有 `focus()`。
-- 要核对：四个框架的入口里，字段的值从有变成 `undefined` 或 `null` 时会清空，表单库重置时就靠它。以前 `undefined` 会留着旧的值，`null` 会报错。你的代码要是靠 `undefined` 留住旧的值，改成把旧的值传进去。
-- 修好 shadcn（Radix）的对话框里，按 Escape 关掉 dicra 的列表、日历或菜单时，对话框也一起关掉。
-- 要核对：放在 `Popup` 或 `popover` 面板里的元素，自己监听 Escape 的不再收到这个键，面板先关掉。
-- `NumberRange` 的 `id` 现在在第一个输入框上，`<label for>` 点得到它；以前在标签文字上。
-
 ## 0.1.0 · 2026-12-28
 
 第一个发布的版本，用 `npm install dicra` 或 `bun add dicra` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及
@@ -52,6 +42,13 @@ soft、quiet 和 ticket 三套主题。
 - 新增 `go`：`go("/orders/5")` 在应用的任何地方都能换页，不用再把 `startRouter` 返回的东西传来传去。
 - 新增 `shapes/data.css`：只有表格、筛选、标签和图表的样式，约 5.8 KB，`shapes/all.css` 有全部组件，约 20 KB。在 React、Preact、Vue、Svelte 里只用表格和图表的页面，把 `dicra/shapes/all.css` 换成 `dicra/shapes/data.css`；不换也照常能用。
 - 和 Tailwind CSS 一起用时，对话框仍在正中，箭头、转圈、文件框不会缩小，`Prose` 的列表和链接样子不变。怎么引入见 THEMES.md 的 “Beside Tailwind CSS”。
+- 能和 Ant Design、shadcn、Element Plus 放在同一页，也能放进 React Hook Form、TanStack Form、Formik、VeeValidate 和 Ant Design、Element Plus 自己的表单。每种搭配有一个可以直接抄的例子，见 KITS.md。
+- `TextFilter`、`NumberRange`、`DateRange`、`MultiSelect` 和 `Autocomplete` 新增 `disabled`、`onBlur`、`aria-invalid`、`aria-describedby` 和 `aria-required`，四个框架的入口里也有。`onBlur` 在字段自己的列表或日历开着时不会响。
+- `dicra/react` 的组件可以写 `ref`，`dicra/vue` 的可以写模板 ref，拿到的 `PartHandle` 有 `focus()`。
+- 要核对：四个框架的入口里，字段的值从有变成 `undefined` 或 `null` 时会清空，表单库重置时就靠它。以前 `undefined` 会留着旧的值，`null` 会报错。你的代码要是靠 `undefined` 留住旧的值，改成把旧的值传进去。
+- 修好 shadcn（Radix）的对话框里，按 Escape 关掉 dicra 的列表、日历或菜单时，对话框也一起关掉。
+- 要核对：放在 `Popup` 或 `popover` 面板里的元素，自己监听 Escape 的不再收到这个键，面板先关掉。
+- `NumberRange` 的 `id` 现在在第一个输入框上，`<label for>` 点得到它；以前在标签文字上。
 - 还是 0.x：次版本号变了（0.1 到 0.2）就可能要改代码，改法写在这里。
 
 以下是和第一阶段相比的改动，只有发布前就在用仓库代码的人需要看：
