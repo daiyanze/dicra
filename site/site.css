@@ -928,9 +928,10 @@ body {
 /* documents: the pages at the left, the parts of this one at the right */
 .d-page {
   display: grid;
-  grid-template-columns: 188px minmax(0, 1fr) 152px;
-  gap: 48px;
+  grid-template-columns: 248px minmax(0, 1fr) 160px;
+  gap: 44px;
   align-items: start;
+  width: min(1600px, 100% - 64px);
   padding-top: 48px;
 }
 .d-page > .d-body:last-child {
@@ -956,18 +957,23 @@ body {
   font-weight: 500;
   letter-spacing: 0;
 }
+.d-side {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sunk-on) transparent;
+}
 .docs .d-side ul + h2 {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 .docs .d-side li a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 12px;
   border-radius: 12px;
   text-decoration: none;
+  white-space: nowrap;
 }
 .docs .d-side li a:hover {
   background: var(--tray);
@@ -976,9 +982,21 @@ body {
   background: var(--sunk);
   font-weight: 500;
 }
-.d-side small {
-  color: var(--mark-ink);
-  font: 12px var(--ui-mono);
+.docs .d-side li code {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-muted);
+  font: 400 12.5px / 1.4 var(--ui-mono);
+  text-overflow: ellipsis;
+}
+/* this version changed it */
+.d-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--mark);
 }
 .docs .d-toc a {
   display: block;
@@ -992,9 +1010,15 @@ body {
   color: var(--ui-fg);
 }
 .docs .d-note {
-  margin: 14px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 16px;
   color: var(--ui-muted);
   font-size: 13px;
+}
+.d-note .d-dot {
+  margin-left: 0;
 }
 .docs .d-note a {
   color: var(--mark-ink);
@@ -1089,6 +1113,21 @@ body {
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   min-height: 340px;
+}
+/* what is no wider than a form in an app is not drawn wider here */
+.play-narrow > .specimen {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+.play-narrow > .specimen > .row {
+  justify-content: center;
+}
+.play-narrow > .specimen > :is(span, button) {
+  justify-self: center;
+}
+.play-narrow > .specimen > [style*="max-width"] {
+  width: 100%;
+  margin-inline: auto;
 }
 .play > .specimen > * {
   min-width: 0;
@@ -1277,7 +1316,7 @@ body {
 .c-word {
   color: light-dark(#8a2a6b, #e39ac9);
 }
-.docs .prose p {
+.docs .d-usage p {
   max-width: 44em;
   margin: 0 0 16px;
 }
@@ -1718,9 +1757,9 @@ body {
   gap: 8px;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1300px) {
   .d-page {
-    grid-template-columns: 188px minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
     gap: 36px;
   }
   .d-toc {
@@ -1731,6 +1770,7 @@ body {
   .d-page {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
+    width: calc(100% - 48px);
     padding-top: 28px;
   }
   .d-page > .d-body:last-child {
@@ -1772,7 +1812,8 @@ body {
   .docs .tray .code pre {
     padding-top: 52px;
   }
-  .w {
+  .w,
+  .d-page {
     width: calc(100% - 28px);
   }
   .docs main {

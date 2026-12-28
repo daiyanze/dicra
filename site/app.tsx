@@ -43,7 +43,7 @@ import {
 } from "./lib";
 import type { SiteData } from "./model";
 import { PartView } from "./part";
-import { PART_PAGES } from "./parts";
+import { MOVED, namesOf, PART_PAGES } from "./parts";
 import { themeParts, Themes } from "./themes";
 import { useParts, Uses } from "./uses";
 import moss from "./logo/moss-small.svg";
@@ -96,7 +96,7 @@ const find = createPalette({
       ? [
           ...filterRanked(parts, q, (it) => {
             const p = PART_PAGES.find((x) => x.title === it.label)!;
-            return [p.title, p.id, ...p.size.split(/[<>, ]+/)];
+            return [p.title, p.id, ...namesOf(p)];
           }),
           ...filterRanked(pages, q),
           ...filterRanked(names, q),
@@ -322,6 +322,10 @@ startRouter({
           string,
           ReturnType<typeof page>,
         ],
+    ),
+    ...MOVED.map(
+      ([from, to]) =>
+        [`/${from}`, () => location.replace(address.href(`/${to}`))] as [string, () => void],
     ),
   ],
   notFound: () => show("没有这一页", () => <Lost title="没有这一页">这个地址下没有内容。</Lost>),

@@ -135,9 +135,7 @@ test("the documentation: components, exports, and a version next to the one befo
       all("#try .code pre")[0].textContent!.includes("<Button"),
   ).toBe(true);
   // the palette was made before the app was drawn
-  await go("/over", "对话框和提示");
-  all("#try [aria-label=状态] button").at(-1)!.click();
-  await until("the last state", () => all("button").some((b) => b.textContent === "Go to…"));
+  await go("/palette", "命令面板");
   all("button")
     .find((b) => b.textContent === "Go to…")!
     .click();
@@ -146,6 +144,9 @@ test("the documentation: components, exports, and a version next to the one befo
     `document.querySelector(".pal-item").click()`,
   );
   await until("the palette leads to a page", () => h1() === "按钮");
+  // an address of before, when several components shared a page
+  await go("/over", "对话框");
+  expect(frame.contentWindow!.location.hash).toBe("#/dialog");
   await go("/api/createTable", "createTable");
   await go("/api/nothing", "没有这一页");
 
@@ -176,7 +177,7 @@ test("the documentation: components, exports, and a version next to the one befo
   expect(doc().querySelector<HTMLElement>(".pal")!.dataset.ui).toBe("docs");
   field.value = "multi";
   field.dispatchEvent(new Event("input", { bubbles: true }));
-  expect(all(".pal-item .pal-name")[0].textContent).toBe("筛选");
+  expect(all(".pal-item .pal-name")[0].textContent).toBe("多选");
   expect(errors).toEqual([]);
   frame.remove();
 });

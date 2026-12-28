@@ -50,6 +50,54 @@ const SERIES = [
   { key: "shop", label: "Shop" },
 ] as const;
 
+/** The three charts take the same things, but for stacked and smooth. */
+function chart(name: "LineChart" | "AreaChart" | "BarChart"): Play {
+  const stacks = name !== "LineChart",
+    bends = name !== "BarChart";
+  return {
+    first: { data: "rows", stacked: "", smooth: "" },
+    settings: [
+      {
+        key: "data",
+        label: "数据",
+        of: [
+          ["rows", "有"],
+          ["busy", "在更新"],
+          ["none", "没有"],
+        ],
+      },
+      ...(stacks ? [{ key: "stacked", label: "叠起来", code: "stacked" }] : []),
+      ...(bends ? [{ key: "smooth", label: "平滑", code: "smooth" }] : []),
+    ],
+    draw(v) {
+      const all = {
+        label: "Visitors a day",
+        data: v.data === "none" ? [] : bends ? DAYS : DAYS.slice(-7),
+        x: "day" as const,
+        series: SERIES,
+        busy: v.data === "busy" ? () => true : undefined,
+      };
+      return name === "BarChart" ? (
+        <BarChart {...all} stacked={!!v.stacked} />
+      ) : name === "AreaChart" ? (
+        <AreaChart {...all} stacked={!!v.stacked} smooth={!!v.smooth} />
+      ) : (
+        <LineChart {...all} smooth={!!v.smooth} />
+      );
+    },
+    code: (v) =>
+      tag(name, [
+        `label="Visitors a day"`,
+        v.data === "none" ? "data={[]}" : "data={days}",
+        `x="day"`,
+        `series={[{ key: "web", label: "Web" }, { key: "shop", label: "Shop" }]}`,
+        !!v.stacked && "stacked",
+        !!v.smooth && "smooth",
+        v.data === "busy" && "busy={() => true}",
+      ]),
+  };
+}
+
 export const PLAYS: Record<string, Play> = {
   table: {
     first: { data: "rows", select: "1", banner: "1", chips: "", chooser: "" },
@@ -138,58 +186,10 @@ export const PLAYS: Record<string, Play> = {
         "Export",
       ),
   },
-  charts: {
-    first: { type: "line", data: "rows", stacked: "", smooth: "" },
-    settings: [
-      {
-        key: "type",
-        label: "种类",
-        of: [
-          ["line", "折线"],
-          ["area", "面积"],
-          ["bar", "柱"],
-        ],
-      },
-      {
-        key: "data",
-        label: "数据",
-        of: [
-          ["rows", "有"],
-          ["busy", "在更新"],
-          ["none", "没有"],
-        ],
-      },
-      { key: "stacked", label: "叠起来，折线除外", code: "stacked" },
-      { key: "smooth", label: "平滑，柱除外", code: "smooth" },
-    ],
-    draw(v) {
-      const all = {
-        label: "Visitors a day",
-        data: v.data === "none" ? [] : v.type === "bar" ? DAYS.slice(-7) : DAYS,
-        x: "day" as const,
-        series: SERIES,
-        busy: v.data === "busy" ? () => true : undefined,
-      };
-      return v.type === "bar" ? (
-        <BarChart {...all} stacked={!!v.stacked} />
-      ) : v.type === "area" ? (
-        <AreaChart {...all} stacked={!!v.stacked} smooth={!!v.smooth} />
-      ) : (
-        <LineChart {...all} smooth={!!v.smooth} />
-      );
-    },
-    code: (v) =>
-      tag({ line: "LineChart", area: "AreaChart", bar: "BarChart" }[v.type as "line"], [
-        `label="Visitors a day"`,
-        v.data === "none" ? "data={[]}" : "data={days}",
-        `x="day"`,
-        `series={[{ key: "web", label: "Web" }, { key: "shop", label: "Shop" }]}`,
-        !!v.stacked && v.type !== "line" && "stacked",
-        !!v.smooth && v.type !== "bar" && "smooth",
-        v.data === "busy" && "busy={() => true}",
-      ]),
-  },
-  cards: {
+  "line-chart": chart("LineChart"),
+  "area-chart": chart("AreaChart"),
+  "bar-chart": chart("BarChart"),
+  "stat-card": {
     first: { change: "0.12", good: "", trend: "1", loading: "" },
     settings: [
       {

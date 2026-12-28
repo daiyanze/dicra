@@ -51,7 +51,7 @@ const PARTS: { id: string; title: string; about: Child }[] = [
     about: (
       <>
         值是一个普通对象，<code>passes</code> 用它挑出行。服务器来筛时，把这个对象发过去。组件见
-        <a href="/filters">筛选</a>。
+        <a href="/table-filter">表格筛选</a>。
       </>
     ),
   },
@@ -60,7 +60,7 @@ const PARTS: { id: string; title: string; about: Child }[] = [
     title: "图表",
     about: (
       <>
-        数据换了就重画，<code>busy</code> 时旧的先留着。组件见<a href="/charts">图表</a>。
+        数据换了就重画，<code>busy</code> 时旧的先留着。组件见<a href="/line-chart">折线图</a>。
       </>
     ),
   },

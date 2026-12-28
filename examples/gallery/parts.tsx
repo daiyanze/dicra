@@ -1540,6 +1540,26 @@ export const PARTS: Part[] = [
     states: [
       { name: "from the foot of the page", draw: () => <Sheets /> },
       {
+        name: "one of a few things, from the foot",
+        draw: () => (
+          <Button
+            onClick={async () => {
+              const what = await choose({
+                title: "Photo of the shop",
+                items: [
+                  { label: "Take one", value: "camera" },
+                  { label: "From the album", value: "album" },
+                  { label: "Remove it", value: "none", danger: true },
+                ],
+              });
+              if (what) toast(`Chosen: ${what}`);
+            }}
+          >
+            Change the photo
+          </Button>
+        ),
+      },
+      {
         name: "wheels",
         draw: () => (
           <Wheels label="Pick up at">
@@ -1793,21 +1813,6 @@ function Sheets() {
         }}
       >
         Filters
-      </Button>
-      <Button
-        onClick={async () => {
-          const what = await choose({
-            title: "Photo of the shop",
-            items: [
-              { label: "Take one", value: "camera" },
-              { label: "From the album", value: "album" },
-              { label: "Remove it", value: "none", danger: true },
-            ],
-          });
-          if (what) toast(`Chosen: ${what}`);
-        }}
-      >
-        Change the photo
       </Button>
       <Sheet
         open={open}
