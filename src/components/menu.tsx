@@ -14,7 +14,7 @@
  * a few words about a control in <Tip>. Looks: shapes/pop.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import { createMenu, type MenuBehaviour } from "../headless/menu";
 import type { Child } from "../jsx-runtime";

@@ -8,7 +8,7 @@ import {
   signal,
   type Child,
   type Router,
-} from "dicra";
+} from "dicranum";
 import type { Row } from "./board";
 
 export const { load } = createLoader({ signal: pageSignal, maxAge: 10 * 60_000 });

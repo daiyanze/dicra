@@ -1,5 +1,5 @@
 /** What every page uses: reading, sending, and drawing into the frame. */
-import { createLoader, createSender, pageSignal, render, type Child } from "dicra";
+import { createLoader, createSender, pageSignal, render, type Child } from "dicranum";
 
 const loader = createLoader({ signal: pageSignal });
 export const { load, clear } = loader;

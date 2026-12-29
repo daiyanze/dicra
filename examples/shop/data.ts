@@ -1,5 +1,5 @@
 /** What the pages and the pretend server share: the rows, their columns, the addresses' answers. */
-import { addDays, today, type DataColumn, type Tone } from "dicra";
+import { addDays, today, type DataColumn, type Tone } from "dicranum";
 import type { Order } from "../table/rows";
 
 export type { Order };

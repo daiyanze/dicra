@@ -1,9 +1,9 @@
 # What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>, <Tree>, <SortList>, <Split>, <Timeline>, <QrCode>
 
-Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`, `components/tree`, `components/sort`, `components/time`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`, `components/tree`, `components/sort`, `components/time`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
-import { Badge, Button, Card, Facts, PageHead, signal, Skeleton, StatCard, Tabs } from "dicra";
+import { Badge, Button, Card, Facts, PageHead, signal, Skeleton, StatCard, Tabs } from "dicranum";
 
 show(() => <div class="stack">                                                         // .stack: one under another; .row: small things side by side; .cards: cards in columns
   <PageHead title="Order 1042" back={{ href: "/orders", label: "Orders" }} actions={<Button>Refund</Button>} />

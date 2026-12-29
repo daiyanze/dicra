@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { passes } from "dicra";
-import { DateRange, MultiSelect, TextFilter, type Filter } from "dicra/react";
+import { passes } from "dicranum";
+import { DateRange, MultiSelect, TextFilter, type Filter } from "dicranum/react";
 
 interface Order { id: number; customer: string; status: string; day: string }
 const states = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];

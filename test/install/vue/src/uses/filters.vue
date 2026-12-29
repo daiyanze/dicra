@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { passes } from "dicra";
-import { DateRange, MultiSelect, TextFilter, type Filter } from "dicra/vue";
+import { passes } from "dicranum";
+import { DateRange, MultiSelect, TextFilter, type Filter } from "dicranum/vue";
 
 interface Order { id: number; customer: string; status: string; day: string }
 const props = defineProps<{ orders: Order[] }>();

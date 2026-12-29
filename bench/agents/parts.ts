@@ -2,7 +2,7 @@
  * Five more tasks, for the parts that a list with a page for a row does not use: fields that do more, a phone's screen, a tree, pictures, steps. As tasks.ts has them, but
  * each with its own text, its own pretend server and its own checks.
  */
-import type { Net } from "dicra";
+import type { Net } from "dicranum";
 
 /** What a check is given: the page, driven by judge.ts. js is run in the page, where t holds the tools. */
 export interface Page {
@@ -119,7 +119,7 @@ export const product = {
 
 const head = (what: string) => `# Task
 
-Write a small web app with dicra. You know it only from AGENTS.md and the pages in agents/ it sends you to. Use the parts dicra has for this; do not build your own where it has one.
+Write a small web app with dicranum. You know it only from AGENTS.md and the pages in agents/ it sends you to. Use the parts dicranum has for this; do not build your own where it has one.
 
 ${what}
 `,

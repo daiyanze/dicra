@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
-/** Ask the shop's data, in React: the parts of a talk from dicra/react, the table and the chart in the answers too. */
-import "dicra/filters";
+/** Ask the shop's data, in React: the parts of a talk from dicranum/react, the table and the chart in the answers too. */
+import "dicranum/filters";
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -15,7 +15,7 @@ import {
   Suggestions,
   Thinking,
   ToolCall,
-} from "dicra/react";
+} from "dicranum/react";
 import { series } from "../sample";
 import { late, query, questions, salesOf, talk, type Turn } from "../talk";
 

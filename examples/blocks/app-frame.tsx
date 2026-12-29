@@ -16,7 +16,7 @@ import {
   startKeys,
   startRouter,
   type Child,
-} from "dicra";
+} from "dicranum";
 
 const PLACES = [
   { href: "/", label: "Overview" },

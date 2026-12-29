@@ -1,22 +1,22 @@
 /**
- * A trial: dicra parts in a React page, and React components in a dicra page. Not in the package; dicra itself knows nothing of React.
+ * A trial: dicranum parts in a React page, and React components in a dicranum page. Not in the package; dicranum itself knows nothing of React.
  *
  *   const Orders = toReact<{ rows: Order[]; onOpen: (r: Order) => void }>((props) => <DataTable ... />);
  *   <Orders rows={rows} onOpen={setOpen} />                                   in a React component
  *
- *   <ReactPart of={DayPicker} props={() => ({ selected: day.value, onSelect })} />       in a dicra component
+ *   <ReactPart of={DayPicker} props={() => ({ selected: day.value, onSelect })} />       in a dicranum component
  *
- * A file has the JSX of one of the two: dicra's by tsconfig.json, React's by @jsxImportSource react in its first comment.
+ * A file has the JSX of one of the two: dicranum's by tsconfig.json, React's by @jsxImportSource react in its first comment.
  */
 import { createElement, type ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { effect, onCleanup, signal } from "dicra";
-import { jsx } from "dicra/jsx-runtime";
+import { effect, onCleanup, signal } from "dicranum";
+import { jsx } from "dicranum/jsx-runtime";
 
-export { toReact } from "dicra/react";
+export { toReact } from "dicranum/react";
 
 /**
- * A React component as a part of a dicra page, with a React root of its own. props is a function: a signal it reads gives the component new
+ * A React component as a part of a dicranum page, with a React root of its own. props is a function: a signal it reads gives the component new
  * props, and React keeps its state. Its errors go to the nearest <Catch>. On a server it writes an empty place.
  */
 export function ReactPart<P extends object>(p: { of: ComponentType<P>; props: () => NoInfer<P> }) {
@@ -40,7 +40,7 @@ export function ReactPart<P extends object>(p: { of: ComponentType<P>; props: ()
   effect(() => {
     if (failed.value) throw failed.value.error;
   });
-  // React may be in the middle of its own work, when this part stands in a dicra part of a React page: it refuses to end a root then
+  // React may be in the middle of its own work, when this part stands in a dicranum part of a React page: it refuses to end a root then
   onCleanup(() => queueMicrotask(() => root?.unmount()));
   return place;
 }

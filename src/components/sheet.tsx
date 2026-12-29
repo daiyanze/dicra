@@ -7,7 +7,7 @@
  * A sheet is a <Dialog side="bottom"> that a finger can pull down again. On a wide screen it stands in the middle, as a dialog. Looks: shapes/sheet.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { DIALOG_WORDS, type DialogWords } from "../words";
 import { Button } from "./button";

@@ -361,7 +361,7 @@ test("TextFilter follows its value, and options must come one way", async () => 
   expect(value.value).toEqual({});
   stop();
   expect(() => MultiSelect({ label: "x", id: "x", value })).toThrow(
-    'dicra: "x" needs its options one way',
+    'dicranum: "x" needs its options one way',
   );
 });
 

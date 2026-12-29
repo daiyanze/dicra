@@ -13,7 +13,7 @@ import {
   type ChartWords,
   type Child,
   type TableWords,
-} from "dicra";
+} from "dicranum";
 import { LOCALE, t, zh } from "./lang";
 import type { Export, Line, SiteData } from "./model";
 import { namesOf, PART_GROUPS, PART_PAGES } from "./parts";
@@ -166,7 +166,7 @@ export function show(title: string, page: () => Child) {
   render(frame.outlet!, () => {
     const drawn = page();
     onMount(() => {
-      document.title = `${title} · ${t("dicra 文档", "dicra docs")}`;
+      document.title = `${title} · ${t("dicranum 文档", "dicranum docs")}`;
     });
     return drawn;
   });
@@ -606,7 +606,7 @@ export const Lines = ({ of }: { of: readonly Line[] }) => (
 );
 
 const n = (x: number) => x.toLocaleString(LOCALE);
-/** The words of the parts that stand on the site itself; the examples keep those of dicra. */
+/** The words of the parts that stand on the site itself; the examples keep those of dicranum. */
 const ZH_WORDS: Partial<TableWords> = {
   filter: (label) => `筛选${label}`,
   min: "最小",

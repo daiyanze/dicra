@@ -16,7 +16,7 @@ import {
   Steps,
   toast,
   type Values,
-} from "dicra";
+} from "dicranum";
 
 const KINDS = [
   { value: "kitchen", label: "Kitchen" },

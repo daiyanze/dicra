@@ -1,6 +1,6 @@
-# dicra's parts in React, Preact, Vue and Svelte
+# dicranum's parts in React, Preact, Vue and Svelte
 
-A table, three filters and a chart in the same page four times, with `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`. How to use those: [FRAMEWORKS.md](../../FRAMEWORKS.md).
+A table, three filters and a chart in the same page four times, with `dicranum/react`, `dicranum/preact`, `dicranum/vue` and `dicranum/svelte`. How to use those: [FRAMEWORKS.md](../../FRAMEWORKS.md).
 
 ```sh
 bun examples/frameworks/build.ts     # http://localhost:3000/react, /preact, /vue, /svelte
@@ -21,6 +21,6 @@ gzip, minified, for production, in bytes:
 | Preact 11.3.0 | 5,646 | +16,041 | +21,533 | +24,121 |
 | Vue 3.5.48 | 25,873 | +16,449 | +21,760 | +24,626 |
 | Svelte 5.63.0 | 23,783 | +20,466 | +25,816 | +28,615 |
-| none, dicra by itself | | 12,685 | 18,013 | 20,373 |
+| none, dicranum by itself | | 12,685 | 18,013 | 20,373 |
 
 Not counted: 1.6 KB more on a page whose table came as HTML from a server (it is loaded then). The style sheets come on top: `shapes/data.css` and one theme, about 7 KB. Svelte's own number alone is that of a page with one small component; the parts use more of it.

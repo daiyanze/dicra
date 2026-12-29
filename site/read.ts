@@ -1,5 +1,5 @@
 /**
- * What a checkout of dicra says about itself: every export of src/index.ts with its members, the code of every state in the gallery, the
+ * What a checkout of dicranum says about itself: every export of src/index.ts with its members, the code of every state in the gallery, the
  * variables, the sizes. The types are read by TypeScript itself, so nothing here is written twice.
  */
 import { readdir } from "node:fs/promises";

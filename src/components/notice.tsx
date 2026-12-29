@@ -9,7 +9,7 @@
  * What went well and needs nothing is toast(). Rows, cards and pages on their way are better as <Skeleton>. Looks: shapes/notice.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { signal } from "../reactive";
 import { DIALOG_WORDS, type DialogWords } from "../words";

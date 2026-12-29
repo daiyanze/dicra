@@ -14,7 +14,7 @@ import {
   signal,
   toast,
   type Column,
-} from "dicra";
+} from "dicranum";
 
 const PLANS = [
   { id: "small", name: "Small", price: 9, holds: ["100 orders a month", "1 person", "Mail"] },

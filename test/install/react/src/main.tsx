@@ -1,9 +1,9 @@
-import "dicra/shapes/data.css";
-import "dicra/shapes/ai.css";
-import "dicra/themes/soft.css";
+import "dicranum/shapes/data.css";
+import "dicranum/shapes/ai.css";
+import "dicranum/themes/soft.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicra/react";
+import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicranum/react";
 import { Sales } from "./uses/charts";
 import { LateOrders } from "./uses/agent";
 import { Ask } from "./uses/chat";

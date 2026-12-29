@@ -23,7 +23,7 @@ import {
   type ReadSignal,
   type SourceItem,
   type ToolState,
-} from "dicra";
+} from "dicranum";
 
 interface Order {
   id: number;

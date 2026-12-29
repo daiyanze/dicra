@@ -1,5 +1,5 @@
 /** Every chart, in two themes, light and dark. ?theme=quiet-light shows one of them. */
-import { appUrl, AreaChart, BarChart, LineChart, render, Sparkline } from "dicra";
+import { appUrl, AreaChart, BarChart, LineChart, render, Sparkline } from "dicranum";
 
 const wave = (i: number, seed: number) =>
   0.5 + 0.3 * Math.sin(i / 9 + seed) + 0.2 * Math.sin(i * 1.7 + seed * 3);

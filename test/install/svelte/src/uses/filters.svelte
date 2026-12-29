@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { passes } from "dicra";
-  import { DateRange, MultiSelect, TextFilter, type Filter } from "dicra/svelte";
+  import { passes } from "dicranum";
+  import { DateRange, MultiSelect, TextFilter, type Filter } from "dicranum/svelte";
 
   interface Order { id: number; customer: string; status: string; day: string }
   let { orders }: { orders: Order[] } = $props();

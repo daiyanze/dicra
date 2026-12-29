@@ -1,4 +1,4 @@
-import "dicra/filters";
+import "dicranum/filters";
 import {
   action,
   ask,
@@ -10,7 +10,7 @@ import {
   remoteSource,
   toast,
   type Column,
-} from "dicra";
+} from "dicranum";
 import { FIELDS, money, STATUS, type Order } from "../data";
 import { clear, load, send, show } from "../site";
 

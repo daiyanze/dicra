@@ -21,7 +21,7 @@ import {
   Tabs,
   toast,
   type Values,
-} from "dicra";
+} from "dicranum";
 
 const ME = {
   name: "Ada Holm",

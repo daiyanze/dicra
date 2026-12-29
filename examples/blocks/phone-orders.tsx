@@ -19,7 +19,7 @@ import {
   SwipeActions,
   TabBar,
   toast,
-} from "dicra";
+} from "dicranum";
 
 interface Order {
   id: number;

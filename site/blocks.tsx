@@ -1,5 +1,5 @@
 /** Whole pages to copy: examples/blocks, each drawn in a frame of its own, with its code. The frame is written once by the build, at ../blocks/. */
-import { effect, onCleanup, onMount, signal, type Child } from "dicra";
+import { effect, onCleanup, onMount, signal, type Child } from "dicranum";
 import { t, zh } from "./lang";
 import { Code, ForAI, Head, look, Picks, Seg, Tray } from "./lib";
 import type { SiteData } from "./model";
@@ -239,10 +239,10 @@ export const Blocks = () => (
   </div>
 );
 
-/** The pages of the components that a block's code takes from dicra. */
+/** The pages of the components that a block's code takes from dicranum. */
 export const partsIn = (code: string) => {
   const names = new Set(
-    (/import \{([^}]*)\} from "dicra"/.exec(code)?.[1] ?? "").split(",").map((n) => n.trim()),
+    (/import \{([^}]*)\} from "dicranum"/.exec(code)?.[1] ?? "").split(",").map((n) => n.trim()),
   );
   return PART_PAGES.filter((p) => namesOf(p).some((n) => names.has(n)));
 };
@@ -253,9 +253,9 @@ const filters = (code: string) => /^\s+filter: "/m.test(code);
 
 function startOf(b: BlockPage, code: string) {
   const name = nameIn(code);
-  return `import "dicra/shapes/all.css";
-import "dicra/themes/soft.css";${filters(code) ? `\nimport "dicra/filters"; // ${t("表格的列有筛选", "columns of its table have filters")}` : ""}
-import { render } from "dicra";
+  return `import "dicranum/shapes/all.css";
+import "dicranum/themes/soft.css";${filters(code) ? `\nimport "dicranum/filters"; // ${t("表格的列有筛选", "columns of its table have filters")}` : ""}
+import { render } from "dicranum";
 import ${name} from "./${b.id}";
 
 ${
@@ -270,7 +270,7 @@ export function BlockOne({ b, d }: { b: BlockPage; d: SiteData }) {
   const code = d.blocks[b.id],
     wide = signal(b.phone ? "phone" : "wide");
   const forAI = () =>
-    `# ${b.title}: ${b.id}.tsx\n\n${b.about}\n\n${t("用 dicra 写的一整块页面。规则在", "A whole page written with dicra. The rules:")} ${d.repo}/blob/main/AGENTS.md\n\n\`\`\`tsx\n${startOf(b, code)}\n\`\`\`\n\n\`\`\`tsx\n${code}\n\`\`\`\n`;
+    `# ${b.title}: ${b.id}.tsx\n\n${b.about}\n\n${t("用 dicranum 写的一整块页面。规则在", "A whole page written with dicranum. The rules:")} ${d.repo}/blob/main/AGENTS.md\n\n\`\`\`tsx\n${startOf(b, code)}\n\`\`\`\n\n\`\`\`tsx\n${code}\n\`\`\`\n`;
   const parts: Child[] = partsIn(code).map((p) => (
     <li>
       <a href={`/${p.id}`}>{p.title}</a>
@@ -322,8 +322,8 @@ export function BlockOne({ b, d }: { b: BlockPage; d: SiteData }) {
       </h2>
       <p>
         {t(
-          "存成一个文件就行，全部从 dicra 引入。写着 “Your server's answer goes here” 的那几行是假数据，换成你自己的请求。",
-          "Save it as one file: everything comes from dicra. The lines under “Your server's answer goes here” make the data up; put your own requests there.",
+          "存成一个文件就行，全部从 dicranum 引入。写着 “Your server's answer goes here” 的那几行是假数据，换成你自己的请求。",
+          "Save it as one file: everything comes from dicranum. The lines under “Your server's answer goes here” make the data up; put your own requests there.",
         )}
       </p>
       <Tray bare class="b-code">

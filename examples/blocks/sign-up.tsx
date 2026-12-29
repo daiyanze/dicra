@@ -14,7 +14,7 @@ import {
   signal,
   toast,
   type Values,
-} from "dicra";
+} from "dicranum";
 
 /** Your server's answers go here: action((v: Values) => send("/api/accounts", v), ...) */
 const wait = (_?: Values) => new Promise((ok) => setTimeout(ok, 600));

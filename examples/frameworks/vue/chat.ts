@@ -1,5 +1,5 @@
-/** Ask the shop's data, in Vue: the parts of a talk from dicra/vue, the table and the chart in the answers too. */
-import "dicra/filters";
+/** Ask the shop's data, in Vue: the parts of a talk from dicranum/vue, the table and the chart in the answers too. */
+import "dicranum/filters";
 import { computed, createApp, defineComponent, ref, shallowRef } from "vue";
 import {
   Approval,
@@ -13,7 +13,7 @@ import {
   Suggestions,
   Thinking,
   ToolCall,
-} from "dicra/vue";
+} from "dicranum/vue";
 import { series } from "../sample";
 import { late, query, questions, salesOf, talk, type Turn } from "../talk";
 

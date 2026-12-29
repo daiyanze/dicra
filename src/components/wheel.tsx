@@ -8,7 +8,7 @@
  * for a date or a time of day the phone has its own wheels: <DateField>, <TimeField>. Looks: shapes/wheel.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { computed, effect, onCleanup, onMount, type Signal } from "../reactive";
 import { stepKey } from "../ui/dom";

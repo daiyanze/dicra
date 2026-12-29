@@ -13,7 +13,7 @@ import {
   type Column,
   type Filter,
   type SelectItem,
-} from "dicra";
+} from "dicranum";
 import { orders, type Order } from "../table/rows";
 
 const STATUS: SelectItem[] = ["Paid", "Shipped", "Open", "Refunded", "Lost"].map((label) => ({

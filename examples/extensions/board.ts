@@ -1,8 +1,8 @@
 /**
- * What the server of the real page says (nichedawn, src/boards.ts), and how a table of dicra asks it. That server was not changed for dicra:
+ * What the server of the real page says (nichedawn, src/boards.ts), and how a table of dicranum asks it. That server was not changed for dicranum:
  * its pages count from 0, it calls the choices facets, and a choice column takes one value. So the source is one of our own.
  */
-import { viewToUrl, type RowsPage, type Source } from "dicra";
+import { viewToUrl, type RowsPage, type Source } from "dicranum";
 import { load } from "./site";
 
 export type Kind = "all" | "new" | "gone" | "rising";

@@ -9,7 +9,7 @@
  * Each has a way without the finger: a button that a keyboard finds. Looks: shapes/touch.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount, signal, type Signal } from "../reactive";
 import { TOUCH_WORDS, type TouchWords } from "../words";

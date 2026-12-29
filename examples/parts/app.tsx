@@ -13,7 +13,7 @@ import {
   Tabs,
   Tip,
   toast,
-} from "dicra";
+} from "dicranum";
 
 const Dots = () => (
   <svg viewBox="0 0 16 16" fill="currentColor">

@@ -11,7 +11,7 @@ import {
   untrack,
   type Child,
   type Signal,
-} from "dicra";
+} from "dicranum";
 import { lookAt, names, points } from "./diff";
 import type { FrameSays, Print } from "./frame";
 import { Head, KIND, Lines, look, Picks, read, Seg, Text, versionName, what } from "./lib";
@@ -57,7 +57,7 @@ export function tasks(c: Change): Task[] {
 function hear(el: HTMLIFrameElement, fn: (m: FrameSays) => void) {
   listen(window, "message", (e) => {
     const m = (e as MessageEvent).data as FrameSays | null;
-    if ((e as MessageEvent).source === el.contentWindow && m?.from === "dicra-frame") fn(m);
+    if ((e as MessageEvent).source === el.contentWindow && m?.from === "dicranum-frame") fn(m);
   });
 }
 /** The look to compare two versions in: the one that is chosen, or the first that both have. */

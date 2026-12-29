@@ -14,7 +14,7 @@
  * The header and the first column stay in view while the box scrolls (--tbl-max-h sets its height).
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { cellOf, nameOf, type Column, type Table } from "../headless/table";
 import { popover } from "../ui/popover";
 import type { FilterChips, TableFilter } from "./filters";
@@ -56,7 +56,7 @@ export interface DataTableProps<R> {
   anew?: boolean;
 }
 
-/** What import "dicra/filters" brings. A table without filters does not carry the calendar and the lists. */
+/** What import "dicranum/filters" brings. A table without filters does not carry the calendar and the lists. */
 interface Fields {
   FilterChips: typeof FilterChips;
   TableFilter: typeof TableFilter;
@@ -105,7 +105,7 @@ export function DataTable<R>({
   const filters = where === "head" && table.all.some((c) => c.filter);
   if ((filters || chips) && !fields)
     throw oops(
-      'this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicra/filters"; or leave them out with filters="none".',
+      'this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicranum/filters"; or leave them out with filters="none".',
     );
   /** The first row's place among all of the table's, after those of the header. */
   const over = () => 2 + Number(filters) + groups.value.length;

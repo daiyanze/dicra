@@ -7,7 +7,7 @@
  * shapes/fold.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { signal, untrack } from "../reactive";

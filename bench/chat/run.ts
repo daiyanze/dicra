@@ -1,5 +1,5 @@
 /**
- * One more word in a long talk, in dicra, React, Preact, Vue and Svelte: bun bench/chat/run.ts [words] [names...]. CHROME names another browser.
+ * One more word in a long talk, in dicranum, React, Preact, Vue and Svelte: bun bench/chat/run.ts [words] [names...]. CHROME names another browser.
  * A word is timed from when it comes until it is drawn, once with scripts alone and once with styles and layout; painting and the wait for the
  * next frame are not in it. "react?memo" and "preact?memo" draw a message again only when it changed.
  */
@@ -11,7 +11,7 @@ import { CASES } from "./page";
 const [words = "60", ...names] = process.argv.slice(2),
   NAMES = names.length
     ? names
-    : ["dicra", "react", "react?memo", "preact", "preact?memo", "vue", "svelte"],
+    : ["dicranum", "react", "react?memo", "preact", "preact?memo", "vue", "svelte"],
   short = await shortPlugin(),
   source: Record<string, string> = {};
 for (const name of new Set(NAMES.map((n) => n.split("?")[0]))) {

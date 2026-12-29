@@ -1,5 +1,5 @@
 /** The same page in Vue. The template is compiled in the browser here (build.ts takes the Vue that can); a .vue file has the same one. */
-import "dicra/filters";
+import "dicranum/filters";
 import {
   computed,
   createApp,
@@ -11,8 +11,8 @@ import {
   ref,
   type Ref,
 } from "vue";
-import type { Filter } from "dicra";
-import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toVue } from "dicra/vue";
+import type { Filter } from "dicranum";
+import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toVue } from "dicranum/vue";
 import {
   byId,
   columns,

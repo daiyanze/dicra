@@ -1,6 +1,6 @@
 /** The month of a calendar: its name with the ways to others, and a table of days. <DateRange> and <DateField> show it. */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { DateRange } from "../headless/daterange";
 
 export const Month = ({ d }: { d: DateRange }) => (

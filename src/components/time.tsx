@@ -7,7 +7,7 @@
  * What is still to come, in order, is <Steps>. Looks: shapes/time.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { computed } from "../reactive";
 import { qrCode } from "../qr";

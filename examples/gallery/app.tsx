@@ -2,7 +2,7 @@
  * Every component in every state, with the theme changed while you look: bun run dev examples/gallery. The frame is <Shell>, the last component.
  * "/" shows all of them, "/table" one.
  */
-import { PageHead, pageRoute, render, Shell, signal, startRouter, type Child } from "dicra";
+import { PageHead, pageRoute, render, Shell, signal, startRouter, type Child } from "dicranum";
 import { PARTS, type Part } from "./parts";
 import { Knobs, Looks } from "./tune";
 

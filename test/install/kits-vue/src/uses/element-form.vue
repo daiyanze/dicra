@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MultiSelect, type Filter } from "dicra/vue";
+import { MultiSelect, type Filter } from "dicranum/vue";
 import { ElButton, ElForm, ElFormItem, type FormInstance, type FormRules } from "element-plus";
 import { reactive, useTemplateRef } from "vue";
 

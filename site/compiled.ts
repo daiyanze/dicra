@@ -3,7 +3,7 @@ import { t } from "./lang";
 
 const BEFORE = t("点了", "Pressed"),
   AFTER = t("次", "times");
-export const SOURCE = `import { signal } from "dicra";
+export const SOURCE = `import { signal } from "dicranum";
 
 const n = signal(0);
 const Counter = () => (
@@ -13,8 +13,8 @@ const Counter = () => (
 );
 document.body.append(<Counter />);`;
 
-export const COMPILED = `import { jsx, jsxs } from "dicra/jsx-runtime";
-import { signal } from "dicra";
+export const COMPILED = `import { jsx, jsxs } from "dicranum/jsx-runtime";
+import { signal } from "dicranum";
 
 const n = signal(0);
 const Counter = () => jsxs("button", {
@@ -24,10 +24,10 @@ const Counter = () => jsxs("button", {
 });
 document.body.append(jsx(Counter, {}));`;
 
-/** What the project says once, so that its compiler takes dicra's jsx() and not React's. */
+/** What the project says once, so that its compiler takes dicranum's jsx() and not React's. */
 export const SETTINGS = `{
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "dicra"
+    "jsxImportSource": "dicranum"
   }
 }`;

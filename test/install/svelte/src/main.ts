@@ -1,6 +1,6 @@
-import "dicra/shapes/data.css";
-import "dicra/shapes/ai.css";
-import "dicra/themes/soft.css";
+import "dicranum/shapes/data.css";
+import "dicranum/shapes/ai.css";
+import "dicranum/themes/soft.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
 

@@ -1,4 +1,4 @@
-import { TextFilter, type Filter } from "dicra/react";
+import { TextFilter, type Filter } from "dicranum/react";
 import { useFormik } from "formik";
 
 export function NameForm({ send }: { send: (v: { name: Filter }) => void }) {

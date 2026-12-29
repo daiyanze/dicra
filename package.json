@@ -1,5 +1,5 @@
 {
-  "name": "dicra",
+  "name": "dicranum",
   "version": "0.1.0",
   "private": true,
   "description": "A user interface framework with no dependencies: signals, JSX straight to DOM, a strong data table and themeable components for the web and pages inside apps.",
@@ -13,12 +13,12 @@
     "charts",
     "typescript"
   ],
-  "homepage": "https://daiyanze.github.io/dicra/",
+  "homepage": "https://daiyanze.github.io/dicranum/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/daiyanze/dicra.git"
+    "url": "git+https://github.com/daiyanze/dicranum.git"
   },
-  "bugs": "https://github.com/daiyanze/dicra/issues",
+  "bugs": "https://github.com/daiyanze/dicranum/issues",
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.5",

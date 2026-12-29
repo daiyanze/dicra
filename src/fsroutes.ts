@@ -109,7 +109,7 @@ export async function patterns(pagesDir: string): Promise<string[]> {
   ).map((r) => r.route);
 }
 
-/** The module text for pagesDir as it is now, for outFile. libDir: where this folder is. Installed, it is imported by its name: by its path, Vite would load a second dicra beside the app's. */
+/** The module text for pagesDir as it is now, for outFile. libDir: where this folder is. Installed, it is imported by its name: by its path, Vite would load a second dicranum beside the app's. */
 export async function buildRoutes(
   pagesDir: string,
   outFile: string,

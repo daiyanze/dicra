@@ -7,7 +7,7 @@
  * <MultiSelect>. Looks: shapes/tags.css over field.css, chips.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { signal, type Signal } from "../reactive";
 import { FILTER_WORDS, type FilterWords } from "../words";

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Autocomplete, MultiSelect, type Filter } from "dicra/vue";
+import { Autocomplete, MultiSelect, type Filter } from "dicranum/vue";
 import { useForm } from "vee-validate";
 import { computed } from "vue";
 

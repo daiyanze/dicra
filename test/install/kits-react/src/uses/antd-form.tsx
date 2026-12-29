@@ -1,5 +1,5 @@
 import { Button, Form } from "antd";
-import { DateRange, MultiSelect, type Filter } from "dicra/react";
+import { DateRange, MultiSelect, type Filter } from "dicranum/react";
 
 const kinds = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];
 interface Report { status: string[]; days: Filter }

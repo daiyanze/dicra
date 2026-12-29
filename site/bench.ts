@@ -3,7 +3,7 @@ import { t } from "./lang";
 
 export type Line = readonly [
   what: string,
-  dicra: number,
+  dicranum: number,
   react: number,
   preact: number,
   vue: number,
@@ -57,7 +57,7 @@ export const figures = ([, ...v]: Line) => {
   return v.map((x) => x.toFixed(d));
 };
 
-/** For the first page: lines where dicra is ahead and lines where it is not. */
+/** For the first page: lines where dicranum is ahead and lines where it is not. */
 export const VERSUS: readonly (readonly [line: Line, label: string])[] = [
   [ROWS[4], t("选中一行，毫秒", "Pick a row, ms")],
   [ROWS[5], t("交换两行，毫秒", "Swap two rows, ms")],

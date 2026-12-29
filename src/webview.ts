@@ -1,7 +1,7 @@
 /**
- * dicra inside a native app: a page in a WebView, of React Native or of the system. One call, before startRouter():
+ * dicranum inside a native app: a page in a WebView, of React Native or of the system. One call, before startRouter():
  *
- *   import { onApp, startWebview, tellApp } from "dicra/webview";
+ *   import { onApp, startWebview, tellApp } from "dicranum/webview";
  *   startWebview();
  *
  * - The app's address lives after the #, so no server has to answer it. With paths: true it stays a plain path, for a page whose server does.
@@ -12,8 +12,8 @@
  * - The keyboard: --safe-keyboard is the part of the page it covers. The frame, dialogs and toasts keep clear of it, and the field being typed in stays in view.
  * - Another site opens the app's way: "open", with its url.
  *
- * The two talk in JSON. To the app: tellApp("share", { url }) arrives as {"dicra":"share","data":{"url":"..."}}, through React Native's
- * window.ReactNativeWebView or your own post. From the app: it runs dispatchEvent(new CustomEvent("dicra", { detail: { type: "back" } })) in the page.
+ * The two talk in JSON. To the app: tellApp("share", { url }) arrives as {"dicranum":"share","data":{"url":"..."}}, through React Native's
+ * window.ReactNativeWebView or your own post. From the app: it runs dispatchEvent(new CustomEvent("dicranum", { detail: { type: "back" } })) in the page.
  * "ready", "open" and "exit" go out and "back" and "insets" come in by themselves; any other word is the app's and the page's own.
  * examples/react-native has the app's side. In a plain browser all of this is harmless: tellApp() answers false and nothing is sent.
  */
@@ -36,12 +36,12 @@ export interface WebviewOptions {
 let post: ((text: string) => void) | undefined;
 /** Sends a word to the app, with what belongs to it as JSON. False: there is no app round this page. */
 export function tellApp(type: string, data?: unknown): boolean {
-  post?.(JSON.stringify({ dicra: type, data }));
+  post?.(JSON.stringify({ dicranum: type, data }));
   return !!post;
 }
 /** Hears a word from the app. Stops when the page or part that asked is left; the answer stops it sooner. */
 export const onApp = <T = unknown>(type: string, fn: (data: T) => void) =>
-  listen(window, "dicra", (e) => {
+  listen(window, "dicranum", (e) => {
     const m = (e as CustomEvent<{ type: string; data: T } | null>).detail;
     if (m?.type === type) fn(m.data);
   });

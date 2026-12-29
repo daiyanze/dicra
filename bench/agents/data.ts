@@ -1,5 +1,5 @@
 /** The made-up rows of the tasks, the same ones every time, and the pretend server that some of them have. */
-import { answerPage, type DataColumn, type Net } from "dicra";
+import { answerPage, type DataColumn, type Net } from "dicranum";
 
 let seed = 11;
 const next = (k: number) => {

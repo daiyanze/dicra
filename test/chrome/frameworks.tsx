@@ -11,7 +11,7 @@ for (const name of [
   "vue-server",
   "svelte-server",
 ])
-  test(`dicra in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
+  test(`dicranum in ${name}: filters both ways, rows, chart, cells of its own, errors, taken away and back`, async () => {
     const frame = document.createElement("iframe");
     frame.style.cssText = "width:1100px;height:900px";
     frame.src = `/?app=${name}`;
@@ -68,7 +68,7 @@ for (const name of [
     cell(1).click();
     await until("a handler sees the newest state", () => said().includes("2 pressed"));
 
-    // from dicra to the framework
+    // from dicranum to the framework
     const input = field("Customer").control as HTMLInputElement,
       before = line(),
       table = $(".tbl-box>table");

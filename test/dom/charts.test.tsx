@@ -156,9 +156,9 @@ test("a series keeps its colour when others go; two of one colour, none, or seve
   const draw = (series: Series[]) => () =>
     make(() => <LineChart label="T" data={ROWS} x="day" series={series} />);
   expect(draw([{ ...ONE[0], color: 2 }, TWO[1]])).toThrow(
-    'dicra: chart "T": two series have the same color, one of them "Returns"',
+    'dicranum: chart "T": two series have the same color, one of them "Returns"',
   );
-  expect(draw([])).toThrow('dicra: chart "T" has 0 series');
+  expect(draw([])).toThrow('dicranum: chart "T" has 0 series');
   expect(draw(Array.from({ length: 7 }, () => ONE[0]))).toThrow(
     'Add the small ones up into one called "Other"',
   );

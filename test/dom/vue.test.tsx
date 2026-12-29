@@ -1,4 +1,4 @@
-/** dicra/vue, in happy-dom by bun test and in Chrome by test/chrome.ts. examples/frameworks has a whole page with a template. */
+/** dicranum/vue, in happy-dom by bun test and in Chrome by test/chrome.ts. examples/frameworks has a whole page with a template. */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
@@ -352,7 +352,7 @@ test("vue: the fields with v-model, also changed in place, their slot, charts an
   p.end();
 });
 
-test("vue: an error in a dicra part reaches onErrorCaptured, and all ends with the page", async () => {
+test("vue: an error in a dicranum part reaches onErrorCaptured, and all ends with the page", async () => {
   let said = "";
   const Bad = ui.toVue(
       (q: { broken: boolean }) => [

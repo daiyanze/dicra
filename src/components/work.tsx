@@ -8,7 +8,7 @@
  * The first two are one line that opens. toolState() turns the states of Vercel's AI SDK into those of <ToolCall>. Looks: shapes/chat.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { effect, signal, untrack } from "../reactive";
 import { CHAT_WORDS, type ChatWords } from "../words";

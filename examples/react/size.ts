@@ -4,14 +4,14 @@ import { join } from "node:path";
 
 const bridge = JSON.stringify(join(import.meta.dir, "bridge")),
   react = `import { createElement, useState } from "react"; import { createRoot } from "react-dom/client"; console.log(createElement, useState, createRoot);`;
-const table = `import { createTable, DataTable, localSource } from "dicra"; console.log(createTable, DataTable, localSource);`;
+const table = `import { createTable, DataTable, localSource } from "dicranum"; console.log(createTable, DataTable, localSource);`;
 const PAGES: Record<string, string> = {
   "React alone": react,
   "React, toReact": `${react} import { toReact } from ${bridge}; console.log(toReact);`,
-  "React, toReact, dicra's table": `${react} ${table} import { toReact } from ${bridge}; console.log(toReact);`,
-  "dicra's table alone": table,
-  "dicra's table, ReactPart": `${table} import { ReactPart } from ${bridge}; console.log(ReactPart);`,
-  "dicra's table, ReactPart, the calendar": `${table} import { ReactPart } from ${bridge}; import { DayPicker } from "react-day-picker"; console.log(ReactPart, DayPicker);`,
+  "React, toReact, dicranum's table": `${react} ${table} import { toReact } from ${bridge}; console.log(toReact);`,
+  "dicranum's table alone": table,
+  "dicranum's table, ReactPart": `${table} import { ReactPart } from ${bridge}; console.log(ReactPart);`,
+  "dicranum's table, ReactPart, the calendar": `${table} import { ReactPart } from ${bridge}; import { DayPicker } from "react-day-picker"; console.log(ReactPart, DayPicker);`,
 };
 // inside the repository, so that the packages are found
 const tmp = await mkdtemp(join(import.meta.dir, "size-"));

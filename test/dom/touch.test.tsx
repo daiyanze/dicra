@@ -247,7 +247,7 @@ test("buzz: to the app, or the browser's own", () => {
   expect(shaken).toEqual([10]);
   const stop = startWebview({ post: (t) => sent.push(t) });
   buzz("success");
-  expect(sent.at(-1)).toBe('{"dicra":"buzz","data":"success"}');
+  expect(sent.at(-1)).toBe('{"dicranum":"buzz","data":"success"}');
   expect(shaken.length).toBe(1);
   stop();
 });

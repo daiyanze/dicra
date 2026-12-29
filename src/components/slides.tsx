@@ -7,7 +7,7 @@
  * Nothing moves by itself. What must be seen does not stand on the third of five. Looks: shapes/slides.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { effect, onCleanup, onMount, signal, type Signal } from "../reactive";
 import { stepKey } from "../ui/dom";

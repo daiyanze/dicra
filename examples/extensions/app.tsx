@@ -1,6 +1,6 @@
 /**
- * A page that is in use, made again with dicra: the list of extensions of nichedawn (web/pages/items.tsx, MIT), over made-up data.
- * bun run dev examples/extensions. What it needed and dicra did not have went into dicra, not in here.
+ * A page that is in use, made again with dicranum: the list of extensions of nichedawn (web/pages/items.tsx, MIT), over made-up data.
+ * bun run dev examples/extensions. What it needed and dicranum did not have went into dicranum, not in here.
  */
 import {
   appUrl,
@@ -16,7 +16,7 @@ import {
   startRouter,
   store,
   themeButton,
-} from "dicra";
+} from "dicranum";
 import { server } from "./server";
 import { frame, show } from "./site";
 

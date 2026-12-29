@@ -7,7 +7,7 @@
  * Both are moved with the pointer, a finger, and the arrow keys. Rows of a table are sorted by their columns: createTable. Looks: shapes/sort.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { For } from "../list";
 import { onCleanup, signal, type ReadSignal, type Signal } from "../reactive";

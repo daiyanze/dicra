@@ -1,9 +1,9 @@
 # Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>, <TreeSelect>, <Cascader>, <Transfer>
 
-Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`, `components/tags`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`, `components/tags`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
-import { DateField, NumberField, PasswordField, RadioGroup, SearchField, Segmented, signal } from "dicra";
+import { DateField, NumberField, PasswordField, RadioGroup, SearchField, Segmented, signal } from "dicranum";
 
 // in a <Form>: a name, as with <Field>
 <RadioGroup name="plan" label="Plan" required options={[{ value: "a", label: "Small", hint: "Up to 100 orders" }, { value: "b", label: "Large" }]} />

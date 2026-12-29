@@ -10,11 +10,11 @@
  *   </Chat>
  *   <Suggestions label="Try" items={["Which orders are late?", "Sales by month"]} onPick={ask} />
  *
- * dicra does not talk to a model: the page does, and writes what comes into its signals. A message holds whatever the page draws, a <DataTable> or a chart
+ * dicranum does not talk to a model: the page does, and writes what comes into its signals. A message holds whatever the page draws, a <DataTable> or a chart
  * too. <Chat> fills the height it is given and stays at the newest words until the reader scrolls up. Looks: shapes/chat.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { computed, onCleanup, onMount, signal } from "../reactive";
 import { CHAT_WORDS, type ChatWords, type EntryWords } from "../words";
@@ -23,7 +23,7 @@ import { Button } from "./button";
 import { CopyButton } from "./text";
 
 /** From a message of the reader's own to the list it is in: go to the end, wherever they were. */
-const SAID = "dicra-said";
+const SAID = "dicranum-said";
 
 export function Chat(p: {
   /** What it is about, for screen readers: "Ask about orders" */

@@ -11,7 +11,7 @@
  * Three to five places; more, or a wide screen: <Shell>. All of it keeps clear of the notch, the foot and the keyboard. Looks: shapes/appbar.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { nearest } from "../links";
 import { computed } from "../reactive";

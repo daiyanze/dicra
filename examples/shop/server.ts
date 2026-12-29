@@ -2,7 +2,7 @@
  * A server that is not there: it answers fetch() from 100,000 made-up orders in memory, with the code a real one would run in a Worker.
  * ?wait=400 in the first address makes every answer take that long, ?n=1000 makes fewer orders.
  */
-import { addDays, answerPage, appUrl, type Net } from "dicra";
+import { addDays, answerPage, appUrl, type Net } from "dicranum";
 import { orders } from "../table/rows";
 import { FIELDS, FIRST, type Order, type Overview, type ShopSettings } from "./data";
 

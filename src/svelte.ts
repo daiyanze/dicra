@@ -1,14 +1,14 @@
 /**
- * dicra's table, filter fields and charts as Svelte 5 components. The page needs dicra's style sheets too, and nothing else of it.
+ * dicranum's table, filter fields and charts as Svelte 5 components. The page needs dicranum's style sheets too, and nothing else of it.
  *
- *   import { DataTable, TextFilter } from "dicra/svelte";
+ *   import { DataTable, TextFilter } from "dicranum/svelte";
  *
  *   <TextFilter label="Customer" bind:value={name} />
  *   {#snippet status(row)}<Status order={row} />{/snippet}
  *   <DataTable label="Orders" {rows} {columns} rowKey="id" select bind:selected={picked} cells={{ status }} />
  *
- * Snippets (cells, detail, tools, banner, empty, option) stay in the page's own tree: they have its context, and errors of a dicra part go to its
- * <svelte:boundary>. <Dicra of={component} ... /> puts any dicra component in the page; <Slot> in it is a place that a snippet fills.
+ * Snippets (cells, detail, tools, banner, empty, option) stay in the page's own tree: they have its context, and errors of a dicranum part go to its
+ * <svelte:boundary>. <Dicranum of={component} ... /> puts any dicranum component in the page; <Slot> in it is a place that a snippet fills.
  */
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 import type { Child } from "./jsx-runtime";
@@ -35,7 +35,7 @@ import ComposerFile from "./svelte/Composer.svelte";
 import ThinkingFile from "./svelte/Thinking.svelte";
 import ToolCallFile from "./svelte/ToolCall.svelte";
 import ApprovalFile from "./svelte/Approval.svelte";
-import DicraFile from "./svelte/Dicra.svelte";
+import DicranumFile from "./svelte/Dicranum.svelte";
 
 type Inside = Parameters<Component>[0];
 /**
@@ -129,8 +129,10 @@ export const Composer = ComposerFile as Component<ComposerProps, object, "value"
 export const Thinking = ThinkingFile as Component<talk.ThinkingProps>;
 export const ToolCall = ToolCallFile as Component<ToolCallProps>;
 export const Approval = ApprovalFile as Component<ApprovalProps>;
-/** Any dicra component, with its own props beside of. It runs once, and reads its props as they are then: props.rows in a function follows them. */
-export const Dicra = DicraFile as unknown as Of<"value" | "selected" | "expanded" | "branches"> &
+/** Any dicranum component, with its own props beside of. It runs once, and reads its props as they are then: props.rows in a function follows them. */
+export const Dicranum = DicranumFile as unknown as Of<
+  "value" | "selected" | "expanded" | "branches"
+> &
   (new <P extends object>(
     o: ComponentConstructorOptions<{ of: (props: P) => Child } & P>,
   ) => Made<{ of: (props: P) => Child } & P, "value" | "selected" | "expanded" | "branches">) &

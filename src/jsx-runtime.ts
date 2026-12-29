@@ -1,5 +1,5 @@
 /**
- * JSX for dicra: tags become real DOM nodes, made once. Nothing is diffed; what changes is said where it changes.
+ * JSX for dicranum: tags become real DOM nodes, made once. Nothing is diffed; what changes is said where it changes.
  *
  *   <th class={{ sort: true, n: col.num }} onClick={() => resort(col)}>{col.label}</th>
  *
@@ -23,7 +23,7 @@
  *
  * Inside a page those effects stop when the page is left, like every effect a page makes.
  *
- * Set up once per project, in tsconfig.json: "jsx": "react-jsx", "jsxImportSource": "dicra".
+ * Set up once per project, in tsconfig.json: "jsx": "react-jsx", "jsxImportSource": "dicranum".
  * A browser cannot run JSX: Vite, Bun or TypeScript compiles <p class="a">hi</p> with these settings to a call of
  * jsx() below, jsx("p", { class: "a", children: "hi" }), and that call makes the element.
  *
@@ -442,7 +442,7 @@ export function dress(
     }
     if (DEV && (k === "className" || k === "htmlFor"))
       warn(
-        `<${type} ${k}=...> is React's name. dicra uses the HTML name: ${k === "className" ? "class" : "for"}.`,
+        `<${type} ${k}=...> is React's name. dicranum uses the HTML name: ${k === "className" ? "class" : "for"}.`,
       );
     if (typeof v === "string") {
       if (fresh && (v || k !== "class")) el.setAttribute(k, v);

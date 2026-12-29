@@ -1,6 +1,6 @@
 /**
- * The app's side of dicra/webview: a WebView that knows the phone's Back button, its edges, and the few words the page says. Copy it into your app.
- * The words are in dicra's src/webview.ts; one of your own is a line in `on`.
+ * The app's side of dicranum/webview: a WebView that knows the phone's Back button, its edges, and the few words the page says. Copy it into your app.
+ * The words are in dicranum's src/webview.ts; one of your own is a line in `on`.
  */
 import { useCallback, useEffect, useRef } from "react";
 import { BackHandler, Linking, Platform, StyleSheet, Vibration } from "react-native";
@@ -14,14 +14,14 @@ const openOutside = (url: unknown) => {
 };
 const originOf = (url: string) => /^https?:\/\/[^/?#]+/i.exec(url)?.[0].toLowerCase();
 
-export interface DicraViewProps {
+export interface DicranumViewProps {
   /** Where the page is. Only pages of its origin are shown and listened to. */
   url: string;
   /** What to do for each word of the page: { share: (data) => Share.share(data) }. "ready", "open" and "exit" are done here, and "buzz" on Android. */
   on?: Record<string, (data: unknown) => void>;
 }
 
-export function DicraView({ url, on }: DicraViewProps) {
+export function DicranumView({ url, on }: DicranumViewProps) {
   const view = useRef<WebView<object>>(null),
     ready = useRef(false),
     insets = useSafeAreaInsets(),
@@ -30,7 +30,7 @@ export function DicraView({ url, on }: DicraViewProps) {
     // twice: the inner one writes the data, the outer one makes of it a piece of JavaScript that cannot be anything but a string
     const text = JSON.stringify(JSON.stringify({ type, data }));
     view.current?.injectJavaScript(
-      `dispatchEvent(new CustomEvent("dicra", { detail: JSON.parse(${text}) })); true;`,
+      `dispatchEvent(new CustomEvent("dicranum", { detail: JSON.parse(${text}) })); true;`,
     );
   }, []);
   const { top, right, bottom, left } = insets;
@@ -54,21 +54,21 @@ export function DicraView({ url, on }: DicraViewProps) {
 
   const hear = (e: WebViewMessageEvent) => {
     if (originOf(e.nativeEvent.url) !== home) return;
-    let m: { dicra?: unknown; data?: unknown } | null;
+    let m: { dicranum?: unknown; data?: unknown } | null;
     try {
       m = JSON.parse(e.nativeEvent.data);
     } catch {
       return;
     }
-    if (typeof m?.dicra !== "string") return;
-    if (m.dicra === "ready") {
+    if (typeof m?.dicranum !== "string") return;
+    if (m.dicranum === "ready") {
       ready.current = true;
       edges();
-    } else if (m.dicra === "open") openOutside((m.data as { url?: unknown } | undefined)?.url);
-    else if (m.dicra === "exit") BackHandler.exitApp();
+    } else if (m.dicranum === "open") openOutside((m.data as { url?: unknown } | undefined)?.url);
+    else if (m.dicranum === "exit") BackHandler.exitApp();
     // expo-haptics knocks softer: put it in `on` as "buzz" when your app has it
-    else if (m.dicra === "buzz" && !on?.buzz && Platform.OS === "android") Vibration.vibrate(15);
-    else if (on && Object.hasOwn(on, m.dicra)) on[m.dicra](m.data);
+    else if (m.dicranum === "buzz" && !on?.buzz && Platform.OS === "android") Vibration.vibrate(15);
+    else if (on && Object.hasOwn(on, m.dicranum)) on[m.dicranum](m.data);
   };
   const gone = () => {
     ready.current = false;

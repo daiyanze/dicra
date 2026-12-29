@@ -1,6 +1,6 @@
 <img src="site/logo/moss.svg" alt="" width="120" height="120">
 
-# dicra
+# dicranum
 
 A user interface framework for the web with no dependencies: signals, JSX, a router and a loader, and a full set of
 components over them. Its data table is the strongest of them; forms, dialogs, menus, navigation, charts and what a finger
@@ -13,13 +13,13 @@ runs) and no virtual DOM.
 It began as the `lean/` folder of Nichedawn ([ORIGIN.md](ORIGIN.md)).
 
 Writing code with it (a person or an agent): read [AGENTS.md](AGENTS.md) first, and of [agents/](agents) the pages it names for what you build: the short list of what to write and the
-mistakes that look right from React. A mistake in use comes back as a message starting with `dicra:` that names the fix
+mistakes that look right from React. A mistake in use comes back as a message starting with `dicranum:` that names the fix
 ([src/dev.ts](src/dev.ts)). A production build has a number instead: [ERRORS.md](ERRORS.md).
 
-For a talk with a model there are the messages, the field, text that is drawn while it comes, tools, sources and a question to a person before anything is done, with dicra's tables and charts in
-the answers. dicra does not call a model: your server does. A page to begin from: `examples/blocks/ask-data.tsx`.
+For a talk with a model there are the messages, the field, text that is drawn while it comes, tools, sources and a question to a person before anything is done, with dicranum's tables and charts in
+the answers. dicranum does not call a model: your server does. A page to begin from: `examples/blocks/ask-data.tsx`.
 
-The table, the filter fields, the charts and the parts of such a talk also come as React, Preact, Vue and Svelte components, `dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md). Beside Ant Design, shadcn/ui or Element Plus, and in form libraries: [KITS.md](KITS.md).
+The table, the filter fields, the charts and the parts of such a talk also come as React, Preact, Vue and Svelte components, `dicranum/react`, `dicranum/preact`, `dicranum/vue` and `dicranum/svelte`: [FRAMEWORKS.md](FRAMEWORKS.md). Beside Ant Design, shadcn/ui or Element Plus, and in form libraries: [KITS.md](KITS.md).
 
 ## When to use it
 
@@ -27,8 +27,8 @@ Good fit: dashboards, data browsers, internal tools, shops and settings with the
 are web pages: in a WebView of React Native, or of iOS and Android themselves ([agents/webview.md](agents/webview.md)).
 
 Poor fit: real-time collaboration, large editors, apps where most of the screen is shared state. Use React,
-Svelte or similar there. It draws web pages, not the native controls of a phone. The general components are for pages written with dicra;
-in React, Preact, Vue and Svelte there are the table, the filters, the charts and the talk with an AI. dicra has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
+Svelte or similar there. It draws web pages, not the native controls of a phone. The general components are for pages written with dicranum;
+in React, Preact, Vue and Svelte there are the table, the filters, the charts and the talk with an AI. dicranum has small signals (`reactive.ts`) and form helpers (`forms.ts`) for the parts of
 a page that change in place, but a page is still a function that writes HTML.
 
 Size (minified and gzipped): signals, JSX, `<For>` and `<Catch>` 5.3 KB; router and loader 3.6 KB. A bundler only keeps the parts a
@@ -67,7 +67,7 @@ The files are in `src/`.
 | `headless/select.ts` | `createSelect()`: a select's keys, focus and ARIA with no looks. The elements are yours; styles hang on `data-state`, `data-active` and the like. Its shape is `shapes/select.css`; `bun run dev examples/themes` shows it in every theme. 3.6 KB with the signals and `popover.ts` it uses, minified and gzipped |
 | `data/view.ts` | the rules of a data table, with no DOM, for the page and a Worker: `localSource()` (rows at hand, sorted orders remembered), `remoteSource()` (a server that pages), `answerPage()` (that server's answer), the view in an address |
 | `headless/table.ts` | `createTable()`: order, pages, filters, chosen columns, picked rows, loading and errors, with no looks |
-| `components/table.tsx`, `filters.ts`, `headless/virtual.tsx` | `<DataTable>`: the table drawn (`import "dicra/filters"` when its columns have filters), with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
+| `components/table.tsx`, `filters.ts`, `headless/virtual.tsx` | `<DataTable>`: the table drawn (`import "dicranum/filters"` when its columns have filters), with its header and first column in view; `virtualRows()` draws only the rows on screen. `bun run dev examples/table` shows it over 100,000 rows |
 | `components/filters.tsx` | the fields a list is filtered with: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`; `<TableFilter>` is the one that suits a table's column, `<FilterChips>` shows those that are on, `<Chips>` anything else that was chosen. `bun run dev examples/filters` shows them |
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |
@@ -80,12 +80,12 @@ The files are in `src/`.
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |
 | `react.ts`, `preact.ts`, `vue.ts`, `svelte.ts`, `svelte/*`, `frameworks/*` | the table, the fields, the charts and the parts of a talk with a model as components of React, Preact, Vue and Svelte, over one shared core: [FRAMEWORKS.md](FRAMEWORKS.md) |
-| `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicra: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
+| `examples/extensions` | a list page that is in use elsewhere (nichedawn's `/items`), made again with dicranum: tabs with addresses, a server of another shape, rows picked across lists. `bun run dev examples/extensions` |
 | `examples/gallery` | every component in every state; the look, light and dark, density and a few variables change while you look, and can be copied as a theme. `bun run dev examples/gallery` |
 | `examples/blocks` | whole pages to copy, one file each: a dashboard, a list, a detail, a form in steps, settings, a team, a plan, signing in and up, the frame of an app, a page for a phone. `bun run dev examples/blocks` |
-| `examples/react-native` | a page and the React Native app round it, with `DicraView.tsx` to copy |
-| `examples/react` | a trial, not in the package: a dicra table in a React page and a React calendar in a dicra page, with the bridge between them. `bun run dev examples/react/in-react`, `bun run dev examples/react/in-dicra` |
-| `examples/frameworks` | the same page in React, Preact, Vue and Svelte, with `dicra/react` and the other three. `bun examples/frameworks/build.ts` |
+| `examples/react-native` | a page and the React Native app round it, with `DicranumView.tsx` to copy |
+| `examples/react` | a trial, not in the package: a dicranum table in a React page and a React calendar in a dicranum page, with the bridge between them. `bun run dev examples/react/in-react`, `bun run dev examples/react/in-dicranum` |
+| `examples/frameworks` | the same page in React, Preact, Vue and Svelte, with `dicranum/react` and the other three. `bun examples/frameworks/build.ts` |
 | `charts/*.ts`, `headless/chart.ts` | the same with no looks: `plot()` works out axes, lines and bars from numbers with no DOM, `createChart()` is the pointer and the keys |
 | `words.ts` | the words these parts say, in one object to translate |
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
@@ -96,7 +96,7 @@ The files are in `src/`.
 ## A page
 
 ```ts
-import { createLoader, html, startRouter } from "dicra";
+import { createLoader, html, startRouter } from "dicranum";
 
 const app = document.getElementById("app")!;
 const data = createLoader();
@@ -167,7 +167,7 @@ A browser cannot run JSX. The bundler or TypeScript compiles each tag to a call,
 
 ```js
 // <button class="add" onClick={add}>{() => n.value} added</button>  becomes
-import { jsxs } from "dicra/jsx-runtime";
+import { jsxs } from "dicranum/jsx-runtime";
 jsxs("button", { class: "add", onClick: add, children: [() => n.value, " added"] });   // a real <button>
 ```
 
@@ -175,7 +175,7 @@ React's JSX compiles to the same shape, but its `jsx()` returns an object that d
 compare and draw. Each tag is made once. A component is a plain function called once. Where something changes, give a function
 or a signal (`{() => rows.value...}`, `hidden={() => n.value > 0}`): only that attribute or that child is drawn
 again when the signal changes, so a field being typed in keeps its focus. Set up once in tsconfig.json:
-`"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`; Vite and Bun read the same settings. `` html`` `` stays for small strings and SVG charts;
+`"jsx": "react-jsx"` and `"jsxImportSource": "dicranum"`; Vite and Bun read the same settings. `` html`` `` stays for small strings and SVG charts;
 both mix (`<Html html={cell} />`, `toHtml(<Chip />)` for a string).
 
 Two things differ from React. Text next to text is one text node (`{n} users on {day}` is the single text
@@ -189,20 +189,20 @@ picks among them.
 The same two pages written with each and by hand, 2026-12-27: React 19.3.1, Preact 11.3.0, Vue 3.5.48, headless Chrome 159, a 4-core cloud machine.
 Times are over those of the page by hand, until styles and layout are done, and in brackets the scripts alone. Memory is what 10,000 rows hold.
 
-| | by hand | dicra | React | Preact | Vue |
+| | by hand | dicranum | React | Preact | Vue |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | a keyed table: make, change, pick, swap, remove rows | 1.00 (1.00) | 1.24 (2.10) | 2.49 (8.04) | 1.58 (4.47) | 1.59 (3.92) |
 | a page of orders: search, sort, pages, ticks, prices | 1.00 (1.00) | 1.08 (1.42) | 1.39 (2.66) | 1.22 (1.98) | 1.13 (1.52) |
 | memory | 1.9 MB | 9.1 MB | 19.9 MB | 17.7 MB | 18.5 MB |
 | bundle of the table, gzipped | 1.0 KB | 5.6 KB | 70.0 KB | 6.4 KB | 23.7 KB |
 
-dicra is not ahead at every step: Vue makes 10,000 rows, turns pages and sorts a few percent faster. Every step, how it is measured and what is not:
+dicranum is not ahead at every step: Vue makes 10,000 rows, turns pages and sorts a few percent faster. Every step, how it is measured and what is not:
 [bench/README.md](bench/README.md#next-to-react-preact-and-vue).
 
 **Agents writing it.** Eight tasks (undo, a list whose rows keep focus, a search box, a table, a two-step form, timers, a comment
 tree, a dialog with a shared theme), each written once without running anything, then tested in Chrome; two models, twice each. Right the first
-time: dicra 31 of 32 with [AGENTS.md](AGENTS.md) to read, Preact 32 of 32 without. The one miss was a forgotten test id. So the tasks were too easy to
-say who is better; they do say that not knowing dicra from training costs an agent little. dicra's files were about 11% shorter.
+time: dicranum 31 of 32 with [AGENTS.md](AGENTS.md) to read, Preact 32 of 32 without. The one miss was a forgotten test id. So the tasks were too easy to
+say who is better; they do say that not knowing dicranum from training costs an agent little. dicranum's files were about 11% shorter.
 
 Not here, and in Preact or its companions: a hot reload that keeps a component's state, streaming that shows a fallback and fills it later (ours
 sends in order), a browser extension for debugging, and years of use by many people.
@@ -222,7 +222,7 @@ pages/_parts.ts         not a page (a name starting with _): code the pages ther
 
 ```ts
 // pages/day/[day].ts
-import { notFound, type PageCtx, type ReadsCtx } from "dicra";
+import { notFound, type PageCtx, type ReadsCtx } from "dicranum";
 export const reads = ({ params }: ReadsCtx) => [`/data/runs/${params.day}.json`]; // fetched on hover
 export const loading = () => <div class="skel"></div>;                           // when it is slow (JSX or a string)
 export default async function dayPage({ params }: PageCtx) {
@@ -231,7 +231,7 @@ export default async function dayPage({ params }: PageCtx) {
 }
 ```
 
-`bun node_modules/dicra/src/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
+`bun node_modules/dicranum/src/fsroutes.ts pages routes.gen.ts` writes the routes (call `writeRoutes()` in the build so it is never
 stale), and the app starts with `startRouter({ outlet, routes, notFound, load })`. Fixed names win over `[param]`,
 and `[param]` over `[...rest]`, whatever the files sort to. A good layout around it: `pages/` (addresses),
 `components/` (parts drawn on pages), `lib/` (no drawing), `shell/` (around the pages).
@@ -277,15 +277,15 @@ that page only; its message says to reload.
 ## Starting a new project
 
 ```sh
-npm install dicra                      # or: bun add dicra
+npm install dicranum                      # or: bun add dicranum
 ```
 
-In tsconfig.json, `"jsx": "react-jsx"` and `"jsxImportSource": "dicra"`. In the app's script:
+In tsconfig.json, `"jsx": "react-jsx"` and `"jsxImportSource": "dicranum"`. In the app's script:
 
 ```tsx
-import "dicra/shapes/all.css";
-import "dicra/themes/soft.css";
-import { Button, signal } from "dicra";
+import "dicranum/shapes/all.css";
+import "dicranum/themes/soft.css";
+import { Button, signal } from "dicranum";
 
 const n = signal(0);
 document.getElementById("app")!.replaceChildren(<Button onClick={() => n.value++}>{() => `Pressed ${n.value} times`}</Button>);
@@ -293,14 +293,14 @@ document.getElementById("app")!.replaceChildren(<Button onClick={() => n.value++
 
 and `data-ui="soft"` on `<html>`. Outside Vite, TypeScript also wants `declare module "*.css";` in one `.d.ts` file of the app.
 
-The package is JavaScript with its types beside it, compiled from `src/`: no app has to compile or type check dicra's own code, whatever its settings, and Node
-imports it as it is, `dicra/server` too.
+The package is JavaScript with its types beside it, compiled from `src/`: no app has to compile or type check dicranum's own code, whatever its settings, and Node
+imports it as it is, `dicranum/server` too.
 
 Or from a copy of this repository:
 
 ```sh
 bun run dev                            # the starter, from this repository: http://localhost:3000
-cp -r examples/starter ../new-app      # then: bun add dicra, and import from "dicra"
+cp -r examples/starter ../new-app      # then: bun add dicranum, and import from "dicranum"
 ```
 
 `examples/starter/` is a whole small app: a filter kept in the address bar and drawn from signals, a form with checks,
@@ -323,7 +323,7 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 
 ## Tests
 
-`bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicra:` messages.
+`bun run check` runs all of what CI runs. `bun test` runs the pure parts (routes, link rules, loader, html escaping, palette ranking, signals, query values) and, in happy-dom, the router (pages left early, listeners and effects going with their page, `#part` links), JSX, the select menus, the keyboard shortcuts and the `dicranum:` messages.
 
 `bun run test:chrome` runs the tests of `test/dom` again in a real Chrome (`CHROME=path` to name one), with those only a browser can pass: typing, input methods, focus and carets while rows move. Among them are random lists, random graphs of signals and random trees written by the server and taken over, each compared with a fresh drawing.
 `bun run test:package` tries the package as an app gets it: written, packed and installed into an app each for React, Preact, Vue and Svelte with the settings of Vite's templates

@@ -1,11 +1,11 @@
 # Filter fields without a table: <TextFilter>, <NumberRange>, <DateRange>, <MultiSelect>, <Autocomplete>, <Chips>
 
-Every prop with its type and a comment: `components/filters`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/filters`. Nothing else of dicranum needs reading to use what is on this page.
 
 For a chart, a map, a list of cards. Each takes a `label` (always, `hideLabel` keeps it for screen readers) and a `value`, a signal it reads and writes:
 
 ```tsx
-import { Autocomplete, DateRange, MultiSelect, NumberRange, signal, TextFilter, type Filter } from "dicra";
+import { Autocomplete, DateRange, MultiSelect, NumberRange, signal, TextFilter, type Filter } from "dicranum";
 
 const day = signal<Filter>({ from: "2026-12-01" }), kind = signal<Filter>({}), price = signal<Filter>({}), city = signal("");
 

@@ -1,5 +1,5 @@
 /**
- * What each part adds to a page in production (its messages are numbers there: short.ts): bundled alone (a framework that dicra has a layer for stays out), minified, gzipped. bun run size compares with size.json and prints the
+ * What each part adds to a page in production (its messages are numbers there: short.ts): bundled alone (a framework that dicranum has a layer for stays out), minified, gzipped. bun run size compares with size.json and prints the
  * change; --write keeps the new numbers (commit them: the pull request then shows the change); --check fails when size.json is out of
  * date or a part is over its limit below, which CI runs. The numbers belong to one version of Bun (package.json, packageManager): another minifies differently.
  */
@@ -30,7 +30,7 @@ const PARTS: Record<string, Record<string, string[]>> = {
     "data/view": ["remoteSource"],
     "components/table": ["DataTable"],
   },
-  "<DataTable>, remoteSource, dicra/filters": {
+  "<DataTable>, remoteSource, dicranum/filters": {
     "headless/table": ["createTable"],
     "data/view": ["remoteSource"],
     "components/table": ["DataTable"],
@@ -171,8 +171,8 @@ const PARTS: Record<string, Record<string, string[]>> = {
   webview: { webview: ["startWebview", "tellApp", "onApp"] },
   palette: { "ui/palette": ["createPalette"] },
   "in React: DataTable": { react: ["DataTable"] },
-  "in React: DataTable, dicra/filters": { react: ["DataTable"], filters: [] },
-  "in React: all of dicra/react": { react: ["*"] },
+  "in React: DataTable, dicranum/filters": { react: ["DataTable"], filters: [] },
+  "in React: all of dicranum/react": { react: ["*"] },
   "in React: Chat, Message, Composer, Markdown": {
     react: ["Chat", "Message", "Composer", "Markdown"],
   },
@@ -238,17 +238,17 @@ const CSS = [
 ];
 
 /**
- * What a page with only a table may weigh, whatever else dicra gets: most of what is new does not belong in it. A change to the table itself that is worth
+ * What a page with only a table may weigh, whatever else dicranum gets: most of what is new does not belong in it. A change to the table itself that is worth
  * more raises the number here, in the same pull request, and says why.
  *
  * Raised for rows under rows and names over several columns: 1.2 KB here, 1.8 KB in a framework. They are drawn, sorted and filtered where the other rows are.
- * Raised for all of dicra/react only: the nine parts of a talk with a model, 7.9 KB that a page with a table does not load.
+ * Raised for all of dicranum/react only: the nine parts of a talk with a model, 7.9 KB that a page with a table does not load.
  */
 const LIMITS: Record<string, number> = {
   "<DataTable>, remoteSource": 13_500,
   "in React: DataTable": 17_300,
-  "in React: DataTable, dicra/filters": 23_000,
-  "in React: all of dicra/react": 37_200,
+  "in React: DataTable, dicranum/filters": 23_000,
+  "in React: all of dicranum/react": 37_200,
   "in Preact: DataTable": 17_300,
   "in Vue: DataTable": 18_000,
   "in Svelte: DataTable": 17_900,
@@ -279,7 +279,7 @@ try {
       target: "browser",
       minify: true,
       external: ["react", "react-dom", "preact", "preact/*", "vue", "svelte", "svelte/*"],
-      jsx: { runtime: "automatic", importSource: "dicra", development: false },
+      jsx: { runtime: "automatic", importSource: "dicranum", development: false },
       plugins: [sveltePlugin(), short, takeover],
     });
     now[name] = gz(await out.outputs[0].text());

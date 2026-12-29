@@ -1,5 +1,5 @@
 /**
- * dicra beside Tailwind CSS, or another page that resets every element: in the gallery nothing of dicra's changes its place or size. The rules are those of Tailwind's
+ * dicranum beside Tailwind CSS, or another page that resets every element: in the gallery nothing of dicranum's changes its place or size. The rules are those of Tailwind's
  * preflight.css that move something (tailwindcss 4.3.5, MIT), in a layer as there.
  */
 import { expect, test } from "bun:test";
@@ -33,7 +33,7 @@ async function look(rules: string) {
     all = (s: string, box: ParentNode = doc()) => [...box.querySelectorAll<HTMLElement>(s)];
   for (let i = 0; i < 250 && !(doc() && all(".state").length > 40); i++) await wait(20);
   const style = doc().createElement("style");
-  // the gallery's own paragraphs and boxes stand still, so that what moves is dicra's
+  // the gallery's own paragraphs and boxes stand still, so that what moves is dicranum's
   style.textContent = `${rules}
     *, ::before, ::after { animation: none !important; transition: none !important }
     .state p { margin: 0 !important } .state > div[style*=border] { box-sizing: border-box !important }`;

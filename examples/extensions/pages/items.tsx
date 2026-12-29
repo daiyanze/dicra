@@ -1,5 +1,5 @@
 /** Every extension on four tabs (all, new, left, rising), the search over them, and the ones picked to compare. */
-import "dicra/filters";
+import "dicranum/filters";
 import {
   Button,
   Chips,
@@ -15,7 +15,7 @@ import {
   type Column,
   type Filter,
   type PageCtx,
-} from "dicra";
+} from "dicranum";
 import {
   boardSource,
   COMPARE_MAX,

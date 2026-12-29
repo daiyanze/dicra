@@ -1,5 +1,5 @@
 /**
- * dicra's table in React, Preact, Vue and Svelte, with cells the page draws: how long another page takes. bun bench/cells/run.ts [rounds] [names...].
+ * dicranum's table in React, Preact, Vue and Svelte, with cells the page draws: how long another page takes. bun bench/cells/run.ts [rounds] [names...].
  * CHROME names another browser. Each step is timed until the rows are right, once with scripts alone and once with styles and layout; painting
  * is not in it. After the last page every row is looked at: its cells have to be its own.
  */

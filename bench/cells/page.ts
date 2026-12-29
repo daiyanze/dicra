@@ -14,7 +14,7 @@ export const rows = orders(2_000),
     { key: "items", label: "Items", align: "end" },
     { key: "day", label: "Day" },
   ];
-/** text: dicra writes every cell. tags: the page draws two with tags alone. parts: with a component that keeps a state. */
+/** text: dicranum writes every cell. tags: the page draws two with tags alone. parts: with a component that keeps a state. */
 export const KINDS = ["text", "tags", "parts"] as const;
 export type Kind = (typeof KINDS)[number];
 /** Puts the table into el; what it gives takes it away. */

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicra/svelte";
+  import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicranum/svelte";
   import Sales from "./uses/charts.svelte";
   import LateOrders from "./uses/agent.svelte";
   import Ask from "./uses/chat.svelte";

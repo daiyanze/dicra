@@ -1,6 +1,6 @@
-/** What each app in this folder draws with the installed dicra: a table, a filter over it and a chart. */
-import "dicra/filters";
-import { createTable, DataTable, LineChart, localSource, render, signal, TextFilter, type Column, type Filter } from "dicra";
+/** What each app in this folder draws with the installed dicranum: a table, a filter over it and a chart. */
+import "dicranum/filters";
+import { createTable, DataTable, LineChart, localSource, render, signal, TextFilter, type Column, type Filter } from "dicranum";
 
 interface Order { id: number; customer: string; total: number; day: string }
 const orders: Order[] = [

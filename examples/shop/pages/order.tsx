@@ -15,7 +15,7 @@ import {
   toast,
   type Column,
   type PageCtx,
-} from "dicra";
+} from "dicranum";
 import { money, STATUS, type Order } from "../data";
 import { clear, load, send, show } from "../site";
 

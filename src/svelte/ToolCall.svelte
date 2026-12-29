@@ -1,8 +1,8 @@
 <!-- Its props are in svelte.ts. -->
 <script lang="ts">
   import { ToolCall } from "../frameworks/talk";
-  import Dicra from "./Dicra.svelte";
+  import Dicranum from "./Dicranum.svelte";
   let props: any = $props();
 </script>
 
-<Dicra of={ToolCall} {...props} />
+<Dicranum of={ToolCall} {...props} />

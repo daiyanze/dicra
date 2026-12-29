@@ -7,7 +7,7 @@
  * down too, say each number, and it opens as a table. Looks: shapes/heat.css over chart.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { cut, wide } from "../charts/scale";
 import { oops, peekAt } from "../dev";
 import { createChart } from "../headless/chart";

@@ -8,7 +8,7 @@
  * column it goes in live, not cell: a cell is drawn again with its row. Looks: shapes/edit.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { computed, effect, onMount, signal, untrack } from "../reactive";
 import { onEscape } from "../ui/dom";

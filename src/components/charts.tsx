@@ -9,7 +9,7 @@
  * under it. Looks: shapes/chart.css. Without looks: headless/chart.ts and charts/plot.ts.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { smoothArea, smoothLine, straightLine, type Pt } from "../charts/path";
 import { nearest, plot, type Plot, type PlotInput } from "../charts/plot";
 import type { X } from "../charts/scale";

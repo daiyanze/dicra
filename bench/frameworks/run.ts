@@ -1,5 +1,5 @@
 /**
- * The same two pages written with dicra, React, Preact and Vue, and by hand: how long each step takes, how much memory rows hold and how
+ * The same two pages written with dicranum, React, Preact and Vue, and by hand: how long each step takes, how much memory rows hold and how
  * big the bundles are. bun bench/frameworks/run.ts [rounds] [--json file]. CHROME names another browser.
  *
  * Every round opens each page anew in a tab of its own, in another order, warms it up and then takes 5 times of each step. A step is a real
@@ -15,7 +15,7 @@ import { shortPlugin, takeover } from "../../scripts/short";
 const args = process.argv.slice(2),
   json = args.includes("--json") ? args.splice(args.indexOf("--json"), 2)[1] : undefined,
   rounds = Number(args[0] ?? 6);
-const NAMES = ["vanilla", "dicra", "react", "preact", "vue"] as const;
+const NAMES = ["vanilla", "dicranum", "react", "preact", "vue"] as const;
 type Name = (typeof NAMES)[number];
 type Page = "rows" | "orders";
 
@@ -47,7 +47,7 @@ const bundle = async (file: string) => {
       __VUE_PROD_DEVTOOLS__: "false",
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
     },
-    jsx: { runtime: "automatic", importSource: "dicra", development: false },
+    jsx: { runtime: "automatic", importSource: "dicranum", development: false },
     plugins: [vuePlugin, short, takeover],
   });
   return built.outputs[0].text();

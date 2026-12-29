@@ -1,5 +1,5 @@
 /**
- * The parts of dicra/react, dicra/preact, dicra/vue and dicra/svelte on a server, where there is no page. test/chrome/frameworks.tsx takes such HTML over. Each in a process of its
+ * The parts of dicranum/react, dicranum/preact, dicranum/vue and dicranum/svelte on a server, where there is no page. test/chrome/frameworks.tsx takes such HTML over. Each in a process of its
  * own: React and Vue keep what they are loaded in, and the DOM tests load them with a document.
  */
 import { expect, test } from "bun:test";
@@ -32,7 +32,7 @@ for (const name of ["react", "preact", "vue", "svelte"] as const)
     expect(text).toContain("1–8 of 300");
   });
 
-test("dicra/preact leaves the page's other elements as Preact writes them", async () => {
+test("dicranum/preact leaves the page's other elements as Preact writes them", async () => {
   // preact/compat, once loaded, moves class behind the other attributes of every element
   const run = Bun.spawn(
     [

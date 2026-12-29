@@ -1,5 +1,5 @@
 /** The orders that the examples of the site are about. */
-import { Badge, type Column } from "dicra";
+import { Badge, type Column } from "dicranum";
 import { orders, type Order } from "../examples/table/rows";
 import { t } from "./lang";
 

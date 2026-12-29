@@ -1,6 +1,6 @@
-<!-- dicra beside Element Plus, Reka UI (under shadcn-vue) and VeeValidate: the samples of KITS.md, walked through by shared/kits.ts. -->
+<!-- dicranum beside Element Plus, Reka UI (under shadcn-vue) and VeeValidate: the samples of KITS.md, walked through by shared/kits.ts. -->
 <script setup lang="ts">
-import { MultiSelect } from "dicra/vue";
+import { MultiSelect } from "dicranum/vue";
 import { ElButton, ElDialog } from "element-plus";
 import { DialogContent, DialogDescription, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from "reka-ui";
 import { onMounted, ref } from "vue";

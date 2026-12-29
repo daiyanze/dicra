@@ -1,9 +1,9 @@
 /**
  * One block at a time: bun run dev examples/blocks, then http://localhost:3000/?block=settings. ui, theme and density in the address choose the look.
- * The documentation shows them in a frame of this page. A block is a file of its own that imports from "dicra" alone, so it can be copied as it is.
+ * The documentation shows them in a frame of this page. A block is a file of its own that imports from "dicranum" alone, so it can be copied as it is.
  */
-import "dicra/filters";
-import { hashAddress, render, setPlatform, startRouter, toast } from "dicra";
+import "dicranum/filters";
+import { hashAddress, render, setPlatform, startRouter, toast } from "dicranum";
 
 /** whole: it is the whole page, with a <main> of its own. The others go where an app draws its pages. */
 const BLOCKS: Record<string, { whole?: true; load: () => Promise<{ default: () => Node }> }> = {

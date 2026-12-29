@@ -1,6 +1,6 @@
 <script lang="ts">
-  import "dicra/filters";
-  import { DataTable, type TableColumn } from "dicra/svelte";
+  import "dicranum/filters";
+  import { DataTable, type TableColumn } from "dicranum/svelte";
 
   interface Order {
     id: number; customer: string; status: string; total: number;

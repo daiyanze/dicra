@@ -17,10 +17,10 @@ to the second animation frame after it, so 33 ms is the least there can be. The 
 
 ## Next to React, Preact and Vue
 
-`bun bench/frameworks/run.ts [rounds]` builds two pages five times over, with dicra, React, Preact, Vue and by hand, opens them in headless Chrome and
+`bun bench/frameworks/run.ts [rounds]` builds two pages five times over, with dicranum, React, Preact, Vue and by hand, opens them in headless Chrome and
 does the same steps in each. `rows` is the keyed table of js-framework-benchmark; `orders` has 20,000 orders, 200 to a page, with a search, sorting,
 ticks and prices that change. Each is written as its own documentation advises for speed: `memo` in React and Preact, `v-memo` and `shallowRef` in Vue,
-`<For>` in dicra. After every step the script checks that all five show the same table.
+`<For>` in dicranum. After every step the script checks that all five show the same table.
 
 2026-12-27, React 19.3.1, Preact 11.3.0, Vue 3.5.48, Chrome 159, a 4-core cloud machine, 6 rounds, the middle one. Milliseconds until styles and layout
 are done, and in brackets the scripts alone; painting is not in them. Memory is what the page's JavaScript holds for 10,000 rows. The machine is noisy:
@@ -28,7 +28,7 @@ a few percent say nothing.
 
 The keyed table (`rows`):
 
-| | vanilla | dicra | react | preact | vue |
+| | vanilla | dicranum | react | preact | vue |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | open the page | 0.93 (0.59) | 3.04 (2.68) | 14.5 (14.2) | 2.94 (2.52) | 7.34 (6.94) |
 | create 1,000 rows | 42.4 (2.73) | 42.6 (6.38) | 44.9 (9.09) | 46.1 (10.1) | 42.0 (6.14) |
@@ -46,7 +46,7 @@ The keyed table (`rows`):
 
 The page of orders (`orders`):
 
-| | vanilla | dicra | react | preact | vue |
+| | vanilla | dicranum | react | preact | vue |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | open the page | 25.0 (2.16) | 27.9 (6.34) | 29.8 (8.04) | 27.1 (5.40) | 26.7 (4.73) |
 | 10 prices change | 1.44 (0.21) | 1.48 (0.23) | 1.84 (0.68) | 1.68 (0.51) | 1.59 (0.34) |
@@ -58,12 +58,12 @@ The page of orders (`orders`):
 | the whole, by hand = 1 | 1.00 (1.00) | 1.08 (1.42) | 1.39 (2.66) | 1.22 (1.98) | 1.13 (1.52) |
 | bundle, gzip | 1.4 KB | 6.1 KB | 70.2 KB | 6.7 KB | 24.2 KB |
 
-What the numbers do not show: dicra's own `<DataTable>` (all five pages write their rows themselves), other browsers, a real phone, how fast the bundle
+What the numbers do not show: dicranum's own `<DataTable>` (all five pages write their rows themselves), other browsers, a real phone, how fast the bundle
 arrives and hydration of a server's HTML.
 
 ## Cells the page draws, in React, Preact, Vue and Svelte
 
-`bun bench/cells/run.ts [rounds] [names...]` puts `<DataTable>` of `dicra/react` and the others in a page of that framework, with seven columns: `text` leaves all cells to dicra,
+`bun bench/cells/run.ts [rounds] [names...]` puts `<DataTable>` of `dicranum/react` and the others in a page of that framework, with seven columns: `text` leaves all cells to dicranum,
 `tags` draws two of them with tags of the page (`<b>`), `parts` with a component that keeps a state. It presses Next, waits until the last row is right, and checks at the end that every
 row has its own cells.
 
@@ -89,7 +89,7 @@ in `memo()`, which skips those that did not change.
 2026-12-28, React 19.3.1, Preact 11.3.0, Vue 3.5.48, Svelte 5.63.0, Chrome 159, a 4-core cloud machine, 200 words, the middle one. Milliseconds until styles and layout are done, and in
 brackets the scripts alone. A screen with 60 frames a second leaves 16.7.
 
-| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| messages | the answer, characters | dicranum | react | react?memo | preact | preact?memo | vue | svelte |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20 | 1000 | 0.4 (0.1) | 0.7 (0.4) | 0.5 (0.3) | 0.6 (0.4) | 0.4 (0.2) | 0.5 (0.3) | 0.4 (0.2) |
 | 200 | 1000 | 1.0 (0.1) | 2.4 (1.8) | 1.0 (0.3) | 2.9 (2.3) | 0.9 (0.3) | 1.9 (1.3) | 0.8 (0.2) |
@@ -98,7 +98,7 @@ brackets the scripts alone. A screen with 60 frames a second leaves 16.7.
 
 The slowest of the 200 words:
 
-| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| messages | the answer, characters | dicranum | react | react?memo | preact | preact?memo | vue | svelte |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20 | 1000 | 1.3 | 1.5 | 1.8 | 1.4 | 1.0 | 1.2 | 1.1 |
 | 200 | 1000 | 4.8 | 8.2 | 6.4 | 9.3 | 4.6 | 6.2 | 4.0 |
@@ -107,7 +107,7 @@ The slowest of the 200 words:
 
 To open the talk, all of it at once:
 
-| messages | the answer, characters | dicra | react | react?memo | preact | preact?memo | vue | svelte |
+| messages | the answer, characters | dicranum | react | react?memo | preact | preact?memo | vue | svelte |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20 | 1000 | 33 | 59 | 59 | 59 | 45 | 67 | 71 |
 | 200 | 1000 | 55 | 77 | 80 | 75 | 73 | 81 | 143 |
@@ -126,15 +126,15 @@ git clone --depth 1 https://github.com/krausest/js-framework-benchmark bench && 
 (cd server && npm ci) && (cd webdriver-ts && npm ci && npx tsc)
 for f in preact-hooks preact-classes preact-signals solid; do (cd frameworks/keyed/$f && npm ci && npm run build-prod); done
 
-# dicra, as one more framework: solid's page, a package.json, a lock file, and the bundle
-mkdir -p frameworks/keyed/dicra/dist
-cp frameworks/keyed/solid/index.html frameworks/keyed/dicra/
-echo '{"name":"dicra","version":"1.0.0","js-framework-benchmark":{"frameworkVersion":"1"},"scripts":{"build-prod":"exit 0"}}' > frameworks/keyed/dicra/package.json
-echo '{"name":"dicra","version":"1.0.0","lockfileVersion":3,"packages":{}}' > frameworks/keyed/dicra/package-lock.json
-(cd <this repository> && bun build bench/app.tsx --minify --outfile <bench>/frameworks/keyed/dicra/dist/main.js)
+# dicranum, as one more framework: solid's page, a package.json, a lock file, and the bundle
+mkdir -p frameworks/keyed/dicranum/dist
+cp frameworks/keyed/solid/index.html frameworks/keyed/dicranum/
+echo '{"name":"dicranum","version":"1.0.0","js-framework-benchmark":{"frameworkVersion":"1"},"scripts":{"build-prod":"exit 0"}}' > frameworks/keyed/dicranum/package.json
+echo '{"name":"dicranum","version":"1.0.0","lockfileVersion":3,"packages":{}}' > frameworks/keyed/dicranum/package-lock.json
+(cd <this repository> && bun build bench/app.tsx --minify --outfile <bench>/frameworks/keyed/dicranum/dist/main.js)
 
 (cd server && npm start &)
-cd webdriver-ts && node dist/benchmarkRunner.js --headless --framework keyed/dicra keyed/preact-hooks --benchmark 01_ 02_
+cd webdriver-ts && node dist/benchmarkRunner.js --headless --framework keyed/dicranum keyed/preact-hooks --benchmark 01_ 02_
 ```
 
 Results land in `webdriver-ts/results/*.json`. Compare only numbers of one run on one machine: another machine, or
@@ -146,7 +146,7 @@ js-framework-benchmark, 2026-12-22, Preact 11.0, headless Chrome 159 with that b
 4-core cloud machine. Milliseconds from click to paint, and in brackets the JavaScript part of them. The machine is noisy:
 differences under about 15% in the first number say nothing.
 
-| | dicra | Preact, classes tuned by hand | Preact, hooks | Preact, signals |
+| | dicranum | Preact, classes tuned by hand | Preact, hooks | Preact, signals |
 | --- | --- | --- | --- | --- |
 | create 1,000 rows | 91 (22) | 97 (24) | 87 (22) | 97 (30) |
 | replace 1,000 rows | 91 (24) | 97 (29) | 98 (29) | 108 (38) |
@@ -162,8 +162,8 @@ differences under about 15% in the first number say nothing.
 | memory with 1,000 rows (MB) | 3.0 | 3.5 | 3.3 | 4.9 |
 | memory after filling and clearing five times (MB) | 0.9 | 0.8 | 0.8 | 8.9 |
 
-The two lines where dicra was behind were run again against the hand-tuned classes, 12 times each: append 1,000 rows 99 to 103, create
+The two lines where dicranum was behind were run again against the hand-tuned classes, 12 times each: append 1,000 rows 99 to 103, create
 10,000 rows 1,148 to 1,129. That is the noise of the machine, not a gap.
 
-"Tuned by hand" has a `shouldComponentUpdate` in its rows; the hooks one is written plainly, without `memo`. dicra's is written the
+"Tuned by hand" has a `shouldComponentUpdate` in its rows; the hooks one is written plainly, without `memo`. dicranum's is written the
 plain way too, with `<For>` and `selector`.

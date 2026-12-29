@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { MultiSelect, type Filter } from "dicra/react";
+import { MultiSelect, type Filter } from "dicranum/react";
 
 const kinds = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];
 const some = ({ value }: { value: Filter }) => (value.in ? undefined : "Choose at least one");

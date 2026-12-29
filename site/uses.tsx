@@ -2,7 +2,7 @@
  * The table, the filters, the charts and a talk with a model in the other frameworks: the samples of test/install/<framework>/src/uses, where test:package checks their types and
  * draws them. A page of a component shows its own; /frameworks shows all of them.
  */
-import { signal, store, type Child } from "dicra";
+import { signal, store, type Child } from "dicranum";
 import { t, zh } from "./lang";
 import { Code, kb, Seg, Tray } from "./lib";
 import { FRAMEWORKS, type FrameworkId, type SiteData } from "./model";
@@ -86,14 +86,14 @@ const PARTS: { id: string; title: string; about: Child }[] = [
     title: t("AI 对话", "AI chat"),
     about: zh ? (
       <>
-        样式在 <code>dicra/shapes/ai.css</code>
+        样式在 <code>dicranum/shapes/ai.css</code>
         ，和表格的那一份一起引入。每来几个字，把到现在为止的全文交给 <code>Markdown</code>
         ，只有最后一段会重画。组件见
         <a href="/chat">消息列表</a>。
       </>
     ) : (
       <>
-        The styles are in <code>dicra/shapes/ai.css</code>, beside those of the table. Give{" "}
+        The styles are in <code>dicranum/shapes/ai.css</code>, beside those of the table. Give{" "}
         <code>Markdown</code> all of the text so far each time more comes: only the last block is
         drawn again. The components: <a href="/chat">Chat</a>.
       </>
@@ -124,7 +124,7 @@ export const Uses = ({ d }: { d: SiteData }) => (
   <>
     <h2 id="install">{t("安装", "Install")}</h2>
     <Tray bare class="use">
-      <Code>{`npm install dicra\n\n// ${t("在入口文件里载入一次样式", "the styles, once, in the entry file")}\nimport "dicra/shapes/data.css";\nimport "dicra/themes/soft.css";\nimport "dicra/filters"; // ${t("表格的列有筛选时才要", "only when columns of a table have filters")}`}</Code>
+      <Code>{`npm install dicranum\n\n// ${t("在入口文件里载入一次样式", "the styles, once, in the entry file")}\nimport "dicranum/shapes/data.css";\nimport "dicranum/themes/soft.css";\nimport "dicranum/filters"; // ${t("表格的列有筛选时才要", "only when columns of a table have filters")}`}</Code>
     </Tray>
     <p>
       {t(

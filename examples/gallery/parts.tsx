@@ -2,7 +2,7 @@
  * Every component in every state it has. A new component gets a part here: test/gallery.test.ts looks for each one that src/index.ts exports.
  * What a pointer or a key does (hover, focus, open) is there to be tried; what the page can set is on show.
  */
-import "dicra/filters";
+import "dicranum/filters";
 import {
   Approval,
   Chat,
@@ -123,9 +123,9 @@ import {
   type TableOptions,
   type TreeItem,
   type Values,
-} from "dicra";
+} from "dicranum";
 import { orders, type Order } from "../table/rows";
-import { address } from "dicra";
+import { address } from "dicranum";
 
 export interface State {
   name: string;
@@ -1533,8 +1533,8 @@ export const PARTS: Part[] = [
         name: "text to take along",
         draw: () => (
           <Row>
-            <CopyButton text="npm install dicra" />
-            <CopyButton size="small" text="https://dicra.dev">
+            <CopyButton text="npm install dicranum" />
+            <CopyButton size="small" text="https://dicranum.dev">
               Copy the address
             </CopyButton>
           </Row>
@@ -1685,7 +1685,7 @@ export const PARTS: Part[] = [
       {
         name: "an address for a phone",
         draw: () => (
-          <QrCode label="Order 1042 on your phone" text="https://dicra.dev/orders/1042" />
+          <QrCode label="Order 1042 on your phone" text="https://dicranum.dev/orders/1042" />
         ),
       },
     ],

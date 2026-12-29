@@ -1,9 +1,9 @@
 # Charts: <PieChart>, <LineChart>, <AreaChart>, <BarChart>, <ScatterChart>, <Heatmap>, <Gauge>, <Sparkline>
 
-Every prop with its type and a comment: `components/charts`, `components/pie`, `components/scatter`, `components/heat`, `components/gauge`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/charts`, `components/pie`, `components/scatter`, `components/heat`, `components/gauge`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
-import { AreaChart, BarChart, LineChart, Sparkline } from "dicra";
+import { AreaChart, BarChart, LineChart, Sparkline } from "dicranum";
 
 const days = [{ day: "2026-12-01", orders: 340, returns: 12 }, { day: "2026-12-02", orders: 310, returns: null }];
 

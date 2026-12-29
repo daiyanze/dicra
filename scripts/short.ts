@@ -1,5 +1,5 @@
 /**
- * The messages of dicra take room in a page that is live, and nobody reads them there. The package has its files twice: whole, and in lib/short, which bundlers take
+ * The messages of dicranum take room in a page that is live, and nobody reads them there. The package has its files twice: whole, and in lib/short, which bundlers take
  * for production, with a number in place of each error (ERRORS.md says what it stands for) and without the warnings.
  *
  *   bun scripts/short.ts --write      gives new messages a number in ERRORS.md; a number is never used again for another. bun test fails until that is done
@@ -10,10 +10,10 @@ import { join } from "node:path";
 const root = join(import.meta.dir, ".."),
   src = join(root, "src"),
   list = join(root, "ERRORS.md");
-const PAGE = "https://github.com/daiyanze/dicra/blob/main/ERRORS.md";
+const PAGE = "https://github.com/daiyanze/dicranum/blob/main/ERRORS.md";
 const HEAD = `# Errors
 
-In production dicra's errors are a number: \`dicra: error 12, ${PAGE}\`. In development, and on a server, they are said in words. \`…\` stands for what was there in the code; \` / \` is
+In production dicranum's errors are a number: \`dicranum: error 12, ${PAGE}\`. In development, and on a server, they are said in words. \`…\` stands for what was there in the code; \` / \` is
 between messages that share a number. Written by \`bun scripts/short.ts --write\`; a number keeps its meaning, also when newer versions no longer say it.
 
 `;

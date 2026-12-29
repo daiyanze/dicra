@@ -1,5 +1,5 @@
 /** The example of a component's page that can be changed: a few settings, what they draw, and the code that draws it. */
-import "dicra/filters";
+import "dicranum/filters";
 import {
   AreaChart,
   BarChart,
@@ -11,7 +11,7 @@ import {
   StatCard,
   type Child,
   type Source,
-} from "dicra";
+} from "dicranum";
 import type { Order } from "../examples/table/rows";
 import { t } from "./lang";
 import { COLUMNS, ROWS } from "./orders";

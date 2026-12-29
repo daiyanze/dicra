@@ -8,7 +8,7 @@
  * drawn: give the table a text filter. Pages are the better choice where rows are read one by one.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { For } from "../list";
 import { computed, onCleanup, onMount, signal, type ReadSignal } from "../reactive";

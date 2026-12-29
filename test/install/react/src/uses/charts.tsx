@@ -1,4 +1,4 @@
-import { BarChart } from "dicra/react";
+import { BarChart } from "dicranum/react";
 
 interface Month { month: string; web: number; shop: number }
 const series = [{ key: "web", label: "Web" }, { key: "shop", label: "Shop" }] as const;

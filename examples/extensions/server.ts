@@ -2,7 +2,7 @@
  * The real page's server, played in memory over 20,000 made-up extensions: the same addresses and answers as nichedawn's src/boards.ts and
  * items.ts, without its database. ?n=1000 in the first address makes fewer, ?wait=400 makes every answer take that long.
  */
-import { addDays, answerPage, appUrl, type DataColumn, type Net } from "dicra";
+import { addDays, answerPage, appUrl, type DataColumn, type Net } from "dicranum";
 import { RATE_FLOOR, SIZE, WINDOWS, type Answer, type Kind, type Row } from "./board";
 
 const q = appUrl().searchParams,

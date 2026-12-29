@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-/** A React page: its state holds the orders, and the table that lists them is dicra's. */
+/** A React page: its state holds the orders, and the table that lists them is dicranum's. */
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { orders, type Order } from "../../table/rows";

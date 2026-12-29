@@ -1,5 +1,5 @@
 /** Shows what a change touched: the elements the browser was really told to change, counted with a MutationObserver, each lit for a moment. */
-import { onCleanup, onMount, signal, type Child } from "dicra";
+import { onCleanup, onMount, signal, type Child } from "dicranum";
 import { t, zh } from "./lang";
 
 export function Touched({

@@ -2,7 +2,7 @@ import * as Haptics from "expo-haptics";
 import { StatusBar } from "expo-status-bar";
 import { Share } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { DicraView } from "./DicraView";
+import { DicranumView } from "./DicranumView";
 
 const URL = process.env.EXPO_PUBLIC_PAGE_URL ?? "http://localhost:3000";
 const on = {
@@ -19,7 +19,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />
-      <DicraView url={URL} on={on} />
+      <DicranumView url={URL} on={on} />
     </SafeAreaProvider>
   );
 }

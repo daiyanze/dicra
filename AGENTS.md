@@ -1,15 +1,15 @@
-# Writing code with dicra: the rules
+# Writing code with dicranum: the rules
 
-Read this before writing or changing code that uses dicra. dicra is a small framework of its own, so no
-model has seen it before: what looks right from React, Preact or Solid is often wrong here. README.md explains
-the parts; this page is the short list of what to write, what not to write, and why.
+Read this before writing or changing code that uses it. dicranum is a framework of its own, so no model
+has seen it: what looks right from React, Preact or Solid is often wrong here. README.md explains the parts;
+this page is the short list of what to write, what not, and why.
 
-When dicra is used wrongly it says so: errors and console messages start with `dicra:`, name the mistake and say
-the fix. Do what the message says.
+Used wrongly, it says so: errors and console messages start with `dicranum:`, name the mistake and say the
+fix. Do what they say.
 
 ## Which page to read
 
-This page is for every task. Of the others, read only those for what you build.
+This page is for every task. Of the others, read those for what you build.
 
 | You need | Read |
 | --- | --- |
@@ -25,14 +25,14 @@ This page is for every task. Of the others, read only those for what you build.
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |
 | A page inside a native app (a WebView): `startWebview`, `tellApp`, `onApp`, `buzz` | [agents/webview.md](agents/webview.md) |
-| To change dicra itself | [agents/dicra.md](agents/dicra.md) |
+| To change dicranum itself | [agents/dicranum.md](agents/dicranum.md) |
 
 `components/table` there is `src/components/table.tsx` in the repository, `lib/components/table.d.ts` in the package.
 
 ## JSX
 
 A browser cannot run JSX: the app's bundler compiles `<p class="a">hi</p>` to `jsx("p", { class: "a", children: "hi" })`, imported from
-`dicra/jsx-runtime` (tsconfig.json: `"jsx": "react-jsx"`, `"jsxImportSource": "dicra"`). That call makes real DOM nodes, once. Nothing is diffed and a component never runs again.
+`dicranum/jsx-runtime` (tsconfig.json: `"jsx": "react-jsx"`, `"jsxImportSource": "dicranum"`). That call makes real DOM nodes, once. Nothing is diffed and a component never runs again.
 
 ```tsx
 // a component: a function of props, run once, returning JSX
@@ -148,7 +148,7 @@ n.peek();                                                       // read without 
 - A page may export `reads()` (files to fetch early when a link to it is pointed at), `loading()` and `error()`.
 - Read data with the app's `load()` or `request()`: they carry the page's abort signal, so a page left half way
   stops reading. Code that is not a page (sidebar, palette) passes `{ signal: null }`.
-- Links are plain `<a href="/x">`: the router takes every link to the app. Move in code with `go(href)`, from "dicra". A change
+- Links are plain `<a href="/x">`: the router takes every link to the app. Move in code with `go(href)`, from "dicranum". A change
   of view on the same page (a filter, a tab) is written with `setQuery({ view: v })` or
   `setParam("m", null)` (url.ts), not `go` and not `history.replaceState` by hand: they keep the hash and the
   history entry's state.
@@ -176,10 +176,10 @@ A list and a page for one of its rows. `index.html`:
 `app.tsx` beside it:
 
 ```tsx
-import "dicra/shapes/all.css";           // the shapes, then the theme
-import "dicra/themes/soft.css";
-import "dicra/filters";                  // the filters under the names of the table's columns
-import { Card, createLoader, createTable, DataTable, Facts, HttpError, notFound, pageSignal, PageHead, remoteSource, render, Shell, signal, startRouter, type Child, type Column, type PageCtx } from "dicra";
+import "dicranum/shapes/all.css";           // the shapes, then the theme
+import "dicranum/themes/soft.css";
+import "dicranum/filters";                  // the filters under the names of the table's columns
+import { Card, createLoader, createTable, DataTable, Facts, HttpError, notFound, pageSignal, PageHead, remoteSource, render, Shell, signal, startRouter, type Child, type Column, type PageCtx } from "dicranum";
 
 interface Book { id: number; title: string; genre: string; pages: number; day: string }
 
@@ -225,21 +225,21 @@ startRouter({
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 - Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
-- Whole pages to copy, a file each, from "dicra" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
+- Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
 - A whole app to copy from: `examples/shop` (overview, list, detail, form).
 
 ## In a React, Preact, Vue or Svelte app
 
-`dicra/react`, `dicra/preact`, `dicra/vue` and `dicra/svelte` have `DataTable`, the filter fields, `Chips`, the charts and AI chat as components of that framework: write them as any other there, not with signals. Props
+`dicranum/react`, `dicranum/preact`, `dicranum/vue` and `dicranum/svelte` have `DataTable`, the filter fields, `Chips`, the charts and AI chat as components of that framework: write them as any other there, not with signals. Props
 and rules: FRAMEWORKS.md. Beside Ant Design, shadcn/ui or Element Plus, or in a form library: KITS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
 and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
 
 ## Where the app runs
 
-The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicra itself:
+The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicranum itself:
 
 - The address: `appUrl()` gives the one on screen (`.pathname`, `.searchParams`, `.hash`), always written from the app's root. Not `location`.
-- Moving: links and `go("/orders/5")`, imported from "dicra" like everything on this page; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
+- Moving: links and `go("/orders/5")`, imported from "dicranum" like everything on this page; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
 - Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
 - The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
 - Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.

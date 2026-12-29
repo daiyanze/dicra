@@ -1,5 +1,5 @@
 /** Changes the page's variables while you look: the theme, light and dark, how tight things sit, and a few values of the theme itself. */
-import { Button, effect, Field, onCleanup, signal, store, toast } from "dicra";
+import { Button, effect, Field, onCleanup, signal, store, toast } from "dicranum";
 
 const root = document.documentElement,
   LOOKS = ["soft", "quiet", "ticket", "newspaper", "moss"];

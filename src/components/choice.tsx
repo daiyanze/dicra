@@ -9,7 +9,7 @@
  * six choices: <Field options> or createSelect. Looks: shapes/choice.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { effect, onMount, type Signal } from "../reactive";

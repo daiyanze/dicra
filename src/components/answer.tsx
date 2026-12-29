@@ -10,7 +10,7 @@
  * picture is a link, since its address could carry what the model has read to another site. Looks: shapes/chat.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { esc, raw } from "../html";
 import { Catch, type Child } from "../jsx-runtime";
 import { For } from "../list";

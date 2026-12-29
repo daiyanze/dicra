@@ -10,7 +10,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "dicra"
+    "jsxImportSource": "dicranum"
   },
   "include": ["src", "test", "bench", "examples", "scripts", "site"],
   "exclude": ["bench/agents/out", "test/install", "examples/react-native/native"]

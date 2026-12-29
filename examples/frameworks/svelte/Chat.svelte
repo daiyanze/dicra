@@ -1,6 +1,6 @@
-<!-- Ask the shop's data, in Svelte 5: the parts of a talk from dicra/svelte, the table and the chart in the answers too. -->
+<!-- Ask the shop's data, in Svelte 5: the parts of a talk from dicranum/svelte, the table and the chart in the answers too. -->
 <script lang="ts">
-  import "dicra/filters";
+  import "dicranum/filters";
   import {
     Approval,
     BarChart,
@@ -13,7 +13,7 @@
     Suggestions,
     Thinking,
     ToolCall,
-  } from "dicra/svelte";
+  } from "dicranum/svelte";
   import { series } from "../sample";
   import { late, query, questions, salesOf, talk, type Turn } from "../talk";
 

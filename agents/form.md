@@ -1,9 +1,9 @@
 # A form that saves: <Form>, <Field>, <Check>, action, send, createSelect
 
-Every prop with its type and a comment: `components/form`, `forms`, `send`, `headless/select`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/form`, `forms`, `send`, `headless/select`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
-import { action, Check, Field, Form, toast, type Values } from "dicra";
+import { action, Check, Field, Form, toast, type Values } from "dicranum";
 
 const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] }), { done: () => toast("Saved") });
 <Form values={shop} action={save} rules={{ name: (v) => v === "x" && "That name is taken." }}>
@@ -32,7 +32,7 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 ```tsx
 const loader = createLoader({ signal: pageSignal });       // once for the app, in one file: what reads and what sends
 export const { load, clear } = loader;
-export const send = createSender({ loader });               // both are the app's own: dicra exports no load and no send
+export const send = createSender({ loader });               // both are the app's own: dicranum exports no load and no send
 
 const rename = action((name: string) => send("/api/account/name", { name }, { clears: ["/api/account"] }), { done: () => toast("Saved") });
 

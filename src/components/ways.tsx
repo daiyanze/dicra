@@ -10,7 +10,7 @@
  * One level up is enough for most pages: <PageHead back>. Looks: shapes/ways.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import type { Signal } from "../reactive";
 import { WAY_WORDS, type WayWords } from "../words";

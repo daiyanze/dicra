@@ -1,4 +1,4 @@
-/** The first page: what dicra is made of. A page of orders that shows what each change touches, the layers, one signal, every component to press, and what the newest version asks to look at. */
+/** The first page: what dicranum is made of. A page of orders that shows what each change touches, the layers, one signal, every component to press, and what the newest version asks to look at. */
 import {
   AreaChart,
   Badge,
@@ -22,7 +22,7 @@ import {
   toast,
   type Child,
   type Filter,
-} from "dicra";
+} from "dicranum";
 import { t, zh } from "./lang";
 import { HOME_COLUMNS as COLUMNS, money, ROWS, STATUS } from "./orders";
 import { AGENTS, figures, VERSUS } from "./bench";
@@ -553,7 +553,7 @@ export function Start({ d }: { d: SiteData }) {
             <pre
               class="say"
               tabindex="0"
-            >{`dicra: <Tabs label="Reports">: panel is a function,\npanel: () => <Sales />, so that a tab nobody opens\nis never made.`}</pre>
+            >{`dicranum: <Tabs label="Reports">: panel is a function,\npanel: () => <Sales />, so that a tab nobody opens\nis never made.`}</pre>
           </Tray>
           <div class="says">
             <h3>
@@ -564,8 +564,8 @@ export function Start({ d }: { d: SiteData }) {
             </h3>
             <p>
               {t(
-                `两个模型，各写两遍，只给它看 AGENTS.md，写完放进 Chrome 里测。唯一错的一次是漏写了测试用的 id。Preact 不给文档是 ${AGENTS.of} 次里 ${AGENTS.preact} 次对，所以这些题分不出谁更好，只说明没见过 dicra 的 AI 也能上手。`,
-                `Two models wrote each task twice with only AGENTS.md to read, and the results were tested in Chrome. The one failure left out an id that the test needed. Preact, with no documentation, was right in ${AGENTS.preact} of ${AGENTS.of}. So these tasks do not say which is better, only that an AI that has never seen dicra can use it.`,
+                `两个模型，各写两遍，只给它看 AGENTS.md，写完放进 Chrome 里测。唯一错的一次是漏写了测试用的 id。Preact 不给文档是 ${AGENTS.of} 次里 ${AGENTS.preact} 次对，所以这些题分不出谁更好，只说明没见过 dicranum 的 AI 也能上手。`,
+                `Two models wrote each task twice with only AGENTS.md to read, and the results were tested in Chrome. The one failure left out an id that the test needed. Preact, with no documentation, was right in ${AGENTS.preact} of ${AGENTS.of}. So these tasks do not say which is better, only that an AI that has never seen dicranum can use it.`,
               )}
             </p>
           </div>
@@ -642,7 +642,7 @@ const Versus = () => (
     <thead>
       <tr>
         <th>{t("做什么", "What it does")}</th>
-        {["dicra", "React", "Preact", "Vue"].map((name) => (
+        {["dicranum", "React", "Preact", "Vue"].map((name) => (
           <th>{name}</th>
         ))}
       </tr>
