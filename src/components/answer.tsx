@@ -7,7 +7,7 @@
  *
  * Give text all that has come so far. It is drawn once a frame, and only the block being written: what stands above keeps its elements, and with
  * them what the reader selected. The text is a model's, so nothing in it runs: HTML is shown as text, links open in a tab of their own, and a
- * picture is a link, since its address could carry what the model has read to another site. Looks: shapes/chat.css.
+ * picture is a link, since its address could carry what the model has read to another site. Looks: shapes/chat.css, and code.css for code.
  */
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicranum */
@@ -17,7 +17,7 @@ import { For } from "../list";
 import { markdownStream, type MdBlock } from "../markdown";
 import { computed, effect, onCleanup, signal, untrack } from "../reactive";
 import { CHAT_WORDS, type ChatWords, type EntryWords } from "../words";
-import { CopyButton } from "./text";
+import { CodeBlock } from "./code";
 
 export interface SourceItem {
   title: string;
@@ -62,26 +62,6 @@ function settle(html: string, sources: readonly SourceItem[], words: ChatWords):
     },
   );
 }
-
-const Code = ({
-  lang,
-  text,
-  words,
-}: {
-  lang: string;
-  text: () => string;
-  words: MarkdownProps["words"];
-}) => (
-  <div class="chat-code">
-    <div>
-      <span>{lang}</span>
-      <CopyButton kind="quiet" size="small" text={text} words={words} />
-    </div>
-    <pre tabindex="0">
-      <code>{text}</code>
-    </pre>
-  </div>
-);
 
 export interface MarkdownProps {
   /** All of it so far. */
@@ -130,7 +110,7 @@ export function Markdown(p: MarkdownProps) {
           }
           const { lang } = code,
             draw = p.draw?.[lang],
-            own = () => <Code lang={lang} words={p.words} text={() => b.value.code!.text} />;
+            own = () => <CodeBlock lang={lang} words={p.words} code={() => b.value.code!.text} />;
           if (!draw) return own();
           const whole = computed(() => b.value.code!.whole);
           return (

@@ -72,7 +72,7 @@ for (const name of ["react", "preact", "vue", "svelte"])
     const chart = all(".cht-plot svg")[0];
     await until("the second answer", done(2));
     expect(all(".cht-plot svg")[0] === chart).toBe(true);
-    expect(all(".chat-code").length).toBe(0);
+    expect(all(".codebox").length).toBe(0);
 
     button("Try again").click();
     await until("a third", () => all(".msg").length === 6 && button("Stop"));

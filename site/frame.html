@@ -16,7 +16,9 @@
         margin: 0;
         padding: var(--ui-space-4);
       }
-      [data-still] * {
+      [data-still] *,
+      [data-still] *::before,
+      [data-still] *::after {
         animation: none !important;
         transition: none !important;
       }

@@ -11,6 +11,7 @@ import type { Suggestion } from "../components/chat";
 import * as composer from "../components/composer";
 import * as work from "../components/work";
 import type { ToolState } from "../components/work";
+import * as block from "../components/code";
 import type { Child } from "../jsx-runtime";
 import type { ChatWords, EntryWords } from "../words";
 import { Slot } from "./core";
@@ -97,6 +98,27 @@ export const Markdown = (p: MarkdownProps<unknown>): Child =>
         ]),
       ),
     }),
+  );
+
+export interface CodeBlockProps<N = never> {
+  code: string;
+  /** "ts", "json", "sql", "python" ...; "diff" colours the lines that came and went. Left out: plain text. */
+  lang?: string;
+  /** The file it is from, in place of the language. */
+  name?: string;
+  /** The lines are numbered: true, or the number of the first. */
+  numbers?: boolean | number;
+  /** The lines to point out, by the numbers they are shown with. */
+  marks?: readonly number[];
+  /** Long lines go on in the next one. */
+  wrap?: boolean;
+  /** More beside the copy button. */
+  actions?: N;
+  words?: Partial<Pick<EntryWords, "copy" | "copied" | "copyFailed">>;
+}
+export const CodeBlock = (p: CodeBlockProps<unknown>): Child =>
+  block.CodeBlock(
+    over(p, { code: () => p.code, actions: piece(() => p.actions), style: undefined }),
   );
 
 export interface SourcesProps {

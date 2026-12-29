@@ -6,6 +6,7 @@ import LateOrders from "./uses/agent.vue";
 import Ask from "./uses/chat.vue";
 import FindOrders from "./uses/filters.vue";
 import Orders from "./uses/table.vue";
+import OrdersByState from "./uses/extras.vue";
 import { late, months, orders as sampleOrders } from "../../shared/uses";
 
 interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
@@ -31,5 +32,5 @@ const rows = computed(() => orders.value.filter((r) => r.customer.toLowerCase().
     <template #cell-paid="row"><strong>{{ row.paid ? "paid in full" : "open" }}</strong></template>
     <template v-if="picked.length" #tools>{{ picked[0].customer }}</template>
   </DataTable>
-  <Orders :orders="sampleOrders" /><FindOrders :orders="sampleOrders" /><Sales :months="months" :loading="false" /><Ask /><LateOrders :answer="late" />
+  <Orders :orders="sampleOrders" /><OrdersByState :orders="sampleOrders" /><FindOrders :orders="sampleOrders" /><Sales :months="months" :loading="false" /><Ask /><LateOrders :answer="late" />
 </template>

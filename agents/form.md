@@ -17,6 +17,7 @@ const save = action((v: Values) => send("/api/shop", v, { clears: ["/api/shop"] 
 - `<Form>` fills the fields from `values`, checks, sends, shows `action.error` and turns its button while it runs: write none of that yourself. Values come out as
   text, `true`/`false` for a `<Check>`: `Number(v.tax)`.
 - The form brings its button, "Save" or `submit="Send"`, and with it the errors: add no button of your own.
+- `before="https://"` and `after="kg"` stand in the box of a `<Field>` and are not in its value (agents/inputs.md).
 - `<Field type>`: text, email, number, date, url, tel, password, textarea.
 - In a dialog: `<Form id="rename" actions="none">` and the dialog's own `<Button type="submit" form="rename">`. `changed={signal}` is true while it is not saved.
 - `values` may be left out, or hold some of the fields, with numbers and booleans as they are. A field with a `value` signal and no `name` (`<Slider>`, `<TagsField>`) stands in a form too: read the signal

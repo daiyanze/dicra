@@ -3,6 +3,23 @@
 每个版本一节，最新的在最上面，写给用 dicranum 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
+## 0.2.0 · 2026-12-29
+
+- 新增 `DateTimeField`：日期和时间一起选，值是 `"2026-12-24T14:30"`。`step={900}` 只给整刻钟，`min` 和 `max` 可以带时间，手机上用系统自己的滚轮。
+- 新增 `PeriodField`：按月、季度或年选，`by="month"`、`"quarter"`、`"year"`，值是 `"2026-12"`、`"2026-Q4"`、`"2026"`。`periodDays` 把它变成第一天和最后一天，用来筛选。
+- 新增 `TextField`：一行文字，`before="https://"`、`after="元"` 写在框里，不算进值。`Field` 也可以写 `before` 和 `after`。整个网址贴进来时，前面重复的 `https://` 会自动去掉。
+- 新增 `CodeBlock`：给代码上色，带复制按钮，可以标行号、指出几行、显示改动前后。没有依赖，认得 JavaScript、TypeScript、JSON、HTML、CSS、SQL、Python、Shell、YAML 等。`dicranum/react` 等四个入口里也有。
+- 要核对：`Markdown` 里的代码现在用 `CodeBlock` 画，有颜色了，class 从 `chat-code` 换成 `codebox`。自己写过 `.chat-code` 样式的要改名。样式按文件引入的，`chat.css` 旁边要加 `code.css`；用 `ai.css` 或 `all.css` 的不用改。
+- `createDateRange` 新增 `stay`（选了日期不关）和 `close`。`min` 在今天之后时，日历打开在 `min` 那个月，以前打开在今天，一天都选不了。
+- 界面文字新增 `WHEN_WORDS`（`WhenWords`）。
+- 表格新增四样，用到哪个才打包哪个，没用到的表格页面只多约 0.1 KB。说明在 `agents/table.md`，四个框架里的写法见 FRAMEWORKS.md：
+  - 拖动调列宽：`<DataTable extras={[columnWidths({ keep: "orders" })]} />`（`WidthOptions`）。拖列名右边的线，或用方向键；双击或回车按内容调到合适；`keep` 让下次打开时还是这个宽度。
+  - 导出 CSV：`extras={[csvButton({ name: "orders" })]}`（`CsvOptions`），导出筛选后的全部行，不只是这一页；列上的 `csv` 可以换掉或去掉一列。自己的按钮用 `saveCsv`；`csvOf`、`saveFile`、`allRows` 可以单独用。
+  - 按列分组带小计：`createTable` 的 `groupBy: groupRows("status", { sums: { total: "sum" } })`（`GroupOptions`、`GroupRules`、`GroupKey`、`SumKind`、`SumValue`、`RowGroup`、`GroupPart`）。组可以收起，`whole` 加一行总计。数据在服务器上时，服务器用 `answerGroups` 回答（`GroupedPage`）。
+  - 选中后的批量操作栏：`<PickedBar table={table} all>`（`PickedBarProps`），选中行时出现在屏幕底部，`all` 多一个“全选筛选结果”的按钮。
+- `DataTable` 新增 `extras`（`TableExtra`），`TableOptions` 新增 `groupBy`，`Column` 新增 `csv`。文字在 `EXTRA_WORDS`（`ExtraWords`）里，可以换成别的语言。
+- React、Preact、Vue 和 Svelte 里用这四样时，除了 `shapes/data.css` 还要引入 `shapes/extras.css`；用 `shapes/all.css` 的不用。
+
 ## 0.1.0 · 2026-12-29
 
 第一个发布的版本，用 `npm install dicranum` 或 `bun add dicranum` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及

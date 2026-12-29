@@ -1,6 +1,6 @@
-# A list with a table: createTable, <DataTable>, <EditCell>
+# A list with a table: createTable, <DataTable>, <EditCell>, <PickedBar>
 
-Every prop with its type and a comment: `components/table`, `components/edit`, `headless/table`, `data/view`. Nothing else of dicranum needs reading to use what is on this page.
+Every prop with its type and a comment: `components/table`, `components/extras`, `components/edit`, `headless/table`, `data/view`. Nothing else of dicranum needs reading to use what is on this page.
 
 A list page is `createTable()` and `<DataTable>`. Do not write paging, sorting, filters or a loading state by hand, and no `<table>` for rows that
 are sorted or filtered.
@@ -64,6 +64,17 @@ function Orders({ orders }: { orders: Order[] }) {
 - Filters stand under the column names by themselves. To put them elsewhere: `<DataTable filters="none">` and
   `<div class="row"><TableFilter table={table} column="status" />...</div>`; each brings its label.
   `chips` on `<DataTable>` (or `<FilterChips table={table} />`) shows the filters that are on.
+- **Columns to draw wider**: `<DataTable extras={[columnWidths({ keep: "orders" })]} />`. A grip at the end of each name, also by the arrow keys; Enter or a double click fits the column to its text.
+  `keep` names the widths for the next visit. Until the first drag the table is laid out as before.
+- **A CSV file**: `extras={[csvButton({ name: "orders" })]}` puts a button over the table. It saves all rows that pass the filters, on every page, with the columns on screen; a server is asked for a page after
+  another. A column gives its value, not its `cell`; `csv: (r) => ...` on the column gives something else, `csv: false` leaves it out. From a button of yours: `saveCsv(table, { name: "orders", picked: true })`.
+  Tens of thousands of rows on a server: let the server write the file.
+- **Groups with sums**: `createTable({ ..., groupBy: groupRows("status", { sums: { total: { of: "sum", show: money }, price: "mean" }, whole: true }) })`; `<DataTable>` stays as it is. `by` can be a function,
+  `(r) => r.day.slice(0, 7)` for months. Kinds: `"sum"`, `"mean"`, `"min"`, `"max"` or `(rows) => ...`. Groups stand in the order of the rows; `order: (a, b) => b.count - a.count` says another. `closed: true` starts
+  with the groups closed. Rows at hand stand on one page unless `size` is given; sums are of all pages. A server answers with `answerGroups(rows, columns, url.searchParams, "status", { sums })`, or
+  `{ rows, matched, page, groups, whole }` with the rows in the order of their groups. Not with `tree` or `virtualRows`.
+- **What to do with picked rows**: after the table, `<PickedBar table={table} all><Button onClick={archive}>Archive</Button></PickedBar>`. It comes up at the foot of the screen while rows are picked, with how many and
+  a button that lets go of them; `all` adds one that picks every row that passes the filters. Buttons that are always there go in `tools`.
 - Own markup: spread `table.head(c)`, `table.sortButton(c)`, `table.pick(row)`, `table.turn("next")` on your elements. From code: `table.sortBy`,
   `setFilter("status", { in: ["paid"] })`, `goTo`, `clearFilters`.
 - `createTable` goes in the component's or the page's body, not in a handler: it ends with them.

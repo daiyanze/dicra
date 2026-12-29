@@ -217,6 +217,10 @@ try {
             "<p>1 found</p>",
             "Sales by channel",
             ">open</strong>",
+            // extras: a group's row, a grip, the button for a file
+            "tbl-group",
+            "tbl-grip",
+            "Export CSV",
           ])
             if (!page.includes(has))
               throw new Error(`the page lacks ${has}: ${page.slice(0, 1500)}`);

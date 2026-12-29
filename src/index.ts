@@ -72,8 +72,10 @@ export {
   type Column,
   type ColumnGroup,
   type ExpandOptions,
+  type GroupPart,
   type PickOptions,
   type Table,
+  type TableExtra,
   type TableOptions,
   type TableStatus,
   type TableWords,
@@ -99,6 +101,7 @@ export {
   Form,
   type CheckProps,
   type FieldProps,
+  type Sides,
   type FormProps,
 } from "./components/form";
 export { Badge, Facts, PageHead, type Tone } from "./components/page";
@@ -119,6 +122,7 @@ export {
   NumberField,
   PasswordField,
   SearchField,
+  TextField,
   TimeField,
   ColorField,
   hexColor,
@@ -127,7 +131,16 @@ export {
   type NumberFieldProps,
   type SearchFieldProps,
   type TextFieldProps,
+  type TextLineProps,
 } from "./components/input";
+export {
+  DateTimeField,
+  PeriodField,
+  type DateTimeFieldProps,
+  type PeriodFieldProps,
+} from "./components/when";
+export { periodDays, type Period } from "./headless/period";
+export { CodeBlock, type CodeBlockProps } from "./components/code";
 export {
   Menu,
   Popup,
@@ -174,6 +187,29 @@ export { Heatmap, type HeatmapProps } from "./components/heat";
 export { Gauge, type GaugeBand } from "./components/gauge";
 export { EditCell, type EditNumberProps, type EditTextProps } from "./components/edit";
 export {
+  allRows,
+  columnWidths,
+  csvButton,
+  groupRows,
+  PickedBar,
+  saveCsv,
+  saveFile,
+  type CsvOptions,
+  type GroupOptions,
+  type PickedBarProps,
+  type WidthOptions,
+} from "./components/extras";
+export { csvOf } from "./data/csv";
+export {
+  answerGroups,
+  type GroupedPage,
+  type GroupKey,
+  type GroupRules,
+  type RowGroup,
+  type SumKind,
+  type SumValue,
+} from "./data/group";
+export {
   Cascader,
   TreeSelect,
   type CascadeItem,
@@ -200,24 +236,28 @@ export {
   DIALOG_WORDS,
   EDIT_WORDS,
   ENTRY_WORDS,
+  EXTRA_WORDS,
   FORM_WORDS,
   INPUT_WORDS,
   SHELL_WORDS,
   TOUCH_WORDS,
   TREE_WORDS,
   WAY_WORDS,
+  WHEN_WORDS,
   type BranchWords,
   type CardWords,
   type ChatWords,
   type DialogWords,
   type EditWords,
   type EntryWords,
+  type ExtraWords,
   type FormWords,
   type InputWords,
   type ShellWords,
   type TouchWords,
   type TreeWords,
   type WayWords,
+  type WhenWords,
 } from "./words";
 export {
   AreaChart,

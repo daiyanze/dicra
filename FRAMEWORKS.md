@@ -74,7 +74,8 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 
 | | Props beside the obvious |
 | --- | --- |
-| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicranum"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tree`, `branches`, `onBranch`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicranum"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tree`, `branches`, `onBranch`; `groupBy`, `extras`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| `PickedBar` | `count`, `onClear` and the buttons in it. It goes after the table |
 | each field below | `label`, `hideLabel`, `id`, `disabled`, `onBlur`, `aria-invalid`, `aria-describedby`, `aria-required`: what a form library hands to a field |
 | `TextFilter`, `NumberRange`, `DateRange`, `MultiSelect` | `value` and `onChange` with a `Filter`: `{ text }`, `{ min, max }`, `{ from, to }`, `{ in: [...] }`, `{}` for none |
 | `Autocomplete` | `value` and `onChange` with a string |
@@ -82,6 +83,7 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 | `LineChart`, `AreaChart`, `BarChart`, `Sparkline` | those of dicranum's own; `data` is a list, `busy` a boolean |
 
 | `Chat`, `Message`, `Suggestions`, `Markdown`, `Sources`, `Composer`, `Thinking`, `ToolCall`, `Approval` | those of dicranum's own ([agents/chat.md](agents/chat.md)), with plain values in place of functions: `text={t.text}`, `live={t.live}`. `Composer`: `value` and `onChange` with a string |
+| `CodeBlock` | `code`, `lang`, `name`, `numbers`, `marks`, `wrap`, `actions`: a piece of code outside an answer; `Markdown` draws those in it the same way. Its style is in `ai.css` |
 
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
@@ -96,11 +98,27 @@ In Vue and Svelte the names are the same, and written as those have them:
 | `cells={{ status: (r) => ... }}` | `<template #cell-status="row">` | `cells={{ status }}`, a snippet |
 | `detail={(r) => ...}` | `<template #detail="row">` | `{#snippet detail(row)}` in the table |
 | `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
-| `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` | `onRemove`, `onClear` |
-| children of `Chat`, `Message`, `ToolCall`, `Approval` | the default slot | what stands inside |
-| `foot`, `avatar`, `actions`, `tools` | slots of those names | snippets of those names |
+| `onRemove`, `onClear` of `Chips`, `PickedBar` | `@remove`, `@clear` | `onRemove`, `onClear` |
+| children of `PickedBar`, `Chat`, `Message`, `ToolCall`, `Approval` | the default slot | what stands inside |
+| `foot`, `avatar`, `actions` (also of `CodeBlock`), `tools` | slots of those names | snippets of those names |
 | `onSend`, `onStop`, `onPick`, `onRetry`, `onAnswer` | `@send`, `@stop`, `@pick`, `@retry`, `@answer` | the same as in React |
 | `draw={{ chart: (code) => ... }}` | `<template #draw-chart="code">` | `draw={{ chart }}`, a snippet |
+
+## Groups with sums, columns to draw wider, a CSV file
+
+```tsx
+import "dicranum/shapes/extras.css";                             // beside data.css; shapes/all.css has it
+import { columnWidths, csvButton, groupRows } from "dicranum";
+
+const byState = groupRows<Order>("status", { sums: { total: "sum" }, whole: true });
+const extras = [columnWidths({ keep: "orders" }), csvButton({ name: "orders" })];
+
+<DataTable label="Orders" rows={orders} columns={columns} rowKey="id" groupBy={byState} extras={extras} select selected={picked} onSelect={setPicked} />
+<PickedBar count={picked.length} onClear={() => setPicked([])}><button onClick={ship}>Ship</button></PickedBar>
+```
+
+They are the same in every framework, and only in the bundle of a page that names them. What each can do: [agents/table.md](agents/table.md). `show` and `name` of `groupRows` give text here. The picked rows as a file:
+`saveFile("orders.csv", "\uFEFF" + csvOf(picked, columns), "text/csv")`, all from `"dicranum"`.
 
 ## Rules
 

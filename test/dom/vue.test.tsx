@@ -8,6 +8,7 @@ const { computed, createApp, defineComponent, h, reactive, onErrorCaptured, ref 
 );
 const ui = await import("../../src/vue");
 await import("../../src/filters");
+const { columnWidths, csvButton, groupRows } = await import("../../src/index");
 type Filter = import("../../src/index").Filter;
 type Component = import("vue").Component;
 afterAll(async () => {
@@ -404,5 +405,48 @@ test("vue: a field in a form: @blur, aria-invalid, disabled, and the focus by a 
   await tick();
   expect([input.getAttribute("aria-invalid"), input.matches(":disabled")]).toEqual(["true", true]);
   expect(p.said).toEqual([]);
+  p.end();
+});
+
+test("vue: groups with sums, the extras, and the bar of the picked rows with its slot and @clear", async () => {
+  const s = reactive({ rows: ROWS.map((r) => ({ ...r })), picked: [] as Row[] });
+  const p = await page(() => () => [
+    draw(ui.DataTable, {
+      label: "Orders",
+      rows: s.rows,
+      rowKey: "id",
+      columns: [
+        { key: "name", label: "Name" },
+        { key: "total", label: "Total" },
+      ],
+      select: true,
+      selected: s.picked,
+      "onUpdate:selected": (v: Row[]) => {
+        s.picked = v;
+      },
+      groupBy: groupRows("name", { sums: { total: "sum" } }),
+      extras: [columnWidths(), csvButton()],
+    }),
+    draw(
+      ui.PickedBar,
+      {
+        count: s.picked.length,
+        onClear: () => {
+          s.picked = [];
+        },
+      },
+      { default: () => h("b", `Ship ${s.picked.length}`) },
+    ),
+  ]);
+  expect(p.$$(".tbl-group td").map((x) => x.textContent)).toEqual(["3", "5", "4"]);
+  s.rows[0].total = 8;
+  await tick();
+  expect(p.$(".tbl-group td").textContent).toBe("8");
+  expect(p.$$(".tbl-grip").length).toBe(2);
+  await p.click("tbody input");
+  expect(p.$(".picked-bar b").textContent).toBe("Ship 1");
+  await p.click(".picked-clear");
+  expect(s.picked).toEqual([]);
+  expect(p.$(".picked-bar") === null).toBe(true);
   p.end();
 });

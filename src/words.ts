@@ -136,6 +136,32 @@ export const INPUT_WORDS: InputWords = {
   calendar: "Open the calendar",
 };
 
+/** The words of <DateTimeField> and <PeriodField>, beside those of the other fields. */
+export interface WhenWords {
+  hour: string;
+  minute: string;
+  second: string;
+  now: string;
+  done: string;
+  /** the button that opens the list, before the label of the field */
+  choose: string;
+  /** a quarter of a year, by its number */
+  quarter: (n: number) => string;
+  previousYears: string;
+  nextYears: string;
+}
+export const WHEN_WORDS: WhenWords = {
+  hour: "Hour",
+  minute: "Minute",
+  second: "Second",
+  now: "Now",
+  done: "Done",
+  choose: "Choose",
+  quarter: (n) => `Q${n}`,
+  previousYears: "Years before",
+  nextYears: "Years after",
+};
+
 /** The words of <EditCell>. */
 export interface EditWords {
   /** after a value that can be changed, for a screen reader */
@@ -144,6 +170,39 @@ export interface EditWords {
   failed: string;
 }
 export const EDIT_WORDS: EditWords = { edit: "Edit", failed: "Could not save it." };
+
+/** The words of columnWidths(), csvButton(), groupRows() and <PickedBar>. */
+export interface ExtraWords {
+  /** the grip of a column, by its name */
+  width: (name: string) => string;
+  csv: string;
+  csvBusy: string;
+  csvFailed: string;
+  /** after how many rows a group has, for a screen reader */
+  rows: string;
+  /** the row with the sums of all groups */
+  whole: string;
+  /** what the bar is, for a screen reader */
+  picked: string;
+  count: (n: number) => string;
+  /** picks every row, of this many */
+  all: (n: number) => string;
+  allFailed: string;
+  clear: string;
+}
+export const EXTRA_WORDS: ExtraWords = {
+  width: (name) => `Width of ${name}`,
+  csv: "Export CSV",
+  csvBusy: "Exporting…",
+  csvFailed: "Export failed. Try again",
+  rows: "rows",
+  whole: "Total",
+  picked: "Selected rows",
+  count: (n) => `${n.toLocaleString("en-US")} selected`,
+  all: (n) => `Select all ${n.toLocaleString("en-US")}`,
+  allFailed: "Could not select all. Try again",
+  clear: "Clear",
+};
 
 /** The words of <TreeSelect>, <Cascader> and <Transfer>. */
 export interface BranchWords {

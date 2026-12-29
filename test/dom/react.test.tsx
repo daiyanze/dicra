@@ -6,7 +6,9 @@ import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
-const { Catch, onCleanup, render, signal } = await import("../../src/index");
+const { Catch, columnWidths, csvButton, groupRows, onCleanup, render, signal } = await import(
+  "../../src/index"
+);
 await import("../../src/filters");
 const { ReactPart, toReact } = await import("../../examples/react/bridge");
 const { Component, createElement: h, StrictMode, useEffect, useState } = await import("react");
@@ -458,6 +460,54 @@ for (const f of FRAMEWORKS) {
     await p.set({ label: "Sales", rows: ROWS });
     expect(p.$("[role=region]").getAttribute("aria-label")).toBe("Sales");
     expect(p.$<HTMLInputElement>("[aria-label='Pick Ada']").checked).toBe(true);
+    p.end();
+  });
+
+  test(`${f.name}: groups with sums, the extras and the bar of the picked rows; settings written in the page keep the table`, async () => {
+    const p = await page(f, { rows: ROWS, picked: [] as Row[], word: "Ship" }, (s, set) =>
+      h(
+        "section",
+        null,
+        h(ui.DataTable<Row>, {
+          label: "Orders",
+          rows: s.rows,
+          rowKey: "id",
+          columns: [
+            { key: "name", label: "Name" },
+            { key: "total", label: "Total", align: "end" },
+          ],
+          cells: { name: (r) => h("i", null, r.name) },
+          select: true,
+          selected: s.picked,
+          onSelect: (picked) => set({ picked }),
+          groupBy: groupRows((r: Row) => (r.total > 3 ? "much" : "little"), {
+            sums: { total: "sum" },
+          }),
+          extras: [columnWidths(), csvButton({ name: "orders" })],
+        }),
+        h(
+          ui.PickedBar,
+          { count: s.picked.length, onClear: () => set({ picked: [] }) },
+          h("button", { type: "button" }, `${s.word} ${s.picked.length}`),
+        ),
+      ),
+    );
+    const sums = () => p.$$(".tbl-group").map((x) => x.textContent!.replace(/\s+/g, " "));
+    expect(sums()).toEqual(["little 1 rows3", "much 2 rows9"]);
+    const table = p.$(".tbl");
+    await p.click(".tbl-group button");
+    expect(p.$$("tbody i").map((x) => x.textContent)).toEqual(["Bo", "Cy"]);
+    expect(p.$$(".tbl-grip").length).toBe(2);
+    expect(p.$$(".picked-bar").length).toBe(0);
+    await p.click("tbody input");
+    expect(p.$(".picked-bar div").textContent).toBe("Ship 1");
+    await p.set({ word: "Send", rows: ROWS.map((r) => ({ ...r, total: r.total + 1 })) });
+    expect(p.$(".picked-bar div").textContent).toBe("Send 1");
+    expect(p.$(".tbl") === table).toBe(true);
+    expect(sums()).toEqual(["much 3 rows15"]);
+    await p.click(".picked-clear");
+    expect(p.state().picked).toEqual([]);
+    expect(p.$$(".picked-bar").length).toBe(0);
     p.end();
   });
 

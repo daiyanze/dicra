@@ -1,0 +1,248 @@
+/* What a <DataTable> can have beside the rest (components/extras.tsx), on top of shapes/table.css: the grips of columnWidths(), the rows of groupRows(), the bar of <PickedBar>. */
+:where([data-ui]) {
+  --picked-bg: initial;
+  --picked-border: initial;
+  --picked-r: initial;
+  --picked-shadow: initial;
+  --tbl-cell-x: initial;
+  --tbl-grip: initial;
+  --tbl-group-bg: initial;
+  --tbl-rule: initial;
+}
+
+/* ---- the width of a column. The grip is over the end of the column's name, and a line shows where the column ends */
+.tbl-box > table > thead > tr > th:has(> .tbl-grip) {
+  position: relative;
+}
+.tbl-grip {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 11px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.tbl-grip::after {
+  content: "";
+  position: absolute;
+  inset: 25% 0 25% auto;
+  width: 1px;
+  background: var(--tbl-grip, var(--ui-line));
+}
+.tbl-grip:is(:hover, :active, :focus-visible)::after {
+  inset-block: 0;
+  width: 2px;
+  background: var(--ui-accent);
+}
+.tbl-grip:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+/* once one was drawn: each column has its width, and the last one what is left */
+.tbl-box > table[data-sized] {
+  table-layout: fixed;
+  width: max(100%, var(--tbl-wide));
+}
+.tbl-box > table[data-sized] > * > tr > * {
+  min-width: 0 !important;
+}
+.tbl-box > table[data-sized] > thead > tr > th,
+.tbl-box > table[data-sized] > tbody > tr:not(.tbl-detail, .tbl-group, .tbl-whole, [data-gap]) > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tbl-box > table[data-sized] > thead > tr > th > button {
+  max-width: 100%;
+  overflow: hidden;
+}
+/* measured: how wide the columns would be with all of their text on a line */
+.tbl-box > table[data-fit] {
+  table-layout: auto;
+}
+.tbl-box > table[data-fit] > .tbl-widths {
+  display: none;
+}
+.tbl-box > table[data-fit] > * > tr > :not(.tbl-pick, .tbl-more) {
+  width: auto !important;
+  min-width: 0 !important;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .tbl-grip {
+    width: 20px;
+  }
+}
+
+/* ---- the button for a file stands beside the Columns menu */
+.tbl-tools > .tbl-csv {
+  margin-left: auto;
+}
+.tbl-csv[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* ---- rows in groups */
+.tbl-box > table > tbody > :is(.tbl-group, .tbl-whole) > * {
+  position: static !important;
+  max-width: none !important;
+  overflow: visible !important;
+  background: var(--tbl-group-bg, var(--ui-surface));
+  font-weight: var(--ui-strong);
+  white-space: nowrap;
+}
+/* the name stays in view when the box is scrolled sideways */
+:is(.tbl-group, .tbl-whole) > th > div {
+  position: sticky;
+  left: var(--tbl-cell-x, var(--ui-cell-x));
+  width: fit-content;
+  max-width: 100%;
+}
+.tbl-group > th button {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  max-width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tbl-group > th button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tbl-group > th button > small {
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight);
+  color: var(--ui-muted);
+}
+.tbl-group > th button::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 3px;
+  border: solid var(--ui-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateX(-1px) rotate(-45deg);
+  transition: transform var(--ui-fast) var(--ui-ease);
+}
+.tbl-group > th button[aria-expanded="true"]::before {
+  transform: translateY(-1px) rotate(45deg);
+}
+.tbl-whole {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+.tbl-box > table > tbody > .tbl-whole > * {
+  border-top: var(--tbl-rule, var(--ui-rule));
+  border-bottom: 0;
+}
+@container (max-width: 40rem) {
+  .tbl[data-narrow="cards"] > .tbl-box > table[data-sized] {
+    width: 100%;
+  }
+  .tbl[data-narrow="cards"] :is(.tbl-grip, .tbl-widths),
+  .tbl[data-narrow="cards"] :is(.tbl-group, .tbl-whole) > td:empty {
+    display: none;
+  }
+  .tbl[data-narrow="cards"] > .tbl-box > table > tbody > :is(.tbl-group, .tbl-whole) {
+    background: var(--tbl-group-bg, var(--ui-surface));
+  }
+  .tbl[data-narrow="cards"] .tbl-whole {
+    position: static;
+  }
+}
+
+/* ---- what to do with the picked rows: over the foot of the screen while the table is in view, and under the table at its end */
+.picked-bar {
+  position: sticky;
+  bottom: calc(var(--ui-space-4) + var(--safe-bottom, 0px));
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--ui-space-3) auto 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: var(--picked-border, var(--ui-edge));
+  border-radius: var(--picked-r, var(--ui-r-lg));
+  background: var(--picked-bg, var(--ui-raised));
+  box-shadow: var(--picked-shadow, var(--ui-shadow-over));
+  color: var(--ui-fg);
+  font: var(--ui-weight) var(--ui-text-md) / var(--ui-leading) var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  animation: picked-up var(--ui-open) var(--ui-ease);
+}
+@keyframes picked-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.picked-bar > span {
+  font-weight: var(--ui-strong);
+}
+.picked-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.picked-bar button:not(.btn) {
+  box-sizing: border-box;
+  min-height: calc(var(--ui-control-h) * var(--ui-density, 1) * 0.875);
+  padding: 0 var(--ui-space-3);
+  border: var(--ui-edge);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-field);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.picked-bar button:not(.btn):hover {
+  background: var(--ui-field-hover);
+}
+/* those of the bar itself say less than the page's own */
+.picked-bar > button:not(.btn) {
+  padding: 0 var(--ui-space-1);
+  border-color: transparent;
+  background: none;
+  color: var(--ui-muted);
+}
+.picked-bar > button:not(.btn):hover {
+  background: none;
+  color: var(--ui-fg);
+}
+.picked-bar > button[hidden] {
+  display: none;
+}
+.picked-bar > button[aria-busy="true"] {
+  opacity: 0.6;
+}
+.picked-bar button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .picked-bar button:not(.btn) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .picked-bar {
+    animation: none;
+  }
+  .tbl-group > th button::before {
+    transition: none;
+  }
+}

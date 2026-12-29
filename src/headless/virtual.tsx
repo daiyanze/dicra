@@ -17,7 +17,7 @@ import type { Table } from "./table";
 /** Draws the rows of a table inside its <tbody>. row makes one; place is where it stands among all, from 0. */
 export type RowsPart = {
   rowHeight: number;
-  draw: <R>(table: Table<R>, row: (r: ReadSignal<R>, place: () => number) => Child) => Child;
+  draw: <R>(table: Table<R>, row: (r: ReadSignal<R>, place?: () => number) => Child) => Child;
 };
 
 export function virtualRows({
@@ -73,7 +73,10 @@ export function virtualRows({
             if (at) top = el;
           }}
         >
-          <td colspan="1000" style={() => ({ height: `${h()}px` })} />
+          <td
+            colspan={() => table.columns.value.length + Number(!!table.options.select)}
+            style={() => ({ height: `${h()}px` })}
+          />
         </tr>
       );
       return (

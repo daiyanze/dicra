@@ -10,6 +10,7 @@
 import * as charts from "../components/charts";
 import type { ChartProps, Series } from "../components/charts";
 import * as fields from "../components/filters";
+import * as extras from "../components/extras";
 import { DataTable as TableView } from "../components/table";
 import { localSource, type Filter, type Page, type Sort, type Source } from "../data/view";
 import {
@@ -17,6 +18,8 @@ import {
   createTable,
   type Column,
   type ExpandOptions,
+  type GroupPart,
+  type TableExtra,
   type TableWords,
   type TreeOptions,
 } from "../headless/table";
@@ -24,7 +27,7 @@ import type { SelectItem } from "../headless/select";
 import type { RowsPart } from "../headless/virtual";
 import type { Child } from "../jsx-runtime";
 import { computed, effect, signal, untrack, type Signal } from "../reactive";
-import type { ChartWords, FilterWords } from "../words";
+import type { ChartWords, ExtraWords, FilterWords } from "../words";
 import { alike, drawn, Slot } from "./core";
 
 /** What the framework draws, or a function that gives it. */
@@ -118,6 +121,10 @@ export interface TableSettings<R> {
   /** Of a tree: the keys of the rows whose rows are on show, when the page holds them. Without it the table does. */
   branches?: readonly (string | number)[];
   onBranch?: (keys: (string | number)[]) => void;
+  /** groupRows("status", { sums: { total: "sum" } }) of dicranum: the rows in groups, each with its sums. */
+  groupBy?: GroupPart<R>;
+  /** What else it has: [columnWidths({ keep: "orders" }), csvButton({ name: "orders" })] of dicranum. */
+  extras?: readonly TableExtra[];
   /** The row a link came for, by its key; index is its place in the whole list, from 0. */
   at?: { key: string | number; index?: number };
   /** How long typing in a filter rests before the rows are asked for, in ms (250). */
@@ -201,6 +208,8 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
       "detail",
       "expand",
       "tree",
+      "groupBy",
+      "extras",
       "sort",
       "size",
       "sizes",
@@ -266,6 +275,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
           children: typeof under === "string" ? (r) => r[under] as readonly R[] : under,
           value: branches,
         },
+        groupBy: now.groupBy,
         source: source
           ? (view, stop) => {
               void p.version;
@@ -283,6 +293,7 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
           pinFirst={now.pinFirst}
           narrow={now.narrow}
           rows={now.virtual}
+          extras={now.extras}
           anew
           detail={
             now.detail &&
@@ -296,6 +307,21 @@ export function DataTable<R>(p: DataTableProps<R, unknown>): Child {
     },
   );
 }
+
+export interface PickedBarProps<N = never> {
+  /** How many rows are picked: picked.length. Nothing is shown for 0. */
+  count: number;
+  /** Lets go of them: () => setPicked([]) */
+  onClear: () => void;
+  words?: Partial<ExtraWords>;
+  /** The buttons. */
+  children?: N;
+}
+export const PickedBar = (p: PickedBarProps<unknown>): Child => (
+  <extras.PickedBar count={() => p.count} clear={() => p.onClear()} words={p.words}>
+    {piece(() => p.children)}
+  </extras.PickedBar>
+);
 
 // ---------------------------------------------------------------- the fields of a list's filters
 
