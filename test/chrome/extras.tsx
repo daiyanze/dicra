@@ -79,12 +79,14 @@ async function make(
     async drag(i: number, by: number) {
       const r = grips()[i].getBoundingClientRect(),
         x = r.left + 4,
-        y = r.top + r.height / 2;
+        y = r.top + r.height / 2,
+        // Firefox and Safari can't be told to move the mouse out of the window
+        to = (by: number) => Math.max(1, x + by);
       for (const [type, at] of [
         ["mousePressed", x],
-        ["mouseMoved", x + by / 2],
-        ["mouseMoved", x + by],
-        ["mouseReleased", x + by],
+        ["mouseMoved", to(by / 2)],
+        ["mouseMoved", to(by)],
+        ["mouseReleased", to(by)],
       ] as const)
         await chrome("Input.dispatchMouseEvent", { type, x: at, y, button: "left", clickCount: 1 });
       await wait(20);
