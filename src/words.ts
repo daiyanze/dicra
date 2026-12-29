@@ -171,6 +171,39 @@ export interface EditWords {
 }
 export const EDIT_WORDS: EditWords = { edit: "Edit", failed: "Could not save it." };
 
+/** The words of columnWidths(), csvButton(), groupRows() and <PickedBar>. */
+export interface ExtraWords {
+  /** the grip of a column, by its name */
+  width: (name: string) => string;
+  csv: string;
+  csvBusy: string;
+  csvFailed: string;
+  /** after how many rows a group has, for a screen reader */
+  rows: string;
+  /** the row with the sums of all groups */
+  whole: string;
+  /** what the bar is, for a screen reader */
+  picked: string;
+  count: (n: number) => string;
+  /** picks every row, of this many */
+  all: (n: number) => string;
+  allFailed: string;
+  clear: string;
+}
+export const EXTRA_WORDS: ExtraWords = {
+  width: (name) => `Width of ${name}`,
+  csv: "Export CSV",
+  csvBusy: "Exporting…",
+  csvFailed: "Export failed. Try again",
+  rows: "rows",
+  whole: "Total",
+  picked: "Selected rows",
+  count: (n) => `${n.toLocaleString("en-US")} selected`,
+  all: (n) => `Select all ${n.toLocaleString("en-US")}`,
+  allFailed: "Could not select all. Try again",
+  clear: "Clear",
+};
+
 /** The words of <TreeSelect>, <Cascader> and <Transfer>. */
 export interface BranchWords {
   choose: string;

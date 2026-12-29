@@ -53,6 +53,23 @@ const PARTS: { id: string; title: string; about: Child }[] = [
     ),
   },
   {
+    id: "extras",
+    title: t("分组、列宽、导出和批量操作", "Groups, widths, a file, picked rows"),
+    about: zh ? (
+      <>
+        从 <code>dicranum</code> 引入，四个框架里写法一样，用到才打包。样式在{" "}
+        <code>dicranum/shapes/extras.css</code>，和表格的那一份一起引入。组件见
+        <a href="/group-rows">分组和小计</a>。
+      </>
+    ) : (
+      <>
+        They come from <code>dicranum</code>, are the same in the four frameworks, and are only in a
+        page that names them. The styles are in <code>dicranum/shapes/extras.css</code>, beside
+        those of the table. The components: <a href="/group-rows">Groups with sums</a>.
+      </>
+    ),
+  },
+  {
     id: "filters",
     title: t("筛选", "Filters"),
     about: zh ? (

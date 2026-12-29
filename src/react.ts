@@ -50,6 +50,9 @@ export const toReact = /* @__PURE__ */ layer({
 export const DataTable = /* @__PURE__ */ toReact(parts.DataTable) as <Row>(
   p: DataTableProps<Row>,
 ) => ReactNode;
+export const PickedBar = /* @__PURE__ */ toReact(parts.PickedBar) as (
+  p: PickedBarProps,
+) => ReactNode;
 export const TextFilter = /* @__PURE__ */ toReact(parts.TextFilter),
   NumberRange = /* @__PURE__ */ toReact(parts.NumberRange),
   DateRange = /* @__PURE__ */ toReact(parts.DateRange);
@@ -100,6 +103,7 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Auto
   Item,
   ReactNode
 >;
+export type PickedBarProps = parts.PickedBarProps<ReactNode>;
 export type ChatProps = talk.ChatProps<ReactNode>;
 export type MessageProps = talk.MessageProps<ReactNode>;
 export type MarkdownProps = talk.MarkdownProps<ReactNode>;

@@ -69,6 +69,7 @@ export const toPreact = /* @__PURE__ */ layer({
 export const DataTable = /* @__PURE__ */ toPreact(parts.DataTable) as <Row>(
   p: DataTableProps<Row>,
 ) => VNode;
+export const PickedBar = /* @__PURE__ */ toPreact(parts.PickedBar) as (p: PickedBarProps) => VNode;
 export const TextFilter = /* @__PURE__ */ toPreact(parts.TextFilter),
   NumberRange = /* @__PURE__ */ toPreact(parts.NumberRange),
   DateRange = /* @__PURE__ */ toPreact(parts.DateRange);
@@ -115,6 +116,7 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Auto
   Item,
   ComponentChildren
 >;
+export type PickedBarProps = parts.PickedBarProps<ComponentChildren>;
 export type ChatProps = talk.ChatProps<ComponentChildren>;
 export type MessageProps = talk.MessageProps<ComponentChildren>;
 export type MarkdownProps = talk.MarkdownProps<ComponentChildren>;

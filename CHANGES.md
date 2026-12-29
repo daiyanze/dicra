@@ -12,6 +12,13 @@
 - 要核对：`Markdown` 里的代码现在用 `CodeBlock` 画，有颜色了，class 从 `chat-code` 换成 `codebox`。自己写过 `.chat-code` 样式的要改名。样式按文件引入的，`chat.css` 旁边要加 `code.css`；用 `ai.css` 或 `all.css` 的不用改。
 - `createDateRange` 新增 `stay`（选了日期不关）和 `close`。`min` 在今天之后时，日历打开在 `min` 那个月，以前打开在今天，一天都选不了。
 - 界面文字新增 `WHEN_WORDS`（`WhenWords`）。
+- 表格新增四样，用到哪个才打包哪个，没用到的表格页面只多约 0.1 KB。说明在 `agents/table.md`，四个框架里的写法见 FRAMEWORKS.md：
+  - 拖动调列宽：`<DataTable extras={[columnWidths({ keep: "orders" })]} />`（`WidthOptions`）。拖列名右边的线，或用方向键；双击或回车按内容调到合适；`keep` 让下次打开时还是这个宽度。
+  - 导出 CSV：`extras={[csvButton({ name: "orders" })]}`（`CsvOptions`），导出筛选后的全部行，不只是这一页；列上的 `csv` 可以换掉或去掉一列。自己的按钮用 `saveCsv`；`csvOf`、`saveFile`、`allRows` 可以单独用。
+  - 按列分组带小计：`createTable` 的 `groupBy: groupRows("status", { sums: { total: "sum" } })`（`GroupOptions`、`GroupRules`、`GroupKey`、`SumKind`、`SumValue`、`RowGroup`、`GroupPart`）。组可以收起，`whole` 加一行总计。数据在服务器上时，服务器用 `answerGroups` 回答（`GroupedPage`）。
+  - 选中后的批量操作栏：`<PickedBar table={table} all>`（`PickedBarProps`），选中行时出现在屏幕底部，`all` 多一个“全选筛选结果”的按钮。
+- `DataTable` 新增 `extras`（`TableExtra`），`TableOptions` 新增 `groupBy`，`Column` 新增 `csv`。文字在 `EXTRA_WORDS`（`ExtraWords`）里，可以换成别的语言。
+- React、Preact、Vue 和 Svelte 里用这四样时，除了 `shapes/data.css` 还要引入 `shapes/extras.css`；用 `shapes/all.css` 的不用。
 
 ## 0.1.0 · 2026-12-29
 

@@ -98,6 +98,10 @@ const PARTS: Record<string, Record<string, string[]>> = {
   Heatmap: { "components/heat": ["Heatmap"] },
   Gauge: { "components/gauge": ["Gauge"] },
   EditCell: { "components/edit": ["EditCell"] },
+  columnWidths: { "components/extras": ["columnWidths"] },
+  csvButton: { "components/extras": ["csvButton"] },
+  groupRows: { "components/extras": ["groupRows"] },
+  PickedBar: { "components/extras": ["PickedBar"] },
   TreeSelect: { "components/branch": ["TreeSelect"] },
   Cascader: { "components/branch": ["Cascader"] },
   Transfer: { "components/transfer": ["Transfer"] },
@@ -232,6 +236,7 @@ const CSS = [
   "shapes/heat.css",
   "shapes/gauge.css",
   "shapes/edit.css",
+  "shapes/extras.css",
   "shapes/branch.css",
   "shapes/transfer.css",
   "shapes/chat.css",
@@ -248,6 +253,7 @@ const CSS = [
  * more raises the number here, in the same pull request, and says why.
  *
  * Raised for rows under rows and names over several columns: 1.2 KB here, 1.8 KB in a framework. They are drawn, sorted and filtered where the other rows are.
+ * Raised by 100 to 200 bytes in Preact and Vue for the places where columnWidths(), csvButton() and groupRows() are put in: they themselves are only in a page that names them. By 900 for all of dicranum/react, which has <PickedBar> too.
  * Raised for all of dicranum/react only: the nine parts of a talk with a model, 7.9 KB that a page with a table does not load.
  * Raised there again for <CodeBlock>, 2.9 KB: the code of an answer in colour.
  */
@@ -255,9 +261,9 @@ const LIMITS: Record<string, number> = {
   "<DataTable>, remoteSource": 13_500,
   "in React: DataTable": 17_300,
   "in React: DataTable, dicranum/filters": 23_000,
-  "in React: all of dicranum/react": 40_300,
-  "in Preact: DataTable": 17_300,
-  "in Vue: DataTable": 18_000,
+  "in React: all of dicranum/react": 41_200,
+  "in Preact: DataTable": 17_500,
+  "in Vue: DataTable": 18_100,
   "in Svelte: DataTable": 17_900,
   "shapes/data.css": 6_100,
 };

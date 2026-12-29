@@ -152,6 +152,7 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | a tree in a field, a list for each level | `--branch-col` `--branch-h` `--branch-on` | .branch (`<TreeSelect>`, `<Cascader>`) |
 | a talk with a model | `--chat-pad` `--chat-w` `--msg-bg` `--msg-r` `--send-bg` `--send-border` `--send-r` `--step-bg` `--step-r` | .chat, .msg, .hints, .send, .chat-text, .step, .approve (components/chat.tsx, composer.tsx, answer.tsx, work.tsx) |
 | two lists side by side | `--transfer-bg` `--transfer-h` `--transfer-on` `--transfer-r` | .transfer (`<Transfer>`) |
+| columns to draw wider, rows in groups, the bar of the picked rows | `--picked-bg` `--picked-border` `--picked-r` `--picked-shadow` `--tbl-grip` `--tbl-group-bg` | .tbl-grip, .tbl-group, .tbl-whole, .picked-bar (components/extras.tsx) |
 | a value changed where it stands | `--edit-bg` `--edit-line` `--edit-r` | .edit (`<EditCell>`) |
 | code | `--codebox-bg` `--codebox-h` `--codebox-key` `--codebox-name` `--codebox-note` `--codebox-num` `--codebox-r` `--codebox-str` | .codebox (`<CodeBlock>`, and the code in `<Markdown>`) |
 | hours and minutes, months and quarters | `--clock-w` `--period-h` `--period-w` | .clock (`<DateTimeField>`), .periods (`<PeriodField>`) |

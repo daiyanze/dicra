@@ -28,6 +28,7 @@ import BarChartFile from "./svelte/BarChart.svelte";
 import SparklineFile from "./svelte/Sparkline.svelte";
 import ChatFile from "./svelte/Chat.svelte";
 import MessageFile from "./svelte/Message.svelte";
+import PickedBarFile from "./svelte/PickedBar.svelte";
 import SuggestionsFile from "./svelte/Suggestions.svelte";
 import MarkdownFile from "./svelte/Markdown.svelte";
 import CodeBlockFile from "./svelte/CodeBlock.svelte";
@@ -117,6 +118,8 @@ export type MarkdownProps = Omit<talk.MarkdownProps, "draw"> & {
   draw?: { [lang: string]: Snippet<[string]> };
 };
 export type CodeBlockProps = talk.CodeBlockProps<Drawn>;
+export type PickedBarProps = parts.PickedBarProps<Drawn>;
+export const PickedBar = PickedBarFile as Component<PickedBarProps>;
 export type ChatProps = talk.ChatProps<Drawn>;
 export type MessageProps = talk.MessageProps<Drawn>;
 export type ComposerProps = talk.ComposerProps<Drawn>;

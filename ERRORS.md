@@ -52,3 +52,9 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 47. chart "…": … gives … in row …. It must be a number, or null where there is none.
 48. chart "…" has … groups. It takes up to six: more cannot be told apart. Put the small ones into one called "Other".
 49. createTable({ tree }) needs the rows under a row one way: children: (r) => r.items when they are at hand, or load: (r, view, signal) => a promise of them.
+50. createTable({ groupBy }) does not go with tree: both say what a row stands under. Leave one of them out.
+51. <PickedBar> needs the table whose rows are picked, or count and clear.
+52. createTable({ groupBy }) does not go with rows={virtualRows()}: those are all of one height, and a group's row is none of them.
+53. groupRows("…"): there is no column "…". Name a column by its key, or give a function: (r) => r.day.slice(0, 7).
+54. groupRows({ sums }): there is no column "…". The keys are ….
+55. a table with groupBy needs { rows, matched, page, groups, whole } from its server: only the server knows the sums of all pages. answerGroups(rows, columns, params, by, { sums }) makes that answer.

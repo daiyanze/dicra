@@ -15,7 +15,7 @@
  */
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicranum */
-import { cellOf, nameOf, type Column, type Table } from "../headless/table";
+import { cellOf, nameOf, type Column, type Table, type TableExtra } from "../headless/table";
 import { popover } from "../ui/popover";
 import type { FilterChips, TableFilter } from "./filters";
 import type { RowsPart } from "../headless/virtual";
@@ -52,6 +52,8 @@ export interface DataTableProps<R> {
   narrow?: "cards";
   /** virtualRows({ rowHeight }), for thousands of rows on one page. */
   rows?: RowsPart;
+  /** What else it has: [columnWidths({ keep: "orders" }), csvButton({ name: "orders" })] of components/extras.tsx. */
+  extras?: readonly TableExtra[];
   /** For the layers over other frameworks: what live draws begins anew by itself when its row becomes another (<Slot who>), so another page is written into the rows there too. */
   anew?: boolean;
 }
@@ -81,6 +83,7 @@ export function DataTable<R>({
   pinFirst = true,
   narrow,
   rows,
+  extras = [],
   anew,
 }: DataTableProps<R>) {
   const {
@@ -90,10 +93,15 @@ export function DataTable<R>({
       view,
       matched,
       groups,
-      options: { select, key, sizes, at, tree },
+      options: { select, key, sizes, at, tree, groupBy },
     } = table,
+    more = extras.map((x) => x(table)),
     cards = narrow === "cards",
     max = typeof select === "object" ? select.max : undefined;
+  if (groupBy && rows)
+    throw oops(
+      "createTable({ groupBy }) does not go with rows={virtualRows()}: those are all of one height, and a group's row is none of them.",
+    );
   if (detail && rows)
     throw oops(
       "<DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).",
@@ -143,6 +151,7 @@ export function DataTable<R>({
   const Head = ({ c }: { c: Column<R> }) => (
     <th {...table.head(c)} {...role("columnheader")}>
       {c.sort === false ? c.label : <button {...table.sortButton(c)}>{c.label}</button>}
+      {more.map((x) => x.head?.(c))}
     </th>
   );
   /** The first cell of a row in a tree: the button for the rows under it, and what it says. */
@@ -345,9 +354,10 @@ export function DataTable<R>({
   };
   return (
     <div class="tbl" data-status={status} data-narrow={narrow} data-pin={pinFirst}>
-      {tools || chooser ? (
+      {tools || chooser || more.some((x) => x.tools) ? (
         <div class="tbl-tools">
           <div>{tools}</div>
+          {more.map((x) => x.tools)}
           {chooser ? <Chooser /> : null}
         </div>
       ) : null}
@@ -385,6 +395,7 @@ export function DataTable<R>({
           }
           style={rows && { "--tbl-row-px": `${rows.rowHeight}px` }}
         >
+          {more.map((x) => x.start)}
           <thead {...role("rowgroup")}>
             {() =>
               groups.value.map((g) => (
@@ -455,6 +466,8 @@ export function DataTable<R>({
             {() => (status.value === "loading" ? <Skeleton /> : null)}
             {rows ? (
               rows.draw(table, row)
+            ) : groupBy ? (
+              groupBy.draw(table, row, lead)
             ) : (
               <For each={table.rows} key={key} reuse={reuse}>
                 {(r) => row(r)}

@@ -22,6 +22,7 @@ import {
   type Page,
   type Sort,
   type Source,
+  type Value,
   type View,
 } from "../data/view";
 import { DEV, oops, peekAt, warn } from "../dev";
@@ -64,6 +65,23 @@ export interface Column<R> extends DataColumn<R> {
   nowrap?: true;
   /** The words for a value of a choice column, in its filter. */
   choice?: (value: string) => string;
+  /** What the column gives a CSV file (csvButton, saveCsv), where that is not its value. false: it is left out. */
+  csv?: false | ((row: R) => Value);
+}
+/** Something more on a <DataTable>, for its extras: columnWidths(), csvButton(). It is called once with the table. */
+export type TableExtra = <R>(table: Table<R>) => {
+  /** First in the <table>. */
+  start?: Child;
+  /** In the header of each column, after its name. */
+  head?: (c: Column<R>) => Child;
+  /** Over the table, beside the Columns menu. */
+  tools?: Child;
+};
+/** What groupRows() gives: how the rows are put in groups, and how those are drawn. */
+export interface GroupPart<R> {
+  source: (source: Source<R>, columns: readonly Column<R>[]) => Source<R>;
+  /** lead: how many cells a row has before those of its columns. */
+  draw: (table: Table<R>, row: (r: ReadSignal<R>) => Child, lead: number) => Child;
 }
 
 export interface TableWords extends FilterWords {
@@ -167,6 +185,8 @@ export interface TableOptions<R, A extends Page<R> = Page<R>> {
   expand?: ExpandOptions<R>;
   /** Rows under rows: folders, an account with its accounts. Pages and matched count the first ones; a key is one of a kind among all. */
   tree?: TreeOptions<R>;
+  /** groupRows("status", { sums: { total: "sum" } }): the rows in groups, each with its sums. */
+  groupBy?: GroupPart<R>;
   /**
    * The row a link came for, by its key: it is marked, and brought into view when it is on the first page shown. index, its place in the whole
    * list from 0, opens the table at its page, unless the address asks for a view of its own.
@@ -276,7 +296,7 @@ export function columnGroups<R>(columns: readonly Column<R>[]): ColumnGroup[][] 
 }
 
 export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A>): Table<R, A> {
-  const { columns: all, key, tree } = o,
+  const { columns: all, key, tree, groupBy } = o,
     words = { ...WORDS, ...o.words },
     col = (k: string) => all.find((c) => c.key === k);
   if (typeof o.source !== "function")
@@ -291,7 +311,11 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
     throw oops(
       "createTable({ tree }) needs the rows under a row one way: children: (r) => r.items when they are at hand, or load: (r, view, signal) => a promise of them.",
     );
-  const source = tree?.children && o.source.under ? o.source.under(tree.children) : o.source;
+  const source = groupBy
+    ? (groupBy.source(o.source as Source<R>, all) as Source<R, A>)
+    : tree?.children && o.source.under
+      ? o.source.under(tree.children)
+      : o.source;
   const twice = all.find((c, i) => all.findIndex((x) => x.key === c.key) !== i);
   if (twice)
     throw oops(
@@ -313,7 +337,8 @@ export function createTable<R, A extends Page<R> = Page<R>>(o: TableOptions<R, A
 
   const defaults = {
     sort: o.sort ?? null,
-    size: o.size ?? 50,
+    // groups are read whole
+    size: o.size ?? (groupBy && source.atHand ? Infinity : 50),
     maxSize: Math.max(0, ...(o.sizes ?? [])),
     prefix: typeof o.url === "string" ? o.url : "",
   };

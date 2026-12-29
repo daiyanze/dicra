@@ -5,6 +5,7 @@
   import Ask from "./uses/chat.svelte";
   import FindOrders from "./uses/filters.svelte";
   import Orders from "./uses/table.svelte";
+  import OrdersByState from "./uses/extras.svelte";
   import { late, months, orders as sampleOrders } from "../../shared/uses";
 
   interface Order { id: number; customer: string; total: number; day: string; paid: boolean }
@@ -30,4 +31,4 @@
   {#snippet detail(row)}<p>{row.day}</p>{/snippet}
   {#snippet tools()}{picked[0]?.customer}{/snippet}
 </DataTable>
-<Orders orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales {months} loading={false} /><Ask /><LateOrders answer={late} onAgree={async () => {}} />
+<Orders orders={sampleOrders} /><OrdersByState orders={sampleOrders} /><FindOrders orders={sampleOrders} /><Sales {months} loading={false} /><Ask /><LateOrders answer={late} onAgree={async () => {}} />
