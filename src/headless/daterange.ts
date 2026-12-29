@@ -73,7 +73,7 @@ export const spanText = (f: Filter) =>
 
 /** Making a format takes the browser long: each is made once for the page. */
 const formats = new Map<string, Intl.DateTimeFormat>();
-function formatFor(locale: string | undefined, f: Intl.DateTimeFormatOptions) {
+export function formatFor(locale: string | undefined, f: Intl.DateTimeFormatOptions) {
   const key = `${locale} ${JSON.stringify(f)}`;
   let made = formats.get(key);
   if (!made) formats.set(key, (made = new Intl.DateTimeFormat(locale, { ...f, timeZone: "UTC" })));
@@ -88,6 +88,8 @@ export interface DateRangeOptions {
   max?: string;
   /** One day, taken by the first press: from and to are the same. */
   one?: boolean;
+  /** It stays open when a day was pressed: something else is chosen beside the day. */
+  stay?: boolean;
   words?: Partial<FilterWords>;
 }
 
@@ -112,6 +114,8 @@ export interface DateRange {
   turn(months: number): Tag<"button">;
   /** The last n days up to today; null: no span at all. */
   shortcut(n: number | null): Tag<"button">;
+  /** Closes it, with the focus back on the button. */
+  close(): void;
 }
 
 export function createDateRange(o: DateRangeOptions): DateRange {
@@ -136,7 +140,8 @@ export function createDateRange(o: DateRangeOptions): DateRange {
       fixed: true,
       onOpen() {
         const { from, to } = o.value.peek(),
-          near = to || from || (o.max && o.max < today() ? o.max : today());
+          now = today(),
+          near = to || from || (o.max && o.max < now ? o.max : o.min && o.min > now ? o.min : now);
         start.value = over.value = "";
         // a day given in part stands for its first
         focus.value = iso(at(near));
@@ -157,7 +162,8 @@ export function createDateRange(o: DateRangeOptions): DateRange {
   const take = (f: Filter) => {
     const { from, to } = f;
     o.value.value = { ...(from && { from }), ...(to && { to }) };
-    box!.close(true);
+    if (o.stay) toDay();
+    else box!.close(true);
   };
   function pick(d: string) {
     if (!usable(d)) return;
@@ -325,5 +331,6 @@ export function createDateRange(o: DateRangeOptions): DateRange {
       type: "button",
       onClick: () => take(n === null ? {} : { from: addDays(today(), 1 - n), to: today() }),
     }),
+    close: () => box!.close(true),
   };
 }

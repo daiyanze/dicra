@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Approval, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicranum/svelte";
+  import { Approval, CodeBlock, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicranum/svelte";
 
   interface Order { id: number; customer: string; total: number }
   interface Late { thought: string; tool: ToolState; rows?: Order[]; text: string; live: boolean; agreed: boolean | null }
@@ -15,6 +15,7 @@
 <Message from="assistant" live={a.live} copy={a.text}>
   <Thinking text={a.thought} live={a.tool === "waiting"} />
   <ToolCall label="Look up the late orders" state={a.tool} note={a.rows && `${a.rows.length} orders`} input={{ sent: false }} />
+  <CodeBlock lang="sql" code="select * from orders where sent is null" />
   <Markdown text={a.text} live={a.live} {sources} />
   {#if a.rows}<DataTable label="Late orders" rows={a.rows} {columns} rowKey="id" />{/if}
   {#if !a.live}

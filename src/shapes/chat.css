@@ -203,25 +203,6 @@
 a.cite:hover {
   background: var(--ui-field-hover);
 }
-.chat-code {
-  overflow: hidden;
-  border-radius: var(--ui-r-md);
-  background: var(--ui-surface);
-}
-.chat-code > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--ui-space-1) var(--ui-space-1) 0 var(--ui-space-4);
-  color: var(--ui-muted);
-  font-size: var(--ui-text-sm);
-}
-.prose .chat-code pre {
-  margin: 0;
-  padding-top: var(--ui-space-1);
-  background: none;
-}
-.chat-code pre:focus-visible,
 .step-body pre:focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: -2px;

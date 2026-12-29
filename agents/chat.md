@@ -31,6 +31,7 @@ const add = (id: number, more: string) => { turns.value = turns.value.map((t) =>
   Only the last block is drawn again. What a model writes does not run: HTML is text, a picture is a link, links open in a tab of their own.
 - **Tables and charts in an answer**: draw them as parts of the message, `<DataTable>` or `<BarChart>` between two `<Markdown>`, from rows that your server sends beside the words. Or let the model write fenced
   code in a language of your own, `chart`, and give `draw`: it is called once, when the fence is whole, and the code is shown when it throws. Read the JSON as you would any input.
+- Code in an answer is drawn with `<CodeBlock>` (agents/show.md), in colour, with a copy button. A tool that gives code: `<CodeBlock>` as the child of `<ToolCall>`.
 - `[1]` in the text leads to the first of `sources`. A source: `{ title, url?, note? }`.
 - `<ToolCall>`: `label` says what it does for the reader, "Look up the orders", not `query_orders`. `state`: "waiting", "running", "done", "failed", "denied"; `toolState(part.state)` makes one of the AI SDK's. `error` shows
   without opening; `children` takes the place of `output`.

@@ -17,9 +17,9 @@ This page is for every task. Of the others, read those for what you build.
 | Filters for a chart or cards: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`, `<Chips>`; `liveData` | [agents/filters.md](agents/filters.md) |
 | `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<PieChart>`, `<ScatterChart>`, `<Heatmap>`, `<Gauge>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
 | `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`, `<CopyButton>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
-| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>`; `<Tree>`, `<SortList>`, `<Split>`, `<Timeline>`, `<QrCode>` | [agents/show.md](agents/show.md) |
+| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>`; `<Tree>`, `<SortList>`, `<Split>`, `<Timeline>`, `<QrCode>`, `<CodeBlock>` | [agents/show.md](agents/show.md) |
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
-| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
+| `<RadioGroup>`, `<Segmented>`, `<TextField>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<DateTimeField>`, `<PeriodField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
 | For a phone: `<Screen>`, `<NavBar>`, `<TabBar>`, `<Fab>`, `<Sheet>`, `choose`, `<Wheel>`, `<Wheels>`, `<Keypad>`, `<PullRefresh>`, `<LoadMore>`, `<SwipeActions>`, `<Carousel>`, `viewImages` | [agents/touch.md](agents/touch.md) |
 | AI chat: `<Chat>`, `<Message>`, `<Composer>`, `<Markdown>`, `<Suggestions>`, `<Thinking>`, `<ToolCall>`, `<Approval>`, `<Sources>` | [agents/chat.md](agents/chat.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
@@ -224,9 +224,9 @@ startRouter({
 - Routes are plain functions here. With many pages, one file each: `["/books", pageRoute(() => import("./pages/books"))]`, or a pages folder (above).
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
-- Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it in every theme.
-- Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
-- A whole app to copy: `examples/shop`.
+- Every component in every state: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it.
+- Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in and up, app frame, phone).
+- A whole app: `examples/shop`.
 
 ## In a React, Preact, Vue or Svelte app
 
@@ -239,7 +239,7 @@ and by name in `src/vue.ts`. The samples on the documentation's pages are `test/
 The browser's own `location`, `history`, `localStorage`, `fetch` and `window.open` belong to platform.ts. In an app and in dicranum itself:
 
 - The address: `appUrl()` gives the one on screen (`.pathname`, `.searchParams`, `.hash`), always written from the app's root. Not `location`.
-- Moving: links and `go("/orders/5")`, imported from "dicranum" like everything on this page; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
+- Moving: links and `go("/orders/5")`, from "dicranum" like everything here; a change of view: `setQuery`, `setParam`. Never `history.pushState`.
 - Small values kept between visits: `store.get(k)`, `store.set(k, v)`; it never throws.
 - The network: the app's `load()` and `send()`; `net.fetch` for what is not JSON.
 - Another site from code: `openExternal(url)`. In a page, a plain link, with `watchExternal()` called once at the start.
@@ -249,7 +249,7 @@ The browser's own `location`, `history`, `localStorage`, `fetch` and `window.ope
 
 ## CSS
 
-- Colours, sizes, gaps and corners are variables: `var(--ui-fg)`, `var(--ui-space-3)`, `var(--ui-r-md)`. The whole list is in [THEMES.md](THEMES.md). Write no
+- Colours, sizes, gaps and corners are variables: `var(--ui-fg)`, `var(--ui-space-3)`, `var(--ui-r-md)`. All are in [THEMES.md](THEMES.md). Write no
   colour of your own in a page or a shape: it would be wrong in the other themes and in dark.
 - One component looks different in one place: set its variable there, `style="--sel-w:100%"`. Everything looks different: a theme, one rule of `--ui-*` values with
   `light-dark(light, dark)` colours. No `[data-theme=dark]` rules.

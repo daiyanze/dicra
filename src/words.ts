@@ -136,6 +136,32 @@ export const INPUT_WORDS: InputWords = {
   calendar: "Open the calendar",
 };
 
+/** The words of <DateTimeField> and <PeriodField>, beside those of the other fields. */
+export interface WhenWords {
+  hour: string;
+  minute: string;
+  second: string;
+  now: string;
+  done: string;
+  /** the button that opens the list, before the label of the field */
+  choose: string;
+  /** a quarter of a year, by its number */
+  quarter: (n: number) => string;
+  previousYears: string;
+  nextYears: string;
+}
+export const WHEN_WORDS: WhenWords = {
+  hour: "Hour",
+  minute: "Minute",
+  second: "Second",
+  now: "Now",
+  done: "Done",
+  choose: "Choose",
+  quarter: (n) => `Q${n}`,
+  previousYears: "Years before",
+  nextYears: "Years after",
+};
+
 /** The words of <EditCell>. */
 export interface EditWords {
   /** after a value that can be changed, for a screen reader */

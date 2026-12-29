@@ -1,6 +1,6 @@
-# Fields that do more: <RadioGroup>, <Segmented>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>, <TreeSelect>, <Cascader>, <Transfer>
+# Fields that do more: <RadioGroup>, <Segmented>, <TextField>, <NumberField>, <PasswordField>, <SearchField>, <DateField>, <TimeField>, <DateTimeField>, <PeriodField>, <Slider>, <Rating>, <CodeField>, <FileField>, <TagsField>, <ColorField>, <TreeSelect>, <Cascader>, <Transfer>
 
-Every prop with its type and a comment: `components/choice`, `components/input`, `components/entry`, `components/tags`. Nothing else of dicranum needs reading to use what is on this page.
+Every prop with its type and a comment: `components/choice`, `components/input`, `components/when`, `components/entry`, `components/tags`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
 import { DateField, NumberField, PasswordField, RadioGroup, SearchField, Segmented, signal } from "dicranum";
@@ -22,9 +22,14 @@ const view = signal("list"), q = signal(""), seats = signal<number | null>(2), d
 - `<Segmented>` for two to five short ones that take effect at once; `<RadioGroup>` in a form; more than about six: `<Field options>`.
 - `value` of `<NumberField>` is `null` while it is empty. `value` of `<DateField>` is `"2026-12-05"`, or `""`. Two days: `<DateRange>` (agents/filters.md).
 - `<SearchField>` changes `value` with every letter; `onSearch` runs on Enter and when it is emptied, for a server. The search over a table is `<TableFilter>`.
+- Something that always stands in the box: `<TextField label="Website" before="https://" value={site} />`, `after="kg"`; in a form `<Field name="site" label="Website" before="https://" />`. It is **not part of the value**: put it
+  on yourself where the whole is needed, and give the field a value without it. Pasted, it is taken off. Leave `type` text then: `type="url"` asks for the "https://". `before` may be a `<select aria-label="Country">`.
 - Attributes of an `<input>` go on it: `required`, `placeholder`, `disabled`, `autocomplete`. Messages of `rules` show under it.
 
 ```tsx
+<DateTimeField name="at" label="Pick up at" min="2026-12-05T09:00" step={900} />         // "2026-12-24T14:30"
+<PeriodField by="month" label="Month" value={month} max="2026-12" />                    // "2026-12"; by="quarter": "2026-Q4"; by="year": "2026"
+const span = periodDays(month.value);                                                  // { from: "2026-12-01", to: "2026-12-31" }, null while it is empty: the filter for a table or a server
 <TimeField name="at" label="Pick up at" step={900} />                                  // "14:30"; step in seconds
 <Slider label="Volume" value={volume} text={(v) => `${v}%`} />                         // volume = signal(40)
 <Slider label="Price" value={price} max={500} />                                       // price = signal<[number, number]>([80, 320]): two ends
@@ -47,6 +52,8 @@ const save = action((v: Values) => {
 });
 ```
 
+- `<DateTimeField>`: `min` and `max` have a time too, `time="09:00"` is what a day gets that is picked first. The value is the reader's own time, with no zone: `new Date(value).toISOString()` for a server.
+- `<PeriodField>` takes typed text too ("2026/3", "2026q1"); its value is `""` until it is a whole one.
 - `label` of a `<Rating>` with a number is only for screen readers: write what should be seen beside it.
 - `<CodeField>`: `onFull` runs each time the last sign comes in; `code.value = ""` empties it for another try. What the server said about it: `<Alert tone="bad">`.
 - Files are in no form's values: the action reads the signal. What is too large or of another kind is left out, and said under the field.

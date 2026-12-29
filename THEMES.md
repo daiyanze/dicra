@@ -154,6 +154,8 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | two lists side by side | `--transfer-bg` `--transfer-h` `--transfer-on` `--transfer-r` | .transfer (`<Transfer>`) |
 | columns to draw wider, rows in groups, the bar of the picked rows | `--picked-bg` `--picked-border` `--picked-r` `--picked-shadow` `--tbl-grip` `--tbl-group-bg` | .tbl-grip, .tbl-group, .tbl-whole, .picked-bar (components/extras.tsx) |
 | a value changed where it stands | `--edit-bg` `--edit-line` `--edit-r` | .edit (`<EditCell>`) |
+| code | `--codebox-bg` `--codebox-h` `--codebox-key` `--codebox-name` `--codebox-note` `--codebox-num` `--codebox-r` `--codebox-str` | .codebox (`<CodeBlock>`, and the code in `<Markdown>`) |
+| hours and minutes, months and quarters | `--clock-w` `--period-h` `--period-w` | .clock (`<DateTimeField>`), .periods (`<PeriodField>`) |
 | tags, colours | `--swatch-r` | .tags (`<TagsField>`), .swatches (`<ColorField>`) |
 | writing, a box that scrolls | `--prose-font` `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |

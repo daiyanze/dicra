@@ -4,12 +4,13 @@
  *   const save = action((v: Values) => send("/api/shop", v), { done: () => toast("Saved") });
  *   <Form values={shop} action={save} rules={{ name: (v) => v === "x" && "Taken" }}>
  *     <Field name="name" label="Name" required maxlength={60} />
+ *     <Field name="site" label="Website" before="https://" />
  *     <Field name="plan" label="Plan" options={[{ value: "a", label: "Small" }]} />
  *     <Check name="open" label="Open for orders" />
  *   </Form>
  *
  * Fields are plain ones the browser keeps, read when the form is sent (forms.ts); a field that filters as you type is <TextFilter> and its
- * like. Looks: shapes/form.css and field.css.
+ * like. Looks: shapes/form.css and field.css, and input.css for before and after.
  */
 /** @jsxRuntime automatic */
 /** @jsxImportSource dicranum */
@@ -106,7 +107,54 @@ interface Named {
   /** One of a kind on the page. Give it when the page is drawn on a server first. */
   id?: string;
 }
+export interface Sides {
+  /** In the box of the field, before what is typed: "https://", "$". Text there is no part of the value, and is taken off what is pasted. A <select> works too. */
+  before?: Child;
+  /** After it: "kg", ".example.com". */
+  after?: Child;
+}
+/** One of the two. A press on it goes to the field, as on the box of any other. */
+export const Side = ({ id, at, of }: { id: string; at: "before" | "after"; of: Child }) =>
+  of === undefined || of === null ? null : (
+    <span
+      class="inp-side"
+      id={`${id}-${at}`}
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest("select,button,a,input"))
+          document.getElementById(id)?.focus();
+      }}
+    >
+      {of}
+    </span>
+  );
+/** The ids of what is read out after the label. */
+export const saidBy = (id: string, { before, after }: Sides, hint?: Child) =>
+  [
+    typeof before === "string" && `${id}-before`,
+    typeof after === "string" && `${id}-after`,
+    hint && `${id}-hint`,
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined;
+/** For the box round the field: an address that is pasted whole loses the "https://" that stands before it, before anyone hears of it. */
+export const takeOff = (before: Child) => (box: HTMLElement) => {
+  if (typeof before !== "string" || !before) return;
+  box.addEventListener(
+    "input",
+    (e) => {
+      const f = e.target as HTMLInputElement;
+      if (
+        !(e as InputEvent).isComposing &&
+        f.matches("input") &&
+        f.value.toLowerCase().startsWith(before.toLowerCase())
+      )
+        f.value = f.value.slice(before.length);
+    },
+    true,
+  );
+};
 export type FieldProps = Named &
+  Sides &
   Omit<JSX.IntrinsicElements["input"], "class" | "children" | "type" | "name" | "id" | "value"> & {
     /** text (default), email, number, date, url, tel, password ... or "textarea". */
     type?: string;
@@ -124,6 +172,8 @@ export function Field({
   type = "text",
   options,
   rows = 4,
+  before,
+  after,
   ...rest
 }: FieldProps) {
   if (!name)
@@ -134,10 +184,12 @@ export function Field({
     throw oops(
       `<Field name="${name}" type="${type}">: a checkbox is <Check name="${name}" label="${label}" />, one of several is options={[{ value, label }]}.`,
     );
-  const set = { ...rest, id, name, "aria-describedby": hint ? `${id}-hint` : undefined } as Record<
-    string,
-    unknown
-  >;
+  const set = {
+    ...rest,
+    id,
+    name,
+    "aria-describedby": saidBy(id, { before, after }, hint),
+  } as Record<string, unknown>;
   return (
     <div class="fld">
       <label for={id}>
@@ -156,6 +208,12 @@ export function Field({
         </select>
       ) : type === "textarea" ? (
         <textarea {...set} rows={rows} />
+      ) : before || after ? (
+        <div class="inp" ref={takeOff(before)}>
+          <Side id={id} at="before" of={before} />
+          <input {...set} type={type} />
+          <Side id={id} at="after" of={after} />
+        </div>
       ) : (
         <input {...set} type={type} />
       )}

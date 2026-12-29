@@ -73,10 +73,11 @@ The files are in `src/`.
 | `headless/combobox.ts`, `headless/daterange.ts`, `headless/numberrange.ts` | the same with no looks: `createMultiSelect()`, `createAutocomplete()` (options at hand or searched on a server), `createDateRange()`, `createNumberRange()` |
 | `components/charts.tsx` | `<LineChart>`, `<AreaChart>`, `<BarChart>` and `<Sparkline>`: SVG in the theme's colours, read with the pointer, the arrow keys or as a table. `bun run dev examples/charts` shows them |
 | `components/button.tsx`, `tabs.tsx`, `dialog.tsx`, `tip.tsx`, `card.tsx`, `shell.tsx` | `<Button>`, `<Tabs>` and `<LinkTabs>`, `<Dialog>` and `ask()`, `<Tip>`, `<Card>`, `<StatCard>`, `<Skeleton>`, and `<Shell>`, the frame of an app with its links at the side. `bun run dev examples/parts` shows them |
-| `components/input.tsx`, `choice.tsx`, `entry.tsx`, `tags.tsx` | the fields: numbers, passwords, days, times, colours, choices, sliders, stars, codes, files, tags |
+| `components/input.tsx`, `when.tsx`, `choice.tsx`, `entry.tsx`, `tags.tsx` | the fields: text with something before it, numbers, passwords, days, times, months and quarters, colours, choices, sliders, stars, codes, files, tags |
 | `components/menu.tsx`, `over.tsx`, `bars.tsx`, `notice.tsx`, `ui/toast.ts` | `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`, `toast()` |
 | `components/item.tsx`, `fold.tsx`, `ways.tsx`, `text.tsx`, `tree.tsx`, `sort.tsx`, `time.tsx`, `pie.tsx` | lists, faces, folds, the way here, pages, steps, writing, trees, an order to drag, two parts with a line, time, QR codes, a pie |
 | `components/appbar.tsx`, `sheet.tsx`, `wheel.tsx`, `touch.tsx`, `slides.tsx` | for a phone: bars, sheets, wheels, pull to refresh, load more, swiped rows, a keypad, a carousel, pictures. `bun run dev examples/gallery` shows every component in every theme |
+| `components/code.tsx`, `syntax.ts` | `<CodeBlock>`: code in colour, with a copy button; `codeLines()` finds the words, with no DOM |
 | `components/chat.tsx`, `composer.tsx`, `answer.tsx`, `work.tsx` | a talk with a model: `<Chat>`, `<Message>`, `<Suggestions>`, `<Composer>`, `<Markdown>`, `<Sources>`, `<Thinking>`, `<ToolCall>`, `<Approval>` |
 | `components/form.tsx`, `components/page.tsx` | `<Form>`, `<Field>`, `<Check>`; `<PageHead>`, `<Facts>`, `<Badge>` |
 | `live.ts` | `liveData()`: data read again when the filter it depends on changes; the old stays meanwhile, a late answer is dropped |

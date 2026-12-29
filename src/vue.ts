@@ -378,6 +378,18 @@ export const Markdown = /* @__PURE__ */ toVue(talk.Markdown, {
   Said<talk.MarkdownProps, "draw">,
   { [lang: `draw-${string}`]: (code: string) => unknown }
 >;
+export const CodeBlock = /* @__PURE__ */ toVue(talk.CodeBlock, {
+  props: {
+    code: String,
+    lang: String,
+    name: String,
+    numbers: { type: [Boolean, Number], default: undefined },
+    marks: Array,
+    wrap: flag,
+    words: Object,
+  },
+  slots: ["actions"],
+}) as unknown as Vue<Said<talk.CodeBlockProps, "actions">, { actions?: () => unknown }>;
 export const Sources = /* @__PURE__ */ toVue(talk.Sources, {
   props: { items: Array, open: flag, words: Object },
 }) as unknown as Vue<talk.SourcesProps>;
@@ -429,6 +441,7 @@ export { Slot } from "./frameworks/core";
 export type {
   ApprovalProps,
   ChatProps,
+  CodeBlockProps,
   MarkdownProps,
   MessageProps,
   SourceItem,

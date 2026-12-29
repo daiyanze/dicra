@@ -81,6 +81,9 @@ export const Chat = /* @__PURE__ */ toReact(talk.Chat) as (p: ChatProps) => Reac
 export const Message = /* @__PURE__ */ toReact(talk.Message) as (p: MessageProps) => ReactNode;
 export const Suggestions = /* @__PURE__ */ toReact(talk.Suggestions);
 export const Markdown = /* @__PURE__ */ toReact(talk.Markdown) as (p: MarkdownProps) => ReactNode;
+export const CodeBlock = /* @__PURE__ */ toReact(talk.CodeBlock) as (
+  p: CodeBlockProps,
+) => ReactNode;
 export const Sources = /* @__PURE__ */ toReact(talk.Sources);
 export const Composer = /* @__PURE__ */ toReact(talk.Composer) as (
   p: ComposerProps & { ref?: Ref<PartHandle> },
@@ -104,6 +107,7 @@ export type PickedBarProps = parts.PickedBarProps<ReactNode>;
 export type ChatProps = talk.ChatProps<ReactNode>;
 export type MessageProps = talk.MessageProps<ReactNode>;
 export type MarkdownProps = talk.MarkdownProps<ReactNode>;
+export type CodeBlockProps = talk.CodeBlockProps<ReactNode>;
 export type ComposerProps = talk.ComposerProps<ReactNode>;
 export type ToolCallProps = talk.ToolCallProps<ReactNode>;
 export type ApprovalProps = talk.ApprovalProps<ReactNode>;
