@@ -163,11 +163,15 @@ export function DateTimeField({ value, step = 60, time, ...p }: DateTimeFieldPro
         class="clock-list"
         role="listbox"
         aria-label={label}
+        // Firefox stops with Tab at every box that scrolls: the stop is the chosen one in it
+        tabindex={-1}
         onKeyDown={(e) => {
           const list = [
               ...e.currentTarget.querySelectorAll<HTMLElement>("button:not([aria-disabled=true])"),
             ],
-            i = list.indexOf(e.target as HTMLElement),
+            i = list.findIndex((b) =>
+              e.target === e.currentTarget ? b.tabIndex === 0 : b === e.target,
+            ),
             to = (
               { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: list.length - 1 } as Record<
                 string,
