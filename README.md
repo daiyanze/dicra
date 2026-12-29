@@ -316,8 +316,9 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-A release is a git tag. In CHANGES.md put the version and the day in place of "未发布", set the version in package.json, merge. Then, on main, `bun run package`, `npm publish ./dist/npm`, and `git tag v0.1.0 && git push origin v0.1.0`:
-the tag last, as a tag can be moved and a version on npm cannot be used twice.
+The workflow `publish` puts the package on npm. A push to `develop` publishes a preview, `npm install dicranum@preview`. A push to `main` publishes the version in package.json, when npm does not have it yet, and tags it:
+the tag last, as a tag can be moved and a version on npm cannot be used twice. For a release, put the version and the day in place of "未发布" in CHANGES.md, set the version in package.json, and merge `develop` into `main`.
+`bun run package` writes the package to `dist/npm`, to look at it.
 
 The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
 
@@ -330,7 +331,7 @@ The workflow `pages` puts the site on GitHub Pages when main moves and when a ve
 (`test/install`), type checked, built and opened in Chrome.
 `bun run test:package --latest` does it with the newest versions on npm of the frameworks, Vite and their plugins. The workflow `latest` runs that every Monday, and when it fails
 it opens an issue with what is newer and what broke; when it passes again it closes the issue.
-`bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both.
+`bun run test:firefox` and `bun run test:safari` (on a Mac) run the same ones there, all but the two that need an input method; the workflow `browsers` does both, and a release waits for it.
 
 `bench/agents` measures AGENTS.md: `tasks.ts` writes six tasks (a list with filters and a page for one row, each with something more), a coding agent does them
 having read AGENTS.md and the pages of agents/ it needs, and tried nothing, and `judge.ts` type checks, builds and uses the results in Chrome. After a change to AGENTS.md or to the way a component is

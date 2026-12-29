@@ -34,3 +34,14 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.
 - A component is told about in one file of agents/, and named in the table at the top of AGENTS.md (`bun test` checks both). AGENTS.md itself is read for every task: only what every page needs goes in.
+
+## Releasing
+
+Nobody runs `npm publish`: `.github/workflows/publish.yml` does it once CI has passed.
+
+- **develop** is where changes go. Every push there publishes a preview, `npm install dicranum@preview`, numbered `0.1.1-preview.12`: above the last version, below the next.
+- **main** holds what is released. For a new version: on develop, turn "未发布" in CHANGES.md into the version and the date and write the version in package.json, then merge develop into main. It goes to npm as `latest`
+  after Safari and Firefox pass too, and gets its tag. When npm has that version already, nothing is published.
+- A pull request to main fails while CHANGES.md has points under "未发布": they would reach main without a version. `bun scripts/release.ts main` says what a merge would publish.
+- 0.x: a change that needs other code in apps raises the second number (0.1 to 0.2), anything else the third.
+- When a job fails, run the failed jobs again. A version that npm has cannot be replaced: raise the number.

@@ -1,8 +1,9 @@
 # The DOM tests in Safari and Firefox. A Mac's minutes cost ten times as much, so not on every push: when a pull request changes how the
-# browsers are driven, and by hand (Actions, browsers, Run workflow) before a release.
+# browsers are driven, and by itself before a version goes to npm (publish.yml).
 name: browsers
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths: [test/webdriver.ts, .github/workflows/browsers.yml]
 permissions:

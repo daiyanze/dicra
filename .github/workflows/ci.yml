@@ -1,8 +1,7 @@
 name: ci
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call: # publish.yml, at every push to main and develop
 permissions:
   contents: read
 concurrency:
@@ -19,6 +18,9 @@ jobs:
       # the version in package.json (packageManager): size.json belongs to it
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      # main publishes what it gets, so say it before the merge: the changes have a version
+      - if: github.base_ref == 'main'
+        run: bun scripts/release.ts main
       - run: bun run format:check
       - run: bun run typecheck
       - run: bun run test

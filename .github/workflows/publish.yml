@@ -1,0 +1,70 @@
+# To npm, by itself: a push to develop publishes a preview (npm install dicranum@preview), a push to main the version in package.json, when npm does not
+# have it yet, and tags it. scripts/release.ts decides. npm knows this repository and the name of this file (npmjs.com, dicranum, Settings, Trusted
+# Publisher), so there is no token to keep; renaming the file stops it.
+name: publish
+on:
+  push:
+    branches: [main, develop]
+permissions:
+  contents: read
+# one at a time, and never stopped half way
+concurrency:
+  group: publish-${{ github.ref }}
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - id: release
+        shell: bash
+        run: bun scripts/release.ts "$GITHUB_REF_NAME" --pack dist/tgz | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: steps.release.outputs.version
+        uses: actions/upload-artifact@v7
+        with: { name: package, path: dist/tgz/*.tgz, if-no-files-found: error }
+  ci:
+    uses: ./.github/workflows/ci.yml
+  # Safari and Firefox only before a version for everyone
+  browsers:
+    needs: pack
+    if: needs.pack.outputs.tag == 'latest'
+    uses: ./.github/workflows/browsers.yml
+  # apart from the rest, so that no code but npm's runs where publishing is allowed
+  npm:
+    needs: [pack, ci, browsers]
+    if: ${{ !cancelled() && needs.pack.outputs.version && needs.ci.result == 'success' && (needs.browsers.result == 'success' || needs.pack.outputs.tag == 'preview') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, package-manager-cache: false }
+      - uses: actions/download-artifact@v8
+        with: { name: package }
+      - run: npm publish ./*.tgz --tag "$TAG" --access public
+        env:
+          TAG: ${{ needs.pack.outputs.tag }}
+  # last, as the documentation counts a version as released once it has a tag
+  tag:
+    needs: [pack, npm]
+    if: ${{ !cancelled() && needs.npm.result == 'success' && needs.pack.outputs.tag == 'latest' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.pack.outputs.version }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent; then exit; fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          # a tag set by a workflow starts no other, so ask for the documentation
+          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
