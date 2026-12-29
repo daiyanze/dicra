@@ -8,8 +8,11 @@
   --tabs-gap: initial;
   --tabs-group-gap: initial;
   --tabs-group-h: initial;
+  --tabs-group-pad: initial;
+  --tabs-group-text: initial;
   --tabs-h: initial;
   --tabs-hover: initial;
+  --tabs-item-pad: initial;
   --tabs-line: initial;
   --tabs-line-w: initial;
   --tabs-pad: initial;
@@ -20,6 +23,7 @@
   --tabs-slide: initial;
   --tabs-w: initial;
   --tabs-weight-on: initial;
+  --tabs-wrap: initial;
 }
 .tabs {
   min-width: 0;
@@ -30,6 +34,7 @@
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: var(--tabs-wrap, nowrap);
   box-sizing: border-box;
   width: var(--tabs-w, auto);
   max-width: 100%;
@@ -49,7 +54,7 @@
   text-decoration: none;
   flex: none;
   min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1));
-  padding: 0 var(--ui-space-3);
+  padding: 0 var(--tabs-item-pad, var(--ui-space-3));
   border: 0;
   border-bottom: var(--tabs-line-w, 2px) solid transparent;
   border-radius: var(--tabs-r, var(--ui-r-sm) var(--ui-r-sm) 0 0);
@@ -129,10 +134,10 @@
     var(--tabs-group-h, calc(var(--tabs-h, var(--ui-control-h)) * 0.875)) *
     var(--ui-density, 1)
   );
-  padding: 0 var(--ui-space-2);
+  padding: 0 var(--tabs-group-pad, var(--ui-space-2));
   border: 1px solid var(--tabs-edge, transparent);
   border-radius: var(--tabs-r, var(--ui-r-md));
-  font-size: var(--ui-text-sm);
+  font-size: var(--tabs-group-text, var(--ui-text-sm));
 }
 .tabs-list[data-kind="group"] > [aria-current] {
   border-color: var(--tabs-edge-on, var(--ui-line));

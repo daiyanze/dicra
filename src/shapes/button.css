@@ -21,6 +21,7 @@
   --btn-small-text: initial;
   --btn-text: initial;
   --btn-weight: initial;
+  --btn-wrap: initial;
 }
 .btn {
   display: inline-flex;
@@ -38,8 +39,10 @@
   font:
     var(--btn-weight, var(--ui-weight)) var(--btn-text, var(--ui-text-md)) / var(--ui-leading)
     var(--ui-font);
+  max-width: 100%;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: var(--btn-wrap, nowrap);
   cursor: pointer;
   transition:
     transform var(--ui-slow) var(--ui-spring),

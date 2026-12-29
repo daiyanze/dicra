@@ -90,6 +90,7 @@
   --btn-pad: 20px;
   --btn-text: 17px;
   --btn-weight: 600;
+  --btn-wrap: normal;
   --btn-small-border: 1px solid var(--ui-fg);
   --btn-small-h: 44px;
   --btn-small-pad: 16px;
@@ -103,6 +104,11 @@
   --tabs-edge-on: var(--ui-fg);
   --tabs-group-gap: 8px;
   --tabs-group-h: 44px;
+  --tabs-group-pad: 16px;
+  --tabs-group-text: 15px;
+  --tabs-item-pad: 20px;
+  --tabs-weight-on: 600;
+  --tabs-wrap: wrap;
   --fld-pad: 12px;
   --alert-border: 5px double var(--ui-fg);
   --badge-bg: transparent;
