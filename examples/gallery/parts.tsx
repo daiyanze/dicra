@@ -4,6 +4,11 @@
  */
 import "dicranum/filters";
 import {
+  columnWidths,
+  csvButton,
+  groupRows,
+  PickedBar,
+  saveCsv,
   Approval,
   Chat,
   Composer,
@@ -2023,6 +2028,50 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: "extras",
+    title: "columnWidths, csvButton, groupRows, PickedBar",
+    states: [
+      {
+        name: "columns to draw wider, a file to save",
+        wide: true,
+        draw: () => (
+          <Orders
+            label="Orders with columns to draw wider"
+            options={{ sort: { key: "day", dir: "desc" } }}
+            filters="none"
+            chooser
+            extras={[columnWidths(), csvButton({ name: "orders" })]}
+          />
+        ),
+      },
+      {
+        name: "rows in groups with their sums",
+        wide: true,
+        draw: () => (
+          <Orders
+            label="Orders by state"
+            source={localSource(rows.slice(0, 24), columns)}
+            options={{
+              size: undefined,
+              sort: { key: "total", dir: "desc" },
+              groupBy: groupRows("status", {
+                sums: { total: { of: "sum", show: (v) => money(Number(v)) } },
+                order: (a, b) => b.count - a.count,
+                whole: true,
+              }),
+            }}
+            filters="none"
+          />
+        ),
+      },
+      {
+        name: "what to do with the picked rows",
+        wide: true,
+        draw: () => <Archive />,
+      },
+    ],
+  },
+  {
     id: "tags",
     title: "TagsField, ColorField",
     states: [
@@ -2134,6 +2183,30 @@ function Accounts() {
         tree: { children: (r) => r.items, value: signal(new Set(["1", "11"])) },
       })}
     />
+  );
+}
+function Archive() {
+  const list = signal(rows),
+    table = createTable({
+      columns,
+      key: (r) => r.id,
+      source: localSource(() => list.value, columns),
+      size: 5,
+      select: { value: signal(new Map(rows.slice(0, 2).map((r) => [r.id, r]))) },
+    });
+  const archive = () => {
+    const gone = table.selected.peek();
+    list.value = list.value.filter((r) => !gone.has(r.id));
+    table.clearSelected();
+  };
+  return (
+    <>
+      <DataTable table={table} label="Orders to archive" filters="none" />
+      <PickedBar table={table} all>
+        <Button onClick={() => saveCsv(table, { name: "orders", picked: true })}>Export</Button>
+        <Button onClick={archive}>Archive</Button>
+      </PickedBar>
+    </>
   );
 }
 interface Good {

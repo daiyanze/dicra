@@ -255,6 +255,8 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
     expanded: Array,
     tree: Object,
     branches: Array,
+    groupBy: Object,
+    extras: Array,
     at: Object,
     pause: Number,
     chooser: flag,
@@ -271,6 +273,12 @@ export const DataTable = /* @__PURE__ */ toVue(parts.DataTable, {
 }) as unknown as new <Row>(
   props: DataTableProps<Row>,
 ) => { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> };
+export type PickedBarProps = Omit<parts.PickedBarProps, "children">;
+export const PickedBar = /* @__PURE__ */ toVue(parts.PickedBar, {
+  props: { count: Number, words: Object },
+  emits: ["clear"],
+  slots: ["default"],
+}) as unknown as Vue<PickedBarProps, { default?: () => unknown }>;
 export const TextFilter = /* @__PURE__ */ toVue(parts.TextFilter, {
   props: /* @__PURE__ */ and(FIELD, { placeholder: String }),
   emits: ["blur"],

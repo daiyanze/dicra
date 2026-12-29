@@ -3,6 +3,16 @@
 每个版本一节，最新的在最上面，写给用 dicranum 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
+## 未发布
+
+- 表格新增四样，用到哪个才打包哪个，没用到的表格页面只多约 0.1 KB。说明在 `agents/table.md`，四个框架里的写法见 FRAMEWORKS.md：
+  - 拖动调列宽：`<DataTable extras={[columnWidths({ keep: "orders" })]} />`（`WidthOptions`）。拖列名右边的线，或用方向键；双击或回车按内容调到合适；`keep` 让下次打开时还是这个宽度。
+  - 导出 CSV：`extras={[csvButton({ name: "orders" })]}`（`CsvOptions`），导出筛选后的全部行，不只是这一页；列上的 `csv` 可以换掉或去掉一列。自己的按钮用 `saveCsv`；`csvOf`、`saveFile`、`allRows` 可以单独用。
+  - 按列分组带小计：`createTable` 的 `groupBy: groupRows("status", { sums: { total: "sum" } })`（`GroupOptions`、`GroupRules`、`GroupKey`、`SumKind`、`SumValue`、`RowGroup`、`GroupPart`）。组可以收起，`whole` 加一行总计。数据在服务器上时，服务器用 `answerGroups` 回答（`GroupedPage`）。
+  - 选中后的批量操作栏：`<PickedBar table={table} all>`（`PickedBarProps`），选中行时出现在屏幕底部，`all` 多一个“全选筛选结果”的按钮。
+- `DataTable` 新增 `extras`（`TableExtra`），`TableOptions` 新增 `groupBy`，`Column` 新增 `csv`。文字在 `EXTRA_WORDS`（`ExtraWords`）里，可以换成别的语言。
+- React、Preact、Vue 和 Svelte 里用这四样时，除了 `shapes/data.css` 还要引入 `shapes/extras.css`；用 `shapes/all.css` 的不用。
+
 ## 0.1.0 · 2026-12-29
 
 第一个发布的版本，用 `npm install dicranum` 或 `bun add dicranum` 安装，没有运行时依赖。里面有路由和数据读取、信号和 JSX、数据表格、筛选、图表、表单、对话框、应用外框、手机页面用的组件，以及

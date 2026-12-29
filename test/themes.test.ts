@@ -34,6 +34,7 @@ const used = (css: string) =>
 const JS_SET = [
   "--trigger-width",
   "--tbl-row-px",
+  "--tbl-wide",
   "--cht-c",
   "--dlg-from",
   "--dlg-foot",
