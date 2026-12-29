@@ -17,9 +17,9 @@ This page is for every task. Of the others, read those for what you build.
 | Filters for a chart or cards: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`, `<Chips>`; `liveData` | [agents/filters.md](agents/filters.md) |
 | `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<PieChart>`, `<ScatterChart>`, `<Heatmap>`, `<Gauge>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
 | `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`, `<CopyButton>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
-| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>`; `<Tree>`, `<SortList>`, `<Split>`, `<Timeline>`, `<QrCode>` | [agents/show.md](agents/show.md) |
+| `<PageHead>`, `<Facts>`, `<Badge>`, `<Card>`, `<StatCard>`, `<Skeleton>`, `<Tabs>`, `<LinkTabs>`; `<Alert>`, `<Progress>`, `<Spinner>`, `<Empty>`; `<List>`, `<Item>`, `<Avatar>`, `<Divider>`, `<Kbd>`; `<Accordion>`, `<Breadcrumbs>`, `<Pagination>`, `<Steps>`; `<Prose>`, `<ScrollArea>`, `<Ratio>`; `<Tree>`, `<SortList>`, `<Split>`, `<Timeline>`, `<QrCode>`, `<CodeBlock>` | [agents/show.md](agents/show.md) |
 | `<Form>`, `<Field>`, `<Check>`, `createSelect`; saving with `action` and `send` | [agents/form.md](agents/form.md) |
-| `<RadioGroup>`, `<Segmented>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
+| `<RadioGroup>`, `<Segmented>`, `<TextField>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<DateTimeField>`, `<PeriodField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
 | For a phone: `<Screen>`, `<NavBar>`, `<TabBar>`, `<Fab>`, `<Sheet>`, `choose`, `<Wheel>`, `<Wheels>`, `<Keypad>`, `<PullRefresh>`, `<LoadMore>`, `<SwipeActions>`, `<Carousel>`, `viewImages` | [agents/touch.md](agents/touch.md) |
 | AI chat: `<Chat>`, `<Message>`, `<Composer>`, `<Markdown>`, `<Suggestions>`, `<Thinking>`, `<ToolCall>`, `<Approval>`, `<Sources>` | [agents/chat.md](agents/chat.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
@@ -224,9 +224,9 @@ startRouter({
 - Routes are plain functions here. With many pages, one file each: `["/books", pageRoute(() => import("./pages/books"))]`, or a pages folder (above).
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
-- Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
-- Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
-- A whole app to copy from: `examples/shop` (overview, list, detail, form).
+- Every component in every state: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it.
+- Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in and up, app frame, phone).
+- A whole app: `examples/shop` (overview, list, detail, form).
 
 ## In a React, Preact, Vue or Svelte app
 

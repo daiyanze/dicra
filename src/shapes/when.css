@@ -1,0 +1,105 @@
+/* The shapes of components/when.tsx, in the box of the calendar (date.css): .date.moment > the month, .clock > .clock-list, .moment-foot; .periods > [role=row] > [role=gridcell] > button. */
+:where([data-ui]) {
+  --clock-w: initial;
+  --period-h: initial;
+  --period-w: initial;
+}
+.moment {
+  flex-wrap: wrap;
+  width: max-content;
+}
+.clock {
+  display: flex;
+  padding-left: var(--ui-space-2);
+  border-left: var(--ui-rule);
+}
+/* as high as the month beside it, whatever is in it */
+.clock-list {
+  position: relative;
+  box-sizing: border-box;
+  height: 0;
+  min-height: 100%;
+  padding: 0 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.clock-list button {
+  display: block;
+  width: var(--clock-w, 44px);
+  height: 32px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.date .clock-list button[aria-selected="true"] {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.date :is(.clock-list, .periods) button[aria-disabled="true"],
+.moment-foot button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.moment-foot {
+  display: flex;
+  /* below both, and no part of how wide the box is */
+  flex: none;
+  width: 0;
+  min-width: 100%;
+  justify-content: space-between;
+  padding-top: var(--ui-space-2);
+  border-top: var(--ui-rule);
+}
+.moment-foot button {
+  min-height: calc(var(--ui-control-h) * var(--ui-density, 1) - 4px);
+  padding: 0 var(--ui-space-3);
+}
+.date .moment-foot button[data-main] {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.periods [role="row"] {
+  display: flex;
+}
+.periods [role="gridcell"] {
+  flex: 1;
+  padding: 1px;
+}
+.periods button {
+  width: 100%;
+  min-width: var(--period-w, 72px);
+  height: var(--period-h, 44px);
+  padding: 0 var(--ui-space-1);
+}
+.periods[data-by="quarter"] button {
+  min-width: calc(var(--period-w, 72px) * 1.5);
+}
+.date .periods button[data-mark] {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.date .periods button[aria-current="date"] {
+  font-weight: var(--ui-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .clock {
+    height: 160px;
+    padding: var(--ui-space-2) 0 0;
+    border: 0;
+    border-top: var(--ui-rule);
+  }
+  .clock-list {
+    flex: 1;
+  }
+  .clock-list button {
+    width: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .date :is(.clock-list button[aria-selected="true"], .periods button[data-mark]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

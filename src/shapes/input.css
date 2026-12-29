@@ -73,6 +73,48 @@
   align-self: center;
   color: var(--ui-muted);
 }
+/* what stands before or after the text: a word, a sign, a small <select> */
+.inp-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  cursor: text;
+}
+.inp-side:first-child {
+  padding-left: var(--fld-pad, var(--ui-space-2));
+}
+.inp-side:last-child {
+  padding-right: var(--fld-pad, var(--ui-space-2));
+}
+.fld .inp-side + input {
+  padding-left: 2px;
+}
+.fld .inp input:has(+ .inp-side) {
+  padding-right: var(--ui-space-1);
+}
+.inp .inp-side:has(select) {
+  padding: 0;
+}
+.inp:has(.inp-side select) {
+  min-width: calc(var(--fld-w, 12em) * 1.4);
+}
+.fld .inp-side select {
+  width: auto;
+  min-width: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+.fld .inp-side:has(select) + input {
+  padding-left: var(--ui-space-1);
+}
+.inp[data-kind="datetime"] {
+  min-width: calc(var(--fld-w, 12em) * 1.6);
+}
 .inp[data-kind="number"] input {
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -102,7 +144,7 @@
     min-width: 44px;
   }
   /* a finger gets the phone's own calendar */
-  .inp[data-kind="date"] button {
+  .inp:is([data-kind="date"], [data-kind="datetime"]) button {
     display: none;
   }
   .inp input::-webkit-calendar-picker-indicator {

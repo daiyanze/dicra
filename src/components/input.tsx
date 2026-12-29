@@ -1,6 +1,7 @@
 /**
- * Fields that do more than hold text: a number with − and +, a password that can be shown, a search with its cross, a day with a calendar.
+ * Fields that do more than hold text: text with something before or after it, a number with − and +, a password that can be shown, a search with its cross, a day with a calendar.
  *
+ *   <TextField name="site" label="Website" before="https://" />
  *   <NumberField name="tax" label="Tax" min={0} max={30} step={0.5} unit="%" />       in a <Form>
  *   <PasswordField name="password" label="Password" autocomplete="current-password" required />
  *   <DateField name="from" label="From" min="2026-01-01" />
@@ -18,6 +19,7 @@ import type { Child, JSX } from "../jsx-runtime";
 import { computed, effect, onCleanup, onMount, signal, untrack, type Signal } from "../reactive";
 import { onEscape } from "../ui/dom";
 import { FILTER_WORDS, INPUT_WORDS, type FilterWords, type InputWords } from "../words";
+import { saidBy, Side, takeOff, type Sides } from "./form";
 import { Month } from "./month";
 
 let made = 0;
@@ -40,9 +42,10 @@ export interface InputProps
 }
 
 /** The label, the box with the input and what stands beside it, the message, the hint. */
-function Box({
+export function Box({
   p,
   type,
+  sides = {},
   kind,
   set,
   before,
@@ -51,6 +54,7 @@ function Box({
 }: {
   p: InputProps;
   type: string;
+  sides?: Sides;
   kind: string;
   set?: Record<string, unknown>;
   before?: Child;
@@ -68,15 +72,11 @@ function Box({
           </span>
         )}
       </label>
-      <div class="inp" data-kind={kind}>
+      <div class="inp" data-kind={kind} ref={takeOff(sides.before)}>
         {before}
-        <input
-          {...rest}
-          {...set}
-          type={type}
-          id={id}
-          aria-describedby={hint ? `${id}-hint` : undefined}
-        />
+        <Side id={id!} at="before" of={sides.before} />
+        <input {...rest} {...set} type={type} id={id} aria-describedby={saidBy(id!, sides, hint)} />
+        <Side id={id!} at="after" of={sides.after} />
         {after}
       </div>
       <small class="ui-error" data-error-for={p.name} />
@@ -90,12 +90,12 @@ function Box({
   );
 }
 /** Sets a field as a reader would: a <Form> and a signal hear of it. */
-const put = (el: HTMLInputElement, text: string) => {
+export const put = (el: HTMLInputElement, text: string) => {
   el.value = text;
   for (const type of ["input", "change"]) el.dispatchEvent(new Event(type, { bubbles: true }));
 };
 /** A signal and the field that shows it. */
-const tie = <T,>(
+export const tie = <T,>(
   value: Signal<T> | undefined,
   read: (el: HTMLInputElement) => T,
   write: (v: T) => string,
@@ -202,6 +202,21 @@ const text = (value: Signal<string> | undefined, then?: (el: HTMLInputElement) =
     (v) => v,
     then,
   );
+
+export interface TextLineProps extends TextFieldProps, Sides {
+  /** text (default), email, url, tel. The browser checks that kind: with before="https://" leave it text. */
+  type?: "text" | "email" | "url" | "tel";
+}
+/** One line of text, with what always stands before or after it in its box. In a <Form>, <Field before after> does the same. */
+export const TextField = ({ value, type = "text", before, after, ...p }: TextLineProps) => (
+  <Box
+    p={{ ...p, id: p.id ?? `text-${++made}` }}
+    type={type}
+    kind="text"
+    set={text(value)}
+    sides={{ before, after }}
+  />
+);
 
 /** "#1a9", "1A9A4E": as the browser's own field for a colour writes it. null: it is none. */
 export const hexColor = (s: string) => {

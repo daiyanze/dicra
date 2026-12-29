@@ -123,11 +123,11 @@ test("Markdown draw: a fence is drawn once it is whole, once, and shown as code 
   await tick();
   expect($("output") === out).toBe(true);
   expect(drawn).toEqual(["[1,2]", "[broken"]);
-  expect(all(".chat-code code").map((c) => c.textContent)).toEqual(["[broken", "let a = 1;"]);
-  const code = all(".chat-code").at(-1)!;
+  expect(all(".codebox code").map((c) => c.textContent)).toEqual(["[broken", "let a = 1;"]);
+  const code = all(".codebox").at(-1)!;
   text.value += "\nlet b;";
   await tick();
-  expect(all(".chat-code").at(-1) === code).toBe(true);
+  expect(all(".codebox").at(-1) === code).toBe(true);
   expect(code.querySelector("code")!.textContent).toBe("let a = 1;\nlet b;");
   stop();
 });

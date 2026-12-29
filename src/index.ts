@@ -99,6 +99,7 @@ export {
   Form,
   type CheckProps,
   type FieldProps,
+  type Sides,
   type FormProps,
 } from "./components/form";
 export { Badge, Facts, PageHead, type Tone } from "./components/page";
@@ -119,6 +120,7 @@ export {
   NumberField,
   PasswordField,
   SearchField,
+  TextField,
   TimeField,
   ColorField,
   hexColor,
@@ -127,7 +129,16 @@ export {
   type NumberFieldProps,
   type SearchFieldProps,
   type TextFieldProps,
+  type TextLineProps,
 } from "./components/input";
+export {
+  DateTimeField,
+  PeriodField,
+  type DateTimeFieldProps,
+  type PeriodFieldProps,
+} from "./components/when";
+export { periodDays, type Period } from "./headless/period";
+export { CodeBlock, type CodeBlockProps } from "./components/code";
 export {
   Menu,
   Popup,
@@ -206,6 +217,7 @@ export {
   TOUCH_WORDS,
   TREE_WORDS,
   WAY_WORDS,
+  WHEN_WORDS,
   type BranchWords,
   type CardWords,
   type ChatWords,
@@ -218,6 +230,7 @@ export {
   type TouchWords,
   type TreeWords,
   type WayWords,
+  type WhenWords,
 } from "./words";
 export {
   AreaChart,

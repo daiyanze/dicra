@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Approval, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicranum/vue";
+import { Approval, CodeBlock, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicranum/vue";
 
 interface Order { id: number; customer: string; total: number }
 interface Late { thought: string; tool: ToolState; rows?: Order[]; text: string; live: boolean; agreed: boolean | null }
@@ -17,6 +17,7 @@ const sources = [{ title: "Orders", url: "/orders", note: "64 rows" }];
   <Message from="assistant" :live="answer.live" :copy="answer.text">
     <Thinking :text="answer.thought" :live="answer.tool === 'waiting'" />
     <ToolCall label="Look up the late orders" :state="answer.tool" :note="answer.rows && `${answer.rows.length} orders`" :input="{ sent: false }" />
+    <CodeBlock lang="sql" code="select * from orders where sent is null" />
     <Markdown :text="answer.text" :live="answer.live" :sources="sources" />
     <DataTable v-if="answer.rows" label="Late orders" :rows="answer.rows" :columns="columns" row-key="id" />
     <Approval v-if="!answer.live" title="Write to these customers?" yes="Send the emails" no="Not now" :answer="answer.agreed" @answer="$emit('agree', $event)">

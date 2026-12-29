@@ -97,6 +97,7 @@ export const Chat = /* @__PURE__ */ toPreact(talk.Chat) as (p: ChatProps) => VNo
 export const Message = /* @__PURE__ */ toPreact(talk.Message) as (p: MessageProps) => VNode;
 export const Suggestions = /* @__PURE__ */ toPreact(talk.Suggestions);
 export const Markdown = /* @__PURE__ */ toPreact(talk.Markdown) as (p: MarkdownProps) => VNode;
+export const CodeBlock = /* @__PURE__ */ toPreact(talk.CodeBlock) as (p: CodeBlockProps) => VNode;
 export const Sources = /* @__PURE__ */ toPreact(talk.Sources);
 export const Composer = /* @__PURE__ */ toPreact(talk.Composer) as (p: ComposerProps) => VNode;
 export const Thinking = /* @__PURE__ */ toPreact(talk.Thinking);
@@ -117,6 +118,7 @@ export type AutocompleteProps<Item extends SelectItem = SelectItem> = parts.Auto
 export type ChatProps = talk.ChatProps<ComponentChildren>;
 export type MessageProps = talk.MessageProps<ComponentChildren>;
 export type MarkdownProps = talk.MarkdownProps<ComponentChildren>;
+export type CodeBlockProps = talk.CodeBlockProps<ComponentChildren>;
 export type ComposerProps = talk.ComposerProps<ComponentChildren>;
 export type ToolCallProps = talk.ToolCallProps<ComponentChildren>;
 export type ApprovalProps = talk.ApprovalProps<ComponentChildren>;

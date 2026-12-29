@@ -4,6 +4,10 @@
  */
 import "dicranum/filters";
 import {
+  CodeBlock,
+  DateTimeField,
+  PeriodField,
+  TextField,
   Approval,
   Chat,
   Composer,
@@ -1086,8 +1090,33 @@ export const PARTS: Part[] = [
   },
   {
     id: "input",
-    title: "NumberField, PasswordField, SearchField, DateField",
+    title: "TextField, NumberField, PasswordField, SearchField, DateField",
     states: [
+      {
+        name: "text before and after",
+        draw: () => (
+          <Row>
+            <TextField label="Website" before="https://" value={signal("moss.example")} />
+            <TextField label="Price" after="元" inputmode="decimal" value={signal("128")} />
+          </Row>
+        ),
+      },
+      {
+        name: "a choice before the text",
+        draw: () => (
+          <TextField
+            label="Phone"
+            type="tel"
+            before={
+              <select aria-label="Country">
+                <option>+86</option>
+                <option>+81</option>
+              </select>
+            }
+            value={signal("138 0013 8000")}
+          />
+        ),
+      },
       {
         name: "a number",
         draw: () => (
@@ -1118,6 +1147,41 @@ export const PARTS: Part[] = [
             <DateField label="Sent" value={signal("2026-12-01")} disabled />
           </Row>
         ),
+      },
+    ],
+  },
+  {
+    id: "when",
+    title: "DateTimeField, PeriodField",
+    states: [
+      {
+        name: "a day and a time",
+        draw: () => (
+          <DateTimeField
+            label="Pick up at"
+            value={signal("2026-12-24T14:30")}
+            min="2026-12-05T09:00"
+            step={900}
+          />
+        ),
+      },
+      {
+        name: "a day and a time, not to be changed",
+        draw: () => <DateTimeField label="Sent at" value={signal("2026-12-01T08:05")} disabled />,
+      },
+      {
+        name: "a month",
+        draw: () => <PeriodField by="month" label="Month" value={signal("2026-12")} />,
+      },
+      {
+        name: "a quarter",
+        draw: () => (
+          <PeriodField by="quarter" label="Quarter" value={signal("2026-Q3")} max="2026-Q4" />
+        ),
+      },
+      {
+        name: "a year",
+        draw: () => <PeriodField by="year" label="Year" value={signal("")} />,
       },
     ],
   },
@@ -1798,6 +1862,40 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: "code",
+    title: "CodeBlock",
+    states: [
+      {
+        name: "code with its words in colour",
+        wide: true,
+        draw: () => <CodeBlock lang="ts" code={PROGRAM} />,
+      },
+      {
+        name: "a file with numbers, two lines pointed out",
+        wide: true,
+        draw: () => <CodeBlock name="late.sql" lang="sql" code={QUERY} numbers marks={[3, 4]} />,
+      },
+      {
+        name: "what changed",
+        wide: true,
+        draw: () => <CodeBlock name="config.json" lang="diff" code={PATCH} />,
+      },
+      {
+        name: "long lines go on in the next",
+        wide: true,
+        draw: () => (
+          <CodeBlock
+            lang="sh"
+            wrap
+            code={
+              'curl -s "https://api.example.com/orders?status=open&sort=day" -H "Accept: application/json" | jq ".[] | .id"   # the open ones'
+            }
+          />
+        ),
+      },
+    ],
+  },
+  {
     id: "chat",
     title: "Chat, Message, Composer, Suggestions, Markdown, Sources, Thinking, ToolCall, Approval",
     states: [
@@ -2225,6 +2323,23 @@ function Stock() {
     />
   );
 }
+const PROGRAM = `// Orders that wait for more than three days
+export async function late(days = 3): Promise<Order[]> {
+  const all = await load<Order[]>("/api/orders");
+  return all.filter((o) => !o.sent && daysSince(o.day) > days);
+}`;
+const QUERY = `select o.no, c.name, current_date - o.day as days
+from orders o join customers c on c.no = o.customer
+where o.sent is null
+  and o.day < current_date - 3   -- three days is a promise
+order by o.day
+limit 50;`;
+const PATCH = `@@ -1,5 +1,5 @@
+ {
+-  "late": 5,
++  "late": 3,
+   "currency": "CNY"
+ }`;
 const LATE =
   "**7 orders** are paid and still here after three days [2], worth $687.90 together [1]. Three of them go to *Porto*, so it may be one carrier.";
 const FOUND = [

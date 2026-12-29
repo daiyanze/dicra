@@ -82,6 +82,7 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 | `LineChart`, `AreaChart`, `BarChart`, `Sparkline` | those of dicranum's own; `data` is a list, `busy` a boolean |
 
 | `Chat`, `Message`, `Suggestions`, `Markdown`, `Sources`, `Composer`, `Thinking`, `ToolCall`, `Approval` | those of dicranum's own ([agents/chat.md](agents/chat.md)), with plain values in place of functions: `text={t.text}`, `live={t.live}`. `Composer`: `value` and `onChange` with a string |
+| `CodeBlock` | `code`, `lang`, `name`, `numbers`, `marks`, `wrap`, `actions`: a piece of code outside an answer; `Markdown` draws those in it the same way. Its style is in `ai.css` |
 
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
@@ -98,7 +99,7 @@ In Vue and Svelte the names are the same, and written as those have them:
 | `tools`, `banner`, `empty`, `option` | slots of those names; `#option="item"` | snippets of those names |
 | `onRemove`, `onClear` of `Chips` | `@remove`, `@clear` | `onRemove`, `onClear` |
 | children of `Chat`, `Message`, `ToolCall`, `Approval` | the default slot | what stands inside |
-| `foot`, `avatar`, `actions`, `tools` | slots of those names | snippets of those names |
+| `foot`, `avatar`, `actions` (also of `CodeBlock`), `tools` | slots of those names | snippets of those names |
 | `onSend`, `onStop`, `onPick`, `onRetry`, `onAnswer` | `@send`, `@stop`, `@pick`, `@retry`, `@answer` | the same as in React |
 | `draw={{ chart: (code) => ... }}` | `<template #draw-chart="code">` | `draw={{ chart }}`, a snippet |
 

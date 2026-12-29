@@ -1,4 +1,4 @@
-# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>, <Tree>, <SortList>, <Split>, <Timeline>, <QrCode>
+# What a page shows: <PageHead>, <Facts>, <Badge>, <Card>, <StatCard>, <Skeleton>, <Tabs>, <LinkTabs>, <Alert>, <Progress>, <Spinner>, <Empty>, <List>, <Item>, <Avatar>, <Divider>, <Kbd>, <Accordion>, <Breadcrumbs>, <Pagination>, <Steps>, <Prose>, <ScrollArea>, <Ratio>, <Tree>, <SortList>, <Split>, <Timeline>, <QrCode>, <CodeBlock>
 
 Every prop with its type and a comment: `components/page`, `components/card`, `components/tabs`, `components/notice`, `components/item`, `components/fold`, `components/ways`, `components/text`, `components/tree`, `components/sort`, `components/time`. Nothing else of dicranum needs reading to use what is on this page.
 
@@ -51,6 +51,8 @@ const tab = signal("sales");
 <Pagination page={() => Number(query.get("page") ?? 1)} pages={12} href={(n) => `/news?page=${n}`} />
 <Steps label="Order" now={1} items={[{ title: "Basket", href: "/basket" }, { title: "Address" }, { title: "Pay" }]} />       // now from 0; down: under one another
 
+<CodeBlock lang="ts" code={source} />                            // in colour, with a copy button; code={() => text.value} for one that changes
+<CodeBlock name="late.sql" lang="sql" code={query} numbers marks={[3, 4]} />   // lang="diff": lines with + and −; wrap; style="--codebox-h:240px" scrolls
 <Prose>{() => <Html html={markdown(post).html} />}</Prose>       // headings, lists, code, tables of plain HTML get their look
 <ScrollArea label="Changes" style="max-height:240px">...</ScrollArea>
 <Ratio of={16 / 9}><img src="/a.jpg" alt="The shop" /></Ratio>
