@@ -60,7 +60,7 @@
   text-underline-offset: 0.2em;
 }
 .prose a:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .prose :is(b, strong) {
@@ -142,7 +142,7 @@
   --scroll-b: var(--scroll-fade, 24px);
 }
 .scroll-box:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .ratio {

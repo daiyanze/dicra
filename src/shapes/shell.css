@@ -76,7 +76,7 @@
   font-weight: var(--ui-strong);
 }
 .shell-side nav a:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .shell-side nav small {

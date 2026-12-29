@@ -88,7 +88,7 @@
   outline: none;
 }
 .cht-plot:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 4px;
 }
 .cht svg {
@@ -215,7 +215,7 @@
   color: var(--ui-fg);
 }
 .cht-data :is(summary, div):focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .cht-data > div {

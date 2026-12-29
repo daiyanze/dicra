@@ -84,7 +84,7 @@
   outline: none;
 }
 .stat-label a:focus-visible::after {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .stat-value {

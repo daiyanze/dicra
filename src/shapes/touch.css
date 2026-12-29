@@ -114,7 +114,7 @@
   color: var(--ui-bg);
 }
 .swipe button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -4px;
 }
 
@@ -148,7 +148,7 @@
   scale: var(--press, 0.98);
 }
 .pad > button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .pad svg {

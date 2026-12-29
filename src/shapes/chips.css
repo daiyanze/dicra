@@ -47,7 +47,7 @@
   background: var(--ui-hover);
 }
 .chips button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -1px;
 }
 .chips-all {

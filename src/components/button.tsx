@@ -26,6 +26,8 @@ export interface ButtonProps
   busy?: () => boolean;
   /** Makes it a link. */
   href?: string;
+  /** On a link: the file name it is saved under, instead of being opened. */
+  download?: string;
   children?: Child;
 }
 
@@ -36,6 +38,7 @@ export function Button({
   label,
   busy,
   href,
+  download,
   disabled,
   onClick,
   children,
@@ -65,7 +68,7 @@ export function Button({
     );
   if (href !== undefined)
     return (
-      <a {...look} href={href}>
+      <a {...look} href={href} download={download}>
         {inner}
       </a>
     );
