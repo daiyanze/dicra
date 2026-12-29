@@ -142,12 +142,12 @@
   "in Vue: DataTable": 18010,
   "in Svelte: DataTable": 17876,
   "everything": 88104,
-  "shapes/all.css": 26718,
+  "shapes/all.css": 26816,
   "shapes/data.css": 6067,
-  "shapes/ai.css": 5050,
+  "shapes/ai.css": 5059,
   "shapes/base.css": 815,
-  "shapes/button.css": 1153,
-  "shapes/tabs.css": 1207,
+  "shapes/button.css": 1159,
+  "shapes/tabs.css": 1273,
   "shapes/dialog.css": 903,
   "shapes/card.css": 980,
   "shapes/shell.css": 1112,
@@ -197,5 +197,5 @@
   "themes/soft.css": 1319,
   "themes/quiet.css": 872,
   "themes/ticket.css": 1095,
-  "themes/newspaper.css": 1130
+  "themes/newspaper.css": 1149
 }

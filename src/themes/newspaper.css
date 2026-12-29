@@ -89,6 +89,8 @@
   --btn-h: 48px;
   --btn-pad: 20px;
   --btn-text: 17px;
+  --btn-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
   --btn-weight: 600;
   --btn-wrap: normal;
   --btn-small-border: 1px solid var(--ui-fg);
@@ -107,6 +109,11 @@
   --tabs-group-pad: 16px;
   --tabs-group-text: 15px;
   --tabs-item-pad: 20px;
+  --tabs-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --tabs-group-fg: var(--ui-fg);
+  --tabs-text: 16px;
+  --tabs-weight: 600;
   --tabs-weight-on: 600;
   --tabs-wrap: wrap;
   --fld-pad: 12px;

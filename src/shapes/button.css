@@ -5,6 +5,7 @@
   --btn-border: initial;
   --btn-fg: initial;
   --btn-fg-on: initial;
+  --btn-font: initial;
   --btn-h: initial;
   --btn-lift: initial;
   --btn-main-bg: initial;
@@ -38,7 +39,7 @@
   box-shadow: var(--btn-shadow, none);
   font:
     var(--btn-weight, var(--ui-weight)) var(--btn-text, var(--ui-text-md)) / var(--ui-leading)
-    var(--ui-font);
+    var(--btn-font, var(--ui-font));
   max-width: 100%;
   text-align: center;
   text-decoration: none;
