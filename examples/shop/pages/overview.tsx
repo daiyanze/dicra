@@ -12,7 +12,7 @@ import {
   StatCard,
   type Filter,
   type PageCtx,
-} from "dicra";
+} from "dicranum";
 import { FIRST, LAST, money, type Overview } from "../data";
 import { load, show } from "../site";
 

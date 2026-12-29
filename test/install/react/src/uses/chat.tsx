@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicra/react";
+import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicranum/react";
 
 interface Turn { id: number; from: "user" | "assistant"; text: string; live?: boolean; error?: string }
 const series = [{ key: "sales", label: "Sales" }] as const;

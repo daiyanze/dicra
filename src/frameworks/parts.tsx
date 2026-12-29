@@ -1,12 +1,12 @@
 /**
- * dicra's data parts with props that any framework can give: plain values, onX functions, value with onChange, and places for what the
+ * dicranum's data parts with props that any framework can give: plain values, onX functions, value with onChange, and places for what the
  * framework draws. N is what it draws: React's nodes, Vue's. The layers (react.ts, preact.ts, vue.ts) export them under the same names.
  *
  * Followed as they change: rows, data, items, values, handlers, what the framework draws. The other props say what the part is: a new word
  * or number in them draws it anew.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import * as charts from "../components/charts";
 import type { ChartProps, Series } from "../components/charts";
 import * as fields from "../components/filters";
@@ -47,7 +47,7 @@ export function piece(read: () => unknown, otherwise?: Child): () => Child {
 }
 
 /**
- * value and onChange as the signal dicra's own fields take. Without value the part keeps it by itself. to and from: what the signal holds, when that
+ * value and onChange as the signal dicranum's own fields take. Without value the part keeps it by itself. to and from: what the signal holds, when that
  * is something else than the page's value.
  */
 export function held<V, H = V>(p: {
@@ -132,7 +132,7 @@ export interface TableSettings<R> {
   pinFirst?: boolean;
   /** "cards": in a narrow place each row becomes a card. */
   narrow?: "cards";
-  /** virtualRows({ rowHeight: 36 }) of dicra: all rows on one page, and only those on screen are drawn. */
+  /** virtualRows({ rowHeight: 36 }) of dicranum: all rows on one page, and only those on screen are drawn. */
   virtual?: RowsPart;
   /** Words in another language, or of your own. */
   words?: Partial<TableWords>;
@@ -152,7 +152,7 @@ interface TableDrawn<R, N> {
 export type TableRows<R> =
   /** All of them; undefined while they are on their way. */
   | { rows: readonly R[] | undefined; source?: undefined; version?: undefined }
-  /** Rows on a server: remoteSource("/api/orders", load) of dicra, or a function of your own. Another version asks it again. */
+  /** Rows on a server: remoteSource("/api/orders", load) of dicranum, or a function of your own. Another version asks it again. */
   | { source: Source<R>; version?: string | number; rows?: undefined };
 export type DataTableProps<R, N = never> = TableSettings<R> & TableDrawn<R, N> & TableRows<R>;
 

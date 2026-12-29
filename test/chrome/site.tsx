@@ -124,7 +124,7 @@ test("the documentation: components, exports, and a version next to the one befo
   );
   // the framework one writes in is chosen once, for every page
   const use = () => all(".use .code pre").at(-1)!.textContent!;
-  expect(use().includes(`from "dicra/react"`)).toBe(true);
+  expect(use().includes(`from "dicranum/react"`)).toBe(true);
   all(".use .seg button")
     .find((b) => b.textContent === "Vue")!
     .click();
@@ -134,7 +134,7 @@ test("the documentation: components, exports, and a version next to the one befo
     all(".use .code pre").some((p) => p.textContent!.includes("<BarChart")) &&
       all(".use .code pre")
         .slice(1)
-        .every((p) => p.textContent!.includes(`from "dicra/vue"`)),
+        .every((p) => p.textContent!.includes(`from "dicranum/vue"`)),
   ).toBe(true);
   await go("/button", "按钮");
   expect(

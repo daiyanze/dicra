@@ -1,4 +1,4 @@
-/** What dicra's parts add to a page of each framework: bun examples/frameworks/size.ts. Bundled for production, minified, gzipped, in bytes. */
+/** What dicranum's parts add to a page of each framework: bun examples/frameworks/size.ts. Bundled for production, minified, gzipped, in bytes. */
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { VUE } from "./build";
@@ -6,27 +6,27 @@ import { shortPlugin, takeover } from "../../scripts/short";
 import { sveltePlugin } from "./svelte/plugin";
 
 const at = (f: string) => JSON.stringify(join(import.meta.dir, f));
-const FILTERS = `import "dicra/filters";`,
+const FILTERS = `import "dicranum/filters";`,
   TABLE = "DataTable",
   PARTS = "DataTable, LineChart, TextFilter, NumberRange, MultiSelect",
   use = (names: string, from: string) => `import { ${names} } from ${from}; console.log(${names});`;
-/** The framework as a page of its own has it, and the layer with dicra's parts. */
+/** The framework as a page of its own has it, and the layer with dicranum's parts. */
 const PAGES: Record<string, [alone: string, layer: (names: string) => string]> = {
   React: [
     `${use("createElement, useState, useEffect", '"react"')} ${use("createRoot", '"react-dom/client"')}`,
-    (n) => use(n, '"dicra/react"'),
+    (n) => use(n, '"dicranum/react"'),
   ],
   Preact: [
     `${use("h, render", '"preact"')} ${use("useState, useEffect", '"preact/hooks"')}`,
-    (n) => use(n, '"dicra/preact"'),
+    (n) => use(n, '"dicranum/preact"'),
   ],
   Vue: [
     use("createApp, h, ref, computed, watch, onMounted", '"vue"'),
-    (n) => use(n, '"dicra/vue"'),
+    (n) => use(n, '"dicranum/vue"'),
   ],
   Svelte: [
     `${use("mount", '"svelte"')} import S from ${at("svelte/Status.svelte")}; console.log(S);`,
-    (n) => use(n, '"dicra/svelte"'),
+    (n) => use(n, '"dicranum/svelte"'),
   ],
 };
 const tmp = await mkdtemp(join(import.meta.dir, "size-"));
@@ -55,7 +55,7 @@ try {
     );
   }
   console.log(
-    `| none, dicra by itself | | ${await size(use("createTable, DataTable, localSource", '"dicra"'))} | ${await size(`${FILTERS} ${use("createTable, DataTable, localSource", '"dicra"')}`)} | ${await size(use("createTable, DataTable, localSource, LineChart, TextFilter, NumberRange, MultiSelect", '"dicra"'))} |`,
+    `| none, dicranum by itself | | ${await size(use("createTable, DataTable, localSource", '"dicranum"'))} | ${await size(`${FILTERS} ${use("createTable, DataTable, localSource", '"dicranum"')}`)} | ${await size(use("createTable, DataTable, localSource, LineChart, TextFilter, NumberRange, MultiSelect", '"dicranum"'))} |`,
   );
 } finally {
   await rm(tmp, { recursive: true, force: true });

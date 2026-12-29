@@ -1,5 +1,5 @@
 /** A component's page: an example to change with its code, every state of the gallery, how it is used, what it takes, its variables. */
-import { signal, type Child } from "dicra";
+import { signal, type Child } from "dicranum";
 import { PARTS, type State } from "../examples/gallery/parts";
 import { headsOf, pageForAI, varsOf } from "./ai";
 import {

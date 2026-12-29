@@ -19,7 +19,7 @@ import {
   toast,
   type Column,
   type Values,
-} from "dicra";
+} from "dicranum";
 
 interface Member {
   email: string;

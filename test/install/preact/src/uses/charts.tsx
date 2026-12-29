@@ -1,4 +1,4 @@
-import { BarChart } from "dicra/preact";
+import { BarChart } from "dicranum/preact";
 
 interface Month { month: string; web: number; shop: number }
 const series = [{ key: "web", label: "Web" }, { key: "shop", label: "Shop" }] as const;

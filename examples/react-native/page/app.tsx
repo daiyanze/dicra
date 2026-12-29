@@ -1,6 +1,6 @@
 /** A page made for a WebView: the frame, a list, a page for one of its rows, a form in a dialog. The app round it is ../native. */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import {
   action,
   Badge,
@@ -19,8 +19,8 @@ import {
   watchExternal,
   type Child,
   type PageCtx,
-} from "dicra";
-import { startWebview, tellApp } from "dicra/webview";
+} from "dicranum";
+import { startWebview, tellApp } from "dicranum/webview";
 
 interface Order {
   id: number;
@@ -96,7 +96,7 @@ function order({ params }: PageCtx) {
             Write a note
           </Button>
           <Button onClick={() => tellApp("share", { message: `Order ${id}` })}>Share</Button>
-          <a href="https://github.com/daiyanze/dicra">About dicra</a>
+          <a href="https://github.com/daiyanze/dicranum">About dicranum</a>
         </div>
         <Dialog
           open={open}

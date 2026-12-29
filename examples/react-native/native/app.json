@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "dicra in React Native",
-    "slug": "dicra-react-native",
+    "name": "dicranum in React Native",
+    "slug": "dicranum-react-native",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.dicra.example" },
-    "android": { "package": "dev.dicra.example" }
+    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.dicranum.example" },
+    "android": { "package": "dev.dicranum.example" }
   }
 }

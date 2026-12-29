@@ -18,7 +18,7 @@ import {
   toast,
   type TimelineItem,
   type Tone,
-} from "dicra";
+} from "dicranum";
 
 const STATES: Record<string, { label: string; tone?: Tone }> = {
   paid: { label: "Paid", tone: "good" },

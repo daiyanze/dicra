@@ -1,7 +1,7 @@
 /**
  * The package as an app gets it: bun run test:package. It is written, packed and unpacked into test/install, where there is an app for each of React, Preact,
  * Vue and Svelte with the settings of Vite's own template, unchanged. Each is type checked, built and opened in Chrome; Node imports the package too.
- * kits-react and kits-vue have dicra beside antd, shadcn's Radix and Base UI, Element Plus and form libraries, and walk through their page themselves (shared/kits.ts).
+ * kits-react and kits-vue have dicranum beside antd, shadcn's Radix and Base UI, Element Plus and form libraries, and walk through their page themselves (shared/kits.ts).
  *
  * With --latest the apps are copied elsewhere and get the newest versions on npm instead of those in their package.json: the workflow `latest` does it each week.
  */
@@ -23,7 +23,7 @@ const latest = process.argv.includes("--latest"),
     // beside component libraries and form libraries: the samples of KITS.md
     "kits-react": [["tsc", "-b"]],
     "kits-vue": [["vue-tsc", "-b"]],
-    // settings that the source of dicra itself would not pass
+    // settings that the source of dicranum itself would not pass
     strict: [["tsc", "-p", "."]],
   };
 async function run(cwd: string, ...cmd: string[]) {
@@ -88,10 +88,10 @@ try {
   ]);
   if (latest) await tellNewer();
   await run(tmp, "tar", "xzf", name.trim());
-  // beside each app's own framework, as an install puts it: from the folder above, dicra/react would find another React than the app's
+  // beside each app's own framework, as an install puts it: from the folder above, dicranum/react would find another React than the app's
   await Promise.all(
     ["", ...Object.keys(APPS)].map(async (app) => {
-      const at = join(here, app, "node_modules/dicra");
+      const at = join(here, app, "node_modules/dicranum");
       await rm(at, { recursive: true, force: true });
       await mkdir(join(here, app, "node_modules"), { recursive: true });
       await cp(join(tmp, "package"), at, { recursive: true });
@@ -105,12 +105,12 @@ try {
         "node",
         "--input-type=module",
         "-e",
-        `import { Button } from "dicra"; import { renderToString } from "dicra/server"; import "dicra/fsroutes"; console.log(renderToString(() => Button({ children: "Save" })));`,
+        `import { Button } from "dicranum"; import { renderToString } from "dicranum/server"; import "dicranum/fsroutes"; console.log(renderToString(() => Button({ children: "Save" })));`,
       );
       if (!out.includes("Save</button>")) throw new Error(out);
     }),
     check("for production an error is a number, and the parts still fit together", async () => {
-      const code = `import { Button, DataTable, createTable } from "dicra"; import "dicra/filters"; import { renderToString } from "dicra/server"; import { writePart } from "dicra/frameworks/core"; import { DataTable as T } from "dicra/react"; import { createElement as h } from "react"; import { renderToString as r } from "react-dom/server";
+      const code = `import { Button, DataTable, createTable } from "dicranum"; import "dicranum/filters"; import { renderToString } from "dicranum/server"; import { writePart } from "dicranum/frameworks/core"; import { DataTable as T } from "dicranum/react"; import { createElement as h } from "react"; import { renderToString as r } from "react-dom/server";
         const columns = [{ key: "id", label: "Id", filter: "date" }];
         console.log(renderToString(() => Button({ children: "Save" })), r(h(T, { label: "Rows", rows: [{ id: "2026-12-01" }], columns, rowKey: (x) => x.id })));
         try { createTable({ columns }); } catch (e) { console.log(e.message); }`;
@@ -122,7 +122,7 @@ try {
         "-e",
         code,
       );
-      for (const has of ["Save</button>", ">2026-12-01</th>", "dicra: error 20, https"])
+      for (const has of ["Save</button>", ">2026-12-01</th>", "dicranum: error 20, https"])
         if (!out.includes(has)) throw new Error(`${has} is not in ${out.slice(0, 1500)}`);
     }),
     // as somebody has them who copied them, with the settings the documentation gives
@@ -132,7 +132,7 @@ try {
         recursive: true,
         filter: (from) => !/(app\.tsx|\.html)$/.test(from),
       });
-      await cp(join(tmp, "package"), join(at, "node_modules/dicra"), { recursive: true });
+      await cp(join(tmp, "package"), join(at, "node_modules/dicranum"), { recursive: true });
       const { compilerOptions } = JSON.parse(SETTINGS) as { compilerOptions: object };
       await Bun.write(
         join(at, "tsconfig.json"),
@@ -161,7 +161,7 @@ try {
         for (const f of new Bun.Glob("**/*.js").scanSync(dist))
           code += await Bun.file(join(dist, f)).text();
         if (code.includes("Give the column value") || !code.includes("ERRORS.md"))
-          throw new Error("the production build has dicra's messages in words, not as numbers");
+          throw new Error("the production build has dicranum's messages in words, not as numbers");
         let walked!: (how: string) => void;
         const walk = new Promise<string>((ok) => (walked = ok));
         const server = Bun.serve({

@@ -1,6 +1,6 @@
-import "dicra/filters";
+import "dicranum/filters";
 import { useState } from "preact/hooks";
-import { DataTable, type TableColumn } from "dicra/preact";
+import { DataTable, type TableColumn } from "dicranum/preact";
 
 interface Order {
   id: number; customer: string; status: string; total: number;

@@ -277,7 +277,7 @@ test("<Catch> in <Catch>: the nearest one takes it, a failing fallback goes to t
 
 test("<Catch> with a child that is not a function says what to write", () => {
   expect(() => <Catch fallback={() => "x"}>{(<p />) as never}</Catch>).toThrow(
-    "dicra: <Catch> needs a function",
+    "dicranum: <Catch> needs a function",
   );
 });
 

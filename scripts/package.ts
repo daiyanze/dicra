@@ -1,6 +1,6 @@
 /**
- * What goes to npm: bun run package writes it to dist/npm, and it is published from there (npm publish ./dist/npm). In this repository "dicra" is src/ itself;
- * the package has the same files compiled, JavaScript with the types beside it, so that no app has to compile or check dicra's own code. Node reads it as it is.
+ * What goes to npm: bun run package writes it to dist/npm, and it is published from there (npm publish ./dist/npm). In this repository "dicranum" is src/ itself;
+ * the package has the same files compiled, JavaScript with the types beside it, so that no app has to compile or check dicranum's own code. Node reads it as it is.
  */
 import { cp, mkdir, rm } from "node:fs/promises";
 import { numbers, short } from "./short";
@@ -41,7 +41,7 @@ export async function writePackage(out = join(root, "dist/npm")) {
     of = await numbers();
   await rm(work, { recursive: true, force: true });
   await cp(src, join(work, "src"), { recursive: true });
-  // its own package.json: "dicra/jsx-runtime" and "#html" are then the files in there, and not those of this repository
+  // its own package.json: "dicranum/jsx-runtime" and "#html" are then the files in there, and not those of this repository
   await cp(join(root, "package.json"), join(work, "package.json"));
   for (const f of new Bun.Glob("**/*.{ts,tsx}").scanSync(src))
     await Bun.write(
@@ -79,9 +79,9 @@ export async function writePackage(out = join(root, "dist/npm")) {
     await Bun.write(
       file,
       text.replace(
-        /\b(from |import\(|import )"(\.{1,2}\/[^"]+|dicra\/jsx-runtime)"/g,
+        /\b(from |import\(|import )"(\.{1,2}\/[^"]+|dicranum\/jsx-runtime)"/g,
         (all, before: string, to: string) => {
-          if (to === "dicra/jsx-runtime")
+          if (to === "dicranum/jsx-runtime")
             return `${before}"${up.startsWith(".") ? up : `./${up}`}"`;
           return made.has(`${resolve(dirname(file), to)}.js`) ? `${before}"${to}.js"` : all;
         },

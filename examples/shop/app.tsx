@@ -1,5 +1,5 @@
 /**
- * An admin site over 100,000 orders, made only of dicra's parts: an overview, a list, a detail page, a form.
+ * An admin site over 100,000 orders, made only of dicranum's parts: an overview, a list, a detail page, a form.
  * bun run dev examples/shop. Look and Theme in the bar change the theme: no page knows of it.
  */
 import {
@@ -17,7 +17,7 @@ import {
   store,
   themeButton,
   type ShellProps,
-} from "dicra";
+} from "dicranum";
 import { server } from "./server";
 import { frame, show } from "./site";
 

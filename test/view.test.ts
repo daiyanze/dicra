@@ -194,10 +194,10 @@ test("remoteSource and answerPage give what localSource gives", async () => {
 test("a wrong answer and a wrong argument say what to do", async () => {
   const wrong = Promise.resolve(remoteSource("/api/r", async <T>() => [1, 2] as T)(view(), never));
   await expect(wrong).rejects.toThrow(
-    'dicra: remoteSource("/api/r") needs { rows: [...], matched: 123, page: 1 }',
+    'dicranum: remoteSource("/api/r") needs { rows: [...], matched: 123, page: 1 }',
   );
   expect(() => localSource("/api/r" as never, cols)).toThrow(
-    "dicra: localSource(rows, columns) takes an array",
+    "dicranum: localSource(rows, columns) takes an array",
   );
 });
 

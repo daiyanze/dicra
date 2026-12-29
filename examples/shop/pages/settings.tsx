@@ -1,4 +1,4 @@
-import { action, Card, Check, Field, Form, PageHead, signal, toast, type Values } from "dicra";
+import { action, Card, Check, Field, Form, PageHead, signal, toast, type Values } from "dicranum";
 import type { ShopSettings } from "../data";
 import { load, send, show } from "../site";
 

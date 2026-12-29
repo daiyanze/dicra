@@ -171,7 +171,7 @@ test("the same key twice is drawn twice, with a word about it", () => {
   } finally {
     console.error = was;
   }
-  expect(String(said[0])).toContain("dicra: <For> got the key 2 twice");
+  expect(String(said[0])).toContain("dicranum: <For> got the key 2 twice");
 });
 
 test("a row that cannot be drawn leaves the list as it was", () => {

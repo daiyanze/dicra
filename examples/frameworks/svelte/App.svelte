@@ -1,9 +1,16 @@
 <!-- The same page in Svelte 5. -->
 <script lang="ts">
-  import "dicra/filters";
+  import "dicranum/filters";
   import { setContext } from "svelte";
-  import type { Filter } from "dicra";
-  import { DataTable, Dicra, LineChart, MultiSelect, NumberRange, TextFilter } from "dicra/svelte";
+  import type { Filter } from "dicranum";
+  import {
+    DataTable,
+    Dicranum,
+    LineChart,
+    MultiSelect,
+    NumberRange,
+    TextFilter,
+  } from "dicranum/svelte";
   import {
     byId,
     columns,
@@ -89,7 +96,7 @@
   <output id="said">{visible.length} orders, {picked.length} picked, {shipped} pressed</output>
   <output id="broken"
     ><svelte:boundary
-      ><Dicra of={Fragile} {broken} />{#snippet failed(e)}
+      ><Dicranum of={Fragile} {broken} />{#snippet failed(e)}
         {(e as Error).message}
       {/snippet}</svelte:boundary
     ></output

@@ -197,7 +197,7 @@ test("across, one series: names beside the bars, the number at the end inside th
 
 test("what cannot be drawn says so and says the fix", () => {
   expect(() => plot({ ...base, values: [[1, "2" as unknown as number, 3]] })).toThrow(
-    'dicra: chart "T": series "One" gives "2" in row 1. It must be a number, or null where there is none.',
+    'dicranum: chart "T": series "One" gives "2" in row 1. It must be a number, or null where there is none.',
   );
   expect(() => plot({ ...base, values: [[1, undefined as unknown as number, 3]] })).toThrow(
     "gives undefined in row 1",

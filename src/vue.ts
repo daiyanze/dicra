@@ -1,15 +1,15 @@
 /**
- * dicra's table, filter fields and charts as Vue components: props, @events, v-model and slots. The page needs dicra's style sheets too, and nothing else of it.
+ * dicranum's table, filter fields and charts as Vue components: props, @events, v-model and slots. The page needs dicranum's style sheets too, and nothing else of it.
  *
- *   import { DataTable, TextFilter } from "dicra/vue";
+ *   import { DataTable, TextFilter } from "dicranum/vue";
  *
  *   <TextFilter label="Customer" v-model="name" />
  *   <DataTable label="Orders" :rows="rows" :columns="columns" row-key="id" @select="picked = $event">
  *     <template #cell-status="row"><Status :order="row" /></template>
  *   </DataTable>
  *
- * Slots (#cell-<column>, #detail, #tools, #banner, #empty, #option) stay in the page's own tree: they have what it provides, and errors of a dicra part go to its
- * onErrorCaptured. toVue() makes such a component of any dicra component; <Slot> in it is a place that Vue fills.
+ * Slots (#cell-<column>, #detail, #tools, #banner, #empty, #option) stay in the page's own tree: they have what it provides, and errors of a dicranum part go to its
+ * onErrorCaptured. toVue() makes such a component of any dicranum component; <Slot> in it is a place that Vue fills.
  */
 import {
   defineComponent,
@@ -54,7 +54,7 @@ export interface VueOptions {
   slots?: readonly string[];
 }
 
-/** A dicra component as a Vue one. It runs once, when Vue puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
+/** A dicranum component as a Vue one. It runs once, when Vue puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export function toVue(component: (props: never) => Child, o: VueOptions) {
   const { model, models = {}, emits = [], asks = [], slots: named = [] } = o;
   return defineComponent({

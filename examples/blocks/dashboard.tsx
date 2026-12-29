@@ -15,7 +15,7 @@ import {
   Skeleton,
   StatCard,
   type Tone,
-} from "dicra";
+} from "dicranum";
 
 interface Overview {
   sales: number;

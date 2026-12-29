@@ -1,5 +1,5 @@
 /**
- * The smallest whole app on dicra: a few pages, data from JSON, a filter kept in the address, a form with checks,
+ * The smallest whole app on dicranum: a few pages, data from JSON, a filter kept in the address, a form with checks,
  * the palette, shortcuts and the theme.
  * Copy this folder to start a new project; `bun run dev examples/starter` runs it at http://localhost:3000.
  */
@@ -118,7 +118,7 @@ const router = startRouter({
         });
       },
     ],
-    ["/about", () => draw(html`<h1>About</h1><p>Built on dicra.</p>`)],
+    ["/about", () => draw(html`<h1>About</h1><p>Built on dicranum.</p>`)],
   ],
   notFound: () => draw(html`<h1>Not found</h1><p><a href="/">Home</a></p>`),
   onError: (e) => draw(html`<p>Could not load this page: ${e}</p>`),

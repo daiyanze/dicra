@@ -18,7 +18,7 @@ export interface Hooks {
   useState: <T>(first: T) => [T, (next: T | ((was: T) => T)) => void];
 }
 
-/** What is in the element is dicra's: this one object says so at every render, and leaves the server's HTML where it is. */
+/** What is in the element is dicranum's: this one object says so at every render, and leaves the server's HTML where it is. */
 const KEEP = { __html: "" };
 
 /** reuse: see Host in core.ts. */
@@ -35,7 +35,7 @@ export function layer({
   reuse,
 }: Hooks & { reuse?: boolean }) {
   return <P extends object>(component: (props: P) => Child) => {
-    function DicraPart(given: P, ref?: Any): Any {
+    function DicranumPart(given: P, ref?: Any): Any {
       const box = useRef<HTMLElement | null>(null),
         part = useRef<Part<P> | null>(null),
         set = useRef<P | null>(null),
@@ -91,6 +91,6 @@ export function layer({
         }),
       );
     }
-    return forwardRef ? forwardRef(DicraPart) : DicraPart;
+    return forwardRef ? forwardRef(DicranumPart) : DicranumPart;
   };
 }

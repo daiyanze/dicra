@@ -1,5 +1,5 @@
 /** One extension: only as much of it as the list needs at the other end of its links. */
-import { Card, Facts, PageHead, type PageCtx } from "dicra";
+import { Card, Facts, PageHead, type PageCtx } from "dicranum";
 import type { Row } from "../board";
 import { count, IAP, load, orNotFound, show } from "../site";
 

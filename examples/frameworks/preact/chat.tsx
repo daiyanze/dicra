@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
-/** Ask the shop's data, in Preact: the parts of a talk from dicra/preact, the table and the chart in the answers too. */
-import "dicra/filters";
+/** Ask the shop's data, in Preact: the parts of a talk from dicranum/preact, the table and the chart in the answers too. */
+import "dicranum/filters";
 import { render } from "preact";
 import { useRef, useState } from "preact/hooks";
 import {
@@ -15,7 +15,7 @@ import {
   Suggestions,
   Thinking,
   ToolCall,
-} from "dicra/preact";
+} from "dicranum/preact";
 import { series } from "../sample";
 import { late, query, questions, salesOf, talk, type Turn } from "../talk";
 

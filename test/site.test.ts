@@ -103,12 +103,12 @@ test("a checkout is read: props with their types, defaults and words, the code o
 
 test("the compiled code on the framework page is what a bundler makes", async () => {
   // a project of its own, with the settings the page gives
-  const dir = await mkdtemp(join(tmpdir(), "dicra-compiled-"));
+  const dir = await mkdtemp(join(tmpdir(), "dicranum-compiled-"));
   await Bun.write(join(dir, "tsconfig.json"), SETTINGS);
   await Bun.write(join(dir, "counter.tsx"), SOURCE);
   const out = await Bun.build({
     entrypoints: [join(dir, "counter.tsx")],
-    external: ["dicra"],
+    external: ["dicranum"],
     jsx: { development: false },
   });
   await rm(dir, { recursive: true });
@@ -127,11 +127,11 @@ test("the compiled code on the framework page is what a bundler makes", async ()
 });
 
 test("a file is known by its path in lower case too, as TypeScript has it on a Mac", () => {
-  const of = filesOf("/Users/ada/dicra/src", ["components/button.tsx", "ui/Big.ts"]);
+  const of = filesOf("/Users/ada/dicranum/src", ["components/button.tsx", "ui/Big.ts"]);
   expect([
-    of("/users/ada/dicra/src/components/button.tsx"),
-    of("/Users/ada/dicra/src/ui/Big.ts"),
-    of("/users/ada/dicra/src/ui/big.ts"),
+    of("/users/ada/dicranum/src/components/button.tsx"),
+    of("/Users/ada/dicranum/src/ui/Big.ts"),
+    of("/users/ada/dicranum/src/ui/big.ts"),
     of("/users/ada/other/x.ts"),
   ]).toEqual(["components/button.tsx", "ui/Big.ts", "ui/Big.ts", null]);
 });
@@ -302,7 +302,7 @@ test("the measurements on the pages are those of bench/README.md and README.md",
     table("The page of orders (`orders`):"),
   );
   expect(await Bun.file(join(root, "README.md")).text()).toContain(
-    `dicra ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`,
+    `dicranum ${AGENTS.right} of ${AGENTS.of} with [AGENTS.md](AGENTS.md) to read, Preact ${AGENTS.preact} of ${AGENTS.of} without`,
   );
 });
 
@@ -328,7 +328,7 @@ test("a document is translated piece by piece: its code stays, and its headings 
   expect(md).toContain("```ts\nconst a = 1;\n```");
 });
 
-test("every file of examples/blocks has a page, takes all it needs from dicra, and is drawn by app.tsx the way its page says", async () => {
+test("every file of examples/blocks has a page, takes all it needs from dicranum, and is drawn by app.tsx the way its page says", async () => {
   const at = join(root, "examples/blocks"),
     ids = [...new Bun.Glob("*.tsx").scanSync(at)]
       .map((f) => f.replace(".tsx", ""))
@@ -339,7 +339,7 @@ test("every file of examples/blocks has a page, takes all it needs from dicra, a
     const code = await Bun.file(join(at, `${b.id}.tsx`)).text();
     expect([b.id, [...code.matchAll(/ from "([^"]+)"/g)].map((m) => m[1])]).toEqual([
       b.id,
-      ["dicra"],
+      ["dicranum"],
     ]);
     expect(code).toMatch(/^export default function \w+/m);
     expect(partsIn(code).length).toBeGreaterThan(1);

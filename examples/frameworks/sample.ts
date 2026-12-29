@@ -1,6 +1,6 @@
 /** What the four sample pages share: the orders, the columns and the sums for the chart. */
-import { passes, type Filter } from "dicra";
-import type { TableColumn } from "dicra/react";
+import { passes, type Filter } from "dicranum";
+import type { TableColumn } from "dicranum/react";
 import { orders, type Order } from "../table/rows";
 
 export type { Order };

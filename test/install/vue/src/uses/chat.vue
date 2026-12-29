@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicra/vue";
+import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicranum/vue";
 
 interface Turn { id: number; from: "user" | "assistant"; text: string; live?: boolean; error?: string }
 const turns = ref<Turn[]>([]);

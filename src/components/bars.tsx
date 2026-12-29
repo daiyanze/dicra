@@ -7,7 +7,7 @@
  * Each is one stop of the Tab key; the arrows go along it. The pages of an app are links, in <Shell>. Looks: shapes/bars.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { MenuBehaviour } from "../headless/menu";
 import type { Child } from "../jsx-runtime";
 import { onMount } from "../reactive";

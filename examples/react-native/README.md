@@ -1,6 +1,6 @@
-# A dicra page in a React Native app
+# A dicranum page in a React Native app
 
-`page/` is a dicra page, `native/` an Expo app with a WebView round it. They talk through `dicra/webview` ([src/webview.ts](../../src/webview.ts)).
+`page/` is a dicranum page, `native/` an Expo app with a WebView round it. They talk through `dicranum/webview` ([src/webview.ts](../../src/webview.ts)).
 
 ```sh
 bun run dev examples/react-native/page             # the page, on http://localhost:3000
@@ -13,9 +13,9 @@ EXPO_PUBLIC_PAGE_URL=http://192.168.1.20:3000 npx expo start   # this computer's
 An Android emulator reaches this computer at `http://10.0.2.2:3000`, the iOS simulator at `http://localhost:3000`.
 
 What to try: Android's Back with a dialog open, on the page of an order, and on the list; the keyboard over the note; the notch and the foot, upright and on its side;
-Share; "About dicra", which opens in the browser.
+Share; "About dicranum", which opens in the browser.
 
-`native/DicraView.tsx` is the part to copy into an app of your own. It shows and listens to pages of one origin only, and hands the system nothing but http, https, mailto and tel.
+`native/DicranumView.tsx` is the part to copy into an app of your own. It shows and listens to pages of one origin only, and hands the system nothing but http, https, mailto and tel.
 
 In a store the page is an `https` address: plain `http` is for trying it out, and both systems refuse it in an app of yours unless told otherwise. A page that is shipped inside the app, as a file,
 has not been tried.

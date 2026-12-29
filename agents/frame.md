@@ -1,6 +1,6 @@
 # The frame of an app: <Shell>
 
-Every prop with its type and a comment: `components/shell`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/shell`. Nothing else of dicranum needs reading to use what is on this page.
 
 The frame, once for the whole app; the router draws the pages in it:
 

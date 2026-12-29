@@ -1,4 +1,4 @@
-/* soft: white on pale grey, round controls, black for the main thing, a spring in what moves. The look dicra has when a page names no theme. light-dark(a, b): a in light, b in dark. */
+/* soft: white on pale grey, round controls, black for the main thing, a spring in what moves. The look dicranum has when a page names no theme. light-dark(a, b): a in light, b in dark. */
 :where(:root),
 [data-ui="soft"] {
   --ui-bg: light-dark(#ffffff, #1b1b1d);

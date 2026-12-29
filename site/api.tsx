@@ -1,5 +1,5 @@
-/** Every export of dicra, to search, and one of them. */
-import { createTable, DataTable, localSource, notFound, type Column } from "dicra";
+/** Every export of dicranum, to search, and one of them. */
+import { createTable, DataTable, localSource, notFound, type Column } from "dicranum";
 import { Head, KIND, Members, TABLE_WORDS } from "./lib";
 import { t } from "./lang";
 import type { SiteData } from "./model";
@@ -59,8 +59,8 @@ export function ApiList({ d }: { d: SiteData }) {
         back={{ href: "/framework", label: t("框架", "Framework") }}
       >
         {t(
-          "能从 dicra 导入的所有东西，从源码读出来。",
-          "Everything that can be imported from dicra, read from the source.",
+          "能从 dicranum 导入的所有东西，从源码读出来。",
+          "Everything that can be imported from dicranum, read from the source.",
         )}
       </Head>
       <DataTable table={table} label={t("全部接口", "Every export")} />

@@ -1,8 +1,8 @@
 /** What the four pages that ask the shop's data share: a script in place of a model, and what it says kept as a list of turns. */
 import type { Order } from "./sample";
 import { start } from "./sample";
-import type { TableColumn } from "dicra/react";
-import type { SourceItem } from "dicra";
+import type { TableColumn } from "dicranum/react";
+import type { SourceItem } from "dicranum";
 
 export interface Turn {
   id: number;

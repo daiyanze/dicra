@@ -1,25 +1,25 @@
-# dicra in React, Preact, Vue and Svelte
+# dicranum in React, Preact, Vue and Svelte
 
-dicra is a framework by itself. Its table, filter fields, charts and the parts of a talk with a model also come as components of other frameworks, in the same package: a page stays as it is, and takes
-only these parts from dicra.
+dicranum is a framework by itself. Its table, filter fields, charts and the parts of a talk with a model also come as components of other frameworks, in the same package: a page stays as it is, and takes
+only these parts from dicranum.
 
 ```sh
-npm install dicra
+npm install dicranum
 ```
 
 | Entry | Works with |
 | --- | --- |
-| `dicra/react` | React 18 and 19, also in Next.js (App Router): the file says `"use client"` |
-| `dicra/preact` | Preact 10 and 11 |
-| `dicra/vue` | Vue 3.3 and later, also in Nuxt 4 |
-| `dicra/svelte` | Svelte 5.29 and later, also in SvelteKit 3 |
+| `dicranum/react` | React 18 and 19, also in Next.js (App Router): the file says `"use client"` |
+| `dicranum/preact` | Preact 10 and 11 |
+| `dicranum/vue` | Vue 3.3 and later, also in Nuxt 4 |
+| `dicranum/svelte` | Svelte 5.29 and later, also in SvelteKit 3 |
 
 ```tsx
-import "dicra/shapes/data.css";
-import "dicra/themes/soft.css";
-import "dicra/filters";                                       // once in the app, when a column has a filter
+import "dicranum/shapes/data.css";
+import "dicranum/themes/soft.css";
+import "dicranum/filters";                                       // once in the app, when a column has a filter
 import { useState } from "react";
-import { DataTable, type TableColumn } from "dicra/react";   // or "dicra/preact"
+import { DataTable, type TableColumn } from "dicranum/react";   // or "dicranum/preact"
 
 const columns: TableColumn<Order>[] = [
   { key: "customer", label: "Customer", filter: "text" },
@@ -36,12 +36,12 @@ function Orders({ orders }: { orders: Order[] | undefined }) {
 }
 ```
 
-`shapes/data.css` has the shapes of these parts only, and `shapes/ai.css` those of a talk with a model. A page that also uses dicra's buttons, dialogs and the rest takes `shapes/all.css` instead.
+`shapes/data.css` has the shapes of these parts only, and `shapes/ai.css` those of a talk with a model. A page that also uses dicranum's buttons, dialogs and the rest takes `shapes/all.css` instead.
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { DataTable, TextFilter, type Filter, type TableColumn } from "dicra/vue";
+import { DataTable, TextFilter, type Filter, type TableColumn } from "dicranum/vue";
 const name = ref<Filter>({}), picked = ref<Order[]>([]);
 </script>
 
@@ -56,7 +56,7 @@ const name = ref<Filter>({}), picked = ref<Order[]>([]);
 
 ```svelte
 <script lang="ts">
-  import { DataTable, TextFilter, type Filter } from "dicra/svelte";
+  import { DataTable, TextFilter, type Filter } from "dicranum/svelte";
   let name = $state<Filter>({}), picked = $state.raw<Order[]>([]);
 </script>
 
@@ -74,14 +74,14 @@ Beside Ant Design, shadcn/ui or Element Plus, and in a form library: [KITS.md](K
 
 | | Props beside the obvious |
 | --- | --- |
-| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicra"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tree`, `branches`, `onBranch`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
+| `DataTable` | `rows` (`undefined` while they are on their way) or `source` (`remoteSource()` of `"dicranum"`) with `version`; `columns`, `rowKey`, `cells`, `detail`; `sort`, `size`, `sizes`, `url`; `select`, `selected`, `onSelect`; `expand`, `expanded`, `onExpand`; `tree`, `branches`, `onBranch`; `tools`, `banner`, `empty`; `chooser`, `chips`, `filters`, `narrow`, `pinFirst`, `virtual`, `at`, `words` |
 | each field below | `label`, `hideLabel`, `id`, `disabled`, `onBlur`, `aria-invalid`, `aria-describedby`, `aria-required`: what a form library hands to a field |
 | `TextFilter`, `NumberRange`, `DateRange`, `MultiSelect` | `value` and `onChange` with a `Filter`: `{ text }`, `{ min, max }`, `{ from, to }`, `{ in: [...] }`, `{}` for none |
 | `Autocomplete` | `value` and `onChange` with a string |
 | `Chips` | `items`, `onRemove`, `onClear` |
-| `LineChart`, `AreaChart`, `BarChart`, `Sparkline` | those of dicra's own; `data` is a list, `busy` a boolean |
+| `LineChart`, `AreaChart`, `BarChart`, `Sparkline` | those of dicranum's own; `data` is a list, `busy` a boolean |
 
-| `Chat`, `Message`, `Suggestions`, `Markdown`, `Sources`, `Composer`, `Thinking`, `ToolCall`, `Approval` | those of dicra's own ([agents/chat.md](agents/chat.md)), with plain values in place of functions: `text={t.text}`, `live={t.live}`. `Composer`: `value` and `onChange` with a string |
+| `Chat`, `Message`, `Suggestions`, `Markdown`, `Sources`, `Composer`, `Thinking`, `ToolCall`, `Approval` | those of dicranum's own ([agents/chat.md](agents/chat.md)), with plain values in place of functions: `text={t.text}`, `live={t.live}`. `Composer`: `value` and `onChange` with a string |
 
 `MultiSelect` and `Autocomplete` take `items`, or `search: async (text, signal) => items` for options on a server, and draw one with `option`.
 
@@ -124,8 +124,8 @@ In Vue and Svelte the names are the same, and written as those have them:
 ## A talk with a model
 
 ```tsx
-import "dicra/shapes/ai.css";                                 // beside data.css, when an answer holds a table or a chart
-import { Chat, Composer, Markdown, Message } from "dicra/react";
+import "dicranum/shapes/ai.css";                                 // beside data.css, when an answer holds a table or a chart
+import { Chat, Composer, Markdown, Message } from "dicranum/react";
 
 <Chat label="Ask about orders" foot={<Composer label="Question" onSend={ask} busy={busy} onStop={stop} />}>
   {turns.map((t) => <Message key={t.id} from={t.from} live={t.live} copy={t.text}>
@@ -142,7 +142,7 @@ import { Chat, Composer, Markdown, Message } from "dicra/react";
 
 ## Filters in the table
 
-A column with `filter`, or `chips`, needs `import "dicra/filters";` once in the app, in every framework: where the style sheets are imported, or in the file with the table (in Next.js,
+A column with `filter`, or `chips`, needs `import "dicranum/filters";` once in the app, in every framework: where the style sheets are imported, or in the file with the table (in Next.js,
 Nuxt and SvelteKit there, so that the server has it too). Without filters leave it out: the table is then 5 KB smaller. Fields of your own beside the table (`TextFilter` ...) do not need it.
 
 ## On a server
@@ -151,21 +151,21 @@ Rows, fields and charts are in the HTML that Next.js, Nuxt, SvelteKit or a `rend
 
 - What the page draws in `cells` comes in the browser; until then the column's value stands there as text. `detail`, `tools`, `banner` and `empty` are left out, and so are the children of `Chat`, `Message`, `ToolCall` and `Approval`: a talk that a server writes is drawn in the browser.
 - A `source` is asked in the browser: the table is written waiting. Rows that the server has go in `rows`.
-- The part of dicra that takes the HTML over is a file of its own, loaded when there is such HTML: the table can be read at once, and used when that has come.
+- The part of dicranum that takes the HTML over is a file of its own, loaded when there is such HTML: the table can be read at once, and used when that has come.
 - With `url`, an address that asks for another view than the first is only known in the browser: the table is drawn again there.
 
 In React's StrictMode, which is for development, parts are drawn twice, so the server's elements do not stay there.
 
 ## Components of your own
 
-A dicra component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. In Svelte: `<Dicra of={component} left={3} />`. It runs once, `() => props.rows` in it follows the page, and
+A dicranum component of your own: `toReact(component)`, `toPreact(component)`, or `toVue(component, { props: { left: Number } })`, which has to name the props. In Svelte: `<Dicranum of={component} left={3} />`. It runs once, `() => props.rows` in it follows the page, and
 `<Slot of={props.cell} args={row} />` is a place the page fills. With `args={() => row.value}` it follows a signal, and with `who={() => row.value.id}` what the page keeps there begins anew for another id.
 
 ```tsx
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
-import { Badge } from "dicra";
-import { toReact } from "dicra/react";
+/** @jsxImportSource dicranum */
+import { Badge } from "dicranum";
+import { toReact } from "dicranum/react";
 
 export const Stock = toReact((props: { left: number }) => <Badge>{() => `${props.left} left`}</Badge>);
 ```

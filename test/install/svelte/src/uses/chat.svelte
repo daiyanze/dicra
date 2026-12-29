@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicra/svelte";
+  import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicranum/svelte";
 
   interface Turn { id: number; from: "user" | "assistant"; text: string; live?: boolean; error?: string }
   let turns = $state<Turn[]>([]);

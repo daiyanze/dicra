@@ -11,7 +11,7 @@
  * Looks: shapes/entry.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { effect, onMount, signal, type Signal } from "../reactive";
 import { ENTRY_WORDS, type EntryWords } from "../words";

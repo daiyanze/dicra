@@ -1,5 +1,5 @@
 /**
- * js-framework-benchmark (github.com/krausest/js-framework-benchmark), the keyed table, written with dicra.
+ * js-framework-benchmark (github.com/krausest/js-framework-benchmark), the keyed table, written with dicranum.
  * README.md here says how to run it next to the frameworks that repository holds.
  */
 import { signal, batch, selector, type Signal } from "../src/reactive";
@@ -92,7 +92,7 @@ document.getElementById("main")!.append(
     <div class="jumbotron">
       <div class="row">
         <div class="col-md-6">
-          <h1>dicra</h1>
+          <h1>dicranum</h1>
         </div>
         <div class="col-md-6">
           <div class="row">

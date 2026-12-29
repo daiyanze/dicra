@@ -1,9 +1,9 @@
-import "dicra/shapes/data.css";
-import "dicra/shapes/ai.css";
-import "dicra/themes/soft.css";
+import "dicranum/shapes/data.css";
+import "dicranum/shapes/ai.css";
+import "dicranum/themes/soft.css";
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicra/preact";
+import { DataTable, LineChart, TextFilter, type Filter, type TableColumn } from "dicranum/preact";
 import { Sales } from "./uses/charts";
 import { LateOrders } from "./uses/agent";
 import { Ask } from "./uses/chat";

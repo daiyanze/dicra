@@ -1,5 +1,5 @@
-/** A dicra page: a signal holds the day, and the calendar that picks it is react-day-picker, as it comes from npm. */
-import { computed, render, signal } from "dicra";
+/** A dicranum page: a signal holds the day, and the calendar that picks it is react-day-picker, as it comes from npm. */
+import { computed, render, signal } from "dicranum";
 import { DayPicker } from "react-day-picker";
 import { orders } from "../../table/rows";
 import { ReactPart } from "../bridge";

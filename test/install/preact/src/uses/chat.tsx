@@ -1,5 +1,5 @@
 import { useRef, useState } from "preact/hooks";
-import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicra/preact";
+import { BarChart, Chat, Composer, Markdown, Message, Suggestions } from "dicranum/preact";
 
 interface Turn { id: number; from: "user" | "assistant"; text: string; live?: boolean; error?: string }
 const series = [{ key: "sales", label: "Sales" }] as const;

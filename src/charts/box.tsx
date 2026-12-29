@@ -1,6 +1,6 @@
 /** What every chart with a plot has round it: its name, the legend, the drawing as wide as its place, the tip, and the numbers as a table. */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Chart } from "../headless/chart";
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount, signal, type ReadSignal, type Signal } from "../reactive";

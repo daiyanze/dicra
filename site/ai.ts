@@ -52,8 +52,8 @@ export function pageForAI(
     `# ${p.title}: ${p.names}`,
     p.about,
     t(
-      `来自 dicra ${d.version === "next" ? "（未发布）" : d.version}。全部从 \`"dicra"\` 引入。写 dicra 的规则在 ${d.repo}/blob/main/AGENTS.md`,
-      `From dicra ${d.version === "next" ? "(not released yet)" : d.version}. Everything is imported from \`"dicra"\`. The rules for writing dicra are in ${d.repo}/blob/main/AGENTS.md`,
+      `来自 dicranum ${d.version === "next" ? "（未发布）" : d.version}。全部从 \`"dicranum"\` 引入。写 dicranum 的规则在 ${d.repo}/blob/main/AGENTS.md`,
+      `From dicranum ${d.version === "next" ? "(not released yet)" : d.version}. Everything is imported from \`"dicranum"\`. The rules for writing dicranum are in ${d.repo}/blob/main/AGENTS.md`,
     ),
     ...headsOf(p, d).map((f) => `## ${f}\n\n${comment(d.heads[f], p)}`),
     ...(exports.length

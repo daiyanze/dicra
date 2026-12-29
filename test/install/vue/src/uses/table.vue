@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import "dicra/filters";
+import "dicranum/filters";
 import { ref } from "vue";
-import { DataTable, type TableColumn } from "dicra/vue";
+import { DataTable, type TableColumn } from "dicranum/vue";
 
 interface Order {
   id: number; customer: string; status: string; total: number;

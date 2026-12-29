@@ -1,5 +1,5 @@
 /** The picked ones side by side. */
-import { Card, Facts, PageHead, type PageCtx } from "dicra";
+import { Card, Facts, PageHead, type PageCtx } from "dicranum";
 import type { Row } from "../board";
 import { count, load, orNotFound, show } from "../site";
 

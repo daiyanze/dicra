@@ -1,4 +1,4 @@
-/* dicra in the colours of shadcn/ui: it takes shadcn's own variables, so a change of those, or class="dark" on <html>, reaches both. */
+/* dicranum in the colours of shadcn/ui: it takes shadcn's own variables, so a change of those, or class="dark" on <html>, reaches both. */
 :root {
   color-scheme: light;
   --ui-bg: var(--background);

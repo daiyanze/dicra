@@ -11,7 +11,7 @@
  * elsewhere value, a signal it reads and writes, or both. Looks: shapes/input.css over field.css, date.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Filter } from "../data/view";
 import { createDateRange } from "../headless/daterange";
 import type { Child, JSX } from "../jsx-runtime";

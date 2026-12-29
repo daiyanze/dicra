@@ -1,4 +1,4 @@
-<!-- A dicra component in Svelte 5: <Dicra of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect, bind:expanded the same with onExpand, bind:branches with onBranch. svelte.ts has the ready ones. -->
+<!-- A dicranum component in Svelte 5: <Dicranum of={Stock} left={3} />. bind:value is value and onChange, bind:selected is selected and onSelect, bind:expanded the same with onExpand, bind:branches with onBranch. svelte.ts has the ready ones. -->
 <script lang="ts" generics="P extends object">
   import { onMount, untrack } from "svelte";
   import { write } from "#html";

@@ -12,7 +12,7 @@
  * like. Looks: shapes/form.css and field.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import { fillForm, handleSubmit, readForm, type Rules, type Values } from "../forms";
 import type { Child, JSX } from "../jsx-runtime";

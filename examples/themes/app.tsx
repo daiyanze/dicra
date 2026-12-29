@@ -1,5 +1,5 @@
 /** One component, three themes, light and dark: only the attributes on the section around it differ. */
-import { createSelect, render, signal, type SelectItem, type Signal } from "dicra";
+import { createSelect, render, signal, type SelectItem, type Signal } from "dicranum";
 
 const SORTS: SelectItem[] = [
   { value: "new", label: "Newest" },

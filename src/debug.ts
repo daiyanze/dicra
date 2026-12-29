@@ -4,7 +4,7 @@
  *   const stop = uiTrace()        every write says what it changed and what ran because of it
  *   uiTrace((u) => u.ran > 10)    only the writes that made more than ten parts run
  *
- *   dicra: "a" to "ab", 2 parts ran     (open it: where it was written, where each part was made)
+ *   dicranum: "a" to "ab", 2 parts ran     (open it: where it was written, where each part was made)
  *
  * It wraps the signals and effects from outside, so the shipped code carries nothing for it.
  */
@@ -40,7 +40,7 @@ const files = new Map<string, Promise<string[]>>();
 let home: Promise<string | undefined> | undefined;
 const here = stack();
 
-/** The first line of a stack that is not dicra's own, as the file and the code there: read from the dev server's bundle, which names its modules. */
+/** The first line of a stack that is not dicranum's own, as the file and the code there: read from the dev server's bundle, which names its modules. */
 export async function place(stack: string, all = false): Promise<string> {
   for (const l of stack.split("\n")) {
     const m = /(https?:[^\s()]+):(\d+):\d+/.exec(l);

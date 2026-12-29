@@ -19,7 +19,7 @@ const BLOCKS = [...new Bun.Glob("*.tsx").scanSync(join(root, "examples/blocks"))
   .sort();
 /** Where the count begins: the first stage as it was merged, before anything was released. */
 const FIRST = { version: "0.0.0", ref: "ae78826baaf5159609ae741d38c20919fb248ed3" };
-export const REPO = "https://github.com/daiyanze/dicra";
+export const REPO = "https://github.com/daiyanze/dicranum";
 
 async function git(...args: string[]): Promise<string | null> {
   const p = Bun.spawn(["git", "-C", root, ...args], { stdout: "pipe", stderr: "ignore" }),
@@ -36,23 +36,25 @@ async function bundle(options: Parameters<typeof Bun.build>[0]) {
   if (!out.success) throw new Error(out.logs.map(String).join("\n"));
 }
 
-/** The gallery of a checkout, drawn by its own code: frame.ts with "dicra" and the parts taken from there. */
+/** The gallery of a checkout, drawn by its own code: frame.ts with "dicranum" and the parts taken from there. */
 async function frame(tree: string, out: string) {
+  // the name it had then: it was "dicra" before 0.1.0, and its own files import it and its JSX by that
+  const { name } = (await Bun.file(join(tree, "package.json")).json()) as { name: string };
   await bundle({
     entrypoints: [join(import.meta.dir, "frame.html")],
     outdir: out,
     naming: { entry: "index.[ext]", chunk: "[name]-[hash].[ext]", asset: "[name]-[hash].[ext]" },
     tsconfig: join(tree, "tsconfig.json"),
-    jsx: { runtime: "automatic", importSource: "dicra", development: false },
+    jsx: { runtime: "automatic", importSource: name, development: false },
     plugins: [
       {
         name: "checkout",
         setup(b) {
-          b.onResolve({ filter: /^(dicra$|\.\.\/examples\/|\.\.\/src\/)/ }, (a) =>
+          b.onResolve({ filter: /^(dicranum$|\.\.\/examples\/|\.\.\/src\/)/ }, (a) =>
             a.importer.startsWith(import.meta.dir)
               ? {
                   path:
-                    a.path === "dicra"
+                    a.path === "dicranum"
                       ? join(tree, "src/index.ts")
                       : join(tree, a.path.slice(3)) + (/\.\w+$/.test(a.path) ? "" : ".tsx"),
                 }
@@ -69,7 +71,7 @@ async function frame(tree: string, out: string) {
 }
 
 const TOP = { zh: '<html lang="zh-CN">', en: '<html lang="en">' },
-  TITLE = { zh: "<title>dicra 文档</title>", en: "<title>dicra docs</title>" };
+  TITLE = { zh: "<title>dicranum 文档</title>", en: "<title>dicranum docs</title>" };
 
 /** Writes the site to out, which is made anew. since: a commit to count from in place of the first stage. Gives what both languages share. */
 export async function buildSite(out: string, since?: string): Promise<SiteData> {

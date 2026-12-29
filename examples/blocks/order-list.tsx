@@ -14,7 +14,7 @@ import {
   toast,
   type Column,
   type Tone,
-} from "dicra";
+} from "dicranum";
 
 interface Order {
   id: number;

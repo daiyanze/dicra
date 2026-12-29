@@ -95,7 +95,7 @@ export async function measure(mount: Mount) {
         a = performance.now();
       turns = [...turns.slice(0, -1), { ...t, text: t.text + word }];
       page.set(turns);
-      // a framework draws in a microtask or in a task of its own, dicra in the next frame
+      // a framework draws in a microtask or in a task of its own, dicranum in the next frame
       for (let k = 0; !last.textContent!.includes(word); k++) {
         if (k > 100) throw new Error(`${n} messages: "${word}" is not there`);
         await (k < 5 ? null : task());

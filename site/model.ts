@@ -66,7 +66,7 @@ export interface Code {
   code: string;
   uses: string;
 }
-/** Those that have dicra's parts as components of their own, and how a sample's file ends there. */
+/** Those that have dicranum's parts as components of their own, and how a sample's file ends there. */
 export const FRAMEWORKS = [
   { id: "react", label: "React", end: "tsx" },
   { id: "preact", label: "Preact", end: "tsx" },

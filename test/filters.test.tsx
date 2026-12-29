@@ -1,4 +1,4 @@
-/** A table with filters in a page that did not import dicra/filters. By itself: in test/dom, Chrome runs all files in one page, which has it. */
+/** A table with filters in a page that did not import dicranum/filters. By itself: in test/dom, Chrome runs all files in one page, which has it. */
 import { afterAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
@@ -8,7 +8,7 @@ afterAll(async () => {
   await GlobalRegistrator.unregister();
 });
 
-test("filters without dicra/filters: the message says which line to add", async () => {
+test("filters without dicranum/filters: the message says which line to add", async () => {
   const el = document.createElement("div");
   const draw = (kind?: "text", o: object = {}) =>
     render(el, () => {
@@ -22,6 +22,6 @@ test("filters without dicra/filters: the message says which line to add", async 
     });
   draw()();
   draw("text", { filters: "none" })();
-  expect(() => draw("text")).toThrow('import "dicra/filters"');
-  expect(() => draw(undefined, { chips: true })).toThrow('import "dicra/filters"');
+  expect(() => draw("text")).toThrow('import "dicranum/filters"');
+  expect(() => draw(undefined, { chips: true })).toThrow('import "dicranum/filters"');
 });

@@ -1,9 +1,16 @@
 /** @jsxImportSource preact */
-import "dicra/filters";
+import "dicranum/filters";
 import { Component, createContext, hydrate, render, type ComponentChildren } from "preact";
 import { useContext, useState } from "preact/hooks";
-import type { Filter } from "dicra";
-import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toPreact } from "dicra/preact";
+import type { Filter } from "dicranum";
+import {
+  DataTable,
+  LineChart,
+  MultiSelect,
+  NumberRange,
+  TextFilter,
+  toPreact,
+} from "dicranum/preact";
 import {
   byId,
   columns,

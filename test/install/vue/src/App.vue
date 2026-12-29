@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicra/vue";
+import { DataTable, LineChart, MultiSelect, TextFilter, type Filter, type TableColumn } from "dicranum/vue";
 import Sales from "./uses/charts.vue";
 import LateOrders from "./uses/agent.vue";
 import Ask from "./uses/chat.vue";

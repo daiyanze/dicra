@@ -7,7 +7,7 @@
  * per cent, so nobody has to go by the colours. Looks: shapes/pie.css over chart.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import { computed, signal } from "../reactive";
 import { CHART_WORDS, type ChartWords } from "../words";

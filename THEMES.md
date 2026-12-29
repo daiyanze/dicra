@@ -7,10 +7,10 @@ Three layers, each in its own files:
 - **Theme** (`src/themes/`): values for the variables, nothing else.
 
 ```html
-<link rel="stylesheet" href="dicra/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses -->
-<link rel="stylesheet" href="dicra/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
-<link rel="stylesheet" href="dicra/themes/quiet.css">   <!-- the others: only the ones the page uses -->
-<link rel="stylesheet" href="dicra/themes/ticket.css">
+<link rel="stylesheet" href="dicranum/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses -->
+<link rel="stylesheet" href="dicranum/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
+<link rel="stylesheet" href="dicranum/themes/quiet.css">   <!-- the others: only the ones the page uses -->
+<link rel="stylesheet" href="dicranum/themes/ticket.css">
 <html data-ui="ticket" data-theme="dark" data-density="compact">
 ```
 
@@ -50,25 +50,25 @@ Both can be on one page, and neither needs a setting. Load them in any order:
 
 ```css
 @import "tailwindcss";
-@import "dicra/shapes/all.css";
-@import "dicra/themes/soft.css";
+@import "dicranum/shapes/all.css";
+@import "dicranum/themes/soft.css";
 ```
 
-- Tailwind's reset (preflight) takes the margins, borders and list marks of every element. dicra's parts say theirs themselves, so none of them moves; `test/chrome/reset.tsx` compares the whole gallery with and without it. Your own `<h1>`, `<p>` and
+- Tailwind's reset (preflight) takes the margins, borders and list marks of every element. dicranum's parts say theirs themselves, so none of them moves; `test/chrome/reset.tsx` compares the whole gallery with and without it. Your own `<h1>`, `<p>` and
   `<ul>` outside `<Prose>` do lose theirs: that is Tailwind's way.
-- Tailwind 4 writes its CSS in layers and dicra does not, so where both say something about one element, dicra's counts. Put utilities on your own elements, and change a part of dicra by its variables.
-- To let utilities win on dicra's elements too, give dicra a layer of its own, before them:
+- Tailwind 4 writes its CSS in layers and dicranum does not, so where both say something about one element, dicranum's counts. Put utilities on your own elements, and change a part of dicranum by its variables.
+- To let utilities win on dicranum's elements too, give dicranum a layer of its own, before them:
 
 ```css
-@layer theme, base, dicra, components, utilities;
+@layer theme, base, dicranum, components, utilities;
 @import "tailwindcss";
-@import "dicra/shapes/all.css" layer(dicra);
-@import "dicra/themes/soft.css" layer(dicra);
+@import "dicranum/shapes/all.css" layer(dicranum);
+@import "dicranum/themes/soft.css" layer(dicranum);
 ```
 
-- dicra follows the system's light or dark, and it says `color-scheme: light dark` for the page. If your own part of the page has no dark look, write `<html data-theme="light">`. If it has, let Tailwind's `dark:` follow the same attribute:
+- dicranum follows the system's light or dark, and it says `color-scheme: light dark` for the page. If your own part of the page has no dark look, write `<html data-theme="light">`. If it has, let Tailwind's `dark:` follow the same attribute:
   `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));`, and always set `data-theme` then.
-- The names do not meet: no variable and no class of dicra is one of Tailwind's. Plugins and kits are another matter: daisyUI has `.btn`, `.card` and `.badge` as dicra does, and Tailwind's typography plugin has `.prose`.
+- The names do not meet: no variable and no class of dicranum is one of Tailwind's. Plugins and kits are another matter: daisyUI has `.btn`, `.card` and `.badge` as dicranum does, and Tailwind's typography plugin has `.prose`.
 - Tailwind 3 has no layers in what it writes. The same holds there, in either order.
 
 Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS.md).

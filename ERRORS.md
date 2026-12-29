@@ -1,6 +1,6 @@
 # Errors
 
-In production dicra's errors are a number: `dicra: error 12, https://github.com/daiyanze/dicra/blob/main/ERRORS.md`. In development, and on a server, they are said in words. `…` stands for what was there in the code; ` / ` is
+In production dicranum's errors are a number: `dicranum: error 12, https://github.com/daiyanze/dicranum/blob/main/ERRORS.md`. In development, and on a server, they are said in words. `…` stands for what was there in the code; ` / ` is
 between messages that share a number. Written by `bun scripts/short.ts --write`; a number keeps its meaning, also when newer versions no longer say it.
 
 1. chart "…": …
@@ -15,7 +15,7 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 10. <Field label="…"> needs a name: the value is read by it when the form is sent.
 11. <Field name="…" type="…">: a checkbox is <Check name="…" label="…" />, one of several is options={[{ value, label }]}.
 12. <DataTable detail> does not go with rows={virtualRows()}: those are all of one height. Show the rows in pages: createTable({ size: 50 }).
-13. this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicra/filters"; or leave them out with filters="none".
+13. this table has filters, and the fields for them are not in the page. Add one line where the page starts: import "dicranum/filters"; or leave them out with filters="none".
 14. <Tabs label="…"> has no tab that can be opened. Give items at least one without disabled.
 15. <Tabs label="…"> has two tabs with the value "…". Each needs its own.
 16. <Tabs label="…">: panel is a function, panel: () => <Sales />, so that a tab nobody opens is never made.

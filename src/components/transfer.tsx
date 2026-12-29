@@ -7,7 +7,7 @@
  * Tab key: up and down go along it, Space marks, Shift marks all on the way, Ctrl+A all, Enter moves what is marked. Looks: shapes/transfer.css over combo.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { SelectItem } from "../headless/select";
 import type { Child } from "../jsx-runtime";
 import { batch, computed, signal, type Signal } from "../reactive";

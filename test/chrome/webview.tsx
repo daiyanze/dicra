@@ -20,7 +20,7 @@ import { onApp, startWebview, tellApp } from "../../src/webview";
 const wait = (ms = 60) => new Promise((ok) => setTimeout(ok, ms));
 const host = window as { ReactNativeWebView?: { postMessage(text: string): void } };
 const at = location.href;
-let said: { dicra: string; data?: unknown }[] = [],
+let said: { dicranum: string; data?: unknown }[] = [],
   ends: (() => void)[] = [];
 function app(options?: Parameters<typeof startWebview>[0]) {
   said = [];
@@ -28,7 +28,7 @@ function app(options?: Parameters<typeof startWebview>[0]) {
   ends.push(startWebview(options));
 }
 const word = async (type: string, data?: unknown) => {
-  dispatchEvent(new CustomEvent("dicra", { detail: { type, data } }));
+  dispatchEvent(new CustomEvent("dicranum", { detail: { type, data } }));
   await wait();
 };
 async function draw(what: () => Child, css = "") {
@@ -57,7 +57,7 @@ const test = (name: string, fn: () => Promise<void>) =>
       history.replaceState(null, "", at);
     }
   });
-const last = () => said.at(-1)?.dicra;
+const last = () => said.at(-1)?.dicranum;
 
 test("Back goes through the pages, and on the first one tells the app to leave", async () => {
   app();
@@ -117,7 +117,7 @@ test("Back closes a menu in a dialog, then the dialog", async () => {
   expect([menu.isOpen(), open.value]).toEqual([false, true]);
   await word("back");
   expect(open.value).toBe(false);
-  expect(said.map((m) => m.dicra)).toEqual(["ready"]);
+  expect(said.map((m) => m.dicranum)).toEqual(["ready"]);
 });
 
 test("Back closes an open select, with the focus in it", async () => {
@@ -213,7 +213,7 @@ test("words of the app's own go both ways; without an app nothing is sent and no
   await word("theme", "dark");
   expect(heard).toEqual(["dark"]);
   expect(tellApp("share", { url: "https://x.test" })).toBe(true);
-  expect(said.at(-1)).toEqual({ dicra: "share", data: { url: "https://x.test" } });
+  expect(said.at(-1)).toEqual({ dicranum: "share", data: { url: "https://x.test" } });
   ends.pop()!();
   ends.pop()!();
   delete host.ReactNativeWebView;

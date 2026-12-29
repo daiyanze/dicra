@@ -122,7 +122,7 @@ export const TASKS: Task[] = [
 
 export const prompt = (t: Task) => `# Task
 
-Write a small web app with dicra. You know it only from AGENTS.md and the pages in agents/ it sends you to.
+Write a small web app with dicranum. You know it only from AGENTS.md and the pages in agents/ it sends you to.
 
 The app shows ${t.id}. ${t.type}
 

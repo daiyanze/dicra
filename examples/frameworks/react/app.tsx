@@ -1,9 +1,16 @@
 /** @jsxImportSource react */
-import "dicra/filters";
+import "dicranum/filters";
 import { Component, createContext, StrictMode, useContext, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import type { Filter } from "dicra";
-import { DataTable, LineChart, MultiSelect, NumberRange, TextFilter, toReact } from "dicra/react";
+import type { Filter } from "dicranum";
+import {
+  DataTable,
+  LineChart,
+  MultiSelect,
+  NumberRange,
+  TextFilter,
+  toReact,
+} from "dicranum/react";
 import {
   byId,
   columns,

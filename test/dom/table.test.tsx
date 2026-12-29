@@ -410,7 +410,7 @@ test("days and numbers stay on one line", async () => {
 test("mistakes say the fix", () => {
   const base = { columns: COLS, key: (r: R) => r.id, source: localSource(ROWS, COLS) };
   expect(() => createTable({ ...base, source: ROWS as never })).toThrow(
-    "dicra: createTable({ source }) takes a function",
+    "dicranum: createTable({ source }) takes a function",
   );
   expect(() => createTable({ ...base, columns: [COLS[0], COLS[0]] })).toThrow(
     'two columns with the key "name"',

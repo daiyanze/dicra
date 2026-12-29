@@ -1,7 +1,7 @@
 /**
  * What the layers over other frameworks share: react.ts, preact.ts, vue.ts, svelte.ts. No framework is named here.
  *
- *   const part = mountPart(el, DataTable, { rows }, { changed, failed });   draws a dicra component into el
+ *   const part = mountPart(el, DataTable, { rows }, { changed, failed });   draws a dicranum component into el
  *   part.set({ rows: newRows });                                           new props: only what reads them is drawn again
  *   part.places                                                            where the component wants something the framework draws: <Slot>
  *   part.stop();
@@ -96,7 +96,7 @@ const Around = context<Around | null>(null);
 let made = 0;
 
 /**
- * A place in a dicra component that the framework around it fills: <Slot of={props.cell} args={row} />. args may be a function: what it reads is followed, and
+ * A place in a dicranum component that the framework around it fills: <Slot of={props.cell} args={row} />. args may be a function: what it reads is followed, and
  * what the framework drew stays and gets the new one. who: what args is about (a row's key); when that is another, what the framework draws begins anew, in the
  * same place. text stands there in a server's HTML, where the framework cannot fill it.
  */

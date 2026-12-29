@@ -10,7 +10,7 @@
  * Rows to sort, filter or pick are a <DataTable>. Looks: shapes/item.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { signal } from "../reactive";
 import { MAC } from "../ui/keys";

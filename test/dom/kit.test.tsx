@@ -245,8 +245,8 @@ test("Tip: its words belong to the control; nothing to focus is said to be wrong
   } finally {
     console.error = was;
   }
-  expect(said.map((x) => x.slice(0, 57))).toEqual([
-    "dicra: <Tip> has nothing in it that takes the focus, so t",
+  expect(said.map((x) => x.slice(0, 60))).toEqual([
+    "dicranum: <Tip> has nothing in it that takes the focus, so t",
   ]);
 });
 

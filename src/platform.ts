@@ -1,6 +1,6 @@
 /**
- * What dicra needs from the place it runs in: an address, a store, the network, a way to open another site. Everything else in
- * dicra goes through here, so an app can run where there is no web server behind it (an extension's page, a webview in a
+ * What dicranum needs from the place it runs in: an address, a store, the network, a way to open another site. Everything else in
+ * dicranum goes through here, so an app can run where there is no web server behind it (an extension's page, a webview in a
  * native app) by handing in its own. The web is what is there when nobody says otherwise; webview.ts hands in what a native app needs.
  *
  *   setPlatform({ net: { fetch: (url, init) => fetch(new URL(url, "https://api.example.com"), init) } });   // before startRouter()

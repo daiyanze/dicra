@@ -1,6 +1,6 @@
 /**
  * The DOM tests again, in a real Chrome: bun run test:chrome. happy-dom has no input methods, no real focus,
- * and its own HTML parser, so what dicra says about those is checked here: every test in test/dom (which bun test
+ * and its own HTML parser, so what dicranum says about those is checked here: every test in test/dom (which bun test
  * runs too) and those in test/chrome (only here).
  *
  * The page is pages.ts; here it is opened in headless Chrome and driven over its DevTools protocol. CHROME names the browser when it is not

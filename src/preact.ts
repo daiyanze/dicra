@@ -1,13 +1,13 @@
 /**
- * dicra's table, filter fields and charts as Preact components. The page needs dicra's style sheets too, and nothing else of it.
+ * dicranum's table, filter fields and charts as Preact components. The page needs dicranum's style sheets too, and nothing else of it.
  *
- *   import { DataTable, TextFilter } from "dicra/preact";
+ *   import { DataTable, TextFilter } from "dicranum/preact";
  *
  *   <TextFilter label="Customer" value={name} onChange={setName} />
  *   <DataTable label="Orders" rows={rows} columns={columns} rowKey="id" cells={{ status: (r) => <Status order={r} /> }} />
  *
- * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicra part go to its
- * error boundary. toPreact() makes such a component of any dicra component; <Slot> in it is a place that Preact fills.
+ * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicranum part go to its
+ * error boundary. toPreact() makes such a component of any dicranum component; <Slot> in it is a place that Preact fills.
  */
 import * as preact from "preact";
 import {
@@ -54,7 +54,7 @@ const createPortal =
   (preact as { createPortal?: (child: ComponentChildren, el: Element) => VNode }).createPortal ??
   ((child: ComponentChildren, el: Element) => createElement(Portal, { child, el }));
 
-/** A dicra component as a Preact one. It runs once, when Preact puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
+/** A dicranum component as a Preact one. It runs once, when Preact puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export const toPreact = /* @__PURE__ */ layer({
   createElement,
   Fragment,

@@ -1,11 +1,11 @@
-# dicra beside Ant Design, shadcn/ui, Element Plus and form libraries
+# dicranum beside Ant Design, shadcn/ui, Element Plus and form libraries
 
-A page that has a component library keeps it, and takes its table, filters and charts from dicra ([FRAMEWORKS.md](FRAMEWORKS.md)). This page is what to write so that the two look like one, and how
-dicra's fields go into a form library. Every sample is a file of `test/install/kits-react` or `kits-vue`, checked and used in Chrome by `bun run test:package`.
+A page that has a component library keeps it, and takes its table, filters and charts from dicranum ([FRAMEWORKS.md](FRAMEWORKS.md)). This page is what to write so that the two look like one, and how
+dicranum's fields go into a form library. Every sample is a file of `test/install/kits-react` or `kits-vue`, checked and used in Chrome by `bun run test:package`.
 
 | Tried with | What to add |
 | --- | --- |
-| Ant Design 6.7 | [`<DicraColours>`](#ant-design); its `<Form>`: [below](#the-form-of-ant-design) |
+| Ant Design 6.7 | [`<DicranumColours>`](#ant-design); its `<Form>`: [below](#the-form-of-ant-design) |
 | shadcn/ui, on Base UI and on Radix | [a style sheet](#shadcnui) |
 | Element Plus 2.14 | [a style sheet](#element-plus); its `<ElForm>`: [below](#the-form-of-element-plus) |
 | React Hook Form 7.94 with Zod 4 | [`<Controller>`](#react-hook-form), nothing of ours |
@@ -13,8 +13,8 @@ dicra's fields go into a form library. Every sample is a file of `test/install/k
 
 ## What needs nothing
 
-- Style sheets: neither side has a class or a variable of the other, and the order does not count unless this page says so. Ant Design's `reset.css` and Tailwind's change nothing in dicra ([THEMES.md](THEMES.md#beside-tailwind-css)).
-- dicra's fields and tables in a dialog, a drawer or a popover of the library: lists and calendars lie over it and are not cut off, a press in them does not close it, and Escape closes the list first, then the dialog.
+- Style sheets: neither side has a class or a variable of the other, and the order does not count unless this page says so. Ant Design's `reset.css` and Tailwind's change nothing in dicranum ([THEMES.md](THEMES.md#beside-tailwind-css)).
+- dicranum's fields and tables in a dialog, a drawer or a popover of the library: lists and calendars lie over it and are not cut off, a press in them does not close it, and Escape closes the list first, then the dialog.
 - The library's components in a table: selects, tooltips and buttons in `cells`, and a button in `detail` that opens a dialog.
 
 ## Ant Design
@@ -25,8 +25,8 @@ Ant Design keeps its colours in JavaScript, so a component hands them on:
 import { theme } from "antd";
 import { useLayoutEffect } from "react";
 
-/** dicra in the colours of the antd theme around it. Put it once in the page, inside <ConfigProvider>: <DicraColours dark={dark} /> */
-export function DicraColours({ dark = false }: { dark?: boolean }) {
+/** dicranum in the colours of the antd theme around it. Put it once in the page, inside <ConfigProvider>: <DicranumColours dark={dark} /> */
+export function DicranumColours({ dark = false }: { dark?: boolean }) {
   const { token: t } = theme.useToken();
   useLayoutEffect(() => {
     const px = (n: number) => `${n}px`;
@@ -72,17 +72,17 @@ export function DicraColours({ dark = false }: { dark?: boolean }) {
 
 ```tsx
 <ConfigProvider theme={{ algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm }}>
-  <DicraColours dark={dark} />
+  <DicranumColours dark={dark} />
   <App />
 </ConfigProvider>
 ```
 
 ## shadcn/ui
 
-After dicra's own style sheets:
+After dicranum's own style sheets:
 
 ```css
-/* dicra in the colours of shadcn/ui: it takes shadcn's own variables, so a change of those, or class="dark" on <html>, reaches both. */
+/* dicranum in the colours of shadcn/ui: it takes shadcn's own variables, so a change of those, or class="dark" on <html>, reaches both. */
 :root {
   color-scheme: light;
   --ui-bg: var(--background);
@@ -116,14 +116,14 @@ After dicra's own style sheets:
 }
 ```
 
-The charts keep dicra's colours: shadcn's first set for charts is five greys, which nobody can tell apart in a line chart. With a set of your own, add `--ui-chart-1: var(--chart-1);` and so on.
+The charts keep dicranum's colours: shadcn's first set for charts is five greys, which nobody can tell apart in a line chart. With a set of your own, add `--ui-chart-1: var(--chart-1);` and so on.
 
 ## Element Plus
 
-After dicra's own style sheets. `element-plus/theme-chalk/dark/css-vars.css` has its dark colours, for `<html class="dark">`:
+After dicranum's own style sheets. `element-plus/theme-chalk/dark/css-vars.css` has its dark colours, for `<html class="dark">`:
 
 ```css
-/* dicra in the colours of Element Plus: it takes its variables, so a theme of yours, or class="dark" on <html>, reaches both. */
+/* dicranum in the colours of Element Plus: it takes its variables, so a theme of yours, or class="dark" on <html>, reaches both. */
 :root {
   color-scheme: light;
   --ui-bg: var(--el-bg-color);
@@ -160,14 +160,14 @@ After dicra's own style sheets. `element-plus/theme-chalk/dark/css-vars.css` has
 
 ## Light and dark
 
-- Without one of the three above, dicra follows the system while the library follows your switch: a dark table on a light page. Then write `<html data-theme="light">`, or set it to `dark` together with the library's switch.
+- Without one of the three above, dicranum follows the system while the library follows your switch: a dark table on a light page. Then write `<html data-theme="light">`, or set it to `dark` together with the library's switch.
 - `color-scheme` in a `style` attribute, as next-themes sets it, is not enough after a build with Vite: that rewrites `light-dark()` for older browsers, and then only rules in style sheets count. `.dark` in the style sheets above, and `data-theme`, are such rules.
 
 ## React Hook Form
 
 ```tsx
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Autocomplete, DateRange, MultiSelect } from "dicra/react";
+import { Autocomplete, DateRange, MultiSelect } from "dicranum/react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -225,7 +225,7 @@ export function ReportForm({ send }: { send: (report: Report) => void }) {
 
 ```tsx
 import { Button, Form } from "antd";
-import { DateRange, MultiSelect, type Filter } from "dicra/react";
+import { DateRange, MultiSelect, type Filter } from "dicranum/react";
 
 const kinds = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];
 interface Report { status: string[]; days: Filter }
@@ -252,13 +252,13 @@ export function AntdReportForm({ send }: { send: (report: Report) => void }) {
 }
 ```
 
-`<Form.Item>` hands its field the id and what is wrong with it. `hideLabel` because it draws the label. `<Form disabled>` and `<ConfigProvider componentDisabled>` reach Ant Design's own fields only: give dicra's `disabled` yourself.
+`<Form.Item>` hands its field the id and what is wrong with it. `hideLabel` because it draws the label. `<Form disabled>` and `<ConfigProvider componentDisabled>` reach Ant Design's own fields only: give dicranum's `disabled` yourself.
 
 ## The form of Element Plus
 
 ```vue
 <script setup lang="ts">
-import { MultiSelect, type Filter } from "dicra/vue";
+import { MultiSelect, type Filter } from "dicranum/vue";
 import { ElButton, ElForm, ElFormItem, type FormInstance, type FormRules } from "element-plus";
 import { reactive, useTemplateRef } from "vue";
 
@@ -291,7 +291,7 @@ TanStack Form:
 
 ```tsx
 import { useForm } from "@tanstack/react-form";
-import { MultiSelect, type Filter } from "dicra/react";
+import { MultiSelect, type Filter } from "dicranum/react";
 
 const kinds = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];
 const some = ({ value }: { value: Filter }) => (value.in ? undefined : "Choose at least one");
@@ -323,7 +323,7 @@ export function StatusForm({ send }: { send: (v: { status: Filter }) => void }) 
 Formik:
 
 ```tsx
-import { TextFilter, type Filter } from "dicra/react";
+import { TextFilter, type Filter } from "dicranum/react";
 import { useFormik } from "formik";
 
 export function NameForm({ send }: { send: (v: { name: Filter }) => void }) {
@@ -350,7 +350,7 @@ VeeValidate:
 
 ```vue
 <script setup lang="ts">
-import { Autocomplete, MultiSelect, type Filter } from "dicra/vue";
+import { Autocomplete, MultiSelect, type Filter } from "dicranum/vue";
 import { useForm } from "vee-validate";
 import { computed } from "vue";
 

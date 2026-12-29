@@ -1,6 +1,6 @@
 ---
 name: design-pages
-description: dicra 仓库里设计或改版页面的流程：在 recent.design 找参考，用 ui-ux-pro-max 定设计，做完自审，再用 unslop 和 unslop-ui 去掉 AI 味。做新页面、改版，或改文档站点（site/）、示例（examples/）、主题的样子时使用。
+description: dicranum 仓库里设计或改版页面的流程：在 recent.design 找参考，用 ui-ux-pro-max 定设计，做完自审，再用 unslop 和 unslop-ui 去掉 AI 味。做新页面、改版，或改文档站点（site/）、示例（examples/）、主题的样子时使用。
 ---
 
 # 设计页面
@@ -26,7 +26,7 @@ Grant 在 2026-12-25 定的流程。按顺序做，做完一步再做下一步�
 
 ## 3. 做
 
-用 dicra 自己的组件和变量（`AGENTS.md`、`THEMES.md`）。组件本身有问题就改框架，不在页面里绕开。
+用 dicranum 自己的组件和变量（`AGENTS.md`、`THEMES.md`）。组件本身有问题就改框架，不在页面里绕开。
 
 ## 4. 自审
 

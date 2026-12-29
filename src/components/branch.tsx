@@ -9,7 +9,7 @@
  * always as deep: country, city, district. A list with no levels is <MultiSelect> or <Field options>. Looks: shapes/branch.css over field.css, combo.css and tree.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { For } from "../list";
 import {

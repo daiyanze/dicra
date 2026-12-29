@@ -10,7 +10,7 @@ import {
   PageHead,
   PasswordField,
   type Values,
-} from "dicra";
+} from "dicranum";
 
 /** Your server's answers go here: const signIn = action((v: Values) => send("/api/sign-in", v), ...) */
 const wait = () => new Promise((ok) => setTimeout(ok, 600));

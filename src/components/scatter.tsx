@@ -7,7 +7,7 @@
  * left to right, and as a table. Looks: shapes/scatter.css over chart.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { axisText, ticks, wide } from "../charts/scale";
 import { oops, peekAt } from "../dev";
 import { createChart } from "../headless/chart";

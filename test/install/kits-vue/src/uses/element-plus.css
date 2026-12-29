@@ -1,4 +1,4 @@
-/* dicra in the colours of Element Plus: it takes its variables, so a theme of yours, or class="dark" on <html>, reaches both. */
+/* dicranum in the colours of Element Plus: it takes its variables, so a theme of yours, or class="dark" on <html>, reaches both. */
 :root {
   color-scheme: light;
   --ui-bg: var(--el-bg-color);

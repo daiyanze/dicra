@@ -1,5 +1,5 @@
 /**
- * dicra/react and dicra/preact, the same page through both; React in dicra (the trial of examples/react). In happy-dom by bun test and in Chrome by
+ * dicranum/react and dicranum/preact, the same page through both; React in dicranum (the trial of examples/react). In happy-dom by bun test and in Chrome by
  * test/chrome.ts. One file: React keeps the window it is loaded in.
  */
 import { afterAll, expect, test } from "bun:test";
@@ -28,7 +28,7 @@ const tick = () => new Promise((ok) => setTimeout(ok, 30));
 const click = (el: Element | null) =>
   el!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
-test("dicra in React: new props change only what reads them, handlers see the newest state, and it ends with the React part", async () => {
+test("dicranum in React: new props change only what reads them, handlers see the newest state, and it ends with the React part", async () => {
   let runs = 0,
     ended = 0,
     effects = 0;
@@ -99,7 +99,7 @@ test("dicra in React: new props change only what reads them, handlers see the ne
   root.unmount();
 });
 
-test("dicra in React: an error, also a later one in an effect, reaches React's error boundary", async () => {
+test("dicranum in React: an error, also a later one in an effect, reaches React's error boundary", async () => {
   class Boundary extends Component<{ children: ReactNode }, { said: string }> {
     override state = { said: "" };
     static getDerivedStateFromError(e: Error) {
@@ -143,7 +143,7 @@ test("dicra in React: an error, also a later one in an effect, reaches React's e
   two.unmount();
 });
 
-test("React in dicra: a signal gives new props and React keeps its state, events come out, and it ends with the dicra part", async () => {
+test("React in dicranum: a signal gives new props and React keeps its state, events come out, and it ends with the dicranum part", async () => {
   let ended = 0,
     outer = 0;
   const Counter = (p: { name: string; onCount: (n: number) => void }) => {
@@ -211,7 +211,7 @@ test("React in dicra: a signal gives new props and React keeps its state, events
   expect(ended).toBe(2);
 });
 
-test("React in dicra: a field held by a signal keeps what is typed and its caret, and an error reaches <Catch>", async () => {
+test("React in dicranum: a field held by a signal keeps what is typed and its caret, and an error reaches <Catch>", async () => {
   const text = signal("abc"),
     el = box();
   const Field = (p: { value: string; onText: (s: string) => void }) => {
@@ -827,7 +827,7 @@ for (const f of FRAMEWORKS)
     p.end();
   });
 
-test("dicra/react: cells of rows that did not change are not drawn again, and a new page takes over the places of the old", async () => {
+test("dicranum/react: cells of rows that did not change are not drawn again, and a new page takes over the places of the old", async () => {
   const { DataTable } = await import("../../src/react");
   interface Item {
     id: number;

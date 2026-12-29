@@ -1,13 +1,13 @@
 # A list with a table: createTable, <DataTable>, <EditCell>
 
-Every prop with its type and a comment: `components/table`, `components/edit`, `headless/table`, `data/view`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/table`, `components/edit`, `headless/table`, `data/view`. Nothing else of dicranum needs reading to use what is on this page.
 
 A list page is `createTable()` and `<DataTable>`. Do not write paging, sorting, filters or a loading state by hand, and no `<table>` for rows that
 are sorted or filtered.
 
 ```tsx
-import "dicra/filters";                                              // once in the app, when a column has a filter
-import { createTable, DataTable, localSource, type Column } from "dicra";
+import "dicranum/filters";                                              // once in the app, when a column has a filter
+import { createTable, DataTable, localSource, type Column } from "dicranum";
 
 interface Order { id: number; customer: string; status: string; total: number; day: string }
 
@@ -30,7 +30,7 @@ function Orders({ orders }: { orders: Order[] }) {
   `cell` and no such field needs `value`, or `sort: false`.
 - A cell that keeps something of its own (a field, an open menu): `live: (row) => <Note text={() => row.value.note} />` instead of `cell`. It is drawn once and stays when its row
   changes; `row` is a signal.
-- A column with `filter`, or `chips`, needs `import "dicra/filters";` once, in the entry file (and in the server's, when it writes the table as HTML). A table without
+- A column with `filter`, or `chips`, needs `import "dicranum/filters";` once, in the entry file (and in the server's, when it writes the table as HTML). A table without
   filters does without it and is 5 KB smaller. `<TableFilter>`, `<TextFilter>` and the like, put on the page by hand with `filters="none"`, do not need it.
 - `columns` stands outside the component, one constant for the table, the source and the server.
 - Rows on a server: `source: remoteSource<Order>("/api/orders", load)` with the app's `load`. The server answers `{ rows, matched, page, choices }`; when it holds the

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BarChart } from "dicra/vue";
+import { BarChart } from "dicranum/vue";
 
 interface Month { month: string; web: number; shop: number }
 defineProps<{ months: Month[]; loading: boolean }>();

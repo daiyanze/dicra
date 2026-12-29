@@ -281,10 +281,10 @@ test("qrCode: squares another reader read (jsQR), and too much text", () => {
   expect(rows("A").split("\n").length).toBe(21);
   expect(rows("A").startsWith("#######.")).toBe(true);
   expect(
-    ["A", "https://dicra.dev/orders/1042", "你好，世界 🌿", "x7q".repeat(100)].map((t) =>
+    ["A", "https://dicranum.dev/orders/1042", "你好，世界 🌿", "x7q".repeat(100)].map((t) =>
       hash(rows(t)),
     ),
-  ).toEqual([2957767887, 1375577316, 2999098283, 3187323287]);
+  ).toEqual([2957767887, 1162148134, 2999098283, 3187323287]);
   expect(qrCode("x".repeat(2331)).length).toBe(177);
   let said = "";
   try {

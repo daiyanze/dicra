@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BarChart } from "dicra/svelte";
+  import { BarChart } from "dicranum/svelte";
 
   interface Month { month: string; web: number; shop: number }
   let { months, loading }: { months: Month[]; loading: boolean } = $props();

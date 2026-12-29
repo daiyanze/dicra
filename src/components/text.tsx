@@ -9,7 +9,7 @@
  * Looks: shapes/text.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount, signal } from "../reactive";
 import { ENTRY_WORDS, type EntryWords } from "../words";

@@ -152,6 +152,6 @@ test("reads and saves use the platform's network, the theme its store", async ()
 
 test("base is for a folder of a web site: with another address it says so", () => {
   expect(() => startRouter({ outlet, routes: [], base: "/app" })).toThrow(
-    "dicra: startRouter({ base })",
+    "dicranum: startRouter({ base })",
   );
 });

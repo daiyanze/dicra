@@ -29,16 +29,16 @@ test("fixed names win over params, params over catch-alls, whatever the names so
 });
 
 test("the module lists every page once, and two files for one address fail", () => {
-  const src = routesModule(["index.ts", "day/[day].ts", "_x.ts"], "./pages", "dicra");
+  const src = routesModule(["index.ts", "day/[day].ts", "_x.ts"], "./pages", "dicranum");
   expect(src).toContain(`["/", pageRoute(() => import("./pages/index"))]`);
   expect(src).toContain(`["/day/:day", pageRoute(() => import("./pages/day/[day]"))]`);
   expect(src).not.toContain("_x");
-  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicra")).toThrow(
+  expect(() => routesModule(["docs.ts", "docs/index.ts"], "./pages", "dicranum")).toThrow(
     /both \/docs/,
   );
 });
 
-test("an installed dicra is imported by its name, a copy beside the app by its path", async () => {
+test("an installed dicranum is imported by its name, a copy beside the app by its path", async () => {
   const app = await mkdtemp(join(tmpdir(), "routes-")),
     kit = join(app, "node_modules/kit");
   try {
@@ -49,7 +49,7 @@ test("an installed dicra is imported by its name, a copy beside the app by its p
         await buildRoutes(join(app, "pages"), join(app, "routes.gen.ts"), lib),
       )![1];
     expect(await from(join(kit, "src"))).toBe("kit");
-    expect(await from(join(app, "dicra/src"))).toBe("./dicra/src");
+    expect(await from(join(app, "dicranum/src"))).toBe("./dicranum/src");
   } finally {
     await rm(app, { recursive: true, force: true });
   }

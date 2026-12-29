@@ -7,7 +7,7 @@
  * bands say what a number means, in a word and a colour. How far something has come is <Progress>; how a number changed is a <StatCard> or a chart. Looks: shapes/gauge.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import { computed } from "../reactive";
 import { CHART_WORDS, type ChartWords } from "../words";

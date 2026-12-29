@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
-import { passes } from "dicra";
-import { DateRange, MultiSelect, TextFilter, type Filter } from "dicra/preact";
+import { passes } from "dicranum";
+import { DateRange, MultiSelect, TextFilter, type Filter } from "dicranum/preact";
 
 interface Order { id: number; customer: string; status: string; day: string }
 const states = [{ value: "paid", label: "Paid" }, { value: "open", label: "Open" }];

@@ -1,14 +1,14 @@
 "use client";
 /**
- * dicra's table, filter fields and charts as React components. The page needs dicra's style sheets too, and nothing else of it.
+ * dicranum's table, filter fields and charts as React components. The page needs dicranum's style sheets too, and nothing else of it.
  *
- *   import { DataTable, TextFilter } from "dicra/react";
+ *   import { DataTable, TextFilter } from "dicranum/react";
  *
  *   <TextFilter label="Customer" value={name} onChange={setName} />
  *   <DataTable label="Orders" rows={rows} columns={columns} rowKey="id" cells={{ status: (r) => <Status order={r} /> }} />
  *
- * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicra part go to its
- * error boundary. toReact() makes such a component of any dicra component; <Slot> in it is a place that React fills.
+ * What cells, tools, banner, empty and option give stays in the page's own tree: it has its context, and errors of a dicranum part go to its
+ * error boundary. toReact() makes such a component of any dicranum component; <Slot> in it is a place that React fills.
  */
 import {
   createElement,
@@ -30,7 +30,7 @@ import { layer } from "./frameworks/hooks";
 import * as parts from "./frameworks/parts";
 import * as talk from "./frameworks/talk";
 
-/** A dicra component as a React one. It runs once, when React puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
+/** A dicranum component as a React one. It runs once, when React puts it on the page, and reads its props as they are then: props.rows in a function follows them. */
 export const toReact = /* @__PURE__ */ layer({
   createElement,
   Fragment,

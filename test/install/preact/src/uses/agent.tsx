@@ -1,4 +1,4 @@
-import { Approval, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicra/preact";
+import { Approval, DataTable, Markdown, Message, Sources, Thinking, ToolCall, type TableColumn, type ToolState } from "dicranum/preact";
 
 interface Order { id: number; customer: string; total: number }
 interface Late { thought: string; tool: ToolState; rows?: Order[]; text: string; live: boolean; agreed: boolean | null }

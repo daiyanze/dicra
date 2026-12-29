@@ -8,7 +8,7 @@
  * that open are a <DataTable> with a tree. checks puts a box before each, for several at once; in a field with a label: <TreeSelect>. Looks: shapes/tree.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Child } from "../jsx-runtime";
 import { computed, effect, onMount, signal, untrack, type Signal } from "../reactive";
 import { stepKey } from "../ui/dom";

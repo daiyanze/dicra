@@ -1,4 +1,4 @@
-/** Cloudflare's builder bundles a Worker with the conditions workerd, worker and browser. It is a server: dicra/react and the others must write HTML there. */
+/** Cloudflare's builder bundles a Worker with the conditions workerd, worker and browser. It is a server: dicranum/react and the others must write HTML there. */
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 

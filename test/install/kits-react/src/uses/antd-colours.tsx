@@ -1,8 +1,8 @@
 import { theme } from "antd";
 import { useLayoutEffect } from "react";
 
-/** dicra in the colours of the antd theme around it. Put it once in the page, inside <ConfigProvider>: <DicraColours dark={dark} /> */
-export function DicraColours({ dark = false }: { dark?: boolean }) {
+/** dicranum in the colours of the antd theme around it. Put it once in the page, inside <ConfigProvider>: <DicranumColours dark={dark} /> */
+export function DicranumColours({ dark = false }: { dark?: boolean }) {
   const { token: t } = theme.useToken();
   useLayoutEffect(() => {
     const px = (n: number) => `${n}px`;

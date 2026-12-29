@@ -1,6 +1,6 @@
-/** dicra beside antd, the two libraries under shadcn's components, and form libraries: the samples of KITS.md, walked through by shared/kits.ts. */
-import "dicra/shapes/data.css";
-import "dicra/themes/soft.css";
+/** dicranum beside antd, the two libraries under shadcn's components, and form libraries: the samples of KITS.md, walked through by shared/kits.ts. */
+import "dicranum/shapes/data.css";
+import "dicranum/themes/soft.css";
 import "./shadcn-vars.css";
 import "./uses/shadcn.css";
 import { Dialog as Base } from "@base-ui/react/dialog";
@@ -8,9 +8,9 @@ import { Button, ConfigProvider, Modal, theme } from "antd";
 import { Dialog as Radix } from "radix-ui";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { MultiSelect } from "dicra/react";
+import { MultiSelect } from "dicranum/react";
 import { dialog, form, same, walk } from "../../shared/kits";
-import { DicraColours } from "./uses/antd-colours";
+import { DicranumColours } from "./uses/antd-colours";
 import { AntdReportForm } from "./uses/antd-form";
 import { NameForm } from "./uses/formik";
 import { ReportForm } from "./uses/react-hook-form";
@@ -25,7 +25,7 @@ function App() {
   const [open, setOpen] = useState(false), [antd, setAntd] = useState(false);
   dress = setAntd;
   return <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
-    {antd && <DicraColours dark />}
+    {antd && <DicranumColours dark />}
     <Button onClick={() => setOpen(true)}>antd</Button>
     <Modal open={open} onCancel={() => setOpen(false)} footer={null} title="Orders"><div data-kit="antd"><Status /></div></Modal>
     <Radix.Root><Radix.Trigger>radix</Radix.Trigger><Radix.Portal><Radix.Content data-kit="radix" aria-describedby={undefined}>

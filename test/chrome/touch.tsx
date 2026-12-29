@@ -121,7 +121,7 @@ const drag = async (from: Point, to: Point, up = true, steps = 8) => {
   if (up) await touch("touchEnd");
 };
 const safari = !scrolls && /Version\//.test(navigator.userAgent);
-/** A finger that pushes what the browser itself scrolls. A WebDriver's finger scrolls nothing: there the box goes as far by itself, and what dicra does then is the same. */
+/** A finger that pushes what the browser itself scrolls. A WebDriver's finger scrolls nothing: there the box goes as far by itself, and what dicranum does then is the same. */
 const push = async (el: Element, from: Point, to: Point) => {
   if (scrolls) return drag(from, to);
   el.scrollBy({ left: from[0] - to[0], top: from[1] - to[1], behavior: "smooth" });

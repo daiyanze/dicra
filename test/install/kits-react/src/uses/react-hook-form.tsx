@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Autocomplete, DateRange, MultiSelect } from "dicra/react";
+import { Autocomplete, DateRange, MultiSelect } from "dicranum/react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 

@@ -1,10 +1,10 @@
 /**
- * One version's components, in a page of their own: the build bundles this file once for each version, with that version's dicra and gallery.
+ * One version's components, in a page of their own: the build bundles this file once for each version, with that version's dicranum and gallery.
  *
  *   index.html#ui=quiet&theme=dark&part=button&state=kinds    one state, and its height told to the page around it
  *   index.html#ui=quiet&all=1                                  every state, and a print of each told: two versions with the same prints look the same
  */
-import { render } from "dicra";
+import { render } from "dicranum";
 import { PARTS } from "../examples/gallery/parts";
 
 export interface Print {
@@ -14,7 +14,7 @@ export interface Print {
   wide: boolean;
   /** elements and text; places and sizes; colours and type */ is: [string, string, string];
 }
-export type FrameSays = { from: "dicra-frame"; prints?: Print[]; height?: number };
+export type FrameSays = { from: "dicranum-frame"; prints?: Print[]; height?: number };
 
 const ask = new URLSearchParams(location.hash.slice(1)),
   root = document.documentElement;
@@ -23,7 +23,7 @@ for (const k of ["ui", "theme", "density"]) {
   if (v) root.dataset[k] = v;
 }
 const tell = (m: Omit<FrameSays, "from">) =>
-  parent.postMessage({ from: "dicra-frame", ...m } satisfies FrameSays, "*");
+  parent.postMessage({ from: "dicranum-frame", ...m } satisfies FrameSays, "*");
 // a link in a state leads to a page of the gallery, which is not here
 document.addEventListener("click", (e) => {
   if ((e.target as Element).closest("a")) e.preventDefault();

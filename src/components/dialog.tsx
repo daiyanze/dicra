@@ -12,7 +12,7 @@
  * the details of a row. Looks: shapes/dialog.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import { oops } from "../dev";
 import type { Child } from "../jsx-runtime";
 import { effect, onCleanup, onMount, signal, type Signal } from "../reactive";

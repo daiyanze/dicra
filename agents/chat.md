@@ -1,11 +1,11 @@
 # A talk with a model: <Chat>, <Message>, <Composer>, <Markdown>, <Suggestions>, <Thinking>, <ToolCall>, <Approval>, <Sources>
 
-Every prop with its type and a comment: `components/chat`, `components/composer`, `components/answer`, `components/work`. Nothing else of dicra needs reading to use what is on this page. A whole page to copy: `examples/blocks/ask-data.tsx`.
+Every prop with its type and a comment: `components/chat`, `components/composer`, `components/answer`, `components/work`. Nothing else of dicranum needs reading to use what is on this page. A whole page to copy: `examples/blocks/ask-data.tsx`.
 
-dicra does not talk to a model, and has no key for one. The page asks its own server and writes what comes into a signal; the parts draw it.
+dicranum does not talk to a model, and has no key for one. The page asks its own server and writes what comes into a signal; the parts draw it.
 
 ```tsx
-import { Approval, Chat, Composer, For, LineChart, Markdown, Message, signal, Sources, Suggestions, Thinking, ToolCall } from "dicra";
+import { Approval, Chat, Composer, For, LineChart, Markdown, Message, signal, Sources, Suggestions, Thinking, ToolCall } from "dicranum";
 
 const turns = signal<Turn[]>([]), busy = signal(false);      // Turn: { id, from: "user" | "assistant", text, live, ... }, a new object each time it changes
 let run: AbortController | undefined;

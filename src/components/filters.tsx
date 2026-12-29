@@ -9,7 +9,7 @@
  * Looks: shapes/field.css, combo.css, date.css, chips.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { Filter } from "../data/view";
 import {
   createAutocomplete,

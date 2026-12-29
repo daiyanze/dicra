@@ -1,6 +1,6 @@
 # For a phone: <Screen>, <NavBar>, <TabBar>, <Fab>, <Sheet>, choose, <Wheel>, <Wheels>, <Keypad>, <PullRefresh>, <LoadMore>, <SwipeActions>, <Carousel>, viewImages
 
-Every prop with its type and a comment: `components/appbar`, `components/sheet`, `components/wheel`, `components/touch`, `components/slides`. Nothing else of dicra needs reading to use what is on this page.
+Every prop with its type and a comment: `components/appbar`, `components/sheet`, `components/wheel`, `components/touch`, `components/slides`. Nothing else of dicranum needs reading to use what is on this page.
 
 ```tsx
 const path = signal("/");
@@ -38,4 +38,4 @@ await viewImages(photos, 2);                                                    
 - `load` and `run` return a promise: until it is done they turn and are not called again. What `load` throws is said, with a button to try again.
 - `<SwipeActions>` is the last thing in its row, and the row before it is **one** element; `<Item swipe>` does that. A mouse cannot push: what it holds is in a `<Menu>` too.
 - For a date or a time of day use `<DateField>` and `<TimeField>`: the phone brings its own wheels.
-- In a WebView, `buzz("success")` from `dicra/webview` knocks in the hand, for what the reader did.
+- In a WebView, `buzz("success")` from `dicranum/webview` knocks in the hand, for what the reader did.

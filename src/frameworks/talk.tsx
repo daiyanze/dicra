@@ -1,9 +1,9 @@
 /**
- * dicra's parts for a talk with a model, with props that any framework can give: see parts.tsx. Theirs are read where they are used, so each is
+ * dicranum's parts for a talk with a model, with props that any framework can give: see parts.tsx. Theirs are read where they are used, so each is
  * followed as it changes; only the words and the labels of the buttons are read once.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import * as answer from "../components/answer";
 import type { SourceItem } from "../components/answer";
 import * as chat from "../components/chat";

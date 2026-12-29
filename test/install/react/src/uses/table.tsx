@@ -1,6 +1,6 @@
-import "dicra/filters";
+import "dicranum/filters";
 import { useState } from "react";
-import { DataTable, type TableColumn } from "dicra/react";
+import { DataTable, type TableColumn } from "dicranum/react";
 
 interface Order {
   id: number; customer: string; status: string; total: number;

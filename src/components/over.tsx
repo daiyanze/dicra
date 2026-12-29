@@ -8,7 +8,7 @@
  * shapes/pop.css.
  */
 /** @jsxRuntime automatic */
-/** @jsxImportSource dicra */
+/** @jsxImportSource dicranum */
 import type { MenuBehaviour } from "../headless/menu";
 import type { Child } from "../jsx-runtime";
 import { onCleanup, onMount, signal, untrack } from "../reactive";

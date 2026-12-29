@@ -1,4 +1,4 @@
-/** dicra's documentation, made with dicra: bun run site --serve. The address is kept after the #, so any host of plain files will do. */
+/** dicranum's documentation, made with dicranum: bun run site --serve. The address is kept after the #, so any host of plain files will do. */
 import {
   address,
   appUrl,
@@ -18,7 +18,7 @@ import {
   type Child,
   type PageCtx,
   type PaletteItem,
-} from "dicra";
+} from "dicranum";
 import { ApiList, ApiOne } from "./api";
 import { BLOCK_PAGES, BlockOne, Blocks } from "./blocks";
 import { ChangeOne } from "./changes";
@@ -83,7 +83,7 @@ const PAGES = [
   ...FRAME,
   { href: "/changes", label: t("更改", "Changes") },
 ];
-const REPO = "https://github.com/daiyanze/dicra";
+const REPO = "https://github.com/daiyanze/dicranum";
 /** The columns at the foot. Of the components the ones most looked for, each the way into its group. */
 const FOOT: [title: string, links: { href: string; label: string }[]][] = [
   [t("框架", "Framework"), FRAME.filter((l) => !["/rules", "/api"].includes(l.href))],
@@ -181,7 +181,7 @@ render(document.body, () => (
     <header class="d-top">
       <a href="/" class="d-mark">
         <img src={moss} alt="" width="30" height="30" />
-        dicra
+        dicranum
       </a>
       <nav aria-label={t("站点", "Site")}>
         {TOP.map((l) => (
@@ -225,7 +225,7 @@ render(document.body, () => (
           <div class="d-foot-own">
             <a href="/" class="d-mark">
               <img src={mossLarge} alt="" width="44" height="44" />
-              dicra
+              dicranum
             </a>
             <p>
               {t(
@@ -249,7 +249,7 @@ render(document.body, () => (
         </div>
         <div class="d-foot-end">
           <span>
-            {() => version.value && <a href="/changes">dicra {version.value}</a>}
+            {() => version.value && <a href="/changes">dicranum {version.value}</a>}
             <a href={`${REPO}/blob/main/LICENSE`}>{t("MIT 许可", "MIT licence")}</a>
           </span>
           <Languages />
@@ -338,8 +338,8 @@ startRouter({
           at="/frameworks"
           title={t("用在 React、Vue 里", "In React, Vue and others")}
           about={t(
-            "React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicra 的表格、筛选、图表和 AI 对话当自己的组件写。后半页讲全部参数、写法规则和服务端渲染。",
-            "A page in React, Preact, Vue or Svelte stays as it is and uses dicra's table, filters, charts and AI chat like components of its own. The second half has every prop, the rules, and rendering on a server.",
+            "React、Preact、Vue 和 Svelte 的页面不用改，直接拿 dicranum 的表格、筛选、图表和 AI 对话当自己的组件写。后半页讲全部参数、写法规则和服务端渲染。",
+            "A page in React, Preact, Vue or Svelte stays as it is and uses dicranum's table, filters, charts and AI chat like components of its own. The second half has every prop, the rules, and rendering on a server.",
           )}
           md={d.docs.frameworks}
           d={d}
@@ -356,8 +356,8 @@ startRouter({
           at="/kits"
           title={t("和别的组件库一起用", "With other libraries")}
           about={t(
-            "页面已经有 Ant Design、shadcn 或 Element Plus 时，怎么让 dicra 的表格和筛选跟着它的颜色和深浅走，怎么放进 React Hook Form、VeeValidate 等表单库。例子都能直接抄。",
-            "How dicra's table and filters take on the colours of Ant Design, shadcn or Element Plus, in light and dark, and how they go into React Hook Form, VeeValidate and other form libraries. Every example can be copied as it is.",
+            "页面已经有 Ant Design、shadcn 或 Element Plus 时，怎么让 dicranum 的表格和筛选跟着它的颜色和深浅走，怎么放进 React Hook Form、VeeValidate 等表单库。例子都能直接抄。",
+            "How dicranum's table and filters take on the colours of Ant Design, shadcn or Element Plus, in light and dark, and how they go into React Hook Form, VeeValidate and other form libraries. Every example can be copied as it is.",
           )}
           md={d.docs.kits}
           d={d}

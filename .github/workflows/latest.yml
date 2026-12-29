@@ -57,7 +57,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="dicra 和各框架的最新版不兼容"
+          title="dicranum 和各框架的最新版不兼容"
           open=$(gh api "$ISSUES?state=open&creator=github-actions%5Bbot%5D&per_page=100" | jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
           if [ "$RESULT" = success ]; then
             [ -z "$open" ] && exit
@@ -67,7 +67,7 @@ jobs:
           fi
           fence='~~~~~~~~'
           printf -v body '%s\n' \
-            "每周检查没有通过：用 npm 上各框架的最新版装 dicra，有地方出错。[运行记录]($RUN)" "" \
+            "每周检查没有通过：用 npm 上各框架的最新版装 dicranum，有地方出错。[运行记录]($RUN)" "" \
             "\`(newer)\` 是比 CI 平时用的更新的版本，\`(fail)\` 是出错的地方。在本地重现：\`bun run test:package --latest\`" "" \
             "$fence" "${LOG:-没有输出：还没开始检查就出错了，看运行记录。}" "$fence"
           if [ -n "$open" ]; then
