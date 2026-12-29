@@ -121,7 +121,7 @@
   background: var(--tabbar-on-bg, none);
 }
 .tabbar a:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .tabbar small {

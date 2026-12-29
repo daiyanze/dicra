@@ -35,7 +35,7 @@
   background: var(--ui-accent);
 }
 .tbl-grip:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 /* once one was drawn: each column has its width, and the last one what is left */
@@ -230,7 +230,7 @@
   opacity: 0.6;
 }
 .picked-bar button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 1px;
 }
 @media (pointer: coarse) {

@@ -15,6 +15,7 @@
   --ui-accent: light-dark(#0b0b0b, #f3f3f3);
   --ui-on-accent: light-dark(#ffffff, #0c0c0c);
   --ui-focus: light-dark(#2f6db5, #6ea1dc);
+  --ui-ring: 2px;
   --ui-hover: light-dark(#f0f0f0, #242424);
   --ui-selected: light-dark(#e3edf8, #1c2c44);
   --ui-good: light-dark(#0a6b27, #4ade80);

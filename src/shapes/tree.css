@@ -36,7 +36,7 @@
   font-weight: var(--ui-strong);
 }
 .tree li:focus-visible > .tree-row {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .tree-turn {

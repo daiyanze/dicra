@@ -45,7 +45,7 @@
 }
 .crumbs a:focus-visible,
 .pages :is(a, button):focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 1px;
 }
 .pages {
@@ -178,7 +178,7 @@
   text-underline-offset: 0.2em;
 }
 .stages a:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .stages[data-down] {

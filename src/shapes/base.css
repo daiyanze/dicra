@@ -51,7 +51,7 @@
   text-decoration-color: currentColor;
 }
 :where(.ui-page a:not([class]):focus-visible) {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 

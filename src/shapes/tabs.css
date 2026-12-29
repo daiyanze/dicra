@@ -2,11 +2,19 @@
 :where([data-ui]) {
   --tabs-bg: initial;
   --tabs-bg-on: initial;
+  --tabs-edge: initial;
   --tabs-edge-on: initial;
   --tabs-fg-on: initial;
+  --tabs-font: initial;
   --tabs-gap: initial;
+  --tabs-group-fg: initial;
+  --tabs-group-gap: initial;
+  --tabs-group-h: initial;
+  --tabs-group-pad: initial;
+  --tabs-group-text: initial;
   --tabs-h: initial;
   --tabs-hover: initial;
+  --tabs-item-pad: initial;
   --tabs-line: initial;
   --tabs-line-w: initial;
   --tabs-pad: initial;
@@ -15,8 +23,11 @@
   --tabs-r: initial;
   --tabs-rule: initial;
   --tabs-slide: initial;
+  --tabs-text: initial;
   --tabs-w: initial;
+  --tabs-weight: initial;
   --tabs-weight-on: initial;
+  --tabs-wrap: initial;
 }
 .tabs {
   min-width: 0;
@@ -27,6 +38,7 @@
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: var(--tabs-wrap, nowrap);
   box-sizing: border-box;
   width: var(--tabs-w, auto);
   max-width: 100%;
@@ -46,13 +58,16 @@
   text-decoration: none;
   flex: none;
   min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1));
-  padding: 0 var(--ui-space-3);
+  padding: 0 var(--tabs-item-pad, var(--ui-space-3));
   border: 0;
   border-bottom: var(--tabs-line-w, 2px) solid transparent;
   border-radius: var(--tabs-r, var(--ui-r-sm) var(--ui-r-sm) 0 0);
   background: none;
   color: var(--ui-muted);
   font: inherit;
+  font-family: var(--tabs-font, inherit);
+  font-size: var(--tabs-text, inherit);
+  font-weight: var(--tabs-weight, inherit);
   cursor: pointer;
 }
 .tabs-list > :hover:not(:disabled) {
@@ -104,7 +119,7 @@
   cursor: default;
 }
 .tabs :is(.tabs-list > *, .tabs-panel):focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .tabs-panel {
@@ -118,22 +133,27 @@
 }
 /* a choice within a tab */
 .tabs-list[data-kind="group"] {
+  gap: var(--tabs-group-gap, var(--tabs-gap, var(--ui-space-1)));
   border-bottom: 0;
 }
 .tabs-list[data-kind="group"] > * {
-  min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1) * 0.875);
-  padding: 0 var(--ui-space-2);
-  border: 1px solid transparent;
+  min-height: calc(
+    var(--tabs-group-h, calc(var(--tabs-h, var(--ui-control-h)) * 0.875)) *
+    var(--ui-density, 1)
+  );
+  padding: 0 var(--tabs-group-pad, var(--ui-space-2));
+  border: 1px solid var(--tabs-edge, transparent);
   border-radius: var(--tabs-r, var(--ui-r-md));
-  font-size: var(--ui-text-sm);
+  color: var(--tabs-group-fg, var(--ui-muted));
+  font-size: var(--tabs-group-text, var(--ui-text-sm));
 }
-.tabs-list[data-kind="group"] > [aria-current] {
+.tabs-list[data-kind="group"] > :is([aria-selected="true"], [aria-current]) {
   border-color: var(--tabs-edge-on, var(--ui-line));
   background: var(--tabs-bg-on, var(--ui-selected));
   color: var(--tabs-fg-on, var(--ui-fg));
 }
 @supports not (anchor-scope: --a) {
-  .tabs-list[data-kind="group"] > [aria-current] {
+  .tabs-list[data-kind="group"] > :is([aria-selected="true"], [aria-current]) {
     background: var(--tabs-pill, var(--tabs-bg-on, var(--ui-selected)));
   }
 }

@@ -37,7 +37,7 @@
   "the line between rows, as a whole: `1px solid var(--ui-line)`": "行与行之间的线，写完整：`1px solid var(--ui-line)`",
   "how thick arrows and ticks are drawn": "箭头和对勾的线有多粗",
   "the main button, and the text on it": "主按钮，和它上面的文字",
-  "the ring round what has the focus": "焦点所在处外面的那一圈",
+  "the ring round what has the focus: its colour, how thick it is": "焦点所在处外面的那一圈：颜色，和它有多粗",
   "a row under the pointer or the keys, a row that is picked": "鼠标或键盘停在上面的行，勾选了的行",
   "text that says it went well, and what it stands on": "表示顺利的文字，和它的底色",
   "the same for a warning": "警告，用法同上",

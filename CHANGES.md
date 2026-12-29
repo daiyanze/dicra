@@ -3,6 +3,16 @@
 每个版本一节，最新的在最上面，写给用 dicranum 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
+## 未发布
+
+## 0.2.1 · 2026-12-29
+
+- 要核对：`newspaper` 主题改成和 Breaker Delta 的报纸版面一样：报纸灰底上是黑墨，夜里是近黑的底（以前是深蓝）；没有另一种底色，菜单和输入框都用纸的颜色。按钮和标签页的字是衬线体；按钮是 2px 的框，指着时反色，小按钮 1px 的框；标签页选中的一项是墨色底；控件高 44px，按钮高 48px；焦点环 3px；提示框是双线。中文字体先找 Noto Serif SC 和 Noto Sans SC。
+- 主题新增全局变量 `--ui-ring`：焦点环多粗。自己写的主题不写也行，取 `soft` 的 2px。
+- 按钮新增主题变量 `--btn-fg-on`、`--btn-main-bg-on`、`--btn-main-fg-on`（指着时的颜色）、`--btn-font`、`--btn-text`、`--btn-small-border`、`--btn-small-h`、`--btn-small-pad`、`--btn-small-text`、`--btn-wrap`（长的字折行）；标签页新增 `--tabs-font`、`--tabs-text`、`--tabs-weight`、`--tabs-group-fg`、`--tabs-edge`、`--tabs-group-h`、`--tabs-group-gap`、`--tabs-group-pad`、`--tabs-group-text`、`--tabs-item-pad`、`--tabs-wrap`（放不下时折行）。不写就和以前一样。
+- `Button` 做成链接时可以写 `download`：点了存成这个名字的文件。
+- 禁用的 `Button` 被指着时不再变色。
+
 ## 0.2.0 · 2026-12-29
 
 - 新增 `DateTimeField`：日期和时间一起选，值是 `"2026-12-24T14:30"`。`step={900}` 只给整刻钟，`min` 和 `max` 可以带时间，手机上用系统自己的滚轮。

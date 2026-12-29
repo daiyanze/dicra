@@ -27,7 +27,7 @@
   background: var(--ui-hover);
 }
 .mbar > span > button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
 }
 .tools {
   display: inline-flex;

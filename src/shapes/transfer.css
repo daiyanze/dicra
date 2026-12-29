@@ -133,11 +133,11 @@
   cursor: not-allowed;
 }
 .transfer :is(input, .transfer-box):focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 0;
 }
 .transfer-box:focus-visible [data-active] {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .transfer .cmb-says {
