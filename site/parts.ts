@@ -209,6 +209,61 @@ const FAMILIES: Family[] = [
     ],
   },
   {
+    part: "extras",
+    files: ["components/extras"],
+    shapes: ["extras"],
+    uses: "extras",
+    pages: [
+      {
+        id: "group-rows",
+        title: t("分组和小计", "Groups with sums"),
+        names: "groupRows",
+        about: t(
+          "把表格的行按一列分组，每组一行小计，可以收起，还可以加一行总计。小计算的是筛选后的所有页，不只是这一页。",
+          "Puts the rows of a table in groups by a column, each under a row with its sums that closes it, and a last row with all of them. The sums are of all pages that pass the filters, not only this one.",
+        ),
+        also: ["answerGroups", "GroupOptions", "GroupedPage", "RowGroup"],
+        states: ["rows in groups with their sums"],
+        vars: ["--tbl-group"],
+      },
+      {
+        id: "column-widths",
+        title: t("调列宽", "Column widths"),
+        names: "columnWidths",
+        about: t(
+          "拖列名右边的线调宽窄，也能用方向键；双击按内容调到合适。可以记住，下次打开还是这个宽度。",
+          "Drag the line at the end of a column's name, or use the arrow keys; a double click fits the column to its text. The widths can be kept for the next visit.",
+        ),
+        also: ["WidthOptions", "TableExtra"],
+        states: ["columns to draw wider, a file to save"],
+        vars: ["--tbl-grip"],
+      },
+      {
+        id: "csv-button",
+        title: t("导出 CSV", "CSV export"),
+        names: "csvButton",
+        about: t(
+          "把筛选后的全部行存成文件，不只是这一页。数据在服务器上时一页一页取。Excel 打开中文不会乱码。",
+          "Saves all rows that pass the filters as a file, not only those of this page. Rows on a server are asked for a page after another. Excel reads every language in it.",
+        ),
+        also: ["saveCsv", "csvOf", "allRows", "saveFile", "CsvOptions"],
+        states: ["columns to draw wider, a file to save"],
+        vars: [],
+      },
+      {
+        id: "picked-bar",
+        title: t("批量操作栏", "Picked bar"),
+        names: "PickedBar",
+        about: t(
+          "选中表格的行时出现在屏幕底部：选了几行、能做什么、取消选择。也可以一次选中筛选后的全部行。",
+          "Comes up at the foot of the screen when rows of a table are picked: how many, what can be done with them, and a way to let go. It can also pick every row that passes the filters.",
+        ),
+        states: ["what to do with the picked rows"],
+        vars: ["--picked"],
+      },
+    ],
+  },
+  {
     part: "edit",
     files: ["components/edit"],
     shapes: ["edit"],
@@ -1458,6 +1513,10 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
     [
       "table",
       "edit-cell",
+      "group-rows",
+      "column-widths",
+      "csv-button",
+      "picked-bar",
       "table-filter",
       "text-filter",
       "number-range",
@@ -1566,6 +1625,9 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. */
 const STATES: Record<string, string> = {
+  "columns to draw wider, a file to save": "调列宽、导出文件",
+  "rows in groups with their sums": "分组和小计",
+  "what to do with the picked rows": "选中后能做什么",
   "a talk": "一段对话",
   "questions to begin with": "用来开头的问题",
   "still being written": "还在写",

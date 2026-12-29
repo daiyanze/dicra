@@ -13,7 +13,7 @@ This page is for every task. Of the others, read those for what you build.
 
 | You need | Read |
 | --- | --- |
-| A list with rows: `createTable`, `<DataTable>`, `<EditCell>`, `<TableFilter>`, `<FilterChips>` | [agents/table.md](agents/table.md) |
+| A list with rows: `createTable`, `<DataTable>`, `<EditCell>`, `<TableFilter>`, `<FilterChips>`; `columnWidths`, `csvButton`, `groupRows`, `<PickedBar>` | [agents/table.md](agents/table.md) |
 | Filters for a chart or cards: `<TextFilter>`, `<NumberRange>`, `<DateRange>`, `<MultiSelect>`, `<Autocomplete>`, `<Chips>`; `liveData` | [agents/filters.md](agents/filters.md) |
 | `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<PieChart>`, `<ScatterChart>`, `<Heatmap>`, `<Gauge>`, `<Sparkline>` | [agents/charts.md](agents/charts.md) |
 | `<Button>`, `<Dialog>`, `ask`, `<Tip>`, `<Menu>`, `<Popup>`, `<ContextMenu>`, `<HoverCard>`, `<Menubar>`, `<Toolbar>`, `<CopyButton>`, `toast`, `popover`, `dropdown` | [agents/actions.md](agents/actions.md) |
@@ -224,9 +224,9 @@ startRouter({
 - Routes are plain functions here. With many pages, one file each: `["/books", pageRoute(() => import("./pages/books"))]`, or a pages folder (above).
 - A page draws with `show(() => ...)`: what it makes inside ends when the next page is drawn. Loading comes before it, with `await`.
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
-- Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it and changes the theme while you look.
+- Every component in every state, with its code: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it in every theme.
 - Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in, sign up, app frame, phone).
-- A whole app to copy from: `examples/shop` (overview, list, detail, form).
+- A whole app to copy: `examples/shop`.
 
 ## In a React, Preact, Vue or Svelte app
 

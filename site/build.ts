@@ -164,7 +164,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
     }
     const uses = Object.fromEntries(
       await Promise.all(
-        ["table", "filters", "charts", "chat", "agent"].map(async (part) => [
+        ["table", "extras", "filters", "charts", "chat", "agent"].map(async (part) => [
           part,
           Object.fromEntries(
             await Promise.all(
