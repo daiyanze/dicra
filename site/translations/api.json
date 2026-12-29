@@ -303,6 +303,7 @@
   "What it does in words, for a button that shows only an icon.": "用文字说明它做什么，给只有图标的按钮用。",
   "While true it turns, says so to a screen reader, keeps the focus, and takes no press.": "为 true 时按钮转起来，并告诉读屏软件，焦点还在，点了没反应。",
   "Makes it a link.": "写了它就是链接。",
+  "On a link: the file name it is saved under, instead of being opened.": "写在链接上：点了存成这个名字的文件，而不是打开。",
   "A part of the page with its own heading. level: 2 unless the page is deeper in.": "页面里有自己标题的一块。level：默认 2，在更深的地方要改。",
   "Grey shapes where something will be: lines of text, or a box with a height. A screen reader hears label once.": "内容还没到时占位的灰块：几行文字，或一个有高度的盒子。读屏软件只会听到一次 label。",
   "Written out: \"1,284\", \"$12.4K\". A function for one that changes.": "写好的文字：\"1,284\"、\"$12.4K\"。会变时写函数。",

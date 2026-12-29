@@ -88,7 +88,7 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | `--ui-rule` | the line between rows, as a whole: `1px solid var(--ui-line)` |
 | `--ui-stroke` | how thick arrows and ticks are drawn |
 | `--ui-accent` `--ui-on-accent` | the main button, and the text on it |
-| `--ui-focus` | the ring round what has the focus |
+| `--ui-focus` `--ui-ring` | the ring round what has the focus: its colour, how thick it is |
 | `--ui-hover` `--ui-selected` | a row under the pointer or the keys, a row that is picked |
 | `--ui-good` `--ui-good-bg` | text that says it went well, and what it stands on |
 | `--ui-warn` `--ui-warn-bg` | the same for a warning |
@@ -128,8 +128,8 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | the calendar of a date range | `--date-bg` `--date-day` `--date-r` | .date |
 | the filters that are on | `--chip-bg` `--chip-border` `--chip-r` | .chips (`<Chips>`, `<FilterChips>`) |
 | charts, sparkline | `--cht-axis` `--cht-band` `--cht-bar-r` `--cht-bg` `--cht-font` `--cht-line` `--cht-tip-bg` `--cht-wash` `--cht-wash-stacked` `--spark-h` `--spark-line` `--spark-w` | .cht (`<LineChart>` and the others), .spark |
-| button | `--btn-bg` `--btn-bg-on` `--btn-border` `--btn-fg` `--btn-h` `--btn-lift` `--btn-main-bg` `--btn-main-fg` `--btn-pad` `--btn-press` `--btn-r` `--btn-shadow` `--btn-weight` | .btn (`<Button>`) |
-| tabs | `--tabs-bg` `--tabs-bg-on` `--tabs-edge-on` `--tabs-fg-on` `--tabs-gap` `--tabs-h` `--tabs-hover` `--tabs-line` `--tabs-line-w` `--tabs-pad` `--tabs-pill` `--tabs-pill-shadow` `--tabs-r` `--tabs-rule` `--tabs-slide` `--tabs-w` `--tabs-weight-on` | .tabs (`<Tabs>`, `<LinkTabs>`) |
+| button | `--btn-bg` `--btn-bg-on` `--btn-border` `--btn-fg` `--btn-fg-on` `--btn-h` `--btn-lift` `--btn-main-bg` `--btn-main-bg-on` `--btn-main-fg` `--btn-main-fg-on` `--btn-pad` `--btn-press` `--btn-r` `--btn-shadow` `--btn-small-border` `--btn-small-h` `--btn-small-pad` `--btn-small-text` `--btn-text` `--btn-weight` | .btn (`<Button>`) |
+| tabs | `--tabs-bg` `--tabs-bg-on` `--tabs-edge` `--tabs-edge-on` `--tabs-fg-on` `--tabs-gap` `--tabs-group-gap` `--tabs-group-h` `--tabs-h` `--tabs-hover` `--tabs-line` `--tabs-line-w` `--tabs-pad` `--tabs-pill` `--tabs-pill-shadow` `--tabs-r` `--tabs-rule` `--tabs-slide` `--tabs-w` `--tabs-weight-on` | .tabs (`<Tabs>`, `<LinkTabs>`) |
 | dialog | `--dlg-bg` `--dlg-font` `--dlg-gap` `--dlg-grow` `--dlg-max-h` `--dlg-pad` `--dlg-r` `--dlg-rule` `--dlg-side-r` `--dlg-side-w` `--dlg-w` | .dlg (`<Dialog>`) |
 | cards, a number, what waits | `--card-bg` `--card-border` `--card-font` `--card-min` `--card-pad` `--card-r` `--card-shadow` `--skel-bg` `--stat-line-h` `--stat-size` | .card, .stat, .skel (components/card.tsx) |
 | the frame of an app | `--shell-bg` `--shell-border` `--shell-on` `--shell-on-fg` `--shell-pad` `--shell-r` `--shell-w` | .shell (`<Shell>`) |

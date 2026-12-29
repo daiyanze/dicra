@@ -309,7 +309,7 @@
 }
 .tbl :is(button, select, input):focus-visible,
 .tbl-box:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 1px;
 }
 .tbl-box:focus-visible {

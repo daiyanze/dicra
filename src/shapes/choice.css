@@ -50,7 +50,7 @@
   cursor: inherit;
 }
 .radios input:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 :is(.radios, .segm) label:has(:disabled) {
@@ -103,7 +103,7 @@
   box-shadow: var(--segm-shadow, 0 0 0 1px var(--ui-line));
 }
 .segm label:has(:focus-visible) {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 1px;
 }
 @supports (anchor-scope: --a) {

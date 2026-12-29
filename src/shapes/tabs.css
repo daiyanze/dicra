@@ -2,9 +2,12 @@
 :where([data-ui]) {
   --tabs-bg: initial;
   --tabs-bg-on: initial;
+  --tabs-edge: initial;
   --tabs-edge-on: initial;
   --tabs-fg-on: initial;
   --tabs-gap: initial;
+  --tabs-group-gap: initial;
+  --tabs-group-h: initial;
   --tabs-h: initial;
   --tabs-hover: initial;
   --tabs-line: initial;
@@ -104,7 +107,7 @@
   cursor: default;
 }
 .tabs :is(.tabs-list > *, .tabs-panel):focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .tabs-panel {
@@ -118,12 +121,16 @@
 }
 /* a choice within a tab */
 .tabs-list[data-kind="group"] {
+  gap: var(--tabs-group-gap, var(--tabs-gap, var(--ui-space-1)));
   border-bottom: 0;
 }
 .tabs-list[data-kind="group"] > * {
-  min-height: calc(var(--tabs-h, var(--ui-control-h)) * var(--ui-density, 1) * 0.875);
+  min-height: calc(
+    var(--tabs-group-h, calc(var(--tabs-h, var(--ui-control-h)) * 0.875)) *
+    var(--ui-density, 1)
+  );
   padding: 0 var(--ui-space-2);
-  border: 1px solid transparent;
+  border: 1px solid var(--tabs-edge, transparent);
   border-radius: var(--tabs-r, var(--ui-r-md));
   font-size: var(--ui-text-sm);
 }

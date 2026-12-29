@@ -1,22 +1,23 @@
-/* newspaper: newsprint grey by day, ink blue by night. Square corners, thin rules, serif titles, no boxes that float. The page brings the typefaces, Fraunces and Instrument Sans; without them the serif and the sans of the system stand in. light-dark(a, b): a in light, b in dark. */
+/* newspaper: black ink on newsprint grey, at night pale ink on near-black. Square corners, thin rules, serif titles, buttons that invert under the pointer, no boxes that float. The page brings the typefaces, Fraunces and Instrument Sans (Noto Serif SC and Noto Sans SC for Chinese); without them the serif and the sans of the system stand in. light-dark(a, b): a in light, b in dark. */
 [data-ui="newspaper"] {
-  --ui-bg: light-dark(#e2e0da, #0e1b2a);
-  --ui-surface: light-dark(#e9e7e1, #142437);
-  --ui-raised: light-dark(#efede8, #182a40);
-  --ui-veil: light-dark(#14263b59, #00000099);
-  --ui-field: light-dark(#e9e7e1, #142437);
-  --ui-field-hover: light-dark(#d9d6cd, #1f3550);
-  --ui-fg: light-dark(#14263b, #efe9d8);
-  --ui-muted: light-dark(#435160, #a9b4bf);
-  --ui-line: light-dark(#14263b40, #efe9d833);
-  --ui-edge: 1px solid light-dark(#14263b, #a9b4bf);
+  --ui-bg: light-dark(#e2e0da, #14171c);
+  --ui-surface: light-dark(#e2e0da, #14171c);
+  --ui-raised: light-dark(#e2e0da, #14171c);
+  --ui-veil: light-dark(#19191959, #00000099);
+  --ui-field: light-dark(#e2e0da, #14171c);
+  --ui-field-hover: light-dark(#d5d3cc, #232830);
+  --ui-fg: light-dark(#191919, #e9e6dd);
+  --ui-muted: light-dark(#4c4c4c, #a8aaa7);
+  --ui-line: light-dark(#8d8b85, #4b5058);
+  --ui-edge: 1px solid var(--ui-fg);
   --ui-rule: 1px solid var(--ui-line);
   --ui-stroke: 1.5px;
-  --ui-accent: light-dark(#14263b, #efe9d8);
-  --ui-on-accent: light-dark(#e2e0da, #0e1b2a);
+  --ui-accent: light-dark(#191919, #e9e6dd);
+  --ui-on-accent: light-dark(#e2e0da, #14171c);
   --ui-focus: light-dark(#1b55c0, #8fb2ff);
-  --ui-hover: light-dark(#d9d6cd, #1b2f47);
-  --ui-selected: light-dark(#d2daea, #24405f);
+  --ui-ring: 3px;
+  --ui-hover: light-dark(#d5d3cc, #232830);
+  --ui-selected: light-dark(#cbc8bf, #2f3640);
   --ui-good: light-dark(#0b5c36, #7fd6a4);
   --ui-good-bg: light-dark(#cfe3d3, #17382d);
   --ui-warn: light-dark(#744000, #f4c535);
@@ -28,15 +29,16 @@
   --ui-chart-3: light-dark(#1f8c75, #35d0b4);
   --ui-chart-4: light-dark(#4f3a08, #e8ba14);
   --ui-chart-5: light-dark(#8107ae, #b06fdc);
-  --ui-chart-6: light-dark(#475d74, #aabbd0);
-  --ui-grid: light-dark(#cbc8be, #263a50);
+  --ui-chart-6: light-dark(#5c5c5c, #b5b5ae);
+  --ui-grid: light-dark(#c6c3bb, #31363e);
   --ui-font:
-    "Instrument Sans", system-ui, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+    "Instrument Sans", "Noto Sans SC", system-ui, "PingFang SC", "Hiragino Sans", "Microsoft YaHei",
+    sans-serif;
   --ui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ui-text-sm: 13px;
   --ui-text-md: 15px;
   --ui-text-lg: 19px;
-  --ui-text-xl: 32px;
+  --ui-text-xl: 40px;
   --ui-leading: 1.5;
   --ui-weight: 400;
   --ui-strong: 700;
@@ -50,20 +52,25 @@
   --ui-r-md: 0px;
   --ui-r-lg: 0px;
   --ui-shadow-field: none;
-  --ui-shadow-over: 3px 3px 0 light-dark(#14263b33, #00000080);
+  --ui-shadow-over: 3px 3px 0 var(--ui-line);
   --ui-fast: 0.12s;
   --ui-slow: 0.2s;
   --ui-ease: ease-out;
   --ui-spring: ease-out;
   --ui-open: 0s;
-  --ui-control-h: 40px;
-  --ui-row-h: 40px;
+  --ui-control-h: 44px;
+  --ui-row-h: 44px;
   --ui-cell-x: 10px;
-  --head-font: "Fraunces", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
-  --card-font: "Fraunces", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
-  --cht-font: "Fraunces", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
-  --dlg-font: "Fraunces", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
-  --prose-font: "Fraunces", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --head-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --card-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --cht-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --dlg-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
+  --prose-font:
+    "Fraunces", "Noto Serif SC", Georgia, "Songti SC", "Hiragino Mincho ProN", "SimSun", serif;
   --card-bg: transparent;
   --card-border: 0 solid;
   --card-pad: 0px;
@@ -72,7 +79,32 @@
   --tbl-head-fg: var(--ui-fg);
   --tbl-row-on: var(--ui-hover);
   --cht-bar-r: 0px;
+  --btn-bg: transparent;
+  --btn-bg-on: var(--ui-fg);
+  --btn-fg-on: var(--ui-bg);
+  --btn-main-bg-on: transparent;
+  --btn-main-fg-on: var(--ui-fg);
+  --btn-lift: none;
+  --btn-border: 2px solid var(--ui-fg);
+  --btn-h: 48px;
+  --btn-pad: 20px;
+  --btn-text: 17px;
   --btn-weight: 600;
+  --btn-small-border: 1px solid var(--ui-fg);
+  --btn-small-h: 44px;
+  --btn-small-pad: 16px;
+  --btn-small-text: 15px;
+  --tabs-rule: 4px solid var(--ui-fg);
+  --tabs-line-w: 0px;
+  --tabs-gap: 0px;
+  --tabs-bg-on: var(--ui-fg);
+  --tabs-fg-on: var(--ui-bg);
+  --tabs-edge: var(--ui-fg);
+  --tabs-edge-on: var(--ui-fg);
+  --tabs-group-gap: 8px;
+  --tabs-group-h: 44px;
+  --fld-pad: 12px;
+  --alert-border: 5px double var(--ui-fg);
   --badge-bg: transparent;
   --badge-border: 1px solid;
   --chip-bg: transparent;

@@ -19,7 +19,7 @@
   cursor: text;
 }
 .tags-box:has(> input:focus) {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 0;
 }
 .tags-box[data-off] {
@@ -80,7 +80,7 @@
   outline-offset: 2px;
 }
 .swatches button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 @media (pointer: coarse) {

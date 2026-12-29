@@ -27,7 +27,7 @@
   scrollbar-width: thin;
 }
 .chat-box:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .chat-list,
@@ -72,7 +72,7 @@
   display: none;
 }
 .chat-down:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 :is(.chat-down, .send) svg {
@@ -204,7 +204,7 @@ a.cite:hover {
   background: var(--ui-field-hover);
 }
 .step-body pre:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 .chat-wait {
@@ -239,7 +239,7 @@ a.cite:hover {
   color: var(--ui-fg);
 }
 .step summary:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .step summary > span {
@@ -379,7 +379,7 @@ a.cite:hover {
   text-underline-offset: 0.2em;
 }
 .sources a:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .sources small {
@@ -398,7 +398,7 @@ a.cite:hover {
   outline: none;
 }
 .approve:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .approve > b {
@@ -457,7 +457,7 @@ a.cite:hover {
   background: var(--ui-hover);
 }
 .hints button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 
@@ -474,7 +474,7 @@ a.cite:hover {
 }
 .send:has(textarea:focus-visible),
 .send[data-over] {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -1px;
 }
 .send textarea {
@@ -549,7 +549,7 @@ a.cite:hover {
   background: var(--ui-field-hover);
 }
 .send-files button:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: -2px;
 }
 :is(.send, .approve) .ui-error {

@@ -28,7 +28,7 @@
   scroll-snap-stop: always;
 }
 .slides-row:focus-visible {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .slides-foot {

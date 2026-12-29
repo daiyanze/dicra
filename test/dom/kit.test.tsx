@@ -59,7 +59,9 @@ test("Button: no submit unless told, no press while busy, a link with href, word
         Save
       </Button>
       <Button type="submit">Send</Button>
-      <Button href="/x">All</Button>
+      <Button href="/x" download="x.csv">
+        All
+      </Button>
       <Button label="Close" icon="×" />
     </>
   ));
@@ -80,7 +82,8 @@ test("Button: no submit unless told, no press while busy, a link with href, word
     send.type,
     link.tagName,
     link.getAttribute("href"),
-  ]).toEqual([["press"], "false", "submit", "A", "/x"]);
+    link.getAttribute("download"),
+  ]).toEqual([["press"], "false", "submit", "A", "/x", "x.csv"]);
   expect([
     close.getAttribute("aria-label"),
     close.querySelector("[aria-hidden]")!.textContent,

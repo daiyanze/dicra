@@ -98,11 +98,11 @@
   box-shadow: 0 0 0 2px var(--slide-fg, var(--ui-accent));
 }
 .slide-line input:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 4px;
 }
 .slide-line input:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 4px;
 }
 /* two on one line: only the knobs are pressed */
@@ -158,7 +158,7 @@
   fill: var(--star-on, var(--ui-accent));
 }
 .stars label:has(:focus-visible) {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
 }
 .stars label:has(:disabled) {
   opacity: 0.5;
@@ -275,7 +275,7 @@
   cursor: inherit;
 }
 .file-drop:has(:focus-visible) {
-  outline: 2px solid var(--ui-focus);
+  outline: var(--ui-ring) solid var(--ui-focus);
   outline-offset: 2px;
 }
 .file-list {
