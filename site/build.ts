@@ -156,7 +156,9 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         sizes: diffSizes(a.is.sizes, b.is.sizes),
         pulls: log.split("\x1e").flatMap((l) => {
           const m = /Merge pull request #(\d+)[^\x1f]*\x1f([^\n]*)/.exec(l);
-          return m ? [{ number: Number(m[1]), title: m[2] || `#${m[1]}` }] : [];
+          // titles from before the name changed
+          const title = m?.[2].replace(/\bdicra\b/g, "dicranum");
+          return m ? [{ number: Number(m[1]), title: title || `#${m[1]}` }] : [];
         }),
       });
     }
