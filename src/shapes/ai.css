@@ -1,6 +1,0 @@
-/* all that the parts of a talk with a model draw, in dicranum/react, dicranum/preact, dicranum/vue and dicranum/svelte: beside data.css, for the tables and charts in the answers */
-@import "./base.css";
-@import "./button.css";
-@import "./chat.css";
-@import "./code.css";
-@import "./text.css";

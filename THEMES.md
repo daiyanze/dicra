@@ -3,8 +3,11 @@
 Three layers, each in its own files:
 
 - **Behaviour** (`src/headless/`): keys, focus, ARIA. No looks.
-- **Shape** (`src/shapes/`): one CSS file per component. Every colour and size in it is a variable.
-- **Theme** (`src/themes/`): values for the variables, nothing else.
+- **Shape** (`shapes/`): one CSS file per component. Every colour and size in it is a variable.
+- **Theme** (`themes/`): values for the variables, nothing else.
+
+Shapes and themes are those of [rotalacss](https://github.com/daiyanze/rotalacss), a design system in plain CSS that also works without dicranum. They come inside this package: there is
+nothing more to install.
 
 ```html
 <link rel="stylesheet" href="dicranum/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses -->
@@ -32,8 +35,9 @@ One rule that sets variables. Colours are `light-dark(light, dark)`, so there is
 ```
 
 - What a theme leaves out of the first table comes from the theme around it: on `<html>`, that is soft. What it leaves out of the second table
-  is not inherited: a theme that sets no `--btn-r` has buttons with `--ui-r-md`, though soft's are round. A theme in `src/themes/` sets every variable in the first
-  table; `bun test` checks it, and the contrast of its text in light and dark.
+  is not inherited: a theme that sets no `--btn-r` has buttons with `--ui-r-md`, though soft's are round. A theme that comes with dicranum sets every variable in the
+  first table.
+- `dicranum/themes/blank.css` has thin lines, text and nothing else: load it, write `data-ui="blank"`, and begin from there.
 - To change one component only, set its own variable (second table) in the theme, on a part of the page, or on one element:
   `<div class="sel" style="--sel-w:100%">`.
 - Write `0px`, not `0`: shapes add to these values, and `calc()` refuses a bare 0.
