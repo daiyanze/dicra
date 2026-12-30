@@ -7,6 +7,7 @@ import {
   filterRanked,
   isNotFound,
   modLabel,
+  Popup,
   render,
   hashAddress,
   setPlatform,
@@ -165,9 +166,19 @@ const Languages = () => (
 );
 
 const version = signal(""),
+  menu = signal(false),
   other = LANGS.find((l) => l.id !== (zh ? "zh" : "en"))!,
   marked = (l: (typeof TOP)[number]) => () =>
     l.begins.some((b) => path.value === b || path.value.startsWith(`${b}/`)) ? "page" : undefined;
+const Places = ({ onClick }: { onClick?: () => void }) => (
+  <nav aria-label={t("站点", "Site")}>
+    {TOP.map((l) => (
+      <a href={l.href} aria-current={marked(l)} onClick={onClick}>
+        {l.label}
+      </a>
+    ))}
+  </nav>
+);
 const dark = matchMedia("(prefers-color-scheme:dark)"),
   system = signal(dark.matches);
 dark.addEventListener("change", () => {
@@ -183,13 +194,7 @@ render(document.body, () => (
         <img src={moss} alt="" width="30" height="30" />
         dicranum
       </a>
-      <nav aria-label={t("站点", "Site")}>
-        {TOP.map((l) => (
-          <a href={l.href} aria-current={marked(l)}>
-            {l.label}
-          </a>
-        ))}
-      </nav>
+      <Places />
       <button
         type="button"
         class="d-find"
@@ -212,6 +217,32 @@ render(document.body, () => (
         set={(v) => setLook("theme", v)}
       />
       <Languages />
+      {/* on a phone, in place of the links and what stands after them */}
+      <Popup
+        label={t("菜单", "Menu")}
+        open={menu}
+        button={
+          <button type="button" class="d-menu" aria-label={t("菜单", "Menu")}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <svg:path d="M2 5h12M2 11h12" />
+            </svg>
+          </button>
+        }
+      >
+        {() => (
+          <>
+            <Places
+              onClick={() => {
+                menu.value = false;
+              }}
+            />
+            <div class="d-menu-end">
+              <Pick k="theme" label={t("明暗", "Light or dark")} />
+              <Languages />
+            </div>
+          </>
+        )}
+      </Popup>
     </header>
     <main
       tabindex="-1"
