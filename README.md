@@ -318,7 +318,7 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-The workflow `publish` puts the package on npm. A push to `develop` publishes a preview, `npm install dicranum@preview`. A push to `main` publishes the version in package.json, when npm does not have it yet, and tags it:
+The workflow `publish` puts the package on npm. A push to `develop` publishes a preview, `npm install dicranum@preview`. A push to `main` publishes the version in package.json, when npm does not have it yet, and gives it a tag and a GitHub release with its part of CHANGES.md:
 the tag last, as a tag can be moved and a version on npm cannot be used twice. For a release, put the version and the day in place of "未发布" in CHANGES.md, set the version in package.json, and merge `develop` into `main`.
 `bun run package` writes the package to `dist/npm`, to look at it.
 

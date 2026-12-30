@@ -1,6 +1,7 @@
 /**
  * What a push publishes to npm (.github/workflows/publish.yml). main: the version in package.json, as "latest", when npm does not have it yet. develop:
- * a preview of the version to come, as "preview", at every push. bun scripts/release.ts main|develop says which; --pack <folder> writes the package there too.
+ * a preview of the version to come, as "preview", at every push. bun scripts/release.ts main|develop says which; --pack <folder> writes the package there too,
+ * and for main the words of its GitHub release, notes.md.
  */
 import { appendFile, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -38,6 +39,10 @@ export function release(
   return { version: number, tag: "latest" };
 }
 
+/** What the GitHub release of a version says: its part of CHANGES.md, and where to see it drawn. */
+export const releaseNotes = (notes: string, version: string, site: string) =>
+  `${splitNotes(notes)[version]}\n\n---\n\n[对照上一个版本](${site}zh/#/changes/${version}) · [What changed, in English](${site}en/#/changes/${version})\n`;
+
 async function onNpm(name: string): Promise<string[]> {
   const r = await fetch(`https://registry.npmjs.org/${name}`, {
     headers: { accept: "application/vnd.npm.install-v1+json" },
@@ -49,12 +54,13 @@ async function onNpm(name: string): Promise<string[]> {
 if (import.meta.main) {
   const root = join(import.meta.dir, ".."),
     [branch = "", flag, folder] = process.argv.slice(2),
-    { name, version } = await Bun.file(join(root, "package.json")).json(),
+    { name, version, homepage } = await Bun.file(join(root, "package.json")).json(),
+    notes = await Bun.file(join(root, "CHANGES.md")).text(),
     is = release(
       branch,
       version,
       await onNpm(name),
-      await Bun.file(join(root, "CHANGES.md")).text(),
+      notes,
       Number(process.env.GITHUB_RUN_NUMBER ?? 0),
     );
   console.log(
@@ -73,6 +79,8 @@ if (import.meta.main) {
       stderr: "inherit",
     });
     if (await p.exited) throw new Error("npm pack failed");
+    if (is.tag === "latest")
+      await Bun.write(join(to, "notes.md"), releaseNotes(notes, version, homepage));
   }
   if (process.env.GITHUB_OUTPUT)
     await appendFile(
