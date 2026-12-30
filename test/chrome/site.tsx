@@ -65,6 +65,19 @@ test("the documentation: components, exports, and a version next to the one befo
         (title ? h1() === title : /核对|不用改/.test(h1() ?? "")),
     );
   }
+  // on a phone the bar is one line, and the places are in its menu
+  frame.style.width = "320px";
+  const top = () => all(".d-top")[0],
+    panel = () => all(".d-top .pop")[0];
+  await until("the bar of a phone", () => all(".d-menu")[0].getClientRects().length === 1);
+  expect(top().offsetHeight <= 56).toBe(true);
+  expect(top().scrollWidth <= top().clientWidth).toBe(true);
+  all(".d-menu")[0].click();
+  await until("the menu", () => !panel().hidden && all(".d-top .pop nav a").length === 5);
+  all(".d-top .pop nav a")[0].click();
+  await until("the page chosen in the menu", () => h1() === "框架组件底下的那一层");
+  expect(panel().hidden).toBe(true);
+  frame.style.width = "1240px";
   // text in a field stays when the rows change places
   await go("/framework", "框架组件底下的那一层");
   const notes = () => all<HTMLInputElement>(".keyed input");
