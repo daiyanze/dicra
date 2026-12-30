@@ -203,7 +203,7 @@ body {
   margin-right: auto;
   font: 600 18px / 1 var(--ui-mono);
 }
-.d-top nav {
+.d-top > nav {
   display: flex;
   margin-right: auto;
 }
@@ -232,7 +232,7 @@ body {
 .docs .d-top .d-lang:hover {
   background: var(--tray);
 }
-.d-find {
+:is(.d-find, .d-menu) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -242,10 +242,10 @@ body {
   border-radius: 99px;
   background: none;
 }
-.d-find:hover {
+:is(.d-find, .d-menu):is(:hover, [aria-expanded="true"]) {
   background: var(--tray);
 }
-.d-find svg {
+:is(.d-find, .d-menu) svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -256,6 +256,38 @@ body {
 .d-find kbd {
   color: var(--ui-muted);
   font: 13px var(--ui-mono);
+}
+/* the links, light or dark and the language, where the bar has no room for them */
+.d-top .pop-at {
+  display: none;
+}
+.d-top .pop {
+  --pop-pad: 8px;
+  width: 264px;
+}
+.d-top .pop nav a {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.d-top .pop nav a[aria-current] {
+  background: var(--ui-selected);
+}
+.d-menu-end {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: var(--ui-rule);
+}
+.d-menu-end .knob {
+  padding: 0 12px;
+}
+.docs .d-menu-end .d-lang {
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 16px;
 }
 .d-foot {
   container-type: inline-size;
@@ -2005,53 +2037,20 @@ body {
   }
 }
 @media (max-width: 960px) {
-  .docs :is(h2, h3):where(:not(.specimen *)) {
-    scroll-margin-top: 112px;
+  /* no room for it next to the English names; it is at the foot too */
+  .d-top > .seg {
+    display: none;
   }
-  :is(.use-pick, .lookbar, .d-progress) {
-    top: 104px;
+}
+@media (max-width: 800px) {
+  .docs .d-top > :is(nav, .d-lang) {
+    display: none;
   }
-  /* the places of the site in a row of their own: with English names they do not fit next to the rest */
+  .d-top .pop-at {
+    display: inline-flex;
+  }
   .d-top {
-    flex-wrap: wrap;
-    row-gap: 0;
-    border-radius: 24px;
-  }
-  .d-top nav {
-    flex-wrap: wrap;
-    order: 1;
-    width: 100%;
-    margin: 0 0 0 -10px;
-  }
-  .d-top nav a {
-    padding: 0 10px;
-    white-space: nowrap;
-  }
-}
-@media (max-width: 440px) {
-  .d-top nav {
-    margin-left: -6px;
-  }
-  .d-top nav a {
-    padding: 0 5px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 380px) {
-  .d-top nav {
-    justify-content: space-between;
-    margin: 0;
-    padding-right: 8px;
-    box-sizing: border-box;
-  }
-  .d-top nav a {
-    padding: 0;
-  }
-  /* no room for the pill */
-  .d-top nav a[aria-current] {
-    background: none;
-    text-decoration: underline;
-    text-underline-offset: 6px;
+    gap: 4px;
   }
 }
 @media (max-width: 640px) {
@@ -2081,7 +2080,6 @@ body {
   .docs main {
     padding-bottom: 72px;
   }
-  .d-top > .seg,
   .d-find kbd {
     display: none;
   }
@@ -2182,8 +2180,12 @@ body {
   .docs .copy {
     min-height: 40px;
   }
-  .docs :is(.d-top a, .d-find) {
+  .docs :is(.d-top a, .d-find, .d-menu) {
     min-height: 44px;
+  }
+  :is(.d-find, .d-menu) {
+    min-width: 44px;
+    justify-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
