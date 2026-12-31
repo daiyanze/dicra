@@ -1,0 +1,9 @@
+// The documentation on Cloudflare: the files of dist/site and no Worker script. .github/workflows/pages.yml deploys it.
+{
+  "name": "dicranum",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./dist/site" },
+  // its address is on workers.dev until it has a domain: then "routes": [{ "pattern": "<domain>", "custom_domain": true }]
+  "workers_dev": true,
+  "preview_urls": false
+}
