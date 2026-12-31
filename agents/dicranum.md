@@ -46,9 +46,9 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 
 ## Releasing
 
-Nobody runs `npm publish`: `.github/workflows/publish.yml` does it once CI has passed.
+Nobody publishes by hand: `.github/workflows/publish.yml` does it once CI has passed. This repository uses bun for everything; only that workflow calls `npm publish`, as `bun publish` cannot sign in to npm without a token.
 
-- **develop** is where changes go. Every push there publishes a preview, `npm install dicranum@preview`, numbered `0.1.1-preview.12`: above the last version, below the next.
+- **develop** is where changes go. Every push there publishes a preview, `bun add dicranum@preview`, numbered `0.1.1-preview.12`: above the last version, below the next.
 - **main** holds what is released. For a new version: on develop, turn "未发布" in CHANGES.md into the version and the date and write the version in package.json, then merge develop into main. It goes to npm as `latest`
   after Safari and Firefox pass too, and gets its tag and a GitHub release with its part of CHANGES.md. When npm has that version already, nothing is published.
 - A pull request to main fails while CHANGES.md has points under "未发布": they would reach main without a version. `bun scripts/release.ts main` says what a merge would publish.

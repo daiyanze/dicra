@@ -4,7 +4,7 @@ dicranum is a framework by itself. Its table, filter fields, charts and the part
 only these parts from dicranum.
 
 ```sh
-npm install dicranum
+bun add dicranum
 ```
 
 | Entry | Works with |

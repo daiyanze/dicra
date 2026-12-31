@@ -75,10 +75,11 @@ if (import.meta.main) {
       `${JSON.stringify({ ...(await Bun.file(file).json()), version: is.version }, null, 2)}\n`,
     );
     await mkdir(to, { recursive: true });
-    const p = Bun.spawn(["npm", "pack", "--silent", made, "--pack-destination", to], {
+    const p = Bun.spawn([process.execPath, "pm", "pack", "--quiet", "--destination", to], {
+      cwd: made,
       stderr: "inherit",
     });
-    if (await p.exited) throw new Error("npm pack failed");
+    if (await p.exited) throw new Error("bun pm pack failed");
     if (is.tag === "latest")
       await Bun.write(join(to, "notes.md"), releaseNotes(notes, version, homepage));
   }

@@ -83,7 +83,7 @@ try {
   const [, name] = await Promise.all([
     run(here, process.execPath, "install", ...(latest ? [] : ["--frozen-lockfile"])),
     writePackage(join(tmp, "npm")).then((dir) =>
-      run(dir, "npm", "pack", "--silent", "--pack-destination", tmp),
+      run(dir, process.execPath, "pm", "pack", "--quiet", "--destination", tmp),
     ),
   ]);
   if (latest) await tellNewer();

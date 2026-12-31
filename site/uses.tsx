@@ -141,7 +141,7 @@ export const Uses = ({ d }: { d: SiteData }) => (
   <>
     <h2 id="install">{t("安装", "Install")}</h2>
     <Tray bare class="use">
-      <Code>{`npm install dicranum\n\n// ${t("在入口文件里载入一次样式", "the styles, once, in the entry file")}\nimport "dicranum/shapes/data.css";\nimport "dicranum/themes/soft.css";\nimport "dicranum/filters"; // ${t("表格的列有筛选时才要", "only when columns of a table have filters")}`}</Code>
+      <Code>{`bun add dicranum\n\n// ${t("在入口文件里载入一次样式", "the styles, once, in the entry file")}\nimport "dicranum/shapes/data.css";\nimport "dicranum/themes/soft.css";\nimport "dicranum/filters"; // ${t("表格的列有筛选时才要", "only when columns of a table have filters")}`}</Code>
     </Tray>
     <p>
       {t(
