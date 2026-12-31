@@ -1602,7 +1602,7 @@ export const PARTS: Part[] = [
         name: "text to take along",
         draw: () => (
           <Row>
-            <CopyButton text="npm install dicranum" />
+            <CopyButton text="bun add dicranum" />
             <CopyButton size="small" text="https://dicranum.dev">
               Copy the address
             </CopyButton>
