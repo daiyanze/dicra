@@ -29,6 +29,10 @@ document.addEventListener("click", (e) => {
   if ((e.target as Element).closest("a")) e.preventDefault();
 });
 
+// two versions are compared: a list that loads more as its end comes into view would be drawn now with more rows, now with fewer. Without this it waits for its button
+if (ask.has("all"))
+  (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = undefined;
+
 const list = PARTS.flatMap((p) => p.states.map((s) => ({ p, s }))).filter(
   ({ p, s }) => ask.has("all") || (p.id === ask.get("part") && s.name === ask.get("state")),
 );
