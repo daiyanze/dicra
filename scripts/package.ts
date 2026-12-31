@@ -67,7 +67,8 @@ export async function writePackage(out = join(root, "dist/npm")) {
 
   // Node wants the whole file name, and so do an app's types with "moduleResolution": "nodenext"
   const made = new Set([...new Bun.Glob("**/*.js").scanSync(lib)].map((f) => join(lib, f)));
-  for (const f of new Bun.Glob("**/*.{css,js,svelte}").scanSync(src))
+  // src/shapes and src/themes are links to rotalacss: its files go in, so that an app installs dicranum alone
+  for (const f of new Bun.Glob("**/*.{css,js,svelte}").scanSync({ cwd: src, followSymlinks: true }))
     await cp(join(src, f), join(lib, f));
   for (const f of new Bun.Glob("**/*.{js,d.ts,svelte}").scanSync(lib)) {
     const file = join(lib, f),

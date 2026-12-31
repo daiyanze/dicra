@@ -3,7 +3,8 @@
  * one of them, and for every version a frame that draws its components with its own code. Versions are the git tags v0.1.0, v0.2.0 ..., the
  * first stage before them, and what is not released yet.
  */
-import { cp, mkdir, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { diffApi, diffSizes, diffVars, lookAt, pending, splitNotes } from "./diff";
 import { LANGS } from "./lang";
@@ -30,6 +31,34 @@ const need = (out: string | null, what: string) => {
   if (out === null) throw new Error(what);
   return out;
 };
+
+/** Which rotalacss a package.json asks for: none before the styles moved there. */
+const stylesOf = (json: string) =>
+  (JSON.parse(json) as { devDependencies?: Record<string, string> }).devDependencies?.rotalacss;
+
+/** The styles a version was released with, where they are not the ones installed here: src/shapes and src/themes are links to rotalacss in it. */
+async function ownStyles(tree: string) {
+  const asked = stylesOf(await Bun.file(join(tree, "package.json")).text()),
+    here = stylesOf(await Bun.file(join(root, "package.json")).text());
+  if (!asked || asked === here) return;
+  const tmp = await mkdtemp(join(tmpdir(), "rotalacss-"));
+  try {
+    const pack = Bun.spawn(
+      ["npm", "pack", "--silent", `rotalacss@${asked}`, "--pack-destination", tmp],
+      { stdout: "pipe", stderr: "inherit" },
+    );
+    const file = (await new Response(pack.stdout).text()).trim();
+    if (await pack.exited) throw new Error(`npm has no rotalacss@${asked}`);
+    if (await Bun.spawn(["tar", "xzf", join(tmp, file), "-C", tmp]).exited)
+      throw new Error(`rotalacss@${asked} does not unpack`);
+    for (const dir of ["shapes", "themes"]) {
+      await rm(join(tree, "src", dir));
+      await cp(join(tmp, "package", dir), join(tree, "src", dir), { recursive: true });
+    }
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
 
 async function bundle(options: Parameters<typeof Bun.build>[0]) {
   const out = await Bun.build({ target: "browser", minify: true, ...options });
@@ -101,6 +130,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         untar = Bun.spawn(["tar", "-x", "-C", tree], { stdin: tar.stdout });
       if ((await untar.exited) || (await tar.exited)) throw new Error(`git archive ${ref} failed`);
       await symlink(join(root, "node_modules"), join(tree, "node_modules"));
+      await ownStyles(tree);
       seen.push({ version, ref, is: await readCheckout(tree) });
       await frame(tree, join(out, "v", version));
       frames.push(version);
@@ -117,6 +147,8 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
     // on the commit of a release there is nothing that is not released
     if (
       (await git("diff", "--quiet", last.ref, "--", "src", "examples/gallery")) === null ||
+      stylesOf(need(await git("show", `${last.ref}:package.json`), "git show failed")) !==
+        stylesOf(await text("package.json")) ||
       !tags.length
     ) {
       seen.push({ version: open.version, ref: "HEAD", is: now });

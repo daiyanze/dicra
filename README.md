@@ -93,7 +93,7 @@ The files are in `src/`.
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |
-| `shapes/*.css`, `themes/*.css` | how all of the above look: one shape per component, all of it variables, and the themes that give them values ([THEMES.md](THEMES.md)) |
+| `shapes/*.css`, `themes/*.css` | how all of the above look: one shape per component, all of it variables, and the themes that give them values ([THEMES.md](THEMES.md)). They are kept in [rotalacss](https://github.com/daiyanze/rotalacss) and come inside the package |
 
 ## A page
 
