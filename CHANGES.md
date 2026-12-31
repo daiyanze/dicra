@@ -5,6 +5,9 @@
 
 ## 未发布
 
+- 样式和主题搬到了单独的设计系统 [rotalacss](https://github.com/daiyanze/rotalacss)，发布时仍打在 dicranum 的包里：`dicranum/shapes/*.css` 和 `dicranum/themes/*.css` 的地址和内容都不变，不用改代码，也不用多装一个包。只要样式、不用 dicranum 的页面可以单独装它。
+- 新增 `blank` 主题（`dicranum/themes/blank.css`，`data-ui="blank"`）：只有细线和文字，从这里开始做自己的样子。
+
 ## 0.2.1 · 2026-12-29
 
 - 要核对：`newspaper` 主题改成和 Breaker Delta 的报纸版面一样：报纸灰底上是黑墨，夜里是近黑的底（以前是深蓝）；没有另一种底色，菜单和输入框都用纸的颜色。按钮和标签页的字是衬线体；按钮是 2px 的框，指着时反色，小按钮 1px 的框；标签页选中的一项是墨色底；控件高 44px，按钮高 48px；焦点环 3px；提示框是双线。中文字体先找 Noto Serif SC 和 Noto Sans SC。

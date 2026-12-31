@@ -26,14 +26,23 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 
 ## Components and CSS
 
-- A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
-  `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.
+- A new component has three files: headless/x.ts, shapes/x.css in rotalacss (below), and a line in THEMES.md, here and there. `bun test` checks that both name the same variables.
 - It has a page of its own in the documentation: a line in site/parts.ts (its family, states and variables), and its size in scripts/size.ts. `bun test` checks both.
 - The documentation is in Chinese and in English. After a change of a comment, of one of the documents it shows, or of CHANGES.md, run `bun run translate` and write the translations it left empty in `site/translations/`. `bun test` fails while one is missing.
 - Designing or restyling a page (site/, examples/, a theme): follow `.claude/skills/design-pages/SKILL.md`, from references to the review. The look of the documentation is in `site/DESIGN.md`.
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.
 - A component is told about in one file of agents/, and named in the table at the top of AGENTS.md (`bun test` checks both). AGENTS.md itself is read for every task: only what every page needs goes in.
+
+## The styles are in rotalacss
+
+`src/shapes` and `src/themes` are links into `node_modules/rotalacss`, at the exact version package.json names. `bun run package` copies the files in, so apps install dicranum alone. Never edit them through the links.
+
+- To change a style: in a clone of [rotalacss](https://github.com/daiyanze/rotalacss), `bun link`; here, `bun link rotalacss`. Both change while you look. `bun install --force` puts the published version back.
+- Then a pull request there into `develop`, which publishes a preview; here, name that version (`bun add -d --exact rotalacss@0.1.0-preview.3`) in the pull request that needs it. A preview
+  will do for a version of dicranum too: it is an exact version that npm keeps, and its files are copied into the package.
+- `test/markup.test.tsx` compares what the components write with rotalacss's HTML.md: change both or neither.
+- On Windows, git needs `core.symlinks` on.
 
 ## Releasing
 
