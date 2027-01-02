@@ -1,10 +1,11 @@
-# The documentation, on Cloudflare and on GitHub Pages: built again when main moves and when a version is tagged (publish.yml asks for it).
+# The documentation. main goes to dicranum.com and to GitHub Pages, built again when main moves and when a version is tagged (publish.yml asks for it);
+# develop goes to staging.dicranum.com.
 # GitHub Pages is left out until it is turned on (Settings, Pages, Source: GitHub Actions). Cloudflare needs two secrets: CLOUDFLARE_ACCOUNT_ID, and
-# CLOUDFLARE_API_TOKEN (Cloudflare's policy "Edit Cloudflare Workers", for this account only). wrangler.jsonc says where it goes.
+# CLOUDFLARE_API_TOKEN (Cloudflare's policy "Edit Cloudflare Workers", for this account and the zone dicranum.com). wrangler.jsonc says where it goes.
 name: pages
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     tags: ["v*"]
   workflow_dispatch:
 permissions:
@@ -35,7 +36,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run site
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.ref_name == 'main'
+        uses: actions/upload-pages-artifact@v5
         with: { path: dist/site }
       - uses: actions/upload-artifact@v7
         with: { name: site, path: dist/site, if-no-files-found: error }
@@ -45,7 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: cloudflare
+      name: ${{ github.ref_name == 'main' && 'site' || 'staging' }}
+      url: ${{ github.ref_name == 'main' && 'https://dicranum.com' || 'https://staging.dicranum.com' }}
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
@@ -53,13 +56,15 @@ jobs:
         with: { name: site, path: dist/site }
       # Bun starts it; wrangler itself runs on the Node of the machine, as it does not support Bun as its runtime
       - shell: bash
-        run: bunx wrangler@4.177.0 deploy | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bunx wrangler@4.177.0 deploy --env="$TO" | tee -a "$GITHUB_STEP_SUMMARY"
         env:
+          # none is dicranum.com
+          TO: ${{ github.ref_name != 'main' && 'staging' || '' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   github:
     needs: site
-    if: github.event.repository.has_pages
+    if: github.ref_name == 'main' && github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

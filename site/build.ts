@@ -272,6 +272,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       await Bun.write(join(out, id, "data.json"), JSON.stringify(said[id]));
     }
     await cp(join(import.meta.dir, "first.html"), join(out, "index.html"));
+    await cp(join(import.meta.dir, "_headers"), join(out, "_headers"));
     return data;
   } finally {
     await rm(work, { recursive: true, force: true });

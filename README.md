@@ -322,7 +322,7 @@ The workflow `publish` puts the package on npm. A push to `develop` publishes a 
 the tag last, as a tag can be moved and a version on npm cannot be used twice. For a release, put the version and the day in place of "未发布" in CHANGES.md, set the version in package.json, and merge `develop` into `main`.
 `bun run package` writes the package to `dist/npm`, to look at it.
 
-The workflow `pages` puts the site on Cloudflare and on GitHub Pages when main moves and when a version is tagged. Cloudflare takes it as `wrangler.jsonc` says, with the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` of the repository;
+The workflow `pages` puts the site of `main` on [dicranum.com](https://dicranum.com) and on GitHub Pages, when main moves and when a version is tagged, and the site of `develop` on [staging.dicranum.com](https://staging.dicranum.com). Cloudflare takes it as `wrangler.jsonc` says, with the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` of the repository;
 GitHub Pages once it is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
 
 ## Tests
