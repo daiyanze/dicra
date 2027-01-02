@@ -90,7 +90,14 @@ async function readApi(root: string, project: Project): Promise<Api> {
     src = join(root, "src"),
     fileOf = filesOf(src, new Bun.Glob("**/*.{ts,tsx}").scanSync(src)),
     api: Api = {};
-  const index = (await project.program.getSourceFile(join(src, "index.ts")))!;
+  // what is not for every page has an entry of its own; versions from before it do not have that file
+  const entries: [
+    from: string | undefined,
+    file: Awaited<ReturnType<typeof project.program.getSourceFile>>,
+  ][] = [
+    [undefined, await project.program.getSourceFile(join(src, "index.ts"))],
+    ["dicranum/game", await project.program.getSourceFile(join(src, "game.ts"))],
+  ];
   const members = async (props: readonly Sym[], first: Record<string, string>) => {
     const out: Record<string, Member> = {};
     let html = false;
@@ -118,12 +125,21 @@ async function readApi(root: string, project: Project): Promise<Api> {
     }
     return { members: out, ...(html ? { html: true as const } : {}) };
   };
-  for (const e of await c.getExportsOfModule((await c.getSymbolAtLocation(index))!)) {
+  const all = [];
+  for (const [from, file] of entries)
+    if (file)
+      for (const e of await c.getExportsOfModule((await c.getSymbolAtLocation(file))!))
+        all.push([from, e] as const);
+  for (const [from, e] of all) {
     const s = e.flags & ALIAS ? await c.getAliasedSymbol(e) : e,
       d = s.declarations[0],
       node = await d.resolve(project);
     const doc = one(await s.getDocumentationComment(c)),
-      base = { file: fileOf(String(d.path))!.replace(/\.tsx?$/, ""), ...(doc ? { doc } : {}) };
+      base = {
+        file: fileOf(String(d.path))!.replace(/\.tsx?$/, ""),
+        ...(from ? { from } : {}),
+        ...(doc ? { doc } : {}),
+      };
     let x: Export;
     if (s.flags & INTERFACE || s.flags & CLASS) {
       const m = await members(await c.getPropertiesOfType(await c.getDeclaredTypeOfSymbol(s)), {});

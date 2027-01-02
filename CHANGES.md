@@ -3,6 +3,13 @@
 每个版本一节，最新的在最上面，写给用 dicranum 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
+## 0.3.0 · 2027-01-02
+
+- 新增游戏菜单的一套组件，从 `"dicranum/game"` 引入，键盘、手柄和手指都能用：`createGameMenu` 管键位、焦点和手柄，`GameScreen`、`GameTabs`、`GameBar`、`BarButton` 搭一屏，`PickGrid`、`PickCards`、`PickPreview` 选角色和地图，`OptionRow`、`NumberRow`、`SwitchRow` 是选项行，`GameList`、`GameItem`、`GameAsk` 做暂停和确认，`KeyHint`、`KeyRow` 显示和更换按键，`RoomList`、`RoomPeople`、`CodePad` 做多人房间。键位由游戏传入，读手柄走 `GameInput` 接口，不带任何依赖。相关类型：`GameMenu`、`GameMenuOptions`、`GameBind`、`GameDevice`、`GameScreenProps`、`GameTabsProps`、`BarButtonProps`、`PickItem`、`PickProps`、`LineProps`、`OptionRowProps`、`NumberRowProps`、`GameItemProps`、`GameRoom`。
+- 样式在 `shapes/game.css`，`all.css` 里没有它，要用的页面自己加载。变量以 `--gm-` 开头，`poster` 主题给了一套深色、金色选中的值。
+- 文档站多了“成套组件”一栏，第一套是游戏菜单：八个整页，带中英法德葡五种语言，在 `examples/sets/game`。
+- 要核对：删掉了 `ticket` 和 `newspaper` 主题，它们和 `blank` 太像。用到 `themes/ticket.css`、`themes/newspaper.css` 或 `data-ui="ticket"`、`data-ui="newspaper"` 的，换成别的主题；想保留原来样子的，把 0.2.2 里的那个文件复制到自己的项目。
+
 ## 0.2.2 · 2027-01-02
 
 - 样式和主题搬到了单独的设计系统 [rotalacss](https://github.com/daiyanze/rotalacss)，发布时仍打在 dicranum 的包里：`dicranum/shapes/*.css` 和 `dicranum/themes/*.css` 的地址和内容都不变，不用改代码，也不用多装一个包。只要样式、不用 dicranum 的页面可以单独装它。

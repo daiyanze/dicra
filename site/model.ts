@@ -9,6 +9,8 @@ export interface Export {
   kind: "component" | "function" | "type" | "value";
   /** In src/, without its ending: "components/button" */
   file: string;
+  /** Where it is imported from, when that is not "dicranum". */
+  from?: string;
   doc?: string;
   /** A function's or a value's type, a type's own text. For one with members only its name. */
   sig: string;
@@ -92,6 +94,8 @@ export interface SiteData {
   uses: Record<string, Record<FrameworkId, string>>;
   /** The files of examples/blocks, by name without the ending. */
   blocks: Record<string, string>;
+  /** The files of each folder in examples/sets that are there to be copied, by name without the ending. */
+  sets: Record<string, Record<string, string>>;
   /** The newest first. */
   changes: Change[];
   /** The versions with a frame to look at: v/<version>/index.html */

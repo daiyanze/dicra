@@ -4,12 +4,19 @@ import base from "../../src/shapes/base.css" with { type: "text" };
 import select from "../../src/shapes/select.css" with { type: "text" };
 import soft from "../../src/themes/soft.css" with { type: "text" };
 import quiet from "../../src/themes/quiet.css" with { type: "text" };
-import ticket from "../../src/themes/ticket.css" with { type: "text" };
+
+/** A theme somebody wrote: a few values for everything, and two for one component. */
+const mine = `[data-ui="mine"] {
+  --ui-field: light-dark(#ffd84d, #3a2f10);
+  --ui-r-md: 0px;
+  --sel-border: 2px solid light-dark(#1d1a10, #ffd84d);
+  --sel-w: 240px;
+}`;
 
 const make = (html: string) => {
   const style = document.createElement("style"),
     box = document.createElement("div");
-  style.textContent = [base, select, soft, quiet, ticket].join("\n");
+  style.textContent = [base, select, soft, quiet, mine].join("\n");
   box.innerHTML = html;
   document.body.append(style, box);
   const css = (id: string) => getComputedStyle(box.querySelector(`#${id}`)!);
@@ -27,7 +34,7 @@ const sel = (id: string, style = "") =>
 test("a theme on a part of the page, light and dark, and a theme inside another", () => {
   const { css, end } =
     make(`<div data-theme="light">${sel("a")}<div data-theme="dark">${sel("b")}</div>
-    <div data-ui="ticket">${sel("c")}<div data-theme="dark">${sel("d")}</div><div data-ui="quiet">${sel("e")}</div></div></div>`);
+    <div data-ui="mine">${sel("c")}<div data-theme="dark">${sel("d")}</div><div data-ui="quiet">${sel("e")}</div></div></div>`);
   try {
     expect(["a", "b", "c", "d", "e"].map((x) => css(x).backgroundColor)).toEqual([
       "rgb(239, 239, 241)",
@@ -36,7 +43,7 @@ test("a theme on a part of the page, light and dark, and a theme inside another"
       "rgb(58, 47, 16)",
       "rgb(240, 240, 240)",
     ]);
-    // ticket's own width for a select ends where quiet begins
+    // that theme's own width for a select ends where quiet begins
     expect(["a", "c", "e"].map((x) => css(x).minWidth)).toEqual(["200px", "240px", "200px"]);
     expect(css("d").borderTopColor).toBe("rgb(255, 216, 77)");
   } finally {
@@ -60,10 +67,10 @@ test("a theme named on <html> wins over the default one, whichever file comes fi
   const root = document.documentElement,
     was = root.dataset.ui,
     style = document.createElement("style");
-  style.textContent = [ticket, soft].join("\n");
+  style.textContent = [mine, soft].join("\n");
   document.head.append(style);
   try {
-    root.dataset.ui = "ticket";
+    root.dataset.ui = "mine";
     expect(getComputedStyle(root).getPropertyValue("--ui-r-md").trim()).toBe("0px");
     // the default's values for one component are not under it: soft's round buttons are soft's alone
     expect(getComputedStyle(root).getPropertyValue("--btn-r").trim()).toBe("");

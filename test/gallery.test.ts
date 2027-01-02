@@ -5,9 +5,11 @@ import { join } from "node:path";
 
 const read = (path: string) => Bun.file(join(import.meta.dir, "..", path)).text();
 
-test("every component that index.ts exports is in the gallery, and told about in agents/, in the page AGENTS.md names for it", async () => {
+test("every component that index.ts or game.ts exports is in the gallery, and told about in agents/, in the page AGENTS.md names for it", async () => {
   const names = [
-    ...(await read("src/index.ts")).matchAll(/export \{([^}]*)\} from "\.\/components\//g),
+    ...((await read("src/index.ts")) + (await read("src/game.ts"))).matchAll(
+      /export \{([^}]*)\} from "\.\/components\//g,
+    ),
   ]
     .flatMap((m) => m[1].split(",").map((s) => s.trim()))
     .filter((s) => /^[A-Z]/.test(s));
@@ -21,7 +23,12 @@ test("every component that index.ts exports is in the gallery, and told about in
         ),
       ),
     );
+  // the row of agents/game.md names its entry, not each of its parts: they are only for games
+  const games = await read("src/game.ts");
   const told = (n: string) =>
+    (pages["agents/game.md"]!.row.includes("dicranum/game") &&
+      new RegExp(`\\b${n}\\b`).test(games) &&
+      pages["agents/game.md"]!.text.includes(`<${n}`)) ||
     Object.values(pages).some((p) => p.row.includes(`<${n}>`) && p.text.includes(`<${n}`));
   expect(Object.keys(pages).sort()).toEqual(
     readdirSync(join(import.meta.dir, "../agents"))
