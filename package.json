@@ -1,6 +1,6 @@
 {
   "name": "dicranum",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "A user interface framework with no dependencies: signals, JSX straight to DOM, a strong data table and themeable components for the web and pages inside apps.",
   "keywords": [
