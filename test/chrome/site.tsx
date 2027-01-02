@@ -9,8 +9,8 @@ test("the documentation: components, exports, and a version next to the one befo
   const doc = () => frame.contentDocument!,
     all = <E extends HTMLElement = HTMLElement>(s: string) => [...doc().querySelectorAll<E>(s)],
     h1 = () => doc().querySelector("h1")?.textContent;
-  const until = async (what: string, ok: () => unknown) => {
-    for (let i = 0; i < 500; i++) {
+  const until = async (what: string, ok: () => unknown, seconds = 10) => {
+    for (const end = Date.now() + seconds * 1000; Date.now() < end; ) {
       try {
         if (ok()) return;
       } catch {
@@ -18,7 +18,7 @@ test("the documentation: components, exports, and a version next to the one befo
       }
       await new Promise((r) => setTimeout(r, 20));
     }
-    throw new Error(`waited 10 seconds: ${what}`);
+    throw new Error(`waited ${seconds} seconds: ${what}`);
   };
   const go = async (to: string, title: string) => {
     frame.contentWindow!.location.hash = `#${to}`;
@@ -174,9 +174,14 @@ test("the documentation: components, exports, and a version next to the one befo
   // the newest version: what is not released, or the release itself when nothing changed since
   frame.contentWindow!.location.hash = "#/changes";
   await until("the newest version", () => /核对|不用改/.test(h1() ?? ""));
-  await until("the two versions compared", () =>
-    /看起来/.test(doc().querySelector(".d-state")?.textContent ?? ""),
-  );
+  // the page gives it 20 seconds (Scan in site/changes.tsx), and compares again each time it is opened
+  const compared = () =>
+    until(
+      "the two versions compared",
+      () => /看起来/.test(doc().querySelector(".d-state")?.textContent ?? ""),
+      25,
+    );
+  await compared();
   // what is ticked is counted, and is still ticked when the page is opened again
   const box = () => doc().querySelector<HTMLInputElement>(".d-item input[type=checkbox]"),
     count = () => doc().querySelector("[role=progressbar]")!.getAttribute("aria-valuenow");
@@ -186,6 +191,8 @@ test("the documentation: components, exports, and a version next to the one befo
     await until("one more", () => Number(count()) === before + 1);
     await go("/button", "按钮");
     frame.contentWindow!.location.hash = "#/changes";
+    await until("the newest version again", () => /核对|不用改/.test(h1() ?? ""));
+    await compared();
     await until("kept", () => box()?.checked && Number(count()) === before + 1);
     box()!.click();
   }
