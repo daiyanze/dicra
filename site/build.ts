@@ -43,17 +43,18 @@ async function ownStyles(tree: string) {
   if (!asked || asked === here) return;
   const tmp = await mkdtemp(join(tmpdir(), "rotalacss-"));
   try {
-    const pack = Bun.spawn(
-      ["npm", "pack", "--silent", `rotalacss@${asked}`, "--pack-destination", tmp],
-      { stdout: "pipe", stderr: "inherit" },
-    );
-    const file = (await new Response(pack.stdout).text()).trim();
-    if (await pack.exited) throw new Error(`npm has no rotalacss@${asked}`);
-    if (await Bun.spawn(["tar", "xzf", join(tmp, file), "-C", tmp]).exited)
-      throw new Error(`rotalacss@${asked} does not unpack`);
+    await Bun.write(join(tmp, "package.json"), "{}");
+    const add = Bun.spawn([process.execPath, "add", "--ignore-scripts", `rotalacss@${asked}`], {
+      cwd: tmp,
+      stdout: "ignore",
+      stderr: "inherit",
+    });
+    if (await add.exited) throw new Error(`rotalacss@${asked} does not install`);
     for (const dir of ["shapes", "themes"]) {
       await rm(join(tree, "src", dir));
-      await cp(join(tmp, "package", dir), join(tree, "src", dir), { recursive: true });
+      await cp(join(tmp, "node_modules/rotalacss", dir), join(tree, "src", dir), {
+        recursive: true,
+      });
     }
   } finally {
     await rm(tmp, { recursive: true, force: true });
@@ -271,6 +272,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       await Bun.write(join(out, id, "data.json"), JSON.stringify(said[id]));
     }
     await cp(join(import.meta.dir, "first.html"), join(out, "index.html"));
+    await cp(join(import.meta.dir, "_headers"), join(out, "_headers"));
     return data;
   } finally {
     await rm(work, { recursive: true, force: true });
