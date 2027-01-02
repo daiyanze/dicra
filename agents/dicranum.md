@@ -29,6 +29,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 - A new component has three files: headless/x.ts, shapes/x.css in rotalacss (below), and a line in THEMES.md, here and there. `bun test` checks that both name the same variables.
 - It has a page of its own in the documentation: a line in site/parts.ts (its family, states and variables), and its size in scripts/size.ts. `bun test` checks both.
 - The documentation is in Chinese and in English. After a change of a comment, of one of the documents it shows, or of CHANGES.md, run `bun run translate` and write the translations it left empty in `site/translations/`. `bun test` fails while one is missing.
+- React, Preact, Vue and Svelte: the layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too, and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
 - Designing or restyling a page (site/, examples/, a theme): follow `.claude/skills/design-pages/SKILL.md`, from references to the review. The look of the documentation is in `site/DESIGN.md`.
 - Before adding a class name, search the whole repository for it. Short names collide: `.st` (rating stars)
   once shrank the status pills, `.scroll` once pushed tables under the footer.

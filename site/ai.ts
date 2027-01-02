@@ -47,13 +47,14 @@ export function pageForAI(
       ([name]) => !p.states || p.states.includes(name),
     ),
     vars = varsOf(p, d),
-    uses = p.uses && d.uses[p.uses];
+    uses = p.uses && d.uses[p.uses],
+    from = exports[0]?.[1].from ?? "dicranum";
   return `${[
     `# ${p.title}: ${p.names}`,
     p.about,
     t(
-      `来自 dicranum ${d.version === "next" ? "（未发布）" : d.version}。全部从 \`"dicranum"\` 引入。写 dicranum 的规则在 ${d.repo}/blob/main/AGENTS.md`,
-      `From dicranum ${d.version === "next" ? "(not released yet)" : d.version}. Everything is imported from \`"dicranum"\`. The rules for writing dicranum are in ${d.repo}/blob/main/AGENTS.md`,
+      `来自 dicranum ${d.version === "next" ? "（未发布）" : d.version}。全部从 \`"${from}"\` 引入。写 dicranum 的规则在 ${d.repo}/blob/main/AGENTS.md`,
+      `From dicranum ${d.version === "next" ? "(not released yet)" : d.version}. Everything is imported from \`"${from}"\`. The rules for writing dicranum are in ${d.repo}/blob/main/AGENTS.md`,
     ),
     ...headsOf(p, d).map((f) => `## ${f}\n\n${comment(d.heads[f], p)}`),
     ...(exports.length

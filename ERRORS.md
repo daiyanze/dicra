@@ -58,3 +58,4 @@ between messages that share a number. Written by `bun scripts/short.ts --write`;
 53. groupRows("…"): there is no column "…". Name a column by its key, or give a function: (r) => r.day.slice(0, 7).
 54. groupRows({ sums }): there is no column "…". The keys are ….
 55. a table with groupBy needs { rows, matched, page, groups, whole } from its server: only the server knows the sums of all pages. answerGroups(rows, columns, params, by, { sums }) makes that answer.
+56. <GameTabs> has no items. Give it at least one.

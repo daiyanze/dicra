@@ -2,7 +2,7 @@
 import { Button, effect, Field, onCleanup, signal, store, toast } from "dicranum";
 
 const root = document.documentElement,
-  LOOKS = ["soft", "quiet", "ticket", "newspaper", "poster", "moss"];
+  LOOKS = ["soft", "quiet", "poster", "blank", "moss"];
 /** The variables that can be moved, with what an <input> needs and what the number means. */
 const KNOBS: {
   name: string;

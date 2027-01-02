@@ -229,7 +229,12 @@ export function PartView({ p, d }: { p: PartPage; d: SiteData }) {
         code={namesOf(p)
           .map((n) => (d.api[n]?.kind === "component" ? `<${n}>` : n))
           .join(" ")}
-        facts={size && <span class="size">{kb(d.sizes[size])}</span>}
+        facts={
+          <>
+            {size && <span class="size">{kb(d.sizes[size])}</span>}
+            {own[0]?.[1].from && <code>import "{own[0][1].from}"</code>}
+          </>
+        }
       >
         {p.about}
       </Head>

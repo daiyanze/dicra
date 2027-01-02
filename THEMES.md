@@ -10,11 +10,10 @@ Shapes and themes are those of [rotalacss](https://github.com/daiyanze/rotalacss
 nothing more to install.
 
 ```html
-<link rel="stylesheet" href="dicranum/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses -->
+<link rel="stylesheet" href="dicranum/shapes/all.css">     <!-- or data.css: the table, the filters and the charts; ai.css: a talk with a model; or base.css and the ones the page uses. game.css, the menus of a game, is in none of these: load it beside them -->
 <link rel="stylesheet" href="dicranum/themes/soft.css">    <!-- the look when no theme is named; every page loads it -->
 <link rel="stylesheet" href="dicranum/themes/quiet.css">   <!-- the others: only the ones the page uses -->
-<link rel="stylesheet" href="dicranum/themes/ticket.css">
-<html data-ui="ticket" data-theme="dark" data-density="compact">
+<html data-ui="quiet" data-theme="dark" data-density="compact">
 ```
 
 All three attributes go on `<html>` or on any element, which then differs from the page around it (give it `class="ui-page"` too, for the
@@ -164,3 +163,4 @@ Beside shadcn/ui, Ant Design or Element Plus, with their colours: [KITS.md](KITS
 | writing, a box that scrolls | `--prose-font` `--prose-gap` `--prose-w` `--scroll-fade` | .prose, .scroll-box (components/text.tsx) |
 | a face, a list | `--face-bg` `--face-fg` `--face-r` `--face-size` `--items-bg` `--items-border` `--items-pad` `--items-r` | .face, .items (components/item.tsx) |
 | a page's title, facts, a state in a word | `--badge-bg` `--badge-border` `--badge-fg` `--badge-pad` `--badge-r` `--facts-min` `--head-font` `--head-gap` `--head-size` `--row-gap` `--stack-gap` | .stack, .row, .head, .facts, .badge (components/page.tsx) |
+| the menus of a game, `shapes/game.css` (not in all.css) | `--gm-art` `--gm-cap` `--gm-cap-ink` `--gm-cell` `--gm-edge` `--gm-focus` `--gm-font` `--gm-gap` `--gm-go` `--gm-go-cap` `--gm-go-cap-ink` `--gm-go-ink` `--gm-ground` `--gm-ink` `--gm-key` `--gm-name` `--gm-on` `--gm-on-ink` `--gm-pad` `--gm-plate` `--gm-r` `--gm-r-in` `--gm-rest` `--gm-rest-ink` `--gm-text` `--gm-title` `--gm-veil` | .gm (`<GameScreen>` and the others of dicranum/game) |

@@ -67,7 +67,7 @@ function Panel({ ui, theme }: { ui: string; theme: string }) {
 }
 render(document.getElementById("app")!, () => (
   <>
-    {["soft", "quiet", "ticket"].flatMap((ui) =>
+    {["soft", "quiet", "blank"].flatMap((ui) =>
       ["light", "dark"].map((theme) => <Panel ui={ui} theme={theme} />),
     )}
   </>

@@ -122,5 +122,7 @@
   "a face, a list": "头像、列表",
   ".face, .items (components/item.tsx)": ".face, .items (components/item.tsx)",
   "a page's title, facts, a state in a word": "页面标题、字段列表、状态标签",
-  ".stack, .row, .head, .facts, .badge (components/page.tsx)": ".stack, .row, .head, .facts, .badge (components/page.tsx)"
+  ".stack, .row, .head, .facts, .badge (components/page.tsx)": ".stack, .row, .head, .facts, .badge (components/page.tsx)",
+  "the menus of a game, `shapes/game.css` (not in all.css)": "游戏的菜单，`shapes/game.css`（不在 all.css 里）",
+  ".gm (`<GameScreen>` and the others of dicranum/game)": ".gm（`<GameScreen>` 和 dicranum/game 的其他零件）"
 }
