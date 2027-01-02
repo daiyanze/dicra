@@ -246,6 +246,8 @@ const CSS = [
   "themes/quiet.css",
   "themes/ticket.css",
   "themes/newspaper.css",
+  "themes/poster.css",
+  "themes/blank.css",
 ];
 
 /**

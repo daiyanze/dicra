@@ -93,7 +93,7 @@ The files are in `src/`.
 | `ui/tips.ts` | `bindTips()`: tooltips for any element with `data-v` and `data-l`, on hover and on focus |
 | `ui/toast.ts` | `toast("Copied")` |
 | `ui/theme.ts` | `themeButton()`: light/dark, saved, else follows the system; `THEME_BOOT` for `<head>` so the first paint is right, or `ui/theme-boot.js`, the same as a file, where inline scripts are not allowed |
-| `shapes/*.css`, `themes/*.css` | how all of the above look: one shape per component, all of it variables, and the themes that give them values ([THEMES.md](THEMES.md)) |
+| `shapes/*.css`, `themes/*.css` | how all of the above look: one shape per component, all of it variables, and the themes that give them values ([THEMES.md](THEMES.md)). They are kept in [rotalacss](https://github.com/daiyanze/rotalacss) and come inside the package |
 
 ## A page
 
@@ -279,7 +279,7 @@ that page only; its message says to reload.
 ## Starting a new project
 
 ```sh
-npm install dicranum                      # or: bun add dicranum
+bun add dicranum                          # or: npm install dicranum
 ```
 
 In tsconfig.json, `"jsx": "react-jsx"` and `"jsxImportSource": "dicranum"`. In the app's script:
@@ -318,11 +318,12 @@ so a page cannot fall behind it; the texts of the pages are in `site/parts.ts`, 
 The page of a version (`#/changes/next` for what is not released) sets both versions of each component side by side and marks the exports that code already written may need checked for, and
 those CHANGES.md does not name. To count from another commit: `bun run site --since <commit>`.
 
-The workflow `publish` puts the package on npm. A push to `develop` publishes a preview, `npm install dicranum@preview`. A push to `main` publishes the version in package.json, when npm does not have it yet, and tags it:
+The workflow `publish` puts the package on npm. A push to `develop` publishes a preview, `bun add dicranum@preview`. A push to `main` publishes the version in package.json, when npm does not have it yet, and gives it a tag and a GitHub release with its part of CHANGES.md:
 the tag last, as a tag can be moved and a version on npm cannot be used twice. For a release, put the version and the day in place of "未发布" in CHANGES.md, set the version in package.json, and merge `develop` into `main`.
 `bun run package` writes the package to `dist/npm`, to look at it.
 
-The workflow `pages` puts the site on GitHub Pages when main moves and when a version is tagged, once Pages is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
+The workflow `pages` puts the site of `main` on [dicranum.com](https://dicranum.com) and on GitHub Pages, when main moves and when a version is tagged, and the site of `develop` on [staging.dicranum.com](https://staging.dicranum.com). Cloudflare takes it as `wrangler.jsonc` says, with the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` of the repository;
+GitHub Pages once it is on (Settings, Pages, Source: GitHub Actions). Such a site is open to everyone, even that of a private repository.
 
 ## Tests
 

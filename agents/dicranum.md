@@ -26,8 +26,7 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
 
 ## Components and CSS
 
-- A new component has three files: headless/x.ts, shapes/x.css (each own variable falls back to a global one where it is used, and is reset in
-  `:where([data-ui])`), and a line in THEMES.md. `bun test` checks the last two.
+- A new component has three files: headless/x.ts, shapes/x.css in rotalacss (below), and a line in THEMES.md, here and there. `bun test` checks that both name the same variables.
 - It has a page of its own in the documentation: a line in site/parts.ts (its family, states and variables), and its size in scripts/size.ts. `bun test` checks both.
 - The documentation is in Chinese and in English. After a change of a comment, of one of the documents it shows, or of CHANGES.md, run `bun run translate` and write the translations it left empty in `site/translations/`. `bun test` fails while one is missing.
 - Designing or restyling a page (site/, examples/, a theme): follow `.claude/skills/design-pages/SKILL.md`, from references to the review. The look of the documentation is in `site/DESIGN.md`.
@@ -35,13 +34,23 @@ all, run `uiTrace()` in the console there: each write lists the parts that ran f
   once shrank the status pills, `.scroll` once pushed tables under the footer.
 - A component is told about in one file of agents/, and named in the table at the top of AGENTS.md (`bun test` checks both). AGENTS.md itself is read for every task: only what every page needs goes in.
 
+## The styles are in rotalacss
+
+`src/shapes` and `src/themes` are links into `node_modules/rotalacss`, at the exact version package.json names. `bun run package` copies the files in, so apps install dicranum alone. Never edit them through the links.
+
+- To change a style: in a clone of [rotalacss](https://github.com/daiyanze/rotalacss), `bun link`; here, `bun link rotalacss`. Both change while you look. `bun install --force` puts the published version back.
+- Then a pull request there into `develop`, which publishes a preview; here, name that version (`bun add -d --exact rotalacss@0.1.0-preview.3`) in the pull request that needs it. A preview
+  will do for a version of dicranum too: it is an exact version that npm keeps, and its files are copied into the package.
+- `test/markup.test.tsx` compares what the components write with rotalacss's HTML.md: change both or neither.
+- On Windows, git needs `core.symlinks` on.
+
 ## Releasing
 
-Nobody runs `npm publish`: `.github/workflows/publish.yml` does it once CI has passed.
+Nobody publishes by hand: `.github/workflows/publish.yml` does it once CI has passed. This repository uses bun for everything; only that workflow calls `npm publish`, as `bun publish` cannot sign in to npm without a token.
 
-- **develop** is where changes go. Every push there publishes a preview, `npm install dicranum@preview`, numbered `0.1.1-preview.12`: above the last version, below the next.
+- **develop** is where changes go. Every push there publishes a preview, `bun add dicranum@preview`, numbered `0.1.1-preview.12`: above the last version, below the next.
 - **main** holds what is released. For a new version: on develop, turn "未发布" in CHANGES.md into the version and the date and write the version in package.json, then merge develop into main. It goes to npm as `latest`
-  after Safari and Firefox pass too, and gets its tag. When npm has that version already, nothing is published.
+  after Safari and Firefox pass too, and gets its tag and a GitHub release with its part of CHANGES.md. When npm has that version already, nothing is published.
 - A pull request to main fails while CHANGES.md has points under "未发布": they would reach main without a version. `bun scripts/release.ts main` says what a merge would publish.
 - 0.x: a change that needs other code in apps raises the second number (0.1 to 0.2), anything else the third.
 - When a job fails, run the failed jobs again. A version that npm has cannot be replaced: raise the number.

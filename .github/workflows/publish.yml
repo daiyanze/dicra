@@ -1,5 +1,5 @@
-# To npm, by itself: a push to develop publishes a preview (npm install dicranum@preview), a push to main the version in package.json, when npm does not
-# have it yet, and tags it. scripts/release.ts decides. npm knows this repository and the name of this file (npmjs.com, dicranum, Settings, Trusted
+# To npm, by itself: a push to develop publishes a preview (bun add dicranum@preview), a push to main the version in package.json, when npm does not
+# have it yet, and gives it a tag and a GitHub release. scripts/release.ts decides. npm knows this repository and the name of this file (npmjs.com, dicranum, Settings, Trusted
 # Publisher), so there is no token to keep; renaming the file stops it.
 name: publish
 on:
@@ -27,6 +27,9 @@ jobs:
       - if: steps.release.outputs.version
         uses: actions/upload-artifact@v7
         with: { name: package, path: dist/tgz/*.tgz, if-no-files-found: error }
+      - if: steps.release.outputs.tag == 'latest'
+        uses: actions/upload-artifact@v7
+        with: { name: notes, path: dist/tgz/notes.md, if-no-files-found: error }
   ci:
     uses: ./.github/workflows/ci.yml
   # Safari and Firefox only before a version for everyone
@@ -34,7 +37,8 @@ jobs:
     needs: pack
     if: needs.pack.outputs.tag == 'latest'
     uses: ./.github/workflows/browsers.yml
-  # apart from the rest, so that no code but npm's runs where publishing is allowed
+  # apart from the rest, so that no code but npm's runs where publishing is allowed. npm's own command, the only one in this repository: bun publish (1.5.0)
+  # cannot sign in as a trusted publisher nor sign where the package was built, and would need a token kept here
   npm:
     needs: [pack, ci, browsers]
     if: ${{ !cancelled() && needs.pack.outputs.version && needs.ci.result == 'success' && (needs.browsers.result == 'success' || needs.pack.outputs.tag == 'preview') }}
@@ -60,11 +64,14 @@ jobs:
       contents: write
       actions: write
     steps:
+      - uses: actions/download-artifact@v8
+        with: { name: notes }
       - env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: v${{ needs.pack.outputs.version }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent; then exit; fi
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          # makes the tag too, when it is not there
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md --latest
           # a tag set by a workflow starts no other, so ask for the documentation
-          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+          gh workflow run pages.yml --ref main

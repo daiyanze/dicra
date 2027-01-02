@@ -1,5 +1,5 @@
 /**
- * What goes to npm: bun run package writes it to dist/npm, and it is published from there (npm publish ./dist/npm). In this repository "dicranum" is src/ itself;
+ * What goes to npm: bun run package writes it to dist/npm, and the workflow publish packs and publishes it from there. In this repository "dicranum" is src/ itself;
  * the package has the same files compiled, JavaScript with the types beside it, so that no app has to compile or check dicranum's own code. Node reads it as it is.
  */
 import { cp, mkdir, rm } from "node:fs/promises";
@@ -67,7 +67,8 @@ export async function writePackage(out = join(root, "dist/npm")) {
 
   // Node wants the whole file name, and so do an app's types with "moduleResolution": "nodenext"
   const made = new Set([...new Bun.Glob("**/*.js").scanSync(lib)].map((f) => join(lib, f)));
-  for (const f of new Bun.Glob("**/*.{css,js,svelte}").scanSync(src))
+  // src/shapes and src/themes are links to rotalacss: its files go in, so that an app installs dicranum alone
+  for (const f of new Bun.Glob("**/*.{css,js,svelte}").scanSync({ cwd: src, followSymlinks: true }))
     await cp(join(src, f), join(lib, f));
   for (const f of new Bun.Glob("**/*.{js,d.ts,svelte}").scanSync(lib)) {
     const file = join(lib, f),
@@ -144,5 +145,4 @@ export async function writePackage(out = join(root, "dist/npm")) {
   return out;
 }
 
-if (import.meta.main)
-  console.log(`${relative(process.cwd(), await writePackage())}: npm publish ./dist/npm`);
+if (import.meta.main) console.log(relative(process.cwd(), await writePackage()));
