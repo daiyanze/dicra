@@ -6,8 +6,8 @@
 bun run dev examples/react-native/page             # the page, on http://localhost:3000
 
 cd examples/react-native/native
-npm install
-EXPO_PUBLIC_PAGE_URL=http://192.168.1.20:3000 npx expo start   # this computer's address in your network; then scan the code with Expo Go
+bun install
+EXPO_PUBLIC_PAGE_URL=http://192.168.1.20:3000 bunx expo start  # this computer's address in your network; then scan the code with Expo Go
 ```
 
 An Android emulator reaches this computer at `http://10.0.2.2:3000`, the iOS simulator at `http://localhost:3000`.
