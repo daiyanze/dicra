@@ -31,7 +31,7 @@ const WORDS = {
     other: "Changer de partie",
     settings: "Réglages",
     rules: "Règles",
-    controls: "Commandes",
+    controls: "Touches",
     leave: "Quitter la partie",
     sure: "Encore une fois",
   },

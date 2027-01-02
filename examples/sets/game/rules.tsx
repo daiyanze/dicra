@@ -34,7 +34,7 @@ const WORDS = {
   fr: {
     settings: "Réglages",
     rules: "Règles",
-    controls: "Commandes",
+    controls: "Touches",
     back: "Retour",
     before: "Page précédente",
     after: "Page suivante",

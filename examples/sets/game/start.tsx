@@ -69,7 +69,7 @@ const WORDS = {
     more: "Réglages et règles",
     settings: "Réglages",
     rules: "Règles",
-    controls: "Commandes",
+    controls: "Touches",
     hero: "Personnage",
     map: "Carte",
     match: "Partie",
