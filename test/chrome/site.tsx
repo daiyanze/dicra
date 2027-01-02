@@ -68,10 +68,11 @@ test("the documentation: components, exports, and a version next to the one befo
   // on a phone the bar is one line, and the places are in its menu
   frame.style.width = "320px";
   const top = () => all(".d-top")[0],
-    panel = () => all(".d-top .pop")[0];
+    panel = () => all(".d-menu + .pop")[0];
   await until("the bar of a phone", () => all(".d-menu")[0].getClientRects().length === 1);
   expect(top().offsetHeight <= 56).toBe(true);
   expect(top().scrollWidth <= top().clientWidth).toBe(true);
+  expect(all(".d-top .d-lang")[0].getClientRects().length).toBe(1);
   all(".d-menu")[0].click();
   await until("the menu", () => !panel().hidden && all(".d-top .pop nav a").length === 6);
   all(".d-top .pop nav a")[0].click();
@@ -210,7 +211,14 @@ test("the documentation: components, exports, and a version next to the one befo
 
   // the same page in the other language, and an address of before the two leads to the one chosen last
   await go("/dialog", "对话框");
+  const langs = () => all<HTMLAnchorElement>(".d-top .d-langs a");
   all(".d-top .d-lang")[0].click();
+  await until("the languages", () => langs().length === 2);
+  expect(langs().map((a) => [a.lang, a.textContent, a.getAttribute("aria-current")])).toEqual([
+    ["zh-CN", "中文", "true"],
+    ["en", "English", null],
+  ]);
+  langs()[1].click();
   await until("the page in English", () => h1() === "Dialog");
   expect(frame.contentWindow!.location.pathname + frame.contentWindow!.location.hash).toBe(
     "/site/en/#/dialog",
@@ -219,6 +227,16 @@ test("the documentation: components, exports, and a version next to the one befo
   expect(/\p{Script=Han}/u.test(doc().querySelector("main")!.textContent!)).toBe(false);
   frame.src = "/site/index.html#/table";
   await until("the language chosen last", () => h1() === "Data table");
+  // the English names are the longer ones: nothing in the bar stands out of it, at any width
+  for (const width of [1240, 1110, 1090, 970, 950, 870, 850, 320]) {
+    frame.style.width = `${width}px`;
+    const end = Math.max(
+      ...[...top().children]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => el.getBoundingClientRect().right),
+    );
+    expect(`${width}: ${end <= top().getBoundingClientRect().right}`).toBe(`${width}: true`);
+  }
   expect(frame.contentWindow!.location.pathname).toBe("/site/en/");
   localStorage.removeItem("lang");
   frame.remove();

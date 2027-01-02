@@ -155,24 +155,58 @@ startKeys({
   paused: () => find.isOpen(),
 });
 
-/** The same page in the other language, which is a site of its own beside this one. The one chosen is where the address without a language leads. */
-const Languages = () => (
-  <a
-    class="d-lang"
-    href={`../${other.id}/`}
-    lang={other.lang}
-    onClick={(e) => {
-      store.set("lang", other.id);
-      e.currentTarget.href = `../${other.id}/${location.hash}`;
-    }}
-  >
-    {other.label}
-  </a>
-);
+/** The languages to choose from, each a link to the same page in its own copy of the site. The one chosen is where the address without a language leads. */
+const Languages = () => {
+  const open = signal(false);
+  return (
+    <Popup
+      label={t("语言", "Language")}
+      open={open}
+      button={
+        <button type="button" class="d-lang" aria-label={`${t("语言", "Language")}: ${own.label}`}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <svg:circle cx="8" cy="8" r="6" />
+            <svg:path d="M2 8h12M8 2c-5 4-5 8 0 12M8 2c5 4 5 8 0 12" />
+          </svg>
+          <span>{own.label}</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <svg:path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+          </svg>
+        </button>
+      }
+    >
+      {() => (
+        <ul class="d-langs">
+          {LANGS.map((l) => (
+            <li>
+              <a
+                href={`../${l.id}/${location.hash}`}
+                lang={l.lang}
+                hreflang={l.lang}
+                aria-current={l === own ? "true" : undefined}
+                onClick={() => {
+                  store.set("lang", l.id);
+                  open.value = false;
+                }}
+              >
+                {l.label}
+                {l === own && (
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <svg:path d="m3 8.5 3.5 3.5L13 4.5" />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Popup>
+  );
+};
 
 const version = signal(""),
   menu = signal(false),
-  other = LANGS.find((l) => l.id !== (zh ? "zh" : "en"))!,
+  own = LANGS.find((l) => l.id === (zh ? "zh" : "en"))!,
   marked = (l: (typeof TOP)[number]) => () =>
     l.begins.some((b) => path.value === b || path.value.startsWith(`${b}/`)) ? "page" : undefined;
 const Places = ({ onClick }: { onClick?: () => void }) => (
@@ -222,7 +256,7 @@ render(document.body, () => (
         set={(v) => setLook("theme", v)}
       />
       <Languages />
-      {/* on a phone, in place of the links and what stands after them */}
+      {/* on a phone, in place of the links and light or dark */}
       <Popup
         label={t("菜单", "Menu")}
         open={menu}
@@ -243,7 +277,6 @@ render(document.body, () => (
             />
             <div class="d-menu-end">
               <Pick k="theme" label={t("明暗", "Light or dark")} />
-              <Languages />
             </div>
           </>
         )}
