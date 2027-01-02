@@ -6,6 +6,7 @@
 ## 未发布
 
 - 样式和主题搬到了单独的设计系统 [rotalacss](https://github.com/daiyanze/rotalacss)，发布时仍打在 dicranum 的包里：`dicranum/shapes/*.css` 和 `dicranum/themes/*.css` 的地址和内容都不变，不用改代码，也不用多装一个包。只要样式、不用 dicranum 的页面可以单独装它。
+- 新增 `poster` 主题（`dicranum/themes/poster.css`，`data-ui="poster"`），照 Browsiege 网站的样子做：纯色、粗墨线、直角，阴影只往正下方落，主按钮是黄色，选中的是蓝色，有浅色和深色。标题字体得意黑（Smiley Sans）由页面自己加载，`@font-face` 里写 `font-weight: 400 900`；没有它时用系统字体。
 - 新增 `blank` 主题（`dicranum/themes/blank.css`，`data-ui="blank"`）：只有细线和文字，从这里开始做自己的样子。
 
 ## 0.2.1 · 2026-12-29

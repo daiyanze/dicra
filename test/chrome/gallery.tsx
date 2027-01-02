@@ -48,7 +48,7 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
     f.dispatchEvent(new Ev(type, { bubbles: true }));
   };
   const looks = new Set<string>();
-  for (const ui of ["soft", "quiet", "ticket", "newspaper", "moss"])
+  for (const ui of ["soft", "quiet", "ticket", "newspaper", "poster", "moss"])
     for (const theme of ["light", "dark"]) {
       set("ui", ui, "change");
       set("theme", theme, "change");
@@ -72,7 +72,7 @@ test("examples/gallery: every part draws, has names and ids of its own, and foll
           }),
       ).toEqual([]);
     }
-  expect(looks.size).toBe(10);
+  expect(looks.size).toBe(12);
   expect(all(".state .btn[data-kind=main]")[0] === main).toBe(true);
   set("--ui-r-md", "3", "input");
   await until("the corners", () => css().borderTopLeftRadius === "3px");

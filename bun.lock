@@ -15,7 +15,7 @@
         "react": "19.3.1",
         "react-day-picker": "10.0.3",
         "react-dom": "19.3.1",
-        "rotalacss": "0.1.0",
+        "rotalacss": "0.1.1-preview.10",
         "svelte": "5.63.0",
         "typescript": "7.1.2",
         "vue": "3.5.48",
@@ -205,7 +205,7 @@
 
     "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
 
-    "rotalacss": ["rotalacss@0.1.0", "", {}, "sha512-djsxR+dW3UQu2TPz61l8EFYmvRI5Gi6JVFUOdIXDqaiyucD2L89CaFYc+nwp3rqAuVreH9DIJkWfg2dSvxDb9w=="],
+    "rotalacss": ["rotalacss@0.1.1-preview.10", "", {}, "sha512-OgbNEOUokaviU8vP2bQGB4wsHbBr0zJYC54JbAMnW1XV1fMMkRUKCSdCh4qfwBqwRAS2DPCavFSGArd/ZbU0tA=="],
 
     "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
 

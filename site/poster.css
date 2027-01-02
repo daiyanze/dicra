@@ -1,0 +1,7 @@
+/* The titles of the theme poster, loaded only where it is worn. One weight for all: a browser would thicken it. Chinese titles have the system's. */
+@font-face {
+  font-family: "Smiley Sans";
+  src: url("./fonts/smiley-sans-latin-oblique.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
