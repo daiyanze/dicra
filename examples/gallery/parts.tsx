@@ -133,6 +133,27 @@ import {
   type TreeItem,
   type Values,
 } from "dicranum";
+import {
+  BarButton,
+  CodePad,
+  createGameMenu,
+  GameAsk,
+  GameBar,
+  GameItem,
+  GameList,
+  GameScreen,
+  GameTabs,
+  KeyHint,
+  KeyRow,
+  NumberRow,
+  OptionRow,
+  PickCards,
+  PickGrid,
+  PickPreview,
+  RoomList,
+  RoomPeople,
+  SwitchRow,
+} from "dicranum/game";
 import { orders, type Order } from "../table/rows";
 import { address } from "dicranum";
 
@@ -2196,6 +2217,23 @@ export const PARTS: Part[] = [
       },
     ],
   },
+  {
+    id: "game",
+    title: "GameScreen and the menus of a game",
+    states: [
+      { name: "a screen with its tabs and its bar", wide: true, draw: () => <Lobby /> },
+      { name: "the name of a key", draw: () => <Hint /> },
+      { name: "small pictures and the one that is chosen", wide: true, draw: () => <Heroes /> },
+      { name: "cards to choose one of", wide: true, draw: () => <Places /> },
+      { name: "lines of options", wide: true, draw: () => <Sound /> },
+      { name: "one under the other, one pressed twice", wide: true, draw: () => <Paused /> },
+      { name: "a question over the screen", wide: true, draw: () => <Leaving /> },
+      { name: "keys to change", wide: true, draw: () => <Keys /> },
+      { name: "rooms to join", wide: true, draw: () => <Nearby /> },
+      { name: "a code to type", wide: true, draw: () => <RoomCode /> },
+      { name: "who is in the room", wide: true, draw: () => <Inside /> },
+    ],
+  },
 ];
 
 interface Sales {
@@ -2802,3 +2840,290 @@ function Stops() {
     </SortList>
   );
 }
+
+/** The menus of a game fill the box they stand in: here one on the page, in a game the whole window. */
+const Box = ({ h = 360, children }: { h?: number; children: Child }) => (
+  <div style={`position:relative;height:${h}px`}>{children}</div>
+);
+const gameMenu = () =>
+  createGameMenu({
+    // among other things on a page it waits until the focus is in it
+    inPage: true,
+    binds: {
+      back: { key: "Escape", pad: "east" },
+      start: { key: "KeyF", pad: "menu" },
+      prev: { key: "KeyQ", pad: "l1" },
+      next: { key: "KeyE", pad: "r1" },
+      line1: { key: "Digit1", pad: "west" },
+      line2: { key: "Digit2", pad: "l2" },
+      anew: { key: "KeyR", pad: "west" },
+      wipe: { key: "Backspace", pad: "west" },
+    },
+  });
+function Lobby() {
+  const page = signal("map"),
+    size = signal(5);
+  return (
+    <Box>
+      <GameScreen
+        menu={gameMenu()}
+        title="Flags"
+        ground="plain"
+        tabs={
+          <GameTabs
+            label="Pages"
+            before="Page before"
+            after="Next page"
+            value={page}
+            items={[
+              { value: "map", label: "Map" },
+              { value: "match", label: "Match" },
+            ]}
+          />
+        }
+        bar={
+          <GameBar sum={() => `${size.value} v ${size.value}`}>
+            <BarButton hot="back" kind="back" onClick={() => toast("Back")}>
+              Back
+            </BarButton>
+            <BarButton hot="start" kind="go" onClick={() => toast("Play")}>
+              Play
+            </BarButton>
+          </GameBar>
+        }
+      >
+        {() =>
+          page.value === "match" ? (
+            <div class="gm-lines">
+              <OptionRow
+                hot="line1"
+                label="Players"
+                value={size}
+                options={[5, 10, 16].map((n) => ({ value: n, label: `${n} v ${n}` }))}
+              />
+            </div>
+          ) : (
+            <p class="gm-note">The page that the tabs name stands here.</p>
+          )
+        }
+      </GameScreen>
+    </Box>
+  );
+}
+const Hint = () => {
+  const menu = gameMenu();
+  return (
+    <p>
+      <KeyHint menu={menu} hot="start" /> to begin
+    </p>
+  );
+};
+const ANIMALS = ["Fox", "Owl", "Crab", "Bat", "Goat", "Seal"];
+const Animal = ({ n }: { n: number }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="13" r="8" fill={`var(--ui-chart-${n + 1})`} />
+    <circle cx="9" cy="12" r="1.5" fill="var(--ui-bg)" />
+    <circle cx="15" cy="12" r="1.5" fill="var(--ui-bg)" />
+  </svg>
+);
+function Heroes() {
+  const hero = signal("0");
+  return (
+    <Box>
+      <GameScreen menu={gameMenu()} title="Character" ground="plain">
+        <div class="gm-pick">
+          {() => <PickPreview art={<Animal n={+hero.value} />} name={ANIMALS[+hero.value]} />}
+          <PickGrid
+            label="Character"
+            value={hero}
+            columns={6}
+            items={ANIMALS.map((label, i) => ({
+              value: String(i),
+              label,
+              art: <Animal n={i} />,
+            }))}
+          />
+        </div>
+      </GameScreen>
+    </Box>
+  );
+}
+const Place = ({ n }: { n: number }) => (
+  <svg viewBox="0 0 40 24" aria-hidden="true">
+    <rect width="40" height="24" fill={`var(--ui-chart-${n})`} />
+    <path d="M4 20V9h8v5h9V5h15" stroke="var(--ui-bg)" stroke-width="2" fill="none" />
+  </svg>
+);
+function Places() {
+  const map = signal("yard");
+  return (
+    <Box>
+      <GameScreen menu={gameMenu()} title="Map" ground="plain">
+        <PickCards
+          label="Map"
+          value={map}
+          columns={3}
+          items={[
+            { value: "yard", label: "Yard", note: "Small, three ways", art: <Place n={1} /> },
+            { value: "pier", label: "Pier", note: "Long and narrow", art: <Place n={3} /> },
+            { value: "hall", label: "Hall", note: "One room", art: <Place n={5} /> },
+          ]}
+        />
+      </GameScreen>
+    </Box>
+  );
+}
+function Sound() {
+  return (
+    <Box>
+      <GameScreen menu={gameMenu()} title="Settings" ground="plain">
+        <div class="gm-lines">
+          <OptionRow
+            hot="line1"
+            label="Computer"
+            value={signal("normal")}
+            options={[
+              { value: "easy", label: "Easy" },
+              { value: "normal", label: "Normal" },
+              { value: "hard", label: "Hard" },
+            ]}
+          />
+          <NumberRow hot="line2" label="Volume" value={signal(80)} text={(v) => `${v}%`} />
+          <SwitchRow label="Mute" value={signal(false)} />
+        </div>
+      </GameScreen>
+    </Box>
+  );
+}
+const Paused = () => (
+  <Box>
+    <GameScreen menu={gameMenu()} title="Paused" ground="plain">
+      <div class="gm-split">
+        <GameList label="Paused">
+          <GameItem hot="back" go onClick={() => toast("On it goes")}>
+            Resume
+          </GameItem>
+          <GameItem hot="anew" sure="Press again" onClick={() => toast("From the beginning")}>
+            Restart
+          </GameItem>
+          <GameItem onClick={() => toast("Left")}>Leave match</GameItem>
+        </GameList>
+      </div>
+    </GameScreen>
+  </Box>
+);
+function Leaving() {
+  const menu = gameMenu(),
+    asks = signal(true);
+  const answer = () => {
+    asks.value = false;
+  };
+  return (
+    <Box>
+      <GameScreen menu={menu} title="Paused" ground="plain">
+        <GameList>
+          <GameItem
+            onClick={() => {
+              asks.value = true;
+            }}
+          >
+            Leave match
+          </GameItem>
+        </GameList>
+      </GameScreen>
+      {() =>
+        asks.value && (
+          <GameAsk
+            menu={menu}
+            title="Leave this match?"
+            buttons={
+              <>
+                <BarButton hot="back" onClick={answer}>
+                  Keep playing
+                </BarButton>
+                <BarButton kind="go" onClick={answer}>
+                  Leave
+                </BarButton>
+              </>
+            }
+          >
+            Your progress in this match is not saved.
+          </GameAsk>
+        )
+      }
+    </Box>
+  );
+}
+function Keys() {
+  const waits = signal("");
+  return (
+    <Box>
+      <GameScreen menu={gameMenu()} title="Controls" ground="plain">
+        <div class="gm-keys">
+          {[
+            ["jump", "Jump", "Space"],
+            ["reload", "Reload", "R"],
+            ["duck", "Crouch", "C"],
+            ["buy", "Buy gear", "B"],
+          ].map(([id, label, name]) => (
+            <KeyRow
+              label={label}
+              name={name}
+              wait={() => waits.value === id && "Press a key"}
+              onClick={() => {
+                // a game waits for the key here; this one gives up after a while
+                waits.value = id;
+                setTimeout(() => {
+                  waits.value = "";
+                }, 1500);
+              }}
+            />
+          ))}
+        </div>
+      </GameScreen>
+    </Box>
+  );
+}
+const Nearby = () => (
+  <Box>
+    <GameScreen menu={gameMenu()} title="Rooms nearby" ground="plain">
+      <RoomList
+        label="Rooms nearby"
+        rooms={signal([
+          { id: "a", name: "Mara", players: [2, 8] as const, note: "waiting for players" },
+          {
+            id: "b",
+            name: "Jonas",
+            players: [3, 8] as const,
+            note: "needs the code",
+            locked: true,
+          },
+          { id: "c", name: "Ines", players: [8, 8] as const, note: "full", disabled: true },
+        ])}
+        onJoin={(r) => toast(r.name)}
+      />
+    </GameScreen>
+  </Box>
+);
+const RoomCode = () => (
+  <Box h={440}>
+    <GameScreen menu={gameMenu()} title="Enter a code" ground="plain">
+      <CodePad label="Code" value={signal("48")} wipe="Delete a digit" hot="wipe">
+        <p>The code has 4 digits. It is on the host's screen.</p>
+      </CodePad>
+    </GameScreen>
+  </Box>
+);
+const Inside = () => (
+  <Box>
+    <GameScreen menu={gameMenu()} title="Room" ground="plain">
+      <RoomPeople
+        label="Room"
+        people={signal([
+          { id: "1", name: "Mara", art: <Animal n={0} />, end: "host" },
+          { id: "2", name: "Jonas", art: <Animal n={2} />, end: "ready" },
+        ])}
+      />
+    </GameScreen>
+  </Box>
+);

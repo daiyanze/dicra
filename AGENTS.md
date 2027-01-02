@@ -22,6 +22,7 @@ This page is for every task. Of the others, read those for what you build.
 | `<RadioGroup>`, `<Segmented>`, `<TextField>`, `<NumberField>`, `<PasswordField>`, `<SearchField>`, `<DateField>`, `<TimeField>`, `<DateTimeField>`, `<PeriodField>`, `<Slider>`, `<Rating>`, `<CodeField>`, `<FileField>`, `<TagsField>`, `<ColorField>`, `<TreeSelect>`, `<Cascader>`, `<Transfer>` | [agents/inputs.md](agents/inputs.md) |
 | For a phone: `<Screen>`, `<NavBar>`, `<TabBar>`, `<Fab>`, `<Sheet>`, `choose`, `<Wheel>`, `<Wheels>`, `<Keypad>`, `<PullRefresh>`, `<LoadMore>`, `<SwipeActions>`, `<Carousel>`, `viewImages` | [agents/touch.md](agents/touch.md) |
 | AI chat: `<Chat>`, `<Message>`, `<Composer>`, `<Markdown>`, `<Suggestions>`, `<Thinking>`, `<ToolCall>`, `<Approval>`, `<Sources>` | [agents/chat.md](agents/chat.md) |
+| The menus of a game, for keys, a gamepad and a finger: all of `"dicranum/game"`, from `createGameMenu` and `<GameScreen>` on | [agents/game.md](agents/game.md) |
 | `<Shell>`, the frame round the pages | [agents/frame.md](agents/frame.md) |
 | Pages written on a server: `renderToString`, `hydrate` | [agents/server.md](agents/server.md) |
 | A page inside a native app (a WebView): `startWebview`, `tellApp`, `onApp`, `buzz` | [agents/webview.md](agents/webview.md) |
@@ -226,13 +227,13 @@ startRouter({
 - TypeScript wants `declare module "*.css";` in one `.d.ts` file of the app for the two imports.
 - Every component in every state: `examples/gallery/parts.tsx`; `bun run dev examples/gallery` shows it.
 - Whole pages to copy, a file each, from "dicranum" only: `examples/blocks` (dashboard, chat, list, detail, form in steps, settings, team, plan, sign in and up, app frame, phone).
+- Sets of whole pages for one kind of product: `examples/sets/game`, the menus of a game, from "dicranum/game".
 - A whole app: `examples/shop`.
 
 ## In a React, Preact, Vue or Svelte app
 
 `dicranum/react`, `dicranum/preact`, `dicranum/vue` and `dicranum/svelte` have `DataTable`, the filter fields, `Chips`, the charts and AI chat as components of that framework: write them as any other there, not with signals. Props
-and rules: FRAMEWORKS.md. Beside Ant Design, shadcn/ui or Element Plus, or in a form library: KITS.md. The layers are thin: what a component can take stands once, in `src/frameworks/parts.tsx`; a new prop of `<DataTable>` or a field goes there too,
-and by name in `src/vue.ts`. The samples on the documentation's pages are `test/install/<framework>/src/uses`: `bun run test:package` checks and draws them.
+and rules: FRAMEWORKS.md. Beside Ant Design, shadcn/ui or Element Plus, or in a form library: KITS.md.
 
 ## Where the app runs
 
@@ -253,7 +254,7 @@ The browser's own `location`, `history`, `localStorage`, `fetch` and `window.ope
   colour of your own in a page or a shape: it would be wrong in the other themes and in dark.
 - One component looks different in one place: set its variable there, `style="--sel-w:100%"`. Everything looks different: a theme, one rule of `--ui-*` values with
   `light-dark(light, dark)` colours. No `[data-theme=dark]` rules.
-- `themes/soft.css` is the default and every page loads it: another theme takes from it what it leaves out. `quiet.css` and `ticket.css` are loaded beside it and
+- `themes/soft.css` is the default and every page loads it: another theme takes from it what it leaves out. The others, `quiet.css`, `poster.css` and `blank.css`, are loaded beside it and
   named with `data-ui`. Movement is a variable too (`--ui-spring`, `--ui-open`), and each shape turns its own off under `prefers-reduced-motion`.
 - Beside Tailwind CSS, or another reset: [THEMES.md](THEMES.md#beside-tailwind-css). No setting is needed; keep its utilities for your own elements.
 - `data-ui` names the theme, `data-theme` light or dark, `data-density` compact, normal or roomy; on `<html>`, or on a part of the page with `class="ui-page"`.

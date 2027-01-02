@@ -1543,6 +1543,94 @@ const FAMILIES: Family[] = [
       },
     ],
   },
+  {
+    part: "game",
+    files: ["components/game"],
+    shapes: ["game"],
+    pages: [
+      {
+        id: "game-screen",
+        size: "the menus of a game",
+        title: t("游戏画面", "Game screen"),
+        names: "GameScreen, GameTabs, GameBar, BarButton, KeyHint",
+        about: t(
+          "游戏里的一整屏菜单：标题、页签、内容和底部按键条。键盘、手柄和手指都能走到每一处，键位由游戏给。",
+          "One whole screen of a game's menu: title, tabs, content and the bar of keys. A keyboard, a gamepad and a finger reach all of it, and the game says which keys.",
+        ),
+        states: ["a screen with its tabs and its bar", "the name of a key"],
+        vars: ["--gm"],
+        also: [
+          "createGameMenu",
+          "GameMenu",
+          "GameMenuOptions",
+          "GameInput",
+          "GameBind",
+          "GameDevice",
+        ],
+      },
+      {
+        id: "game-picks",
+        size: null,
+        title: t("选角色和地图", "Characters and maps"),
+        names: "PickGrid, PickCards, PickPreview",
+        about: t(
+          "小格子选角色，卡片选地图。走到哪个就选中哪个，旁边的大图跟着换。",
+          "Small cells for characters, cards for maps. Going to one chooses it, and the large picture beside them follows.",
+        ),
+        states: ["small pictures and the one that is chosen", "cards to choose one of"],
+        vars: ["--gm-cell", "--gm-plate", "--gm-on"],
+      },
+      {
+        id: "game-options",
+        size: null,
+        title: t("游戏选项", "Game options"),
+        names: "OptionRow, NumberRow, SwitchRow",
+        about: t(
+          "一行一个选项：几个里选一个、加减数字、开和关。左右键改，也可以给一行设快捷键。",
+          "One option in a line: one of a few, a number to raise and lower, on and off. Left and right change it, and a line may have a key of its own.",
+        ),
+        states: ["lines of options"],
+        vars: ["--gm-plate", "--gm-key", "--gm-on", "--gm-rest"],
+      },
+      {
+        id: "game-list",
+        size: null,
+        title: t("暂停和确认", "Pause and question"),
+        names: "GameList, GameItem, GameAsk",
+        about: t(
+          "竖排的菜单，用在暂停和结束。不能反悔的那一项要按两次，或者先弹出一个问题。",
+          "Things to do, one under the other, for a pause or an end. What cannot be undone takes two presses, or a question first.",
+        ),
+        states: ["one under the other, one pressed twice", "a question over the screen"],
+        vars: ["--gm-plate", "--gm-go", "--gm-on"],
+      },
+      {
+        id: "game-keys",
+        size: null,
+        title: t("改键", "Keys to change"),
+        names: "KeyRow",
+        about: t(
+          "一个动作一行，按下去等玩家按新的键。等的时候菜单不响应，改键由游戏自己做。",
+          "A line for each action: press it, then the new key. The menus hear nothing while it waits. Changing the key is the game's part.",
+        ),
+        states: ["keys to change"],
+        vars: ["--gm-cap", "--gm-plate"],
+      },
+      {
+        id: "game-rooms",
+        size: null,
+        title: t("多人房间", "Rooms"),
+        names: "RoomList, RoomPeople, CodePad",
+        about: t(
+          "附近的房间、房间码和房间里的人。上锁的、满了的看得出来；房间码用键盘、手柄或手指都能输。",
+          "Rooms nearby, a room's code and who is in it. Locked and full ones can be told apart. The code is typed, or pressed with a gamepad or a finger.",
+        ),
+        states: ["rooms to join", "a code to type", "who is in the room"],
+        vars: ["--gm-plate", "--gm-key", "--gm-on"],
+        also: ["GameRoom"],
+      },
+    ],
+  },
 ];
 
 export const namesOf = (p: Pick<One, "names">) => p.names.split(", ");
@@ -1691,10 +1779,25 @@ export const PART_GROUPS: [name: string, ids: string[]][] = [
       "view-images",
     ],
   ],
+  [
+    t("游戏菜单", "Menus of a game"),
+    ["game-screen", "game-picks", "game-options", "game-list", "game-keys", "game-rooms"],
+  ],
 ];
 
 /** The names of states in examples/gallery/parts.tsx, in Chinese. */
 const STATES: Record<string, string> = {
+  "a screen with its tabs and its bar": "一屏，带页签和底部按键条",
+  "the name of a key": "按键提示",
+  "small pictures and the one that is chosen": "角色格子和大图",
+  "cards to choose one of": "地图卡片",
+  "lines of options": "选项行",
+  "one under the other, one pressed twice": "竖排菜单，有一项要按两次",
+  "a question over the screen": "确认弹窗",
+  "keys to change": "改键",
+  "rooms to join": "房间列表",
+  "a code to type": "输入房间码",
+  "who is in the room": "房间里的人",
   "columns to draw wider, a file to save": "调列宽、导出文件",
   "rows in groups with their sums": "分组和小计",
   "what to do with the picked rows": "选中后能做什么",

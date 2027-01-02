@@ -126,30 +126,41 @@ try {
         if (!out.includes(has)) throw new Error(`${has} is not in ${out.slice(0, 1500)}`);
     }),
     // as somebody has them who copied them, with the settings the documentation gives
-    check("blocks: the types of examples/blocks, copied into a project", async () => {
-      const at = join(tmp, "blocks");
-      await cp(join(import.meta.dir, "../examples/blocks"), at, {
-        recursive: true,
-        filter: (from) => !/(app\.tsx|\.html)$/.test(from),
-      });
-      await cp(join(tmp, "package"), join(at, "node_modules/dicranum"), { recursive: true });
-      const { compilerOptions } = JSON.parse(SETTINGS) as { compilerOptions: object };
-      await Bun.write(
-        join(at, "tsconfig.json"),
-        JSON.stringify({
-          compilerOptions: {
-            target: "es2022",
-            module: "esnext",
-            moduleResolution: "bundler",
-            strict: true,
-            noEmit: true,
-            types: [],
-            ...compilerOptions,
-          },
-        }),
-      );
-      await run(join(here, "strict"), process.execPath, "x", "tsc", "-p", at);
-    }),
+    ...[
+      ["examples/blocks", []],
+      ["examples/sets/game", ["syndroo"]],
+    ].map(([from, besides]) =>
+      check(`the types of ${from}, copied into a project`, async () => {
+        const at = join(tmp, String(from).replaceAll("/", "-")),
+          root = join(import.meta.dir, "..");
+        await cp(join(root, String(from)), at, {
+          recursive: true,
+          filter: (f) => !/(app\.tsx|art\.tsx|data\.ts|\.html|\.css)$/.test(f),
+        });
+        await cp(join(tmp, "package"), join(at, "node_modules/dicranum"), { recursive: true });
+        for (const b of besides as string[])
+          await cp(join(root, "node_modules", b), join(at, "node_modules", b), {
+            recursive: true,
+            dereference: true,
+          });
+        const { compilerOptions } = JSON.parse(SETTINGS) as { compilerOptions: object };
+        await Bun.write(
+          join(at, "tsconfig.json"),
+          JSON.stringify({
+            compilerOptions: {
+              target: "es2022",
+              module: "esnext",
+              moduleResolution: "bundler",
+              strict: true,
+              noEmit: true,
+              types: [],
+              ...compilerOptions,
+            },
+          }),
+        );
+        await run(join(here, "strict"), process.execPath, "x", "tsc", "-p", at);
+      }),
+    ),
     ...Object.entries(APPS).map(([app, checks]) =>
       check(`${app}: types${app === "strict" ? "" : ", build, page"}`, async () => {
         const cwd = join(here, app);

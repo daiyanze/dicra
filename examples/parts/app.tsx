@@ -188,7 +188,7 @@ const Frame = () => (
   </Shell>
 );
 if (at.get("ui")) document.documentElement.dataset.ui = at.get("ui")!;
-const all = ["quiet", "ticket"].flatMap((ui) => ["light", "dark"].map((theme) => ({ ui, theme })));
+const all = ["quiet", "blank"].flatMap((ui) => ["light", "dark"].map((theme) => ({ ui, theme })));
 render(at.has("shell") ? document.body : document.getElementById("app")!, () =>
   at.has("shell") ? (
     <Frame />

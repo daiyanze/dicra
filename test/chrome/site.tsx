@@ -73,7 +73,7 @@ test("the documentation: components, exports, and a version next to the one befo
   expect(top().offsetHeight <= 56).toBe(true);
   expect(top().scrollWidth <= top().clientWidth).toBe(true);
   all(".d-menu")[0].click();
-  await until("the menu", () => !panel().hidden && all(".d-top .pop nav a").length === 5);
+  await until("the menu", () => !panel().hidden && all(".d-top .pop nav a").length === 6);
   all(".d-top .pop nav a")[0].click();
   await until("the page chosen in the menu", () => h1() === "框架组件底下的那一层");
   expect(panel().hidden).toBe(true);

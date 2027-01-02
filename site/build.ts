@@ -13,6 +13,12 @@ import { readCheckout, type Checkout } from "./read";
 import { documents, readWords, sayApi, sayMarkdown } from "./translate";
 
 const root = join(import.meta.dir, "..");
+/** The files of each set that are there to be copied; app.tsx and data.ts stand in for the game. */
+const SETS: Record<string, string[]> = {
+  game: [...new Bun.Glob("*.{ts,tsx}").scanSync(join(root, "examples/sets/game"))]
+    .filter((f) => f !== "app.tsx" && f !== "data.ts")
+    .sort(),
+};
 /** The files of examples/blocks that are a page to copy. app.tsx only shows them. */
 const BLOCKS = [...new Bun.Glob("*.tsx").scanSync(join(root, "examples/blocks"))]
   .map((f) => f.replace(".tsx", ""))
@@ -90,8 +96,8 @@ async function frame(tree: string, out: string) {
                 }
               : undefined,
           );
-          // a theme that this version does not have yet
-          b.onLoad({ filter: /[\\/]themes[\\/]\w+\.css$/ }, async (a) =>
+          // a theme or a shape that this version does not have
+          b.onLoad({ filter: /[\\/](themes|shapes)[\\/]\w+\.css$/ }, async (a) =>
             (await Bun.file(a.path).exists()) ? undefined : { contents: "", loader: "css" },
           );
         },
@@ -215,6 +221,21 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         BLOCKS.map(async (id) => [id, (await text(`examples/blocks/${id}.tsx`)).trimEnd()]),
       ),
     ) as SiteData["blocks"];
+    const sets = Object.fromEntries(
+      await Promise.all(
+        Object.entries(SETS).map(async ([set, files]) => [
+          set,
+          Object.fromEntries(
+            await Promise.all(
+              files.map(async (f) => [
+                f.replace(/\.tsx?$/, ""),
+                (await text(`examples/sets/${set}/${f}`)).trimEnd(),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    ) as SiteData["sets"];
     const docs = await documents(text),
       data: SiteData = {
         version: seen.at(-1)!.version,
@@ -228,6 +249,7 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
         docs,
         uses,
         blocks,
+        sets,
         changes,
         frames,
       };
@@ -253,6 +275,11 @@ export async function buildSite(out: string, since?: string): Promise<SiteData> 
       entrypoints: [join(root, "examples/blocks/index.html")],
       outdir: join(out, "blocks"),
     });
+    for (const set of Object.keys(SETS))
+      await bundle({
+        entrypoints: [join(root, `examples/sets/${set}/index.html`)],
+        outdir: join(out, "sets", set),
+      });
     await bundle({ entrypoints: [join(import.meta.dir, "index.html")], outdir: join(out, "zh") });
     await cp(join(out, "zh"), join(out, "en"), { recursive: true });
     for (const { id, lang } of LANGS) {

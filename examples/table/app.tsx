@@ -93,7 +93,7 @@ render(document.getElementById("app")!, () => (
         type="button"
         onClick={() => {
           const d = document.documentElement.dataset;
-          d.ui = d.ui === "ticket" ? "quiet" : "ticket";
+          d.ui = d.ui === "blank" ? "quiet" : "blank";
         }}
       >
         Look

@@ -121,7 +121,7 @@ const Panel = ({ ui, theme }: { ui: string; theme: string }) => (
 );
 
 const only = appUrl().searchParams.get("theme");
-const all = ["soft", "quiet", "ticket"].flatMap((ui) =>
+const all = ["soft", "quiet", "blank"].flatMap((ui) =>
   ["light", "dark"].map((theme) => ({ ui, theme })),
 );
 render(document.getElementById("app")!, () => (

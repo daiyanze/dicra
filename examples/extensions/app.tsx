@@ -25,7 +25,7 @@ const path = signal(appUrl().pathname),
   root = document.documentElement;
 root.dataset.ui = store.get("ui") ?? "soft";
 const look = () => {
-  store.set("ui", (root.dataset.ui = root.dataset.ui === "ticket" ? "soft" : "ticket"));
+  store.set("ui", (root.dataset.ui = root.dataset.ui === "blank" ? "soft" : "blank"));
 };
 
 render(document.body, () => (

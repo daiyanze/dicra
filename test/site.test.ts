@@ -7,6 +7,7 @@ import { pageForAI, varsOf } from "../site/ai";
 import { AGENTS, BUNDLES, type Line, MEMORY, ORDERS, ROWS, WHOLE } from "../site/bench";
 import { COMPILED, SETTINGS, SOURCE } from "../site/compiled";
 import { BLOCK_PAGES, partsIn } from "../site/blocks";
+import { GAME_FILES, GAME_PAGES } from "../site/sets";
 import { diffApi, diffVars, lookAt, names, pending, points, splitNotes } from "../site/diff";
 import { between as words, codeFor } from "../site/words";
 import type { Api, Export, SiteData } from "../site/model";
@@ -345,5 +346,25 @@ test("every file of examples/blocks has a page, takes all it needs from dicranum
     expect(partsIn(code).length).toBeGreaterThan(1);
     const line = app.split("\n").find((l) => l.includes(`import("./${b.id}")`))!;
     expect([b.id, line.includes("whole: true")]).toEqual([b.id, !!b.whole]);
+  }
+});
+
+test("every page of examples/sets/game can be copied: it is listed, takes all it needs from dicranum, and has the same words in five languages", async () => {
+  const at = join(root, "examples/sets/game"),
+    files = [...new Bun.Glob("*.tsx").scanSync(at)]
+      .map((f) => f.replace(".tsx", ""))
+      .filter((f) => f !== "app" && f !== "art");
+  expect(GAME_FILES.map(([f]) => f).sort()).toEqual([...files, "input"].sort());
+  for (const [, , file] of GAME_PAGES) expect(files).toContain(file);
+  for (const file of files) {
+    const code = await Bun.file(join(at, `${file}.tsx`)).text(),
+      from = [...code.matchAll(/ from "([^"]+)"/g)].map((m) => m[1]!);
+    expect([file, from.filter((f) => !/^dicranum(\/game)?$/.test(f))]).toEqual([file, []]);
+    const words = ["zh", "en", "fr", "de", "pt"].map((lang) => {
+      const its = new RegExp(`^  ${lang}: \\{\\n([^]*?)^  \\}`, "m").exec(code)?.[1] ?? "";
+      return [...its.matchAll(/^    (\w+):/gm)].map((m) => m[1]);
+    });
+    expect([file, words[0]!.length > 0]).toEqual([file, true]);
+    for (const its of words) expect([file, its]).toEqual([file, words[0]]);
   }
 });
