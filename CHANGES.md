@@ -3,6 +3,20 @@
 每个版本一节，最新的在最上面，写给用 dicranum 的人看：改了什么，要不要改代码。提到组件、函数或类型时写它在代码里的名字，文档站点会拿这些名字和
 两个版本的源码对照，没写到的会标出来。发布时把“未发布”改成版本号和日期，例如 `## 0.1.0 · 2027-01-05`，再在上面新开一节“未发布”。
 
+## 未发布
+
+游戏菜单的组件在真实游戏里试用过一次，补上了缺的地方：
+
+- 要核对：快捷键的标记从 `data-hot` 改成 `data-gm-hot`。syndroo 0.8 起也认 `data-hot`，两边会同时动作。写 `hot="start"` 的地方不用改；自己的脚本、样式或测试里找过 `[data-hot=…]` 的要改名。
+- `NumberRow` 的宽条可以用鼠标或手指拖。手指上下滑是滚动页面，不会改数字。
+- `createGameMenu` 新增 `listen: false`：菜单自己不听键盘，由游戏用 `menu.key(event)` 交给它。`menu.key` 和 `menu.read` 返回这一下有没有被菜单用掉，返回键就不会让引擎和菜单各退一次。
+- 长的内容能用 Page Up、Page Down 和右摇杆滚动：`GameInput` 新增 `scroll`，键位可以用 `pageUp`、`pageDown` 换掉。`gm-side` 里的长名单自己滚动，手机竖屏时不再把按钮挤出屏幕。
+- `KeyRow` 的 `name` 可以是几个键；不写 `onClick` 就是不能改、只给人看的一行（`KeyRowProps`）。
+- 新增 `BarGuest`：把别的库做好的按钮放进 `GameBar`，旁边带按键提示。
+- 每个零件都可以写 `id`（`PartProps`）。
+- 568 像素宽的横屏手机上，一排 12 个角色每格从 36 像素加宽到 40 像素。
+- 样式换到新版的 rotalacss，多了 `arcade` 主题（照 Browsiege 的游戏菜单做，深色要写 `data-theme="dark"`）和变量 `--gm-mark`（页签下面那条线）。
+
 ## 0.3.0 · 2027-01-02
 
 - 新增游戏菜单的一套组件，从 `"dicranum/game"` 引入，键盘、手柄和手指都能用：`createGameMenu` 管键位、焦点和手柄，`GameScreen`、`GameTabs`、`GameBar`、`BarButton` 搭一屏，`PickGrid`、`PickCards`、`PickPreview` 选角色和地图，`OptionRow`、`NumberRow`、`SwitchRow` 是选项行，`GameList`、`GameItem`、`GameAsk` 做暂停和确认，`KeyHint`、`KeyRow` 显示和更换按键，`RoomList`、`RoomPeople`、`CodePad` 做多人房间。键位由游戏传入，读手柄走 `GameInput` 接口，不带任何依赖。相关类型：`GameMenu`、`GameMenuOptions`、`GameBind`、`GameDevice`、`GameScreenProps`、`GameTabsProps`、`BarButtonProps`、`PickItem`、`PickProps`、`LineProps`、`OptionRowProps`、`NumberRowProps`、`GameItemProps`、`GameRoom`。

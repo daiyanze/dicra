@@ -307,6 +307,7 @@ test("menus of a game: every page in five languages fits a computer and a phone,
     [960, 600, ["keys", "pad"]],
     [844, 390, ["touch", "pad"]],
     [667, 325, ["touch", "keys"]],
+    [568, 320, ["touch"]],
     [390, 740, ["touch", "pad"]],
     [375, 553, ["touch", "keys"]],
   ];
@@ -346,6 +347,6 @@ test("menus of a game: every page in five languages fits a computer and a phone,
         }
       }
     }
-  expect(looked).toBe(6 * 2 * 5 * 12);
+  expect(looked).toBe((6 * 2 + 1) * 5 * 12);
   expect(found).toEqual([]);
 });

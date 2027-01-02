@@ -135,6 +135,7 @@ import {
 } from "dicranum";
 import {
   BarButton,
+  BarGuest,
   CodePad,
   createGameMenu,
   GameAsk,
@@ -2863,6 +2864,11 @@ const gameMenu = () =>
 function Lobby() {
   const page = signal("map"),
     size = signal(5);
+  // a button that a library of the game made
+  const other = document.createElement("button");
+  other.type = "button";
+  other.textContent = "Mods";
+  other.addEventListener("click", () => toast("Mods"));
   return (
     <Box>
       <GameScreen
@@ -2886,6 +2892,7 @@ function Lobby() {
             <BarButton hot="back" kind="back" onClick={() => toast("Back")}>
               Back
             </BarButton>
+            <BarGuest>{other}</BarGuest>
             <BarButton hot="start" kind="go" onClick={() => toast("Play")}>
               Play
             </BarButton>
@@ -3060,6 +3067,7 @@ function Keys() {
     <Box>
       <GameScreen menu={gameMenu()} title="Controls" ground="plain">
         <div class="gm-keys">
+          <KeyRow label="Walk and climb" name={["W", "A", "S", "D"]} />
           {[
             ["jump", "Jump", "Space"],
             ["reload", "Reload", "R"],

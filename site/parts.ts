@@ -1552,7 +1552,7 @@ const FAMILIES: Family[] = [
         id: "game-screen",
         size: "the menus of a game",
         title: t("游戏画面", "Game screen"),
-        names: "GameScreen, GameTabs, GameBar, BarButton, KeyHint",
+        names: "GameScreen, GameTabs, GameBar, BarButton, BarGuest, KeyHint",
         about: t(
           "游戏里的一整屏菜单：标题、页签、内容和底部按键条。键盘、手柄和手指都能走到每一处，键位由游戏给。",
           "One whole screen of a game's menu: title, tabs, content and the bar of keys. A keyboard, a gamepad and a finger reach all of it, and the game says which keys.",
@@ -1566,6 +1566,7 @@ const FAMILIES: Family[] = [
           "GameInput",
           "GameBind",
           "GameDevice",
+          "PartProps",
         ],
       },
       {
@@ -1586,8 +1587,8 @@ const FAMILIES: Family[] = [
         title: t("游戏选项", "Game options"),
         names: "OptionRow, NumberRow, SwitchRow",
         about: t(
-          "一行一个选项：几个里选一个、加减数字、开和关。左右键改，也可以给一行设快捷键。",
-          "One option in a line: one of a few, a number to raise and lower, on and off. Left and right change it, and a line may have a key of its own.",
+          "一行一个选项：几个里选一个、加减数字、开和关。左右键改，数字的宽条能拖，也可以给一行设快捷键。",
+          "One option in a line: one of a few, a number to raise and lower, on and off. Left and right change it, the bar of a number can be pulled, and a line may have a key of its own.",
         ),
         states: ["lines of options"],
         vars: ["--gm-plate", "--gm-key", "--gm-on", "--gm-rest"],
@@ -1610,10 +1611,11 @@ const FAMILIES: Family[] = [
         title: t("改键", "Keys to change"),
         names: "KeyRow",
         about: t(
-          "一个动作一行，按下去等玩家按新的键。等的时候菜单不响应，改键由游戏自己做。",
-          "A line for each action: press it, then the new key. The menus hear nothing while it waits. Changing the key is the game's part.",
+          "一个动作一行，按下去等玩家按新的键。等的时候菜单不响应，改键由游戏自己做。一行可以有几个键；不写 onClick 就是只给人看的。",
+          "A line for each action: press it, then the new key. The menus hear nothing while it waits. Changing the key is the game's part. A line may have several keys, and one without onClick is only read.",
         ),
         states: ["keys to change"],
+        also: ["KeyRowProps"],
         vars: ["--gm-cap", "--gm-plate"],
       },
       {

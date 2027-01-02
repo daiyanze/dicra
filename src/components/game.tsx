@@ -23,6 +23,10 @@ let made = 0;
 /** Text that may change: a string, or a function of signals. */
 type Words = string | (() => string);
 const say = (w: Words) => (typeof w === "string" ? w : w());
+/** Every part takes an id, for the game's own styles, scripts and tests. */
+export interface PartProps {
+  id?: string;
+}
 
 const own = (el: Element) => {
   const screen = el.closest(".gm");
@@ -30,8 +34,9 @@ const own = (el: Element) => {
 };
 
 /** What the key or button of a name is called, on a cap. It changes with what the player holds; on a touch screen there is none. Outside a screen, in the picture of a game, give it the menu. */
-export const KeyHint = ({ hot, menu }: { hot: string; menu?: GameMenu }) => (
+export const KeyHint = ({ hot, menu, id }: PartProps & { hot: string; menu?: GameMenu }) => (
   <kbd
+    id={id}
     class="gm-cap"
     aria-hidden="true"
     hidden
@@ -48,8 +53,11 @@ export const KeyHint = ({ hot, menu }: { hot: string; menu?: GameMenu }) => (
 );
 const Cap = ({ hot }: { hot?: string }) => (hot ? <KeyHint hot={hot} /> : null);
 
-const Layer = (p: { menu: GameMenu; over?: boolean; onward?: () => void; children: Child }) => (
+const Layer = (
+  p: PartProps & { menu: GameMenu; over?: boolean; onward?: () => void; children: Child },
+) => (
   <div
+    id={p.id}
     class="gm"
     data-device={() => p.menu.device.value}
     ref={(el) => {
@@ -65,7 +73,7 @@ const Layer = (p: { menu: GameMenu; over?: boolean; onward?: () => void; childre
   </div>
 );
 
-export interface GameScreenProps {
+export interface GameScreenProps extends PartProps {
   menu: GameMenu;
   title: Child;
   /** <GameTabs>, beside the title. */
@@ -82,7 +90,7 @@ export interface GameScreenProps {
 export function GameScreen(p: GameScreenProps) {
   const id = `gm-${++made}`;
   return (
-    <Layer menu={p.menu} onward={p.onward}>
+    <Layer id={p.id} menu={p.menu} onward={p.onward}>
       <section
         class="gm-screen"
         aria-labelledby={id}
@@ -101,10 +109,12 @@ export function GameScreen(p: GameScreenProps) {
 }
 
 /** A question over the open screen. Its buttons are <BarButton>s; the first one has the focus, so put the harmless one there, with the name of back. */
-export function GameAsk(p: { menu: GameMenu; title: Child; buttons: Child; children?: Child }) {
+export function GameAsk(
+  p: PartProps & { menu: GameMenu; title: Child; buttons: Child; children?: Child },
+) {
   const id = `gm-${++made}`;
   return (
-    <Layer menu={p.menu} over>
+    <Layer id={p.id} menu={p.menu} over>
       <div class="gm-veil">
         <div
           class="gm-ask"
@@ -122,7 +132,7 @@ export function GameAsk(p: { menu: GameMenu; title: Child; buttons: Child; child
   );
 }
 
-export interface GameTabsProps {
+export interface GameTabsProps extends PartProps {
   /** For screen readers: what the tabs are of. */
   label: Words;
   value: Signal<string>;
@@ -152,7 +162,7 @@ export function GameTabs({ items, value, hots = ["prev", "next"], ...p }: GameTa
       type="button"
       class="gm-turn"
       tabindex="-1"
-      data-hot={hots[i]}
+      data-gm-hot={hots[i]}
       aria-label={i ? p.after : p.before}
       onClick={() => turn(i ? 1 : -1)}
     >
@@ -161,6 +171,7 @@ export function GameTabs({ items, value, hots = ["prev", "next"], ...p }: GameTa
   );
   return (
     <div
+      id={p.id}
       class="gm-tabs"
       ref={(el) => {
         bar = el;
@@ -194,7 +205,7 @@ export interface PickItem {
   note?: Child;
   disabled?: boolean;
 }
-export interface PickProps {
+export interface PickProps extends PartProps {
   label: Words;
   value: Signal<string>;
   items: readonly PickItem[];
@@ -203,6 +214,7 @@ export interface PickProps {
 }
 const Picks = (p: PickProps & { kind: "gm-cells" | "gm-cards" }) => (
   <div
+    id={p.id}
     class={p.kind}
     role="radiogroup"
     aria-label={p.label}
@@ -241,15 +253,15 @@ export const PickGrid = (p: PickProps) => <Picks {...p} kind="gm-cells" />;
 /** Cards with a picture, a name and a line of words to choose one of: maps. Going to one chooses it. */
 export const PickCards = (p: PickProps) => <Picks {...p} kind="gm-cards" />;
 /** The one that is chosen, large, with its name. */
-export const PickPreview = (p: { art: Child; name: Child; note?: Child }) => (
-  <div class="gm-view">
+export const PickPreview = (p: PartProps & { art: Child; name: Child; note?: Child }) => (
+  <div id={p.id} class="gm-view">
     {p.art}
     <b>{p.name}</b>
     {p.note && <small>{p.note}</small>}
   </div>
 );
 
-export interface LineProps {
+export interface LineProps extends PartProps {
   label: Child;
   /** The name whose key goes one further in this line, and round. */
   hot?: string;
@@ -259,7 +271,8 @@ export interface LineProps {
 /** One line: its key, its name, and what stands on the right. */
 const Line = (
   p: LineProps & {
-    id: string;
+    /** The id of its name, for what stands on the right. */
+    named: string;
     kind?: "number";
     role?: string;
     step: (by: 1 | -1, round: boolean) => void;
@@ -267,16 +280,17 @@ const Line = (
   },
 ) => (
   <div
+    id={p.id}
     class="gm-line"
     data-line
-    data-hot={p.hot}
+    data-gm-hot={p.hot}
     ref={(el) => {
       lineSteps.set(el, p.step);
     }}
   >
     <Cap hot={p.hot} />
-    <b id={p.id}>{p.label}</b>
-    <div class="gm-opts" data-kind={p.kind} role={p.role} aria-labelledby={p.role && p.id}>
+    <b id={p.named}>{p.label}</b>
+    <div class="gm-opts" data-kind={p.kind} role={p.role} aria-labelledby={p.role && p.named}>
       {p.children}
     </div>
     {p.note && <small>{p.note}</small>}
@@ -302,7 +316,7 @@ export function OptionRow<T>({ value, options, ...p }: OptionRowProps<T>) {
     if (had) buttons[to].focus();
   };
   return (
-    <Line {...p} id={id} role="radiogroup" step={step}>
+    <Line {...p} named={id} role="radiogroup" step={step}>
       {options.map((o, i) => (
         <button
           type="button"
@@ -331,7 +345,7 @@ export interface NumberRowProps extends LineProps {
   /** How the number is written: (v) => `${v}%`. */
   text?: (value: number) => string;
 }
-/** A number between two ends, with less and more beside it and a bar that shows how much. */
+/** A number between two ends, with less and more beside it and a bar that shows how much: a mouse or a finger pulls it. */
 export function NumberRow({
   value,
   min = 0,
@@ -350,6 +364,17 @@ export function NumberRow({
       to > most ? (round && now >= max - step / 2 ? min : max) : to < 0 ? min : min + to * step;
     value.value = Number(next.toFixed(6));
   };
+  /** To where the pointer is on the bar, in whole steps. */
+  const pull = (e: PointerEvent) => {
+    const bar = e.currentTarget as HTMLElement,
+      box = bar.getBoundingClientRect(),
+      at = Math.min(1, Math.max(0, (e.clientX - box.left) / (box.width || 1))),
+      part = getComputedStyle(bar).direction === "rtl" ? 1 - at : at,
+      to = part === 1 ? max : min + Math.round((part * (max - min)) / step) * step;
+    value.value = Number(Math.min(max, to).toFixed(6));
+  };
+  // what it was before the finger came: a finger that turns out to move the page has changed nothing
+  let was: number | undefined;
   const button = (way: 1 | -1) => (
     <button
       type="button"
@@ -364,7 +389,7 @@ export function NumberRow({
     </button>
   );
   return (
-    <Line {...p} id={id} kind="number" step={by}>
+    <Line {...p} named={id} kind="number" step={by}>
       {button(-1)}
       <output
         role="slider"
@@ -377,6 +402,22 @@ export function NumberRow({
         style={() =>
           `--gm-at:${max > min ? Math.min(1, Math.max(0, (value.value - min) / (max - min))) : 0}`
         }
+        onPointerDown={(e) => {
+          if (e.button) return;
+          was = value.peek();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pull(e);
+        }}
+        onPointerMove={(e) => {
+          if (was !== undefined) pull(e);
+        }}
+        onPointerUp={() => {
+          was = undefined;
+        }}
+        onPointerCancel={() => {
+          if (was !== undefined) value.value = was;
+          was = undefined;
+        }}
       >
         <span>{() => text(value.value)}</span>
       </output>
@@ -392,7 +433,7 @@ export function SwitchRow({ value, ...p }: LineProps & { value: Signal<boolean> 
     value.value = !value.peek();
   };
   return (
-    <Line {...p} id={id} step={flip}>
+    <Line {...p} named={id} step={flip}>
       <button
         type="button"
         role="switch"
@@ -407,14 +448,14 @@ export function SwitchRow({ value, ...p }: LineProps & { value: Signal<boolean> 
 }
 
 /** The bar at the bottom. sum: what is chosen so far, in a few words; it goes first when there is no room. */
-export const GameBar = (p: { sum?: Child; children?: Child }) => (
-  <footer class="gm-bar">
+export const GameBar = (p: PartProps & { sum?: Child; children?: Child }) => (
+  <footer id={p.id} class="gm-bar">
     {p.children}
     <span class="gm-sum">{p.sum}</span>
   </footer>
 );
 
-export interface BarButtonProps {
+export interface BarButtonProps extends PartProps {
   /**
    * go: the one thing this screen is for, large at the end. back: on a touch screen an arrow. next: the page after, which a finger has the tabs for. extra: kept
    * off a touch screen, where more stands for all of them. more: only on a touch screen.
@@ -439,10 +480,11 @@ const Icon = ({ d, name }: { d: string; name?: string }) => (
 /** A button of the bar or of a <GameAsk>, with the key that presses it. Its words are its name, also where only its picture is seen. */
 export const BarButton = ({ kind, hot, children, ...p }: BarButtonProps) => (
   <button
+    id={p.id}
     type="button"
     class={{ "gm-go": kind === "go" }}
     data-kind={kind}
-    data-hot={hot}
+    data-gm-hot={hot}
     data-first={p.first}
     disabled={p.disabled}
     aria-pressed={p.pressed}
@@ -456,13 +498,36 @@ export const BarButton = ({ kind, hot, children, ...p }: BarButtonProps) => (
   </button>
 );
 
+/**
+ * A button that something else made, in the bar: that of a library, which writes its own words on it, hides it and hears its click. Its key stands beside it, and kind is that of a
+ * <BarButton>. The button itself keeps all that it is.
+ */
+export const BarGuest = (
+  p: PartProps & { hot?: string; kind?: "extra"; children: HTMLButtonElement | HTMLAnchorElement },
+) => {
+  if (p.hot) p.children.dataset.gmHot = p.hot;
+  return (
+    <span
+      id={p.id}
+      class="gm-guest"
+      data-kind={p.kind}
+      onClick={(e) => {
+        if (!p.children.contains(e.target as Node)) p.children.click();
+      }}
+    >
+      <Cap hot={p.hot} />
+      {p.children}
+    </span>
+  );
+};
+
 /** Things to do, one under the other: a pause, an end. */
-export const GameList = (p: { label?: Words; children: Child }) => (
-  <div class="gm-list" role="group" aria-label={p.label}>
+export const GameList = (p: PartProps & { label?: Words; children: Child }) => (
+  <div id={p.id} class="gm-list" role="group" aria-label={p.label}>
     {p.children}
   </div>
 );
-export interface GameItemProps {
+export interface GameItemProps extends PartProps {
   hot?: string;
   onClick: () => void;
   /** Press twice: the first press only says this ("Press again"), for three seconds or until the player goes elsewhere. */
@@ -482,9 +547,10 @@ export function GameItem({ hot, sure, children, ...p }: GameItemProps) {
   onCleanup(() => clearTimeout(timer));
   return (
     <button
+      id={p.id}
       type="button"
       class={{ "gm-go": p.go }}
-      data-hot={hot}
+      data-gm-hot={hot}
       data-armed={() => armed.value}
       disabled={p.disabled}
       onBlur={calm}
@@ -507,20 +573,35 @@ export function GameItem({ hot, sure, children, ...p }: GameItemProps) {
   );
 }
 
-/** One thing to do in the game and its key, to choose another for it. The game waits for the key; while wait has words the menus hear nothing. Wrap them in <div class="gm-keys">. */
-export const KeyRow = (p: {
+export interface KeyRowProps extends PartProps {
   label: Child;
-  /** What its key is called now. */
-  name: Words;
+  /** What its key is called now; a list for what has several: ["W", "A", "S", "D"]. */
+  name: string | readonly string[] | (() => string | readonly string[]);
   /** While it waits for a key: what stands there instead, "Press a key". */
   wait?: () => string | false | undefined;
-  onClick: () => void;
-}) => (
-  <button type="button" data-waiting={() => !!p.wait?.()} onClick={() => p.onClick()}>
-    <span aria-live="polite">{() => p.wait?.() || <kbd class="gm-cap">{say(p.name)}</kbd>}</span>
-    <span>{p.label}</span>
-  </button>
-);
+  /** Asks for another key. Without it the key cannot be changed: the row is only read, and nobody stops at it. */
+  onClick?: () => void;
+}
+/** One thing to do in the game and its key, to choose another for it. The game waits for the key; while wait has words the menus hear nothing. Wrap them in <div class="gm-keys">. */
+export function KeyRow(p: KeyRowProps) {
+  const caps = () => {
+    const names = typeof p.name === "function" ? p.name() : p.name;
+    return (typeof names === "string" ? [names] : names).map((n) => <kbd class="gm-cap">{n}</kbd>);
+  };
+  if (!p.onClick)
+    return (
+      <div id={p.id} class="gm-fixed">
+        <span>{caps}</span>
+        <span>{p.label}</span>
+      </div>
+    );
+  return (
+    <button id={p.id} type="button" data-waiting={() => !!p.wait?.()} onClick={() => p.onClick!()}>
+      <span aria-live="polite">{() => p.wait?.() || caps()}</span>
+      <span>{p.label}</span>
+    </button>
+  );
+}
 
 export interface GameRoom {
   id: string;
@@ -535,13 +616,15 @@ export interface GameRoom {
 }
 const LOCK = "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4";
 /** Rooms to join. empty: what stands there while there are none. */
-export const RoomList = (p: {
-  label: Words;
-  rooms: ReadSignal<readonly GameRoom[]>;
-  onJoin: (room: GameRoom) => void;
-  empty?: Child;
-}) => (
-  <div class="gm-rooms" role="group" aria-label={p.label}>
+export const RoomList = (
+  p: PartProps & {
+    label: Words;
+    rooms: ReadSignal<readonly GameRoom[]>;
+    onJoin: (room: GameRoom) => void;
+    empty?: Child;
+  },
+) => (
+  <div id={p.id} class="gm-rooms" role="group" aria-label={p.label}>
     <For each={p.rooms} key={(r) => r.id}>
       {(r) => (
         <button
@@ -562,11 +645,13 @@ export const RoomList = (p: {
   </div>
 );
 /** Who is in a room. end: what stands on the right, host or ready. */
-export const RoomPeople = (p: {
-  label: Words;
-  people: ReadSignal<readonly { id: string; name: string; art?: Child; end?: Child }[]>;
-}) => (
-  <div class="gm-rooms gm-people" role="list" aria-label={p.label}>
+export const RoomPeople = (
+  p: PartProps & {
+    label: Words;
+    people: ReadSignal<readonly { id: string; name: string; art?: Child; end?: Child }[]>;
+  },
+) => (
+  <div id={p.id} class="gm-rooms gm-people" role="list" aria-label={p.label}>
     {() =>
       p.people.value.map((x) => (
         <div role="listitem">
@@ -585,7 +670,7 @@ export function CodePad({
   value,
   length = 4,
   ...p
-}: {
+}: PartProps & {
   value: Signal<string>;
   length?: number;
   label: Words;
@@ -604,6 +689,7 @@ export function CodePad({
   );
   return (
     <div
+      id={p.id}
       class="gm-code"
       ref={(el) => {
         const typed = (e: KeyboardEvent) => {
@@ -633,7 +719,7 @@ export function CodePad({
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit)}
         <button
           type="button"
-          data-hot={p.hot}
+          data-gm-hot={p.hot}
           aria-label={p.wipe}
           onClick={() => {
             value.value = value.peek().slice(0, -1);

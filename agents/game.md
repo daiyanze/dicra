@@ -30,10 +30,16 @@ menu.read(dt);
 
 - **Keys are the game's.** `binds` gives a name its key (`KeyboardEvent.code`) and its gamepad button. A part says the name: `hot="start"`. Then that key presses it and its hint stands on it. A name without
   a key is a mistake that the console tells.
-- `up`, `down`, `left`, `right` and `press` are names with a meaning. Without them it is the arrows, Enter and Space. `press` needs a `pad` for a gamepad to choose anything.
-- **`input` is what the game knows about the hands** (`GameInput`): the device, what a key and a button are called, whether a button went down, the step a stick asks for. `examples/sets/game/input.ts` has it for
+- `up`, `down`, `left`, `right`, `press`, `pageUp` and `pageDown` are names with a meaning. Without them it is the arrows, Enter, Space, Page Up and Page Down. `press` needs a `pad` for a gamepad to choose anything.
+- **`input` is what the game knows about the hands** (`GameInput`): the device, what a key and a button are called, whether a button went down, the step a stick asks for, how far the other stick is pushed to read on. `examples/sets/game/input.ts` has it for
   syndroo. Without it there are keys, a mouse and fingers, and no gamepad.
 - dicranum reads no gamepad and runs no loop. While no screen is open it listens to nothing and `read` returns at once.
+- **One press, one thing.** When the game's library hears the same keys (Escape closes its own pause too), write `listen: false` and ask the menus first, in a listener that is there before the
+  library's. Keep from the library only the keys it would act on too: from the others it may learn that the player is at the keyboard. `menu.read(dt)` is true in the same way when a button did something here.
+
+  ```ts
+  addEventListener("keydown", (e) => { if (menu.key(e) && e.code === "Escape") e.stopImmediatePropagation(); }, true);
+  ```
 - The hints follow what the player holds; on a touch screen there are none. `menu.device` is a signal of it, for what only one of them needs (a switch for vibration).
 - `inPage: true` for a menu that stands beside other things on a page: it takes no focus by itself.
 
@@ -64,6 +70,7 @@ menu.read(dt);
 - `ground="over"` lets the picture of the game through, for a pause or an end. Give it the picture as it stands: nothing is blurred here. For the others `--gm-art` is a small picture that was blurred beforehand.
 - `onward` is what Enter does on something that is chosen already: the next page. Without it Enter goes through the options of a line.
 - `<BarButton kind>`: `go` the main one, `back`, `next`, `extra` (kept off a touch screen), `more` (only there, for all the extras). `first`: the screen begins here.
+- `<BarGuest hot kind="extra">{button}</BarGuest>` puts a `<button>` that another library made into the bar, with its key beside it. Its words, its clicks and `hidden` stay that library's.
 - `<GameAsk menu title buttons>` is a question over the open screen. Its first button has the focus: the harmless one, with the name of back.
 - `<KeyHint hot menu>` outside a screen shows a key in the picture of the game.
 
@@ -88,7 +95,7 @@ menu.read(dt);
   </GameList>
   <div class="gm-side"><b>4 : 2</b></div>
 </div>
-<div class="gm-keys"><KeyRow label="Jump" name={() => nameOf("jump")} wait={() => waits.value === "jump" && "Press a key"} onClick={ask} /></div>
+<div class="gm-keys"><KeyRow label="Walk" name={["A", "D"]} /><KeyRow label="Jump" name={() => nameOf("jump")} wait={() => waits.value === "jump" && "Press a key"} onClick={ask} /></div>
 <RoomList label="Rooms nearby" rooms={rooms} onJoin={join} />
 <RoomPeople label="Room" people={people} />
 <CodePad label="Code" value={code} wipe="Delete a digit" hot="wipe"><p>It is on the host's screen.</p></CodePad>
@@ -98,6 +105,11 @@ menu.read(dt);
 - `art` is an `<img>`, `<canvas>` or `<svg>`: the styles give it its size.
 - Going to a character or a map chooses it. A line is one stop, and left and right change it.
 - While a `<KeyRow>` has words in `wait` the menus hear nothing: the game takes the next key, calls `preventDefault()` on it, and clears `wait`.
+- `name` of a `<KeyRow>` may be a list, for an action with several keys. Without `onClick` the key cannot be changed: the row is only read.
+- The bar of a `<NumberRow>` can be pulled with a mouse or a finger.
+- What stands in `gm-side` may be long, a list of 24 players: it scrolls, and on a phone held upright the buttons stay in sight. Page Up, Page Down and `input.scroll` move it, or `gm-body`, or what has
+  `data-scroll`.
+- Every part takes an `id`. Its key's name is on it as `data-gm-hot`.
 - **Words are yours**, in the player's language, those for screen readers too. Put `lang` on `<html>`.
 - Plain classes, for the layout: `gm-pick`, `gm-lines`, `gm-split`, `gm-side`, `gm-told` (paragraphs to read), `gm-note`, `gm-keys`, `gm-room` with `gm-big`.
 - Looks are `--gm-*` variables ([THEMES.md](../THEMES.md)), which follow the theme when left out. `poster` has a dark set with gold for what is chosen; a game sets `--gm-ground`, `--gm-go` and `--gm-go-ink` of its own.

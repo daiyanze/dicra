@@ -12,6 +12,7 @@ export {
 } from "./headless/game";
 export {
   BarButton,
+  BarGuest,
   type BarButtonProps,
   CodePad,
   GameAsk,
@@ -26,11 +27,13 @@ export {
   type GameTabsProps,
   KeyHint,
   KeyRow,
+  type KeyRowProps,
   type LineProps,
   NumberRow,
   type NumberRowProps,
   OptionRow,
   type OptionRowProps,
+  type PartProps,
   PickCards,
   PickGrid,
   type PickItem,
